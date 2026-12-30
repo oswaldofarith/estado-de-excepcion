@@ -7,12 +7,13 @@ import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
-import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe } from './car3d.js';
+import { buildCarBody, buildCarLights, buildCarga, LIVERY } from './carbody.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
-// silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
+// silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina (con «cs», de una sola cabina)
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
 // tx: también sale de taxi amarillo; raro: casi no se ve (sin el piso de los demás); van: furgoneta
 const LIST = [
@@ -21,7 +22,7 @@ const LIST = [
   ['BYD Sealion', 'u', 4.83, 1.93, 1.62, 1.1, { e: 1, max: 46, acc: 14, coupe: 1 }],
   ['BYD Tang', 'x', 4.97, 1.95, 1.75, 0.7, { e: 1, max: 45, acc: 13, mass: 1.5 }],
   ['BYD Yuan Plus', 'u', 4.46, 1.88, 1.62, 1.4, { e: 1, max: 42, acc: 12 }],
-  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11 }],
+  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11, lejos: 1, cols: ['#437d9d', '#e9eae6', '#1b1c1f', '#7d838a', '#b9bec3', '#56695f'] }], // su modelo, hecho de la lámina de Oswaldo (pipeline/byd-yuan-pro)
   ['Deepal S05', 'u', 4.62, 1.90, 1.60, 0.5, { e: 1, max: 42, acc: 12, coupe: 1 }],
   ['Dongfeng Nammi', 'h', 4.02, 1.81, 1.57, 0.6, { e: 1, max: 36, acc: 10.5 }],
   ['Dongfeng Vigo', 'u', 4.03, 1.81, 1.57, 0.5, { e: 1, max: 36, acc: 10.5 }],
@@ -36,17 +37,17 @@ const LIST = [
   ['Omoda E5', 'u', 4.42, 1.83, 1.59, 0.5, { e: 1, max: 41, acc: 12 }],
   // ---- combustión e híbridos ----
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
-  ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
+  ['Chery Tiggo 2', 'u', 4.20, 1.76, 1.57, 3.0, { lejos: 1, id: 'm_chery_tiggo_2_pro' }], // su modelo, hecho de su lámina (pipeline/chery-tiggo-2); conserva la clave que ya tenía, para las partidas y lo escogido en el panel
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
-  ['Chevrolet Aveo', 's', 4.31, 1.73, 1.49, 4.0, { tx: 1 }],
+  ['Chevrolet Aveo', 's', 4.31, 1.71, 1.505, 4.0, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de sus láminas (pipeline/chevrolet-aveo)
   ['Chevrolet D-Max', 'p', 5.35, 1.89, 1.79, 4.5, { d: 1, lejos: 1 }], // su modelo, el de Segura EP sin emblemas ni luces (pipeline/civiles)
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
-  ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
+  ['Chevrolet Spark', 'h', 3.64, 1.60, 1.49, 3.2, { tiny: 1, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/chevrolet-spark)
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
-  ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/ford-f150)
+  ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/ford-f150)
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
-  ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
+  ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
   ['Hyundai Sonata', 's', 4.86, 1.87, 1.48, 1.0, { max: 39, acc: 15, y: 1 }],
   ['Hyundai Tucson', 'u', 4.63, 1.87, 1.67, 2.0, {}],
   ['Kia Rio', 's', 4.38, 1.73, 1.46, 2.6, { tx: 1 }],
@@ -57,13 +58,15 @@ const LIST = [
   ['Mazda CX-5', 'u', 4.57, 1.84, 1.68, 1.4, {}],
   ['Nissan Kicks', 'u', 4.30, 1.76, 1.59, 1.6, {}],
   ['Nissan X-Trail', 'u', 4.68, 1.84, 1.72, 1.0, {}],
-  ['Renault Duster', 'u', 4.34, 1.80, 1.66, 1.6, { box: 1 }],
-  ['Renault Logan', 's', 4.40, 1.73, 1.50, 1.8, { tx: 1 }],
+  ['Renault Duster', 'u', 4.34, 1.80, 1.69, 1.6, { box: 1, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/renault-duster)
+  ['Renault Logan', 's', 4.35, 1.73, 1.52, 1.8, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de su lámina (pipeline/renault-logan)
   ['Suzuki Fronx', 'u', 4.00, 1.77, 1.55, 1.2, { coupe: 1 }],
   ['Suzuki Swift', 'h', 3.86, 1.73, 1.50, 1.8, {}],
   ['Toyota Corolla Cross', 'u', 4.46, 1.82, 1.62, 1.8, { y: 1 }],
   ['Toyota Fortuner', 'x', 4.80, 1.86, 1.84, 1.2, { d: 1, max: 34, acc: 12.5, mass: 1.5 }],
-  ['Toyota Hilux', 'p', 5.33, 1.86, 1.82, 3.0, { d: 1 }],
+  // La Toyota Hilux de una sola cabina, hecha con la lámina de Oswaldo (pipeline/toyota-hilux). Sale vacía o cargada de cajas, de
+  // víveres o de plátanos verdes: es el mismo carro con otra carga en el balde («cargas», más abajo).
+  ['Toyota Hilux', 'p', 5.325, 1.80, 1.69, 3.0, { d: 1, cs: 1, lejos: 1, cargas: ['cajas', 'viveres', 'platanos'], note: 'de una cabina: vacía o con cajas, víveres o plátanos' }],
   ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
   ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 3.0, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
@@ -120,7 +123,7 @@ const BASE = {
 
 export const MODELS = [];
 for (const [name, sil, L, W, H, w, o] of LIST) {
-  const id = 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+  const id = o.id || 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
   const b = BASE[sil];
   const m = {
     id, name, sil, L, W, H, w, o,
@@ -140,9 +143,12 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
   };
   if (o.tx) {
-    // el mismo carro pintado de taxi amarillo, con letrero en el techo
-    CAR_TYPES[id + '_tx'] = { ...CAR_TYPES[id], taxi: true };
+    // el mismo carro pintado de taxi amarillo, con letrero en el techo; si tiene su dibujo de taxi (VARIANTES en car3d.js), con ese
+    const detail = dibujoTaxi(id);
+    CAR_TYPES[id + '_tx'] = { ...CAR_TYPES[id], ...(detail && { model: { ...m, detail } }), taxi: true };
   }
+  // el mismo carro cargado: un tipo por carga (m_toyota_hilux_cajas…)
+  for (const c of o.cargas || []) CAR_TYPES[id + '_' + c] = { ...CAR_TYPES[id], carga: c };
   MODELS.push(m);
 }
 // ---- vehículos de la policía, los militares y la seguridad municipal (police.js) ----
@@ -219,7 +225,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01'];
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
@@ -253,8 +259,17 @@ export function randomModelType(taxi = 0.25, rnd = Math.random, x = null, z = nu
   const w = det ? (m) => (m.o.raro ? m.w : Math.max(m.w, 2)) : (m) => m.w;
   const tx = list.filter((m) => m.o.tx && f(m) > 0);
   if (tx.length && rnd() < taxi) return pickWeighted(tx, det ? () => 1 : w, f, rnd).id + '_tx';
-  return pickWeighted(list, w, f, rnd).id;
+  return conCarga(pickWeighted(list, w, f, rnd), rnd);
 }
+// los que llevan carga: dos de cada cinco van vacíos y los demás, repartidos entre sus cargas
+const VACIAS = 0.4;
+function conCarga(m, rnd) {
+  const c = m.o.cargas;
+  if (!c) return m.id;
+  const q = rnd();
+  return q < VACIAS ? m.id : m.id + '_' + c[Math.min(c.length - 1, Math.floor(((q - VACIAS) / (1 - VACIAS)) * c.length))];
+}
+export const CARGAS = { cajas: 'con cajas', viveres: 'con víveres', platanos: 'con plátanos verdes' };
 
 // ---------- geometría (carbody.js) ----------
 
@@ -284,8 +299,17 @@ function makeModelMesh(type, rnd = Math.random) {
   let lg = lights.get(m.id);
   if (!lg) lights.set(m.id, (lg = buildCarLights(m)));
   mesh.add(new THREE.Mesh(lg.f, headMat), new THREE.Mesh(lg.b, tailMat));
+  if (t.carga) ponCarga(mesh, cargaSimple(m, t.carga), matCar);
   mesh.userData.lampGeo = lg; // las luces del carro de siempre (car3d.js las cambia de cerca)
   ponHaz(g, m.L, { largo: 22, hw: 6.5, frenos: true });
+  return g;
+}
+// la carga hecha de cajas simples, una por modelo y carga (de lejos y mientras baja la de verdad)
+const simples = new Map();
+function cargaSimple(m, c) {
+  const k = m.id + c;
+  let g = simples.get(k);
+  if (!g) simples.set(k, (g = buildCarga(m, c)));
   return g;
 }
 // llamar cuando un carro sale de la escena para siempre
@@ -338,7 +362,7 @@ export function updateCarLods(vehicles, px, pz) {
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
     if (t && t.lod) { t.lod(v, px, pz); continue; } // el articulado de la Metrovía lleva los suyos (bus3d.js)
-    if (!t || !t.model || !body || body.userData.dentGeo) continue;
+    if (!t || !t.model || !body || body.userData.dentGeo) continue; // abollado: se queda como está
     const e = bodies.get(body.userData.key);
     if (!e) continue;
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
@@ -363,6 +387,7 @@ function setLevel(v, body, e, lv) {
   if (lv === 0) {
     const dd = detailFor(detId(t.model), t.fijo);
     if (!dd) return false;
+    if (t.carga) carga(body, t, 'g');
     if (body.userData.level === 0 && body.geometry === e.gd) return true;
     if (!e.gd) e.gd = detailedBody(dd, colorOfKey(body.userData.key, t), t.taxi);
     body.geometry = e.gd;
@@ -386,10 +411,12 @@ function setLevel(v, body, e, lv) {
         bodyMat(body, s.mat); lamps(body, s.f, s.b);
         detachWheels(body); detachDoors(body);
       }
+      if (t.carga) carga(body, t, 'f');
       body.userData.level = lv;
       return true;
     }
   }
+  if (t.carga) carga(body, t);
   const g = lv === 2 ? (e.gf || (e.gf = buildCarBody(t.model, colorOfKey(body.userData.key, t), t.taxi, t.livery, true))) : e.g;
   if (body.geometry !== g) body.geometry = g;
   if (body.userData.level === 0) {
@@ -401,6 +428,12 @@ function setLevel(v, body, e, lv) {
   }
   body.userData.level = lv;
   return true;
+}
+// la carga que le toca: la de cerca ('g'), la liviana ('f') o, sin eso y mientras baja, la simple
+function carga(body, t, que) {
+  const c = que && cargasFor(detId(t.model)), p = c && c[t.carga];
+  if (p) ponCarga(body, p[que], c.mat);
+  else ponCarga(body, cargaSimple(t.model, t.carga), matCar);
 }
 // el material de la carrocería: el de siempre o el de los modelos con textura (a un carro quemado se le deja para cuando
 // lo arreglen: damage.js)
@@ -443,8 +476,13 @@ export function parkedBodyGeo(type) {
   if (!e) bodies.set(key, (e = { g: buildCarBody(m, t.paint, false, t.livery), n: 0 }));
   if (!e.pinned) { e.pinned = true; e.n++; }
   if (!e.gf) e.gf = buildCarBody(m, t.paint, false, t.livery, true);
-  return e.gf;
+  if (!t.carga) return e.gf;
+  // cargada: la carrocería y su carga en una sola malla
+  let g = cargadas.get(key + t.carga);
+  if (!g) cargadas.set(key + t.carga, (g = mergeGeometries([e.gf, cargaSimple(m, t.carga)])));
+  return g;
 }
+const cargadas = new Map();
 function colorOfKey(key, t) { return t.taxi ? TAXI : key.slice(t.model.id.length, t.model.id.length + 7); }
 export function carModelStats() { return { geos: bodies.size, models: MODELS.length }; }
 
@@ -456,7 +494,7 @@ export function modelLabel(v) {
     : m.v8 ? 'Motor V8' : m.o.van ? 'Furgoneta diésel' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
   // el nombre que se le puso en el panel de administración, si se cambió
   const name = adminPrefs.text('nombre:' + m.id) || m.name;
-  return { name: name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
+  return { name: name + (v.t.carga ? ' · ' + CARGAS[v.t.carga] : '') + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
 }
 
 // para revisar los modelos: los pone todos estacionados en filas alrededor de (x, z)

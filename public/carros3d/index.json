@@ -64,17 +64,17 @@
  },
  {
   "id": "m_chevrolet_aveo",
-  "title": "Chevrolet Aveo MK2 2007-2012",
-  "author": "DEMON_SCARY1235",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/chevrolet-aveo-mk2-2007-2012-e4a7bfb102e84e10b6abb8c83bd6f911"
+  "title": "Chevrolet Aveo, normal y taxi (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  },
  {
   "id": "m_chevrolet_spark",
-  "title": "Chevrolet Spark MK3 2009-2022",
-  "author": "DEMON_SCARY1235",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/chevrolet-spark-mk3-2009-2022-131573e2229e47e7ac626328bebb1848"
+  "title": "Chevrolet Spark de 2020 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  },
  {
   "id": "m_hyundai_tucson",
@@ -85,31 +85,31 @@
  },
  {
   "id": "m_toyota_hilux",
-  "title": "Toyota Hilux Low Poly",
-  "author": "sebodeweb",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc"
+  "title": "Toyota Hilux de una cabina (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  },
  {
   "id": "m_chery_tiggo_2_pro",
-  "title": "CHERY TIGGO 2X 2020",
-  "author": "GARAGISTA",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/chery-tiggo-2x-2020-96b2778d188b457d839137ebe02871a5"
+  "title": "Chery Tiggo 2 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  },
  {
   "id": "m_renault_logan",
-  "title": "Taxi 2",
-  "author": "solid3DDD",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf"
+  "title": "Renault Logan, normal y taxi (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  },
  {
   "id": "m_renault_duster",
-  "title": "2011 Dacia (Renault) Duster",
-  "author": "razor24",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/2011-dacia-renault-duster-30bc2e09de66426bb67be72c95fa2476"
+  "title": "Renault Duster (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  },
  {
   "id": "m_suzuki_swift",
@@ -163,6 +163,13 @@
  {
   "id": "m_swm_g01",
   "title": "SWM G01 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_byd_yuan_pro",
+  "title": "BYD Yuan Pro (hecho para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""

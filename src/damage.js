@@ -267,6 +267,7 @@ export class Damage {
     if (C) g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
     if (g.attributes.uv) { seamNormals(g, O, ud.origGeo.attributes.normal.array); this.dentDoors(body, golpe); }
+    if (ud.carga) this.dentCarga(ud.carga, golpe);
     g.computeBoundingSphere();
     // los faros, las luces de atrás y sus tapas rotas se hunden junto con la carrocería
     this.followDent(v, body);
@@ -297,6 +298,15 @@ export class Damage {
       seamNormals(g, O.position.array, O.normal.array);
       g.computeBoundingSphere();
     }
+  }
+
+  // La carga del balde se corre con la carrocería, para que la chapa hundida no la atraviese.
+  dentCarga(c, golpe) {
+    if (!c.userData.sano) { c.userData.sano = c.geometry; c.geometry = c.geometry.clone(); }
+    const g = c.geometry, O = c.userData.sano.attributes.position.array;
+    hundir(g.attributes.position.array, null, O, golpe);
+    g.attributes.position.needsUpdate = true;
+    g.computeBoundingSphere();
   }
 
   // Lo que cuelga de la carrocería (faros, luces de atrás, tapas de vidrio roto y el cono de luz) se
@@ -505,6 +515,8 @@ export class Damage {
   doorMat(body, mat) {
     const m = body.userData.doors;
     if (m) for (const k in m) if (m[k] && m[k].isMesh) m[k].material = mat;
+    const c = body.userData.carga;
+    if (c) c.material = mat === charMat ? charMat : c.userData.mat;
   }
 
   // la carcasa queda negra, sin luces
@@ -513,7 +525,7 @@ export class Damage {
     if (body && !body.userData.liveMat) {
       body.userData.liveMat = body.material;
       body.material = charMat;
-      this.doorMat(body, charMat); // las puertas de los modelos detallados son mallas aparte
+      this.doorMat(body, charMat); // las puertas de los modelos detallados y la carga del balde son mallas aparte
       body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
       for (const c of body.userData.hidden) c.visible = false;
     }
@@ -572,6 +584,7 @@ export class Damage {
       const d = ud.doors && ud.doors[sd];
       if (d && d.userData.sano) { d.geometry.dispose(); d.geometry = d.userData.sano; d.userData.sano = null; }
     }
+    if (ud.carga && ud.carga.userData.sano) { ud.carga.geometry.dispose(); ud.carga.geometry = ud.carga.userData.sano; ud.carga.userData.sano = null; }
     // las luces vuelven a su geometría compartida
     for (const c of body.children) {
       const sg = c.userData && c.userData.shared;

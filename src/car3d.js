@@ -40,8 +40,20 @@ export function carCredits() { return index instanceof Map ? [...index.values()]
 export function hasDetail(id) { return index instanceof Map && index.has(baseDe(id)); }
 // Un modelo con otro dibujo encima: la misma malla y la misma máscara que otro, con su propia textura (<id>.webp), que ya trae
 // el color. tinta es el gris con que está pintada la zona de pintura: teñida de ese mismo gris, la textura sale tal cual.
-const VARIANTES = { 'm_kia_pregio-expreso': { de: 'm_kia_pregio', tinta: '#dedede' } };
+// Puede cambiar además dos piezas, que vienen en el mismo <id>.json: rueda (sus llantas) y copete (lo que lleva en el techo).
+// «<id>-taxi» es el dibujo de taxi de ese modelo: con ponerlo aquí, su taxi (o.tx en carmodels.js) ya lo usa en la calle, en el
+// trabajo de taxista y en Admin. Los taxis sin dibujo propio siguen siendo el carro de siempre pintado de amarillo.
+const VARIANTES = {
+  'm_kia_pregio-expreso': { de: 'm_kia_pregio', tinta: '#dedede' },
+  'm_chevrolet_aveo-taxi': { de: 'm_chevrolet_aveo', tinta: '#dedede', rueda: 'ruedaTaxi', copete: 'copete' },
+  'm_renault_logan-taxi': { de: 'm_renault_logan', tinta: '#dedede', rueda: 'ruedaTaxi', copete: 'copete' },
+};
 export const baseDe = (id) => (VARIANTES[id] ? VARIANTES[id].de : id);
+export const dibujoTaxi = (id) => (VARIANTES[id + '-taxi'] ? id + '-taxi' : null);
+export const variante = (d, id, mat) => {
+  const V = VARIANTES[id], P = d.parts;
+  return { ...d, id, tinta: V.tinta, mat, parts: V.rueda ? { ...P, wheel: P[V.rueda] } : P, copete: V.copete ? P[V.copete] : null };
+};
 
 // pide el modelo si hace falta; devuelve los datos cuando ya están
 // force: aunque la opción esté apagada (el carro del personaje, que no es de los «reales»: carmodels.js)
@@ -53,7 +65,7 @@ export function detailFor(id, force) {
     const d = detailFor(V.de, true);
     if (d) {
       state.set(id, 'loading');
-      carTex(id, true).then((t) => state.set(id, { ...d, id, tinta: V.tinta, mat: texturedCarMat(t, d.mask) })).catch(() => state.set(id, 'none'));
+      carTex(id, true).then((t) => state.set(id, variante(d, id, texturedCarMat(t, d.mask)))).catch(() => state.set(id, 'none'));
     }
     return null;
   }
@@ -160,7 +172,8 @@ function geo(part, paint) {
 // carrocería de cerca para un modelo y un color (la guarda carmodels.js junto a las otras)
 export function detailedBody(d, color, taxi) {
   const g = geo(d.parts.body, d.tinta || color);
-  if (!taxi) return g;
+  if (d.copete) return mergeTwo(g, geo(d.copete, d.tinta).toNonIndexed()); // el suyo, con su dibujo
+  if (!taxi) return d.parts.antena ? mergeTwo(g, geo(d.parts.antena, color).toNonIndexed()) : g;
   // letrero del taxi en el techo, como el de carbody.js
   const sign = new THREE.BoxGeometry(0.42, 0.18, 0.85).toNonIndexed();
   sign.translate(-0.1, d.roof + 0.1, 0);
@@ -168,13 +181,14 @@ export function detailedBody(d, color, taxi) {
   const C = new Float32Array(n * 3).fill(1), G = new Float32Array(n).fill(0.3);
   sign.setAttribute('color', new THREE.BufferAttribute(C, 3));
   sign.setAttribute('gloss', new THREE.BufferAttribute(G, 1));
-  sign.deleteAttribute('uv');
+  if (g.attributes.uv) { G.fill(0); sign.attributes.uv.array.fill(0); } else sign.deleteAttribute('uv'); // sin brillo, el dibujo no la toca (texturedCarMat)
   return mergeTwo(g, sign);
 }
 function mergeTwo(a, b) {
   const out = new THREE.BufferGeometry();
   const na = a.attributes.position.count, nb = b.attributes.position.count;
-  for (const k of ['position', 'normal', 'color', 'gloss']) {
+  for (const k of ['position', 'normal', 'color', 'gloss', 'uv']) {
+    if (!a.attributes[k]) continue;
     const s = a.attributes[k].itemSize, arr = new Float32Array((na + nb) * s);
     arr.set(a.attributes[k].array, 0); arr.set(b.attributes[k].array, na * s);
     out.setAttribute(k, new THREE.BufferAttribute(arr, s));
@@ -185,6 +199,40 @@ function mergeTwo(a, b) {
   out.setIndex(new THREE.BufferAttribute(I, 1));
   out.computeBoundingSphere();
   return out;
+}
+
+// ---------- cargas del balde (la Hilux con cajas, con víveres o con plátanos) ----------
+// Las cargas de un modelo vienen juntas en <id>_cargas.json, con una sola textura: una pieza de cerca y otra liviana («…F») por
+// carga, en las coordenadas del carro. Se bajan la primera vez que hay uno cargado; mientras tanto se ve la de cajas (carbody.js).
+const cargas = new Map(); // id → 'loading' | 'none' | { mat, cajas: { g, f }, … }
+let sinPintura = null;
+export function cargasFor(id) {
+  const s = cargas.get(id);
+  if (s) return typeof s === 'string' ? null : s;
+  cargas.set(id, 'loading');
+  Promise.all([fetch(BASE + id + '_cargas.json').then((r) => (r.ok ? r.json() : null)), carTex(id + '_cargas', true), MeshoptDecoder.ready]).then(([j, tx]) => {
+    if (!j) return cargas.set(id, 'none');
+    // la máscara de los carros, de un solo punto: nada es pintura y casi nada brilla
+    if (!sinPintura) { sinPintura = new THREE.DataTexture(new Uint8Array([0, 20, 0, 255]), 1, 1); sinPintura.needsUpdate = true; }
+    const o = { mat: texturedCarMat(tx, sinPintura) };
+    for (const k of Object.keys(j.parts)) if (!k.endsWith('F')) o[k] = { g: geo(decodePart(j.parts[k]), null), f: geo(decodePart(j.parts[k + 'F'] || j.parts[k]), null) };
+    cargas.set(id, o);
+  }).catch(() => cargas.set(id, 'none'));
+  return null;
+}
+// La carga es una malla que cuelga de la carrocería: anda, salta y se vuelca con ella.
+export function ponCarga(body, g, mat) {
+  let c = body.userData.carga;
+  if (!c) {
+    c = body.userData.carga = new THREE.Mesh(g, mat);
+    c.castShadow = true;
+    body.add(c);
+  }
+  if (c.userData.sano) return c; // golpeada: se queda con su copia hundida (damage.js)
+  c.geometry = g;
+  c.userData.mat = mat;
+  if (!body.userData.liveMat) c.material = mat; // la de un carro quemado sigue negra
+  return c;
 }
 
 // luces y rueda: una por modelo
