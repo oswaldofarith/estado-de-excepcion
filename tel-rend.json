@@ -1,0 +1,76 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":21681,\"sonata\":21726,\"yuan\":22836}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":28809,\"sonata\":28664,\"yuan\":25436}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 104,
+   "tris": 241548,
+   "ms": 232
+  },
+  "arriba, un Haval H6": {
+   "calls": 112,
+   "tris": 263229,
+   "ms": 236
+  },
+  "arriba, el Sonata": {
+   "calls": 112,
+   "tris": 263274,
+   "ms": 238
+  },
+  "arriba, el Yuan": {
+   "calls": 113,
+   "tris": 264384,
+   "ms": 236
+  },
+  "detras, nada": {
+   "calls": 200,
+   "tris": 404671,
+   "ms": 333
+  },
+  "detras, un Haval H6": {
+   "calls": 211,
+   "tris": 433480,
+   "ms": 342
+  },
+  "detras, el Sonata": {
+   "calls": 211,
+   "tris": 433335,
+   "ms": 341
+  },
+  "detras, el Yuan": {
+   "calls": 209,
+   "tris": 430107,
+   "ms": 342
+  }
+ },
+ "fallas": 0
+}
