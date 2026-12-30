@@ -10,7 +10,7 @@ def _voto(p,v,k,vec=15,n=60000):  # lo que dice la vecindad de cada punto
     rng=np.random.default_rng(2);a=rng.choice(k,min(len(k),n*6),False);t=cKDTree(p[a,:3]);return v[a][t.query(p[k,:3],k=vec,workers=-1)[1]].mean(1)
 def _balde(p):  # lo que se ve por dentro del balde: el piso, las paredes que miran hacia adentro y las cajuelas de las ruedas
     X,Y,Z,NX,NY,NZ=p.T;A=np.abs(Z);NA=NZ*np.sign(Z);b0,b1,bz=BALDE
-    return (X>b0-.05)&(X<b1+.075)&(A<bz+.055)&(Y>.66)&(Y<1.146)&((NY>.25)|(NA<-.2)&(NY>-.4)|(NX<-.3)&(X>-.7)&(NY>-.4)|(NX>.3)&(X<-2.3)&(NY>-.4)|(np.abs(X+1.39)<.47)&((X+1.39)*NX>.08)&(np.abs(NX)>.4)&(NY>-.1)&(A<bz)&(Y>piso(X)-.01))
+    return (X>b0-.05)&(X<b1+.075)&(A<bz+.055)&(Y>.66)&(Y<1.146)&((NY>.25)&((Y>.80)|(A<.733))|(NA<-.2)&(NY>-.4)|(NX<-.3)&(X>-.7)&(NY>-.4)|(NX>.3)&(X<-2.3)&(NY>-.4)|(np.abs(X+1.39)<.47)&((X+1.39)*NX>.08)&(np.abs(NX)>.4)&(NY>-.1)&(A<bz)&(Y>piso(X)-.01))
 def zonas(p,s,pi):  # 0 lo negro y los bajos, 1 pintura, 3 vidrio, 4 luces, 5 cromo, 6 plásticos, 7 caucho y marco de las ventanas
     X,Y,Z,NX,NY,NZ=p.T;A=np.abs(Z);sg=np.sign(Z);NA=NZ*sg;v=s.max(1);R,G,B=s.T;z=np.ones(len(p),np.int8);I=lambda t,q:np.interp(t,q[:,0],q[:,1]);r=np.min([np.hypot(X-x,Y-y) for x,y in XR],0)
     azul=((B-R)>.16*v+4).astype(np.float32);k=np.nonzero((X>1.85)|(X<-2.28)|(Y<.95)|(Y>1.55))[0];u=np.ones(len(p),np.float32);u[k]=_voto(p,azul,k)  # Tripo la hizo azul: lo que no es azul no es pintura

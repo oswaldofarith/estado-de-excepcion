@@ -71,12 +71,12 @@ for k in('body','far'):
     if k=='body':
         for z in(-zb,-.24,0,.24,zb): caja(x-.032,x+.032,ab-.01,ab+.014,z-.034,z+.034,TUBO)
 # el disco de freno, liso, y la tapa de adentro de la rueda
-C_=[(-.345,.56),(.345,.56),(.345,.80),(.27,.878),(-.27,.878),(-.345,.80)]  # y la cajuela de atrás por debajo: sin esto, por el hueco de la llanta se veía el balde
+C_=[(-.326,.56),(.326,.56),(.326,.77),(.30,.83),(.255,.858),(.19,.874),(-.19,.874),(-.255,.858),(-.30,.83),(-.326,.77)]  # y la cajuela de atrás por debajo: sin esto, por el hueco de la llanta se veía el balde
 for k in('body','far'):
     for s in(1,-1):
-        q=np.array([(XR[1][0]+u,v,s*.545) for u,v in C_])
-        for i in range(1,5): t=q[[0,i,i+1]];EX.append((t if s>0 else t[::-1],FON,k))
-        for i in range(1,5): t=[q[i],q[i+1],q[i+1]*[1,1,0]+[0,0,s*.865],q[i]*[1,1,0]+[0,0,s*.865]];quad(t if s>0 else t[::-1],FON,k)
+        q=np.array([(XR[1][0]+u,v,s*.565) for u,v in C_])
+        for i in range(1,len(C_)-1): t=q[[0,i,i+1]];EX.append((t if s>0 else t[::-1],FON,k))
+        for i in range(1,len(C_)-1): t=[q[i],q[i+1],q[i+1]*[1,1,0]+[0,0,s*.865],q[i]*[1,1,0]+[0,0,s*.865]];quad(t if s>0 else t[::-1],FON,k)
 for x,y in XR:  # el fondo de los guardafangos, por si quedó algún hueco
     for s in(1,-1):
         t=np.arange(12)*2*np.pi/12

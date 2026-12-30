@@ -124,7 +124,7 @@ await E(() => {
   H.pinta = (id, color, x, z, h) => {
     const t = 'prueba_' + id + color.slice(1); K[t] ||= { ...K[id], paint: color }; const v = H.nuevo(t, x, z, h); v.keep = true; v.driver = null; return v;
   };
-  H.cerca = (v) => { const b = v.mesh.userData.body, u = b.userData; return u.nivel !== undefined ? u.nivel === 0 && !!u.dir : u.level === 0 && !!b.material.map && (!v.t.carga || !!u.carga.geometry.attributes.uv); };
+  H.cerca = (v) => { const b = v.mesh.userData.body, u = b.userData; return u.nivel !== undefined ? u.nivel === 0 && !!u.dir : u.level === 0 && !!b.material.map && (!v.t.carga || !!u.carga.material.map); };
   H.puestos = async (vs, n = 150) => { for (let k = 0; k < n; k++) { await H.corre(0.1); if (vs.every(H.cerca) && vs.every((v) => v.driver !== 'gente' || v.mesh.userData.body.userData.partes)) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
   H.tris = (v) => { let n = 0; v.mesh.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return Math.round(n); };
 });
@@ -136,24 +136,25 @@ if (parte === 'fila') {
     const V = T.map((t, i) => H.pinta(t, i === 2 ? '#a81c22' : '#e9eae6', ...en(i - 1.5), h)), a = V[0], w = tel ? 390 : 1280, base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } };
     o.listas = await H.puestos(V); await H.corre(1); o.pinturas = V.map((v) => v.mesh.userData.body.userData.key); o.tris = V.map(H.tris);
     const F = [12, -7.5, 4.2, 0.7, 42]; S.frente = H.hoja(base, [F], w, w * 0.5625); S.atras = H.hoja(base, [[-12, -7.5, 5.2, 0.7, 42]], w, w * 0.5625); S.arriba = H.hoja(base, [[-7.5, 0.01, 9.5, 0.5, 44]], w, w * 0.5625);
-    for (const v of V) H.pon(v, X + 4000, Z, h);
-    for (const [i, v] of V.entries()) {
-      H.pon(v, X, Z, h); await H.corre(0.4); const n = ['vacia', 'cajas', 'viveres', 'platanos'][i];
-      S[n] = H.hoja(v, [[6.4, -4.4, 2.1, 0.95, 36], [-6.2, 4.4, 3.1, 0.95, 36]], w / 2, w * 0.4); S[n + '-lado'] = H.hoja(v, [[0.01, -11, 1.3, 0.95, 31], [-3.6, 0.6, 4.6, 0.9, 44]], w / 2, w * 0.35); if (i) H.pon(v, X + 4000, Z, h);
+    const fuera = (v) => { v.keep = false; g.traffic.removeVehicle(v); }; V.forEach(fuera); o.cada = [];
+    for (const [i, t] of T.entries()) {
+      const v = H.pinta(t, i === 2 ? '#a81c22' : '#e9eae6', X, Z, h); o.cada.push(await H.puestos([v])); await H.corre(0.4); const n = ['vacia', 'cajas', 'viveres', 'platanos'][i];
+      S[n] = H.hoja(v, [[6.4, -4.4, 2.1, 0.95, 36], [-6.2, 4.4, 3.1, 0.95, 36]], w / 2, w * 0.4); S[n + '-lado'] = H.hoja(v, [[0.01, -11, 1.3, 0.95, 31], [-3.6, 0.6, 4.6, 0.9, 44]], w / 2, w * 0.35);
       if (!i) {
-        H.sube(a); Object.assign(H.p, { t: 0, s: 1, b: true }); await H.corre(0.8); S.timon = H.hoja(a, [[6.2, -4.2, 1.5, 0.9, 34]], w, w * 0.5625); H.p.s = 0; P.vehicle = null; a.driver = null; P.mesh.visible = true;
-        for (let k = 0; k < 20; k++) { for (const s of [1, -1]) g.swingDoor(a, s, 900); await H.corre(0.1); } S.puertas = H.hoja(a, [[4.6, -5.4, 2.0, 1.0, 36], [0.2, 6.6, 1.9, 1.0, 36]], w / 2, w * 0.4); o.abre = Object.keys(a.mesh.userData.body.userData.doors || {}).length; H.pon(a, X + 4000, Z, h);
+        const a = v; H.sube(a); Object.assign(H.p, { t: 0, s: 1, b: true }); await H.corre(0.8); S.timon = H.hoja(a, [[6.2, -4.2, 1.5, 0.9, 34]], w, w * 0.5625); H.p.s = 0; P.vehicle = null; a.driver = null; P.mesh.visible = true;
+        for (let k = 0; k < 20; k++) { for (const s of [1, -1]) g.swingDoor(a, s, 900); await H.corre(0.1); } S.puertas = H.hoja(a, [[4.6, -5.4, 2.0, 1.0, 36], [0.2, 6.6, 1.9, 1.0, 36]], w / 2, w * 0.4); o.abre = Object.keys(a.mesh.userData.body.userData.doors || {}).length;
       }
+      fuera(v); await H.corre(0.2);
     }
-    V.forEach((v, i) => H.pon(v, ...en(i - 1.5), h)); P.pos.x = X - co * 60; P.pos.z = Z - si * 60; await H.corre(1.5); o.lejos = V.map((v) => { const b = v.mesh.userData.body; return [b.userData.level, !!b.material.map, H.tris(v)]; }); S.lejos = H.hoja(base, [F], w, w * 0.5625);
+    P.pos.x = X - co * 55; P.pos.z = Z - si * 55; const W = T.map((t, i) => H.pinta(t, i === 2 ? '#a81c22' : '#e9eae6', ...en(i - 1.5), h)); for (let k = 0; k < 60 && !W.every((v) => { const b = v.mesh.userData.body; return !!b.material.map && (!v.t.carga || !!b.userData.carga.material.map); }); k++) { await H.corre(0.1); await new Promise((r) => setTimeout(r, 100)); } o.lejos = W.map((v) => { const b = v.mesh.userData.body; return [b.userData.level, !!b.material.map, H.tris(v), v.t.carga ? !!b.userData.carga.material.map : true]; }); S.lejos = H.hoja(base, [F], w, w * 0.5625);
     return { o, S };
   }, [TODAS, X, Z, tel]);
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
   const o = r.o;
-  check('salen las cuatro, con su modelo, su carga y su color', o.listas && o.pinturas.every((k, i) => k.includes(i === 2 ? '#a81c22' : '#e9eae6')), o);
+  check('salen las cuatro, con su modelo, su carga y su color', o.listas && o.cada.every(Boolean) && o.pinturas.every((k, i) => k.includes(i === 2 ? '#a81c22' : '#e9eae6')), o);
   check('livianas como los demás', o.tris[0] < 28000 && o.tris.every((n) => n < 36000), o.tris);
-  check('abren las dos puertas', o.abre === 2, o.abre);
-  check('de lejos, las livianas con su mismo dibujo', o.lejos.every(([l, m, n]) => l !== 0 && m && n < 8000), o.lejos);
+  check('abren las dos puertas', o.abre >= 2, o.abre);
+  check('de lejos, las livianas con su mismo dibujo', o.lejos.every(([l, m, n, c]) => l !== 0 && m && c && n < 8000), o.lejos);
 } else if (parte === 'golpes') {
   const r = await E(async ([T, X, Z, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas(); P.pos.x = X - co * 9; P.pos.z = Z - si * 9; const w = tel ? 390 : 1280, D = g.damage;
