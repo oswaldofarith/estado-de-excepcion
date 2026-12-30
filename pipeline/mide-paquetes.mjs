@@ -29,7 +29,7 @@ if (parte !== 'juego') {
 const R = { antes: {}, ahora: {} }, peso = { antes: 0, ahora: 0 }, pedidos = { antes: 0, ahora: 0 };
 const P = {}; for (const [k, u] of LADOS) { P[k] = await abre(true); await P[k].page.goto(u, { waitUntil: 'load' }); await P[k].page.waitForTimeout(500); P[k].g.b = P[k].g.n = 0; }
 let i = 0;
-for (const [j, s] of Object.entries(M)) for (let v = 0; v < 7; v++) for (const [k] of (i++ % 2 ? LADOS : [...LADOS].reverse())) {
+for (const [j, s] of Object.entries(M)) for (let v = 0; v < (tel ? 5 : 7); v++) for (const [k] of (i++ % 2 ? LADOS : [...LADOS].reverse())) {
   const b0 = P[k].g.b, n0 = P[k].g.n;
   const ms = await P[k].page.evaluate(async ([j, s]) => {
     const t = performance.now(), id = './' + j.slice(0, -5);
@@ -47,7 +47,7 @@ console.log('los que más empeoran:', dif.slice(0, 3).map(([d, j]) => `${j} ${d.
 
 const raros = ids.filter((j) => LADOS.some(([k]) => Math.max(...R[k][j]) > 2.5 * T.antes[j] + 100));
 for (const j of raros) console.log('  saltos en', j, LADOS.map(([k]) => k + ' ' + R[k][j].map((x) => x.toFixed(0)).join(' ')).join(' · '));
-console.log(`vueltas con salto: ${LADOS.map(([k]) => k + ' ' + suma(ids.map((j) => R[k][j].filter((x) => x > 2.5 * T.antes[j] + 100).length))).join(', ')} de ${ids.length * 7}`);
+console.log(`vueltas con salto: ${LADOS.map(([k]) => k + ' ' + suma(ids.map((j) => R[k][j].filter((x) => x > 2.5 * T.antes[j] + 100).length))).join(', ')} de ${ids.length * (tel ? 5 : 7)}`);
 const lento = suma(Object.values(T.ahora)) / suma(Object.values(T.antes)), pesa = peso.ahora / peso.antes;
 console.log(`modelos: tiempo ×${lento.toFixed(3)}, descarga ×${pesa.toFixed(3)}`);
 await browser.close();
