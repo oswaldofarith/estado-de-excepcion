@@ -1,0 +1,50 @@
+{
+ "parte": "joystick",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "el botón Vista se ve manejando y no tapa a otro",
+   "ok": true,
+   "extra": "{\"se\":true,\"x\":218,\"y\":650,\"choca\":[]}"
+  },
+  {
+   "n": "el botón pone la cámara detrás",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba acelera derecho",
+   "ok": true,
+   "extra": "{\"v\":102.04,\"giro\":0,\"gas\":1,\"mira\":0}"
+  },
+  {
+   "n": "a la derecha gira a la derecha",
+   "ok": true,
+   "extra": "{\"v\":63.18,\"giro\":0.82,\"gas\":1,\"mira\":-0.19}"
+  },
+  {
+   "n": "a la izquierda gira a la izquierda",
+   "ok": true,
+   "extra": "{\"v\":63.18,\"giro\":-0.82,\"gas\":1,\"mira\":0.19}"
+  },
+  {
+   "n": "abajo frena y retrocede mirando atrás",
+   "ok": true,
+   "extra": "{\"v\":-29.53,\"giro\":0,\"gas\":-1,\"mira\":-3.14}"
+  },
+  {
+   "n": "el botón vuelve a la vista de arriba",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
