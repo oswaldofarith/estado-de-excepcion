@@ -1,0 +1,30 @@
+name: Suzuki Forsa 1 (prueba)
+
+# El Suzuki Forsa 1 y su versión tuneada (carmodels.js). Primero, la física de cada uno en Node. No publica nada: las
+# capturas quedan en ramas «capturas-forsa-…».
+on:
+  workflow_dispatch:
+  push:
+    branches: [suzuki-forsa]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forsa-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  fisica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/prueba-rapier.mjs
+      - name: Los tipos de siempre, iguales que en main
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          node pipeline/igual-manejo.mjs /tmp/main
