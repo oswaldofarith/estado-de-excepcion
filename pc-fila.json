@@ -1,0 +1,33 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_hyundai_ioniq_hybrid#18549c\",\"tris\":[24336,24601,24456],\"luces\":false,\"ruedas\":[0.57,0.57,0,0],\"abre\":3,\"lejos\":[1,true,4643]}"
+  },
+  {
+   "n": "liviano como los demás",
+   "ok": true,
+   "extra": "[24336,24601,24456]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_hyundai_ioniq_hybrid#18549c\",\"tris\":[24336,24601,24456],\"luces\":false,\"ruedas\":[0.57,0.57,0,0],\"abre\":3,\"lejos\":[1,true,4643]}"
+  },
+  {
+   "n": "de lejos, el liviano con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4643]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
