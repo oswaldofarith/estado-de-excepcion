@@ -17,6 +17,9 @@ jobs:
           npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
           sleep 3
           mkdir -p capturas; set -o pipefail
+          export BASE=https://oswaldofarith.github.io/estado-de-excepcion/
+          curl -s $BASE | grep -o 'assets/index[^"]*'; ls dist/assets | grep index
+          node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}.txt
           node pipeline/shots-motor.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-motor.txt
       - uses: actions/upload-artifact@v4
         if: always()
