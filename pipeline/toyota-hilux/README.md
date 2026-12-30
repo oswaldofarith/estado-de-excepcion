@@ -14,7 +14,8 @@ La lámina y los originales de Tripo no van en el repositorio. Con numpy, scipy,
 1. `base.py` pasa el modelo a metros (x adelante, y arriba, z a la derecha), lo centra y lo apoya en el piso; `medidas.py` tiene lo
    que se midió sobre él (llantas, puertas, ventanas, faros, balde y letreros).
 2. `gcc -O3 ../policia-3d/aligera.c -o aligera -lm` y `W=<trabajo> python3 partes.py ./aligera <p.npz>` separa llantas y puertas y lo aligera.
-3. `python3 letreros.py <vistas limpias>` recorta el óvalo, TOYOTA y HILUX (ya están en `letreros/`).
+3. `W=<trabajo> python3 letreros.py <vista de adelante>` recorta el escudo de la parrilla, que queda en la carpeta de trabajo, y escribe
+   TOYOTA, HILUX y el óvalo del costado (ya están en `letreros/`).
 4. `W=<trabajo> python3 atlas.py <p.npz> <salida>` reparte todo en un solo dibujo. `pintura.py` separa la pintura de lo demás (vidrios,
    plásticos, faros, balde). También agrega lo que Tripo no hizo: asientos y tablero, el fondo de las llantas, la antena y la rejilla
    de tubos detrás de la cabina.
