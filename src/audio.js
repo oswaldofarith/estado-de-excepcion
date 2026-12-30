@@ -113,6 +113,14 @@ export class CityAudio {
     this.w1.start(); this.w2.start();
     // aspereza del diésel: ruido que late al ritmo del motor
     this.rough = this.loop(this.brown, 'lowpass', 260, 1.2, 0);
+    // motor plano enfriado por aire (el Escarabajo): cuatro explosiones disparejas por vuelta del ciclo, que en ralentí se oyen
+    // una por una («pop-pop-pop»), y el soplido del ventilador, que sube con las vueltas
+    this.ondas = [smooth, this.boxerWave()];
+    this.boxer = ctx.createGain(); this.boxer.gain.value = 0;
+    this.boxerF = ctx.createBiquadFilter(); this.boxerF.type = 'lowpass'; this.boxerF.Q.value = 1.1; this.boxerF.frequency.value = 600;
+    this.o3 = ctx.createOscillator(); this.o3.setPeriodicWave(this.ondas[1]); this.o3.frequency.value = 10;
+    this.o3.connect(this.boxerF).connect(this.boxer).connect(this.fx); this.o3.start();
+    this.soplador = this.loop(this.white, 'bandpass', 1200, 1.6, 0);
     // los carros que pasan cerca: otro motor más bajito, y su zumbido si son eléctricos
     this.pass = ctx.createGain(); this.pass.gain.value = 0;
     this.passF = ctx.createBiquadFilter(); this.passF.type = 'lowpass'; this.passF.Q.value = 2; this.passF.frequency.value = 500;
@@ -156,6 +164,15 @@ export class CityAudio {
     const n = 9, re = new Float32Array(n), im = new Float32Array(n);
     const amp = [0, 1, 0.55, 0.22, 0.12, 0.05, 0.03, 0.015, 0.008];
     for (let i = 1; i < n; i++) im[i] = amp[i];
+    return this.ctx.createPeriodicWave(re, im);
+  }
+
+  // un ciclo completo del motor plano: la nota es la 4 (las cuatro explosiones) y las de al lado, que en un motor parejo no
+  // existen, lo hacen cojear
+  boxerWave() {
+    const amp = [0, 0.16, 0.42, 0.3, 1, 0.26, 0.4, 0.2, 0.5, 0.14, 0.24, 0.1, 0.26, 0.06, 0.12, 0.05, 0.12], n = amp.length;
+    const re = new Float32Array(n), im = new Float32Array(n);
+    for (let i = 1; i < n; i++) { re[i] = amp[i] * Math.cos(i * i * 0.7); im[i] = amp[i] * Math.sin(i * i * 0.7); }
     return this.ctx.createPeriodicWave(re, im);
   }
 
@@ -431,7 +448,13 @@ export class CityAudio {
         this.knockT = 0.08 + (1 - load) * 0.25 + Math.random() * 0.12;
         this.blip({ type: 'square', f0: 140 + rpm * 120, f1: 70, dur: 0.05, vol: 0.018 + load * 0.02, filter: 900 });
       }
-      S(this.eng.gain, electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.v8 ? 1.35 : snd.rough ? 1.1 : 1) * (snd.vol || 1) * sput, electric ? 0.25 : 0.05);
+      S(this.eng.gain, electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.v8 ? 1.35 : snd.boxer ? 0.45 : snd.rough ? 1.1 : 1) * (snd.vol || 1) * sput, electric ? 0.25 : 0.05);
+      const plano = snd.boxer && !dead ? sput : 0;
+      S(this.boxer.gain, plano * (0.035 + load * 0.05 + rpm * 0.02), 0.05);
+      S(this.o3.frequency, f / 4, 0.06);
+      S(this.boxerF.frequency, 420 + rpm * 900 + load * 700, 0.1);
+      S(this.soplador.g.gain, plano * (0.004 + rpm * 0.02 + load * 0.004), 0.12);
+      S(this.soplador.f.frequency, 800 + rpm * 2100, 0.1);
       S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * (snd.aire || 1) * sput, 0.12);
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = clamp(sp / 30, 0, 1.3);
@@ -480,6 +503,8 @@ export class CityAudio {
       S(this.wind.g.gain, 0, 0.2);
       S(this.whine.gain, 0, 0.15);
       S(this.rough.g.gain, 0, 0.15);
+      S(this.boxer.gain, 0, 0.15);
+      S(this.soplador.g.gain, 0, 0.15);
       S(this.skid.g.gain, 0, 0.05);
     }
     // el carro de la calle más cercano: se oye pasar (los eléctricos, apenas las llantas)
@@ -494,8 +519,10 @@ export class CityAudio {
       const ns = near.snd || { p: near.big ? 0.6 : 1 };
       const ev = !!ns.ev || (ns.hybrid && near.sp < 7);
       S(this.pass.gain, ev ? 0 : k * 0.032 * (ns.v8 || near.big ? 1.5 : 1) * (ns.vol || 1), 0.15);
-      S(this.p1.frequency, (38 + near.sp * 3) * (ns.p || 1), 0.1);
-      S(this.passF.frequency, (220 + near.sp * 14) * (ns.brillo || 1), 0.1);
+      const plano = ns.boxer ? 1 : 0; // el Escarabajo se reconoce al pasar
+      if (plano !== (this.passOnda || 0)) { this.passOnda = plano; this.p1.setPeriodicWave(this.ondas[plano]); }
+      S(this.p1.frequency, ((38 + near.sp * 3) * (ns.p || 1)) / (plano ? 4 : 1), plano ? 0.02 : 0.1);
+      S(this.passF.frequency, (220 + near.sp * 14) * (plano ? 2.6 : ns.brillo || 1), 0.1);
       S(this.passTire.g.gain, k * clamp(near.sp / 14, 0, 1) * (0.06 + wet * 0.05), 0.15);
       S(this.passTire.f.frequency, 520 + wet * 900, 0.3);
       S(this.passWhine.gain, ev ? k * 0.012 : 0, 0.15);

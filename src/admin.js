@@ -564,7 +564,7 @@ export class Admin {
   paintInfoAuto(it) {
     const V = this.view, B = [], btn = (k, label, largo, on) => `<button data-tool="${k}" class="${on ? 'on' : ''}" title="${largo}" aria-label="${largo}">${label}</button>`;
     if (this.deCerca(it) && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', V.detail ? '✨ Detallado' : '🧊 Sencillo', V.detail ? 'Modelo detallado: tocar para ver el sencillo' : 'Modelo sencillo: tocar para ver el detallado', V.detail));
-    if (this.hasDoors) B.push(btn('open', V.open ? '🚪 Cerrar' : '🚪 Abrir', V.open ? 'Cerrar las puertas' : this.hasDoors === 'todo' ? 'Abrir puertas, capó y compuerta' : 'Abrir las puertas', V.open));
+    if (this.hasDoors) B.push(btn('open', V.open ? '🚪 Cerrar' : '🚪 Abrir', V.open ? 'Cerrar las puertas' : this.hasDoors === 'motor' ? 'Abrir las puertas, el baúl de adelante y el motor de atrás' : this.hasDoors === 'todo' ? 'Abrir puertas, capó y compuerta' : 'Abrir las puertas', V.open));
     if (it.m && it.m.o.cargas && !it.lock) { const c = CARGAS[V.carga]; B.push(btn('carga', c ? '📦 ' + c[0].toUpperCase() + c.slice(1) : '📦 Vacía', 'Cambiar la carga: vacía, ' + Object.values(CARGAS).join(', '), !!c)); }
     B.push(btn('spin', '🔄 Girar', 'Girar solo', this.controls && this.controls.autoRotate), btn('fit', '🎯 Centrar', 'Volver a encuadrar'));
     this.$.info.innerHTML = `<div class="adm-tools">${B.join('')}</div>`;
@@ -913,14 +913,14 @@ export class Admin {
     this.own.push(geo);
     const body = new THREE.Mesh(geo, s.mat);
     body.add(new THREE.Mesh(s.f, headMat), new THREE.Mesh(s.b, tailMat));
-    attachWheels(body, s);
+    attachWheels(body, s, color);
     const dr = detailedDoors(dd, color);
     if (dr) {
       this.own.push(...doorGeos(dr)); attachDoors(body, dr);
       // el botón «Abrir todo»: las puertas y, en los que los traen, el capó y la compuerta, se abren despacio
       const V = this.view, m = body.userData.doors, leaves = [1, -1, ...PANEL_IDS].filter((k) => m[k]);
       let a = 0;
-      this.hasDoors = leaves.length > 2 ? 'todo' : 'puertas';
+      this.hasDoors = leaves.length > 2 ? (m.gate && m.gate.userData.nombre === 'motor' ? 'motor' : 'todo') : 'puertas';
       this.anim = (dt) => {
         const want = V.open ? 1 : 0;
         if (a === want) return;

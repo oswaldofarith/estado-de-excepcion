@@ -75,6 +75,12 @@ const LIST = [
   ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, van: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6, cols: ['#f3f3f0', '#f3f3f0', '#f3f3f0', '#f3f3f0', '#c4c8cb', '#1f3a68', '#c9bc9c'] }],
   // La SWM G01, hecha con la lámina de Oswaldo (pipeline/swm-g01). Sale con el azul grisáceo de la lámina o con uno de los de siempre.
   ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1, cols: ['#708598', '#e9eae6', '#1b1c1f', '#606368', '#b4b8bb', '#a81c22'] }],
+  // ---- el pichirilo ----
+  // El VW Escarabajo de los sesenta, hecho con la lámina de Oswaldo (pipeline/vw-escarabajo). Motor atrás, enfriado por aire, y baúl adelante:
+  // lento, blando, con el peso y el empuje en la cola y su propio ruido. Con el cg más alto se vuelca a volantazos (smoke-escarabajo.mjs).
+  ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
+    man: { peso: -0.2, cg: 0.32, traccion: 0, delante: 1.02, atras: 0.92, agarre: 0.78, freno: 0.75, estab: 0.4, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
+    cols: ['#86b4c9', '#86b4c9', '#ece7d6', '#c9bc9c', '#a8382c', '#5f8f7b', '#3c5f8a', '#d9b13b', '#1b1c1f'], note: 'el «pichirilo»: motor atrás y baúl adelante' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -150,6 +156,7 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     ev: m.ev, model: m,
     snd: sound(m),
     make: makeModelMesh,
+    ...(o.motorAtras ? { motorAtras: true } : {}), // el humo y el fuego salen por la cola (damage.js)
     ...(o.man ? { man: o.man } : {}), // manejo propio (specDe en rapierfisica.js dice qué lleva)
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
   };
@@ -221,7 +228,7 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // sonido del motor: tono y aspereza según el carro. Un modelo puede traer el suyo en su fila, `snd: { … }`, y lo que no ponga
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
-// (0 a 1) si el escape truena al soltar el acelerador. Lo toca audio.js.
+// (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
   let p = 1, rough = 0;
@@ -240,7 +247,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
@@ -410,7 +417,7 @@ function setLevel(v, body, e, lv) {
     const s = detailedShared(dd);
     bodyMat(body, s.mat);
     lamps(body, s.f, s.b);
-    attachWheels(body, s);
+    attachWheels(body, s, colorOfKey(body.userData.key, t));
     attachDoors(body, e.gdd);
     body.userData.level = 0;
     return true;
@@ -506,7 +513,7 @@ export function modelLabel(v) {
   const m = v.t && v.t.model;
   if (!m) return null;
   const kind = m.ev ? 'Eléctrico: casi no suena y acelera de inmediato' : m.hybrid ? 'Híbrido: en lo lento va en silencio'
-    : m.v8 ? 'Motor V8' : m.o.van ? 'Furgoneta diésel' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
+    : m.v8 ? 'Motor V8' : m.o.aire ? 'El pichirilo: motor atrás y baúl adelante' : m.o.van ? 'Furgoneta diésel' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
   // el nombre que se le puso en el panel de administración, si se cambió
   const name = adminPrefs.text('nombre:' + m.id) || m.name;
   return { name: name + (v.t.carga ? ' · ' + CARGAS[v.t.carga] : '') + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
