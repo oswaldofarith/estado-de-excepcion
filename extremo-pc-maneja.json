@@ -1,0 +1,30 @@
+{
+ "parte": "maneja",
+ "op": [
+  "x4"
+ ],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":17.09,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Vitara 4x4\",\"kind\":\"SUV\"}}"
+  },
+  {
+   "n": "detras: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":17.09,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Vitara 4x4\",\"kind\":\"SUV\"}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
