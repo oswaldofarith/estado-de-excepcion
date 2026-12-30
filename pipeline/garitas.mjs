@@ -87,10 +87,12 @@ const dentro = (x, z, p) => {
   return c;
 };
 
+// las que tienen la esquina tan cerca que la patrulla o la moto dobla abierto y daba con el pilar (medido en shots-garitas)
+const AMPLIAS = { 'mocoli:mo-milanaltagracia:1': 4.2, 'villaclub:vc-villaclub:8': 4.2, 'mocoli:mo-ladelicia:3': 4.2, 'mocoli:mo-marinadorpark:3': 4.2, 'mocoli:mo-riogrande:2': 4.2 };
 const castigo = (h) => (h < LIBRE - 1e-9 ? Infinity : h < BIEN ? (BIEN - h) * 5 : 0); // los camiones y las curvas piden más que lo justo
 
 // busca el arreglo más chico que deja todo libre
-export function acomoda(est, G0, casas) {
+export function acomoda(est, G0, casas, vuelta = 2.6) {
   const G = { ...G0 }; delete G.aj;
   const C = carriles(G);
   const Q0 = colocada(G), tx = -G.oz, tz = G.ox;
@@ -117,7 +119,7 @@ export function acomoda(est, G0, casas) {
     const k = `${r1(q.u + c)},${r1(q.v + v)},${q.L},${q.W}`;
     let p = pisado.get(k);
     // (y al doblar una esquina, el carro se abre o se cierra: ahí, un poco más de sitio)
-    if (p == null) pisado.set(k, (p = pisa({ ...q, u: q.u + c, v: q.v + v }, C) * 2 + Math.max(0, 2.6 - holgura({ ...q, u: q.u + c, v: q.v + v }, C.vueltas)) * 6));
+    if (p == null) pisado.set(k, (p = pisa({ ...q, u: q.u + c, v: q.v + v }, C) * 2 + Math.max(0, vuelta - holgura({ ...q, u: q.u + c, v: q.v + v }, C.vueltas)) * 6));
     return x + p;
   };
   const antes = Math.min(99, ...piezas(est, Q0).filter((q) => q.s).map((q) => H(q, 0, 0)));
@@ -130,7 +132,7 @@ export function acomoda(est, G0, casas) {
   const ala = est === 'madera' || est === 'torre';
   // si ya estaba libre, se queda como está (solo se miran los adornos)
   const dobla = Math.min(99, ...piezas(est, Q0).filter((q) => q.s).map((q) => holgura(q, C.vueltas)));
-  let best = antes >= 2.2 && dobla >= 1.9 ? { cost: 0, aj: { w: G.w } } : null;
+  let best = antes >= 2.2 && dobla >= vuelta - 0.7 ? { cost: 0, aj: { w: G.w } } : null;
   if (!best) for (const [base, c, hw, v] of combos) {
     if (best && base >= best.cost) break;
     const Q = { ...G, w: hw * 2 }, half = hw + 2;
@@ -223,8 +225,10 @@ export function acomodarTodas(places, casas, log = false) {
     const S = places[z]; if (!S || !S[g]) continue;
     const E = new Map((S.etapas || []).map((e) => [e.key, e]));
     let n = 0, mal = 0, aj = 0;
+    const van = {};
     for (const G of S[g]) {
-      const m = est(E.get(G.key) || {}, G), r = acomoda(m, G, casas);
+      van[G.key] = (van[G.key] || 0) + 1;
+      const m = est(E.get(G.key) || {}, G), r = acomoda(m, G, casas, AMPLIAS[`${z}:${G.key}:${van[G.key]}`]);
       n++; if (r.antes < 1.15) mal++;
       delete G.aj;
       if (r.aj) { G.aj = r.aj; aj++; }
