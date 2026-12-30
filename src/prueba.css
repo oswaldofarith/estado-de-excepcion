@@ -42,8 +42,20 @@ body.probando #minimap { cursor: default; }
   #prueba-bar button { padding: 0 11px; font-size: 13px; }
 }
 @media (max-width: 700px) {
-  #prueba-bar { left: auto; right: calc(10px + env(safe-area-inset-right)); top: calc(196px + env(safe-area-inset-top)); transform: none; flex-direction: column; align-items: stretch; width: 134px; }
-  #prueba-bar button { height: 38px; padding: 0 9px; font-size: 12.5px; }
+  #prueba-bar { left: auto; right: calc(10px + env(safe-area-inset-right)); top: calc(196px + env(safe-area-inset-top)); transform: none; flex-direction: column; align-items: stretch; width: 142px; }
+  #prueba-bar button { height: 38px; padding: 0 10px; font-size: 12px; }
   body.probando:not(.touch) #toast { top: auto; }
+}
+/* celular acostado: más juntos, para no tapar el nombre de la calle */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #prueba-bar { left: 50%; right: auto; top: calc(10px + env(safe-area-inset-top)); transform: translateX(-50%); flex-direction: row; width: auto; gap: 5px; }
+  #prueba-bar button { height: 34px; padding: 0 10px; font-size: 12px; }
+  #prueba-bar i { display: none; }
+  body.probando #place { max-width: calc(50vw - 195px); }
+}
+/* celular de pie: el nombre del vehículo entero, y debajo el interruptor y «Probar» */
+@media (max-width: 699px) and (max-aspect-ratio: 1/1) {
+  .adm-opts .cab:has(.probar) .txt { flex: 1 0 100%; }
+  .adm-opts .cab .probar { margin-left: auto; min-height: 38px; }
 }
 #probar .mal { padding: 9px 12px; border-radius: 10px; background: #b3261e; opacity: 1; }

@@ -1076,7 +1076,7 @@ function volverAlAdmin(msg = '') {
   if (traveling || admin.isOpen) return;
   prueba.barra(false);
   clearPresses();
-  admin.open('car');
+  admin.vuelve(prueba.spec && prueba.spec.vista);
   if (msg) prueba.pregunta(prueba.spec, msg);
 }
 // al cerrar el panel después de probar: se vuelve a cargar la página, con la partida como estaba (sin ?admin, para no volver a entrar aquí)

@@ -17,7 +17,7 @@ let fails = 0;
 const check = (s, n, ok, x = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${s}] ${n} ${x}`); };
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
 const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
-const ready = (page) => page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+const ready = (page) => page.waitForFunction(() => window.__gye && window.__gye.admin && window.__gye.player && !document.getElementById('play').disabled, null, { timeout: 240000 });
 const guardada = (page) => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/partida|save/i.test(k)) o[k] = localStorage.getItem(k); } return JSON.stringify(o); });
 const estado = (page) => page.evaluate(() => {
   const g = window.__gye, p = g.player, v = p.vehicle, t = g.traffic, W = g.world, ve = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; };
@@ -41,8 +41,10 @@ async function run(size, o) {
     const t0 = Date.now();
     const ok = await waitFor(page, () => { const g = window.__gye; return document.getElementById('travel').classList.contains('hidden') && !g.admin.isOpen && g.player.vehicle && g.prueba.v === g.player.vehicle; }, null, 60000);
     const seg = ((Date.now() - t0) / 1000).toFixed(1);
-    await page.waitForTimeout(3500);
-    const s = await estado(page), L = LUG[lugar];
+    const L = LUG[lugar];
+    await waitFor(page, (r) => new RegExp(r, 'i').test(document.getElementById('street').textContent), L.calle.source, 30000); // (sin pantalla el juego va muy lento)
+    await page.waitForTimeout(2500);
+    const s = await estado(page);
     check(size, `${nombre}: sale al volante`, ok && !!s.v && s.barra, `${seg} s, ${s.v && s.v.tipo}`);
     check(size, `${nombre}: es ese lugar`, L.calle.test(s.calle) && (!L.zona || L.zona.test(s.zona + s.calle)), `${s.calle} · ${s.zona}`);
     check(size, `${nombre}: punto despejado, sano y con el tanque lleno`, !!s.v && !s.v.tapado && s.junto === 0 && s.v.dmg === 0 && s.v.fuel > 0.98, `a menos de 12 m: ${s.junto}, daño ${s.v && s.v.dmg}, tanque ${s.v && s.v.fuel}`);
@@ -51,22 +53,21 @@ async function run(size, o) {
     check(size, `${nombre}: nada de la partida en pantalla`, s.partida.length === 0, s.partida.join(' '));
     return s;
   };
+  const lejos = async (s0, ms) => { await page.waitForTimeout(ms); await waitFor(page, ([x, z]) => { const v = window.__gye.player.vehicle; return v && Math.hypot(v.pos.x - x, v.pos.z - z) > 6; }, [s0.v.x, s0.v.z], 30000); };
   const anda = async (nombre, s0, ms = 9000) => { // acelera hacia adelante, con las teclas o el joystick
     if (tel) {
       const cdp = await ctx.newCDPSession(page), b = await page.evaluate(() => { const r = (document.getElementById('stick-base') || document.getElementById('stick')).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
       const baja = await page.evaluate(() => window.__gye.player.vistaCarro), dx = baja ? 0 : Math.cos(s0.v.h) * 60, dy = baja ? -60 : Math.sin(s0.v.h) * 60;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x, y: b.y }] });
       for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x + dx * i / 6, y: b.y + dy * i / 6 }] }); await page.waitForTimeout(30); }
-      await page.waitForTimeout(ms);
+      await lejos(s0, ms);
       await shot(page, P(`${nombre}-andando`));
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     } else {
-      const baja = await page.evaluate(() => window.__gye.player.vistaCarro);
       await page.keyboard.down('KeyW');
-      await page.waitForTimeout(ms);
+      await lejos(s0, ms);
       await shot(page, P(`${nombre}-andando`));
       await page.keyboard.up('KeyW');
-      void baja;
     }
     const s = await estado(page), d = s.v ? Math.hypot(s.v.x - s0.v.x, s.v.z - s0.v.z) : 0;
     const ade = s.v ? (s.v.x - s0.v.x) * Math.cos(s0.v.h) + (s.v.z - s0.v.z) * Math.sin(s0.v.h) : 0;
@@ -176,6 +177,8 @@ async function run(size, o) {
   if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');
   await page.waitForTimeout(1500);
   check(size, 'vuelve al panel en el mismo vehículo', await page.evaluate((i) => window.__gye.admin.isOpen && window.__gye.admin.cur.id === i && !document.body.classList.contains('probando'), id1));
+  await page.waitForTimeout(1500);
+  check(size, 'y con el color que tenía', await page.evaluate((c) => window.__gye.admin.view.paint === c, color));
   await shot(page, P('10-vuelve-al-panel'));
   const fijo = await page.evaluate(() => (window.__gye.admin.items.find((i) => i.tab === 'car' && i.type === 'pol_tasman') || window.__gye.admin.items.find((i) => i.tab === 'car' && i.lock && !i.own)).id);
   check(size, 'se escoge uno de los fijos', await pick(fijo), fijo);
@@ -186,6 +189,16 @@ async function run(size, o) {
   await shot(page, P('11-patrullero-lomas'));
   await anda('12-patrullero', s);
   check(size, 'nadie lo busca', (await estado(page)).nivel === 0);
+  // y los grandes: la chiva, con gente en Narcisa de Jesús
+  if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');
+  await page.waitForTimeout(1200);
+  const chiva = await page.evaluate(() => (window.__gye.admin.items.find((i) => i.tab === 'car' && /chiva/i.test(i.name)) || {}).id);
+  check(size, 'se escoge la chiva', !!chiva && await pick(chiva), chiva);
+  await page.waitForTimeout(2500);
+  await toca('#admin [data-probar]');
+  await escoge('narcisa', false);
+  s = await sale('chiva en narcisa sin nada', 'narcisa', false);
+  await anda('13-chiva', s);
 
   // ---------- la partida, intacta ----------
   if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');

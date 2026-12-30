@@ -387,7 +387,7 @@ export class Admin {
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
-            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
+            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>P</kbd> probar un vehículo · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
         <div class="adm-radio"></div>
@@ -962,8 +962,8 @@ export class Admin {
     return `<div class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</div>
       ${it.toggle ? `<label class="sale${on ? '' : ' no'}"><span>${on ? 'Sale en la calle' : 'Apagado: no sale'}</span><button class="sw${on ? ' on' : ''}" data-cabsw role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button></label>`
         : ''}
-      ${this.onProbar ? `<button class="probar" data-probar aria-label="Probar ${esc(it.name)}">Probar</button>` : ''}
-      ${it.toggle ? '' : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : '. Aquí se lo puede ver y probar.'}</p>`}`;
+      ${this.onProbar && it.tab === 'car' ? `<button class="probar" data-probar aria-label="Probar ${esc(it.name)}">Probar</button>` : ''}
+      ${it.toggle ? '' : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : it.tab === 'car' ? '. Aquí se lo puede ver y probar.' : '. Aquí solo se lo puede ver.'}</p>`}`;
   }
   // el vehículo que se ve, con lo que tiene puesto en el visor (color, taxi, carga), para salir a manejarlo
   paraProbar(it = this.cur) {
@@ -974,8 +974,16 @@ export class Admin {
     return { id: it.id, name: it.name, tipo: CAR_TYPES[con] ? con : it.type, color: t && t.own ? V.paint || ownPaint() : libre && !taxi ? V.paint : null };
   }
   probar() {
-    const s = this.paraProbar();
-    if (s && this.onProbar) this.onProbar(s);
+    const s = this.paraProbar(), V = this.view;
+    if (s && this.onProbar) this.onProbar({ ...s, vista: { taxi: V.taxi, paint: V.paint, carga: V.carga } });
+  }
+  // al volver de la prueba: el mismo vehículo, como se lo dejó en el visor
+  vuelve(vista) {
+    this.open('car');
+    if (!vista || !this.cur) return;
+    Object.assign(this.view, vista);
+    this.show(this.cur, false);
+    this.paintOpts();
   }
   paintCab(it) {
     const c = this.$.optin.querySelector('.cab');
