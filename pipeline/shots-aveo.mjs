@@ -134,7 +134,7 @@ if (parte === 'fila') {
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
     const en = (k) => [X - si * 3.4 * k, Z + co * 3.4 * k]; P.pos.x = X - co * 8; P.pos.z = Z - si * 8;
     const a = H.uno(ID, ...en(0), h); const V = [a, H.uno(ID === TX ? AV : TX, ...en(1), h), H.nuevo('taxi', ...en(-1), h)]; for (const v of V) { v.keep = true; v.driver = null; }
-    o.listas = await H.puestos(V); await H.corre(1); o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
+    o.listas = await H.puestos(V.slice(0, 2)); await H.corre(1); o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
     const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } }, w = tel ? 390 : 1280, F = [11.5, -7, 3.4, 0.7, 40];
     S.frente = H.hoja(base, [F], w, w * 0.5625); S.atras = H.hoja(base, [[-11.5, -7, 3.8, 0.7, 40]], w, w * 0.5625);
     for (const v of V.slice(1)) H.pon(v, X + 4000, Z, h); await H.corre(0.4);
