@@ -89,9 +89,9 @@ def arma(n):
     # --- dibujos propios de la camiseta
     if n=='futbol':im2=estampa(im2,pm,tm,M)
     if n=='casual':im2=sombras(im2,pm,tm,M)
-    if n in('terno','workout'): # la luz del juego oscurece y azula lo casi negro: el gris carbón de la lámina va un poco más claro y con menos azul
-        b=cv2.GaussianBlur(im2,(0,0),1);k=hay*ss(b[...,2]-b[...,0],-4,4)*(1-ss(b.max(-1),95,130));k=cv2.GaussianBlur(k.astype(np.float32),(0,0),1)[...,None]
-        g_=im2.mean(-1,keepdims=True);im2=im2*(1-k)+(g_+(im2-g_)*(.55 if n=='terno' else .4))*(1.3 if n=='terno' else 1.4)*k
+    if n in('terno','workout'): # el tono neutro del dibujo le resta a los tres canales lo mismo: un gris azulado casi negro sale azul marino. Para que se vea el gris carbón de la lámina, va más claro y casi sin azul
+        b=cv2.GaussianBlur(im2,(0,0),1);k=(hay*ss(b[...,2]-b[...,0],-4,4)).astype(np.float32);k=cv2.GaussianBlur(k,(0,0),1)[...,None]*(1-ss(b.max(-1),60,150))[...,None]
+        g_=im2.mean(-1,keepdims=True);im2=im2*(1-k)+(g_+(im2-g_)*.15)*1.65*k
     # --- cuerpo sin cabeza; el cuello calza sobre la superficie de siempre
     vertp=piel(tex(im,M['U']));lim=(np.hypot(P[:,0],P[:,2])<.13)&(fn>1.59);an_=np.arctan2(P[lim][:,2],P[lim][:,0]+.02)
     mv=ss(fn[lim],1.600,1.646)*np.maximum(ss(vertp[lim],.15,.5),ss(fn[lim],1.640,1.646));Pn=P.copy();An=A.copy();Pn[lim]=P[lim]+tab(RD,an_)*mv[:,None]

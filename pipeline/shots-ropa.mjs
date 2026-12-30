@@ -116,9 +116,10 @@ if (!ropero) {
   if (tel) await page.tap('#ropa [data-close]'); else await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.evaluate(() => { window.fetch = window.__fetch; });
   // subir y bajar del carro con el terno
   await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar; c.vel.x = c.vel.z = 0; P.pos.x = c.pos.x - Math.sin(c.heading) * -2.2; P.pos.z = c.pos.z + Math.cos(c.heading) * -2.2; P.gy = null; }); await page.waitForTimeout(800);
-  await page.evaluate(() => window.__gye.player.toggleCar()); check('sube al carro', await waitFor(() => !!window.__gye.player.vehicle, 40000)); await page.waitForTimeout(800); await shot('5-carro');
+  const h0 = await page.evaluate(() => { window.__gye.player.toggleCar(); return window.__gye.daynight.hour; }); // con el dibujo por software camina hasta la puerta en cámara lenta: 25 a 45 s de reloj
+  check('sube al carro', await waitFor(() => !!window.__gye.player.vehicle, 120000), `${((await page.evaluate((h) => window.__gye.daynight.hour - h, h0)) * 30).toFixed(1)} s del juego`); await page.waitForTimeout(800); await shot('5-carro');
   s = await st(); check('adentro no se ve parado', !s.visible && s.u === 'terno');
-  await page.evaluate(() => window.__gye.player.toggleCar()); check('baja con la misma ropa', (await waitFor(() => !window.__gye.player.vehicle && window.__gye.player.mesh.visible, 40000)) && (await st()).u === 'terno'); await page.waitForTimeout(2500); await shot('6-baja');
+  await page.evaluate(() => window.__gye.player.toggleCar()); check('baja con la misma ropa', (await waitFor(() => !window.__gye.player.vehicle && window.__gye.player.mesh.visible, 120000)) && (await st()).u === 'terno'); await page.waitForTimeout(2500); await shot('6-baja');
   // la partida
   const g1 = await page.evaluate(() => { window.__gye.saveGame.write(); return JSON.parse(localStorage.getItem('estado-de-excepcion.partida')).extra.ropa; }); check('queda en la partida', g1 && g1.id === 'terno', JSON.stringify(g1));
   await entra('?lluvia=no'); s = await st(); check('al volver a entrar sigue con el terno', s.id === 'terno' && s.u === 'terno', JSON.stringify(s)); await shot('7-recargado');
