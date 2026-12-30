@@ -1,0 +1,36 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_toyota_hilux#7a2f12\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 61,
+   "vistas": 2,
+   "parqueadas": 0,
+   "anda": [
+    [
+     181.24,
+     12.5
+    ],
+    [
+     25.65,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
