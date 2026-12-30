@@ -15,6 +15,7 @@ export const TRIPO = {
   m_hyundai_ioniq_hybrid: ['car:m_hyundai_ioniq_hybrid'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_swm_g01: ['car:m_swm_g01'],
+  m_vw_escarabajo: ['car:m_vw_escarabajo'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],
   metrovia: ['veh:metro'],

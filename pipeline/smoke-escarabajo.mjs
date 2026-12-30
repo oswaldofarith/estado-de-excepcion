@@ -1,6 +1,8 @@
 // Prueba en Node del VW Escarabajo, el «pichirilo» (src/carmodels.js, src/escarabajo.js): de lejos es redondo y no un sedán, es liviano,
 // lleva el motor atrás y adelante el baúl, suena distinto y sale en el tráfico y en los parqueos.
+// Del modelo detallado (pipeline/vw-escarabajo) mide el tamaño, las ruedas, los aros pintados, el baúl adelante y el motor atrás.
 // Uso: node pipeline/smoke-escarabajo.mjs
+import fs from 'node:fs';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
 const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
   { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
@@ -45,6 +47,27 @@ check('es lento', T.max <= 28 && T.max <= Math.min(...MODELS.filter((q) => q.id 
     for (let q = 0; q < 6; q += 1 / 60) { f.paso(1 / 60, { gas: 0.8, dir: Math.sin(q * w) > 0 ? 1 : -1, freno: false, max: T.max, acc: T.acc }); peor = Math.max(peor, Math.acos(Math.max(-1, Math.min(1, f.up))) * 57.3); }
   }
   check('a volantazos, en liso y con baches, no se vuelca', peor < 25, `${peor.toFixed(0)}°`);
+}
+// el modelo detallado
+{
+  const pub = (f) => new URL('../public/carros3d/' + f, import.meta.url), THREE = await import('three');
+  const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js'); await MeshoptDecoder.ready;
+  const { decode, detailedBody, detailedShared, detailedDoors, attachWheels, detachWheels } = await import('../src/car3d.js'), { DETAILED } = await import('../src/carmodels.js');
+  const d = decode(JSON.parse(fs.readFileSync(pub(ID + '.json'), 'utf8'))), nt = (k) => (d.parts[k] ? d.parts[k].idx.length / 3 : 0);
+  const caja = (p) => { const a = [9e9, 9e9, 9e9], b = [-9e9, -9e9, -9e9]; for (let i = 0; i < p.length; i++) { a[i % 3] = Math.min(a[i % 3], p[i]); b[i % 3] = Math.max(b[i % 3], p[i]); } return [a, b]; };
+  const [a, b] = caja(d.parts.body.pos), [c, e] = caja(d.parts.far.pos), w = caja(d.parts.wheel.pos), radio = (w[1][1] - w[0][1]) / 2, dist = d.wheel.pos[0][0] - d.wheel.pos[2][0];
+  check('detallado: mide lo de la lámina', Math.abs(b[0] - a[0] - 4.07) < 0.03 && Math.abs(b[2] - a[2] - 1.54) < 0.03 && Math.abs(b[1] - 1.5) < 0.03 && Math.abs(dist - 2.4) < 0.01, { a, b, dist });
+  check('detallado: las ruedas son redondas, centradas en su eje y pisan la calle', d.wheel.pos.length === 4 && Math.abs(radio - (w[1][0] - w[0][0]) / 2) < 0.012 && Math.abs(w[1][1] + w[0][1]) < 0.012 && d.wheel.pos.every((p) => Math.abs(p[1] - radio) < 0.015), { radio, w });
+  const cerca = nt('body') + 4 * nt('wheel'), todo = cerca + ['doorR', 'doorL', 'hood', 'gate'].reduce((s, k) => s + nt(k), 0), kb = ['.json', '.webp', '-m.webp'].reduce((s, f) => s + fs.statSync(pub(ID + f)).size / 1024, 0);
+  check('detallado: liviano de cerca y de lejos', todo < 24000 && nt('far') < 5000 && kb < 1000, { cerca, todo, lejos: nt('far'), kb: Math.round(kb) });
+  check('detallado: de lejos mide lo mismo y pisa la calle', Math.abs(c[0] - a[0]) < 0.08 && Math.abs(e[0] - b[0]) < 0.08 && Math.abs(c[1]) < 0.03, [c, e]);
+  check('detallado: faros y luces de atrás en su sitio', nt('head') > 20 && nt('tail') > 4 && caja(d.parts.head.pos)[0][0] > 1.5 && caja(d.parts.tail.pos)[1][0] < -1.5);
+  const D = detailedDoors(d, '#86b4c9'), gira = (q) => { q.g.computeBoundingBox(); const m = new THREE.Matrix4().makeRotationZ(q.open), h = q.g.boundingBox.clone(); return h.applyMatrix4(m).max.y - q.g.boundingBox.max.y; };
+  check('detallado: el baúl abre adelante y el motor atrás, los dos hacia arriba', D[1] && D[-1] && D.hood.nombre === 'baúl' && D.gate.nombre === 'motor' && D.hood.hinge[0] > 0.6 && D.gate.hinge[0] < -1.3 && gira(D.hood) > 0.3 && gira(D.gate) > 0.25, [gira(D.hood), gira(D.gate)]);
+  const s = detailedShared(d), B = new THREE.Mesh(detailedBody(d, '#a3282a'), s.mat), rgb = () => [...B.userData.wheels[0].geometry.attributes.color.array.slice(0, 3)];
+  attachWheels(B, s, '#a3282a'); const rojo = rgb(), g1 = B.userData.wheels[0].geometry; attachWheels(B, s, '#2a4a8a'); const azul = rgb(); detachWheels(B); attachWheels(B, s, '#a3282a');
+  check('detallado: los aros van del color del carro', rojo[0] > rojo[2] && azul[2] > azul[0] && B.userData.wheels.length === 4 && B.userData.wheels[0].geometry === g1);
+  check('detallado: sale en el tráfico, con sus créditos', DETAILED.includes(ID) && JSON.parse(fs.readFileSync(pub('index.json'), 'utf8')).some((q) => q.id === ID));
 }
 let n = 0; for (let i = 0; i < 20000; i++) if (randomModelType(0.25) === ID) n++;
 check('de cada cien carros salen unas pocas', n > 200 && n < 1200, `${n / 200} %`);

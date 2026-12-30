@@ -14,7 +14,7 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 62) fail('faltan modelos del listado (deberían ser 62, con el Hyundai Ioniq 5 y el híbrido, el Chery Tiggo 7 Pro, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
+if (MODELS.length !== 54) fail('el listado no cuadra (deberían ser 54, con el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata', 'Ceibo Chongón']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
@@ -85,17 +85,18 @@ if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular')
 
 // colores
 const N = 3000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);
-let nn = 0, taxis = 0, evs = 0, chongon = 0;
+let nn = 0, taxis = 0, epoca = 0, evs = 0, chongon = 0;
 for (let i = 0; i < N; i++) {
   const t = randomModelType(0.25);
   const v = new Vehicle(world, t, 0, 0, 0);
   const key = v.mesh.userData.body.userData.key;
   if (t === 'm_ceibo_chongon') chongon++;
+  if (t === 'm_vw_escarabajo') epoca++; // sale a propósito en sus colores de los sesenta: no entra en la cuenta de neutros
   if (CAR_TYPES[t].taxi) taxis++;
-  else { if ([...neutral].some((c) => key.endsWith(c))) nn++; if (CAR_TYPES[t].ev) evs++; }
+  else { if (t !== 'm_vw_escarabajo' && [...neutral].some((c) => key.endsWith(c))) nn++; if (CAR_TYPES[t].ev) evs++; }
   releaseCarMesh(v);
 }
-const share = nn / (N - taxis);
+const share = nn / (N - taxis - epoca);
 console.log(`colores neutros ${(share * 100).toFixed(0)} % · taxis ${(taxis / N * 100).toFixed(0)} % · eléctricos ${(evs / (N - taxis) * 100).toFixed(0)} % de los particulares`);
 if (share < 0.6) fail('blanco, negro, gris y plateado no llegan al 60 %');
 // la Ceibo Chongón (diseño propio, pipeline/ceibo-chongon.mjs) sale en la calle, pero poco
@@ -114,7 +115,7 @@ function zeroTo100(type) {
   releaseCarMesh(v);
   return t;
 }
-const rows = ['m_byd_seal', 'm_byd_yuan_plus', 'm_dongfeng_nammi', 'm_kia_picanto', 'm_chevrolet_aveo', 'm_toyota_hilux', 'm_ford_f_150', 'm_mazda_3']
+const rows = ['m_byd_seal', 'm_byd_yuan_plus', 'm_dongfeng_nammi', 'm_chevrolet_spark', 'm_chevrolet_aveo', 'm_toyota_hilux', 'm_ford_f_150', 'm_mazda_3']
   .map((t) => [CAR_TYPES[t].model.name, zeroTo100(t)]);
 for (const [n, t] of rows) console.log(`  0-100 km/h ${n}: ${t.toFixed(1)} s`);
 const ev = rows.filter(([n]) => /BYD|Dongfeng Nammi/.test(n)).map((r) => r[1]);

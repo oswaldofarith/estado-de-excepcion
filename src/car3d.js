@@ -116,7 +116,7 @@ function decodePart(p) {
   return { n, pos, nrm, col, uv: uq && Float32Array.from(uq, (v) => v / 65535), idx };
 }
 export function decode(j) {
-  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, parts: {} };
+  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, aro: j.aro ? 1 : 0, parts: {} };
   for (const [k, p] of Object.entries(j.parts)) d.parts[k] = decodePart(p);
   // altura del techo en el medio (para el letrero del taxi)
   const b = d.parts.body;
@@ -220,18 +220,38 @@ export function detailedShared(d) {
     g.computeBoundingSphere();
     return g;
   };
-  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wheelR: d.parts.wheelR ? geo(d.parts.wheelR, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33 };
+  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wheelR: d.parts.wheelR ? geo(d.parts.wheelR, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33, aro: d.aro };
   if (d.mat) for (const g of [s.f, s.b]) g.userData.tapas = tapas(g);
   shared.set(d.id, s);
   return s;
 }
 
+// la misma rueda con el aro de este color: comparte todo menos la pintura
+function aroDe(s, color) {
+  const ya = (s.aros ||= new Map());
+  let g = ya.get(color);
+  if (!g) {
+    g = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(s.wheel.attributes)) if (k !== 'color') g.setAttribute(k, a);
+    g.setIndex(s.wheel.index);
+    const c = new THREE.Color(color), n = s.wheel.attributes.position.count, C = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) C.set([c.r, c.g, c.b], i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    g.boundingSphere = s.wheel.boundingSphere;
+    ya.set(color, g);
+  }
+  return g;
+}
+
 // ruedas sueltas: se agregan al pasar a la versión de cerca y se quitan al alejarse
-export function attachWheels(body, s) {
-  if (body.userData.wheels || !s.wheel) return;
+// (color: el del carro, para los que llevan el aro de la llanta pintado como la carrocería, como el Escarabajo)
+export function attachWheels(body, s, color) {
+  if (!s.wheel) return;
+  const rueda = s.aro && color ? aroDe(s, color) : s.wheel, ya = body.userData.wheels;
+  if (ya) { if (s.aro) for (const w of ya) w.geometry = rueda; return; } // ya las tiene: solo cambia el color del aro
   const ws = [];
   s.wpos.forEach((p, q) => {
-    const w = new THREE.Mesh((q > 1 && s.wheelR) || s.wheel, s.mat); // wheelR: las de atrás, si son distintas (busurbano.js)
+    const w = new THREE.Mesh((q > 1 && s.wheelR) || rueda, s.mat); // wheelR: las de atrás, si son distintas (busurbano.js)
     w.position.set(p[0], p[1], p[2]);
     // las del lado derecho (z negativo) son la misma rueda en espejo
     if (q & 1) w.scale.z = -1;
@@ -316,7 +336,7 @@ export function detailedDoors(d, color) {
   }
   for (const p of d.panels || []) {
     if (!PANEL_IDS.includes(p.id) || !d.parts[p.part]) continue;
-    out[p.id] = { g: leafGeo(d.parts[p.part], color, p.hinge, p.out || [0, 0, 0]), hinge: p.hinge, axis: p.axis === 'z' ? 'z' : 'y', open: +p.open || 0 };
+    out[p.id] = { g: leafGeo(d.parts[p.part], color, p.hinge, p.out || [0, 0, 0]), hinge: p.hinge, axis: p.axis === 'z' ? 'z' : 'y', open: +p.open || 0, nombre: p.nombre };
   }
   return out;
 }
@@ -336,7 +356,7 @@ export function attachDoors(body, doors) {
     mesh.position.set(dr.hinge[0], dr.hinge[1], dr.hinge[2]);
     mesh.castShadow = body.castShadow;
     mesh.userData.door = sd;
-    mesh.userData.axis = dr.axis; mesh.userData.open = dr.open;
+    mesh.userData.axis = dr.axis; mesh.userData.open = dr.open; mesh.userData.nombre = dr.nombre;
     body.add(mesh);
     m[sd] = mesh;
   }
@@ -361,6 +381,8 @@ export function carPanels(v) {
   const m = v && v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData.doors;
   return m ? PANEL_IDS.filter((k) => m[k]) : [];
 }
+// cómo se llama lo que se abre, si no es lo de siempre: en el Escarabajo adelante va el baúl y atrás el motor
+export function panelNombre(v, id) { const m = v.mesh.userData.body.userData.doors; return (m && m[id] && m[id].userData.nombre) || id; }
 export function panelOpen(v, id) { const s = v && v.doorSwing && v.doorSwing[id]; return !!s && s.until > performance.now(); }
 export function setPanel(v, id, open) {
   if (!v) return;
