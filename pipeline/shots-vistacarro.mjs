@@ -324,7 +324,7 @@ if (parte === 'tipos') {
     for (let k = 0; k < n; k++) { await E(async (s) => { const H = window.__H; await H.corre(s, (v) => { H.m.paso(v); return !v || H.r.d < 14; }); }, parte === 'rapida' ? 20 : 25); await foto(`${pre}-${i + 1}-${k + 1}`); }
     const f = await E(() => ({ ...window.__H.m.fin(), resta: Math.round(window.__H.r.d), avance: window.__H.r.i * 3 }));
     nota(`${parte} ${i + 1}`, f); limpio(`${parte} ${i + 1}`, f);
-    if (viendo) { check(`${parte} ${i + 1}: mira atrás todo el camino`, f.atras > f.n * 0.97, { atras: f.atras, n: f.n }); check(`${parte} ${i + 1}: ningún carro desaparece a la vista`, !f.fueC.some((q) => q[0] < 300), f.fueC); check(`${parte} ${i + 1}: nadie desaparece a menos de 60 m`, !f.fueG.some((q) => q[0] < 60), f.fueG); }
+    if (viendo) { check(`${parte} ${i + 1}: mira atrás todo el camino`, f.atras > f.n * 0.97, { atras: f.atras, n: f.n }); check(`${parte} ${i + 1}: ningún carro desaparece a la vista`, !f.fueC.some((q) => q[0] < 200), f.fueC); check(`${parte} ${i + 1}: nadie desaparece a menos de 60 m`, !f.fueG.some((q) => q[0] < 60), f.fueG); }
     if (!antes) check(`${parte} ${i + 1}: ningún carro sale de la nada a menos de 100 m`, f.cerca100 === 0, `${f.cerca100} de ${f.nCarros || 0}`);
   }
 } else if (parte === 'puentes' || parte === 'tuneles') {

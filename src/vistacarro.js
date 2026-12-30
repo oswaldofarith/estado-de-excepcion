@@ -196,8 +196,8 @@ export class VistaCarro {
     const D = this.D, cp = Math.cos(this.pitch), alza = Math.sin(this.pitch) * D;
     let h0 = H + 0.95 + D * 0.04;
     if (this.atras) { // a la altura desde la que un carro que va 10 m detrás de la cola asoma por encima del techo
-      const r = 1 + 11.5 / (D + l.atras);
-      h0 = Math.max(h0, Math.min(H + 8, (H * r - 1) / (r - 1)));
+      const r = 1 + 11.2 / (D + l.atras);
+      h0 = Math.max(h0, Math.min(H + 8, (H * r - 0.75) / (r - 1)));
     }
 
     // edificios y vehículos altos entre la cámara y el vehículo. Arriba de un puente o en un túnel, los edificios no cuentan
