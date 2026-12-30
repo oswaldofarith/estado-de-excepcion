@@ -210,7 +210,10 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
   if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };
 }
 
-// sonido del motor: tono y aspereza según el carro
+// sonido del motor: tono y aspereza según el carro. Un modelo puede traer el suyo en su fila, `snd: { … }`, y lo que no ponga
+// queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
+// brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
+// (0 a 1) si el escape truena al soltar el acelerador. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
   let p = 1, rough = 0;
@@ -220,7 +223,7 @@ function sound(m) {
   else if (m.sil === 'p') p = 0.74;
   if (m.diesel) rough = 0.8;
   if (m.v8) { p = 0.62; rough = 0.35; }
-  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0 };
+  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0, ...m.o.snd };
 }
 
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos
