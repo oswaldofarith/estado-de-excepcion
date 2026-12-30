@@ -93,6 +93,7 @@ const D = {
   // sin capó: la silueta medida en su modelo detallado
   'Kia Pregio': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel',
     forma: { belt: 1.16, hoodFront: 1.02, noseTop: 0.94, xf: 2.2, roofF: 1.28, roofR: -2.14, xr: -2.37, fxw: 1.246, rxw: -1.277, r: 0.345 } },
+  'Aymesa Andino': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', rollbar: 1, step: 1, fog: 1 },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },

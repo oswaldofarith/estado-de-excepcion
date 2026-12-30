@@ -89,6 +89,8 @@ jobs:
           - { n: panel-expreso-tel, c: "pregio panel expreso tel" }
           - { n: calle, c: "pregio calle", parte: "-1865,-2130" }
           - { n: calle-tel, c: "pregio calle tel" }
+          - { n: andino-fila, c: "andino fila" }
+          - { n: andino-panel, c: "andino panel" }
           - { n: civiles-maneja, c: "civiles maneja" }
           - { n: manejo, c: "manejo juego" }
           - { n: misiones, c: missions, m: 1 }

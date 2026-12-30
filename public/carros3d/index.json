@@ -191,6 +191,13 @@
  {
   "id": "m_kia_pregio",
   "title": "Kia Pregio (hecha para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
+  "id": "m_aymesa_andino",
+  "title": "Aymesa Andino de 1972 (hecha para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""

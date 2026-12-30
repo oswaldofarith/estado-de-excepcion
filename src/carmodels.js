@@ -14,7 +14,7 @@ import { sectorOf } from './sectores.js';
 
 // silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
-// tx: también sale de taxi amarillo
+// tx: también sale de taxi amarillo; raro: casi no se ve (sin el piso de los demás); van: furgoneta
 const LIST = [
   // ---- 100 % eléctricos ----
   ['BYD Seal', 'f', 4.80, 1.88, 1.46, 1.2, { e: 1, max: 48, acc: 15 }],
@@ -76,7 +76,12 @@ const LIST = [
   ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 3.0, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
   // La Kia Pregio, la furgoneta de las busetas y los expresos, hecha con la lámina de Oswaldo (pipeline/kia-pregio). Casi siempre
   // blanca; la amarilla de los expresos escolares es otro tipo (expreso.js).
-  ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6, cols: ['#f3f3f0', '#f3f3f0', '#f3f3f0', '#f3f3f0', '#c4c8cb', '#1f3a68', '#c9bc9c'] }],
+  ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, van: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6, cols: ['#f3f3f0', '#f3f3f0', '#f3f3f0', '#f3f3f0', '#c4c8cb', '#1f3a68', '#c9bc9c'] }],
+  // ---- clásicos ecuatorianos ----
+  // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
+  // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
+  // Siempre sale con el gris carbón de la lámina, a menos que en el panel se le escojan otros colores.
+  ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, cols: ['#2e3135'], note: 'clásica ecuatoriana de 1972, de una cabina' }],
   // ---- diseño propio del juego ----
   // Ceibo Chongón: una camioneta grande de tres filas, de marca inventada.
   // No copia a ningún carro real. Su modelo detallado (pipeline/ceibo-chongon.mjs) abre las cuatro puertas, el capó
@@ -93,7 +98,7 @@ const PAINT = [
 const PAINT_SUM = PAINT.reduce((s, p) => s + p[1], 0);
 // los colores propios de un modelo: los que se le escogieron en el panel de administración o los que trae de fábrica (cols)
 const propios = (id) => adminPrefs.colors(id) || (CAR_TYPES[id] && CAR_TYPES[id].model && CAR_TYPES[id].model.o.cols) || null;
-export const carColors = (id) => [...new Set(propios(id) || PAINT_LIST)]; // (uno repetido en cols sale más veces)
+export const carColors = (id) => { const p = propios(id); return p ? [...new Set(p)] : PAINT_LIST; }; // (uno repetido en cols sale más veces)
 // id: el modelo; si tiene colores propios, sale con uno de esos
 function pickPaint(rnd, id) {
   const own = id && propios(id);
@@ -219,7 +224,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_kia_pregio'];
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_kia_pregio'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
@@ -249,8 +254,8 @@ export function randomModelType(taxi = 0.25, rnd = Math.random, x = null, z = nu
   const f = sec ? (m) => adminPrefs.freq(m.id, sec) : () => 1;
   const det = detailedCarsOn() && E.det.length;
   const list = det ? E.det : E.all;
-  // pesos parejos con un piso entre los detallados, para que también se vean los menos vendidos
-  const w = det ? (m) => Math.max(m.w, 2) : (m) => m.w;
+  // pesos parejos con un piso entre los detallados, para que también se vean los menos vendidos; los raros (o.raro) se quedan con el suyo
+  const w = det ? (m) => (m.o.raro ? m.w : Math.max(m.w, 2)) : (m) => m.w;
   const tx = list.filter((m) => m.o.tx && f(m) > 0);
   if (tx.length && rnd() < taxi) return pickWeighted(tx, det ? () => 1 : w, f, rnd).id + '_tx';
   return pickWeighted(list, w, f, rnd).id;
@@ -428,6 +433,7 @@ export function parkedTypes(n) {
   for (let tries = 0; parkPool.length < n && tries < 500; tries++) {
     const id = randomModelType(0, r), col = pickPaint(r, id);
     if (used.has(id + col) || CAR_TYPES[id].model.L > 5.5) continue; // la F-150 no cabe en un puesto de 5 m
+    if (CAR_TYPES[id].model.o.raro && tries < 400) continue; // una rara se repetiría en todos los parqueos
     used.add(id + col);
     const tp = 'park_' + parkPool.length;
     CAR_TYPES[tp] = { ...CAR_TYPES[id], paint: col };
@@ -452,7 +458,7 @@ export function modelLabel(v) {
   const m = v.t && v.t.model;
   if (!m) return null;
   const kind = m.ev ? 'Eléctrico: casi no suena y acelera de inmediato' : m.hybrid ? 'Híbrido: en lo lento va en silencio'
-    : m.v8 ? 'Motor V8' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
+    : m.v8 ? 'Motor V8' : m.o.van ? 'Furgoneta diésel' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
   // el nombre que se le puso en el panel de administración, si se cambió
   const name = adminPrefs.text('nombre:' + m.id) || m.name;
   return { name: name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
