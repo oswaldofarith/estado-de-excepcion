@@ -1,0 +1,67 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":1,\"L\":541.07,\"s\":30.98,\"seg\":89.3,\"d\":6.89,\"en\":1,\"dy\":0.21,\"v\":64.89,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.36,\"z\":-1413.54,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":-1,\"L\":541.07,\"s\":31.07,\"seg\":89.3,\"d\":6.87,\"en\":1,\"dy\":0.25,\"v\":64.92,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.61,\"z\":-930.01,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":1,\"L\":735.61,\"s\":41.78,\"seg\":117.09,\"d\":6.86,\"en\":1,\"dy\":0.21,\"v\":64.93,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.29,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":-1,\"L\":735.61,\"s\":41.87,\"seg\":117.09,\"d\":6.94,\"en\":1,\"dy\":0.23,\"v\":64.94,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.06,\"z\":-1451.72,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":1,\"L\":1298.33,\"s\":80.83,\"seg\":197.48,\"d\":6.9,\"en\":1,\"dy\":0.21,\"v\":64.9,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4779,\"z\":-1697.43,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":-1,\"L\":1298.33,\"s\":73.15,\"seg\":197.48,\"d\":6.9,\"en\":1,\"dy\":0.19,\"v\":64.97,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.19,\"z\":-2956.93,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":1,\"L\":1294.95,\"s\":72.93,\"seg\":196.99,\"d\":6.79,\"en\":1,\"dy\":0.19,\"v\":64.91,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.08,\"z\":-2948.8,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":-1,\"L\":1294.95,\"s\":80.58,\"seg\":196.99,\"d\":6.75,\"en\":1,\"dy\":0.21,\"v\":64.87,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.1,\"z\":-1692.97,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": false,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":1,\"L\":176.33,\"s\":11.05,\"seg\":37.19,\"d\":6.93,\"en\":0.98,\"dy\":0.34,\"v\":64.91,\"choques\":2,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":528.23,\"z\":-5233.54,\"dano\":0.01}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_chevrolet_vitara_4x4\",\"dir\":-1,\"L\":176.33,\"s\":10.72,\"seg\":37.19,\"d\":7,\"en\":1,\"dy\":0.3,\"v\":64.92,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.59,\"z\":-5093.37,\"dano\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
