@@ -204,7 +204,7 @@ export function acomoda(est, G0, casas, vuelta = 2.6) {
   if (!aj.c) delete aj.c;
   if (!aj.v) delete aj.v;
   if (aj.w === G.w) delete aj.w; else aj.w = r1(aj.w);
-  // la isla de las plumas y los adornos: fuera del carril o no van
+  // la isla de las plumas y los adornos: fuera del carril o no van (y las palmeras y los faroles, ni sobre el asfalto)
   const Q = colocada({ ...G, aj }), c = aj.c || 0, v = aj.v || 0;
   const isla = piezas(est, Q).find((q) => q.k === 'isla');
   if (isla && H(isla, c, v) < ISLA) {
@@ -213,7 +213,7 @@ export function acomoda(est, G0, casas, vuelta = 2.6) {
     if (est !== 'rioja') for (let u = -lim; u <= lim + 0.01; u += 0.45) { const h = H({ ...isla, u }, c, v); if (h >= ISLA + 0.2 && (!m || Math.abs(u) < Math.abs(m))) m = r1(u); }
     aj.i = m == null ? 0 : m || 0.1;
   }
-  const n = piezas(est, colocada({ ...G, aj })).filter((q) => !q.s && q.k !== 'isla' && q.k !== 'col' && H(q, c, v) < (q.k === 'conos' || q.k[0] === 'b' ? 1.0 : ADORNO)).map((q) => q.k);
+  const n = piezas(est, colocada({ ...G, aj })).filter((q) => !q.s && q.k !== 'isla' && q.k !== 'col' && (H(q, c, v) < (q.k === 'conos' || q.k[0] === 'b' ? 1.0 : ADORNO) || (/^(palma|farol|asta|flores)/.test(q.k) && pisa({ ...q, u: q.u + c, v: q.v + v }, C) > 0.5))).map((q) => q.k);
   if (n.length) aj.n = n;
   const despues = Math.min(99, ...piezas(est, colocada({ ...G, aj })).filter((q) => q.s).map((q) => H(q, c, v)));
   return { antes, despues, aj: Object.keys(aj).length ? aj : null, cost: best.cost };
