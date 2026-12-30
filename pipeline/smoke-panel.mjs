@@ -20,7 +20,7 @@ await import('../src/missions.js'); // la Tahoe
 await import('../src/citylife.js'); // los buses
 await import('../src/traffic.js'); // el recolector, el bus de calle y la mototaxi
 const { Admin } = await import('../src/admin.js');
-const { loadIndex, hasDetail, detId } = await import('../src/car3d.js');
+const { loadIndex, hasDetail, detId, baseDe } = await import('../src/car3d.js');
 
 // ---------- los archivos ----------
 const index = JSON.parse(fs.readFileSync(pub('carros3d/index.json'), 'utf8')), enIndice = new Map(index.map((e) => [e.id, e]));
@@ -39,7 +39,7 @@ for (const id of deTripo) for (const f of TRIPO[id] || []) {
   if (!it) { check(`${f} sale en el panel`, false, `(modelo ${id})`); continue; }
   const t = CAR_TYPES[it.type];
   check(`${it.name}: va con los hechos con Tripo`, it.tripo && (it.group === 'Hechos con Tripo' || it.own), it.group);
-  check(`${it.name}: se ve con su modelo`, it.m ? detId(it.m) === id && hasDetail(id) : !!(t.completo || t.vitrina));
+  check(`${it.name}: se ve con su modelo`, it.m ? baseDe(detId(it.m)) === id && hasDetail(id) : !!(t.completo || t.vitrina));
   check(`${it.name}: con su nombre y su descripción`, !!it.name && it.name !== it.type && !!it.sub, it.sub);
   check(`${it.name}: lo encuentra el buscador`, tripo.includes(it) && busca(it.name).includes(it) && busca(it.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).includes(it));
 }

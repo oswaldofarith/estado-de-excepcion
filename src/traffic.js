@@ -21,6 +21,7 @@ import { updateMotosPolicia } from './motopolicia.js';
 import { ID as MOTO_CIVIL, updateMotosCiviles } from './motocivil.js';
 import { updateRecolectores } from './recolector.js';
 import { updateCnel, ID as CNEL } from './cnelpoer.js';
+import { calleDeExpreso, ID as EXPRESO } from './expreso.js';
 import { trailerShare, trailerPlan, trailerNext } from './traileres.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -174,6 +175,11 @@ export class Traffic {
     if (r < st + sc && this.vehicles.filter((o) => o.cargo).length < this.maxCargo) {
       plan = r < st ? trailerPlan(e) : cargoPlan(e);
       if (plan) { from = plan.from; to = plan.to; type = plan.type; }
+    }
+    // cerca de una escuela, de vez en cuando un expreso escolar por las calles de alrededor (expreso.js)
+    if (!plan && Math.random() < 0.1) {
+      const q = calleDeExpreso(this.vehicles, px, pz, this.busCerca < 40 ? 1 : 2);
+      if (q) { this.nace(EXPRESO, q.e, q.from, q.to); return; }
     }
     if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
     // una de cada diez es una moto (motocivil.js), hasta motoCerca a la vez
