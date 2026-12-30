@@ -70,33 +70,6 @@
    "url": "https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589"
   },
   {
-   "id": "m_chery_tiggo_2_pro",
-   "file": "/mnt/project-files/carros3d/originales/tiggo2x.glb",
-   "L": 4.2,
-   "tris": 11000,
-   "title": "CHERY TIGGO 2X 2020",
-   "author": "GARAGISTA",
-   "license": "CC-BY-4.0",
-   "url": "https://sketchfab.com/3d-models/chery-tiggo-2x-2020-96b2778d188b457d839137ebe02871a5",
-   "keepHidden": true,
-   "roles": {
-    "mflanc_brake": "lamp",
-    "^(midsize|bruckell)_mechanical \\|": "drop",
-    "^mirror \\|": "chrome"
-   },
-   "colorRoles": [
-    {
-     "role": "chrome",
-     "hex": "#ffffff",
-     "tol": 0.08,
-     "from": [
-      "chrome"
-     ],
-     "set": "#7f8388"
-    }
-   ]
-  },
-  {
    "id": "m_suzuki_swift",
    "file": "/mnt/project-files/carros3d/originales/swift.glb",
    "L": 3.86,

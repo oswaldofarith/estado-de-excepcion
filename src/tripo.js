@@ -21,6 +21,7 @@ export const TRIPO = {
   m_toyota_hilux_cargas: ['car:m_toyota_hilux'],
   m_byd_yuan_pro: ['car:m_byd_yuan_pro'],
   m_renault_duster: ['car:m_renault_duster'],
+  m_chery_tiggo_2_pro: ['car:m_chery_tiggo_2_pro'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],
   metrovia: ['veh:metro'],

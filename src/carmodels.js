@@ -37,17 +37,17 @@ const LIST = [
   ['Omoda E5', 'u', 4.42, 1.83, 1.59, 0.5, { e: 1, max: 41, acc: 12 }],
   // ---- combustión e híbridos ----
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
-  ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
+  ['Chery Tiggo 2', 'u', 4.20, 1.76, 1.57, 3.0, { lejos: 1, id: 'm_chery_tiggo_2_pro' }], // su modelo, hecho de su lámina (pipeline/chery-tiggo-2); conserva la clave que ya tenía, para las partidas y lo escogido en el panel
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
   ['Chevrolet Aveo', 's', 4.31, 1.71, 1.505, 4.0, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de sus láminas (pipeline/chevrolet-aveo)
   ['Chevrolet D-Max', 'p', 5.35, 1.89, 1.79, 4.5, { d: 1, lejos: 1 }], // su modelo, el de Segura EP sin emblemas ni luces (pipeline/civiles)
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
-  ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/ford-f150)
+  ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/ford-f150)
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
-  ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
+  ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
   ['Hyundai Sonata', 's', 4.86, 1.87, 1.48, 1.0, { max: 39, acc: 15, y: 1 }],
   ['Hyundai Tucson', 'u', 4.63, 1.87, 1.67, 2.0, {}],
   ['Kia Rio', 's', 4.38, 1.73, 1.46, 2.6, { tx: 1 }],
@@ -123,7 +123,7 @@ const BASE = {
 
 export const MODELS = [];
 for (const [name, sil, L, W, H, w, o] of LIST) {
-  const id = 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+  const id = o.id || 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
   const b = BASE[sil];
   const m = {
     id, name, sil, L, W, H, w, o,
