@@ -1,0 +1,20 @@
+{
+ "parte": "carreras",
+ "op": [
+  "taxi"
+ ],
+ "pruebas": [
+  {
+   "n": "con el Logan taxi se trabaja de taxista: le sale un pasajero, se sube, lo lleva y cobra",
+   "ok": true,
+   "extra": "{\"puesto\":true,\"turno\":\"taxi\",\"pide\":{\"que\":\"taxi\",\"etapa\":\"pickup\",\"d\":168.11},\"subio\":\"ride\",\"hechas\":1,\"gano\":11.12}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
