@@ -1,0 +1,96 @@
+{
+ "parte": "rapida",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "rapida 1: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4800,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.89,\"giro\":64.55,\"vmax\":137.07,\"dmin\":8.34,\"carros\":[\"140 bus_urbano\",\"165 camion\",\"171 moto_policia\",\"171 trailer40\",\"176 mototaxi\",\"178 pol_cerato\",\"181 m_chevrolet_tracker\",\"186 trailer40\",\"186 m_nissan_versa\",\"195 m_suzuki_swift\",\"196 trailerVan\",\"207 trailerVan\",\"210 m_kia_picanto\",\"212 mil_poer\"],\"gente\":[13,60,61,62,68,72,76,76,77,78,83,84,84,86],\"trozos\":[341,342,347,349,350,351,352,353,355,356,357,357,358,359],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nCarros\":141,\"nGente\":266,\"vistosC\":26,\"cerca100\":0,\"vistosG\":68,\"resta\":8177,\"avance\":2307}"
+  },
+  {
+   "n": "rapida 1: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 141"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "rapida 1": {
+   "n": 4800,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.89,
+   "giro": 64.55,
+   "vmax": 137.07,
+   "dmin": 8.34,
+   "carros": [
+    "140 bus_urbano",
+    "165 camion",
+    "171 moto_policia",
+    "171 trailer40",
+    "176 mototaxi",
+    "178 pol_cerato",
+    "181 m_chevrolet_tracker",
+    "186 trailer40",
+    "186 m_nissan_versa",
+    "195 m_suzuki_swift",
+    "196 trailerVan",
+    "207 trailerVan",
+    "210 m_kia_picanto",
+    "212 mil_poer"
+   ],
+   "gente": [
+    13,
+    60,
+    61,
+    62,
+    68,
+    72,
+    76,
+    76,
+    77,
+    78,
+    83,
+    84,
+    84,
+    86
+   ],
+   "trozos": [
+    341,
+    342,
+    347,
+    349,
+    350,
+    351,
+    352,
+    353,
+    355,
+    356,
+    357,
+    357,
+    358,
+    359
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nCarros": 141,
+   "nGente": 266,
+   "vistosC": 26,
+   "cerca100": 0,
+   "vistosG": 68,
+   "resta": 8177,
+   "avance": 2307
+  }
+ },
+ "fallas": 0
+}
