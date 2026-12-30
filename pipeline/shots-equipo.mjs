@@ -92,7 +92,8 @@ for (const eq of Object.keys(EQ)) {
     const anda = async (haz, suelta) => { const a = await datos(page); await haz(); const ok = await espera(page, ([x, z]) => Math.hypot(window.__gye.player.pos.x - x, window.__gye.player.pos.z - z) > 1, [a.x, a.z], 60000); await suelta(); return ok; };
     const cdp = await ctx.newCDPSession(page), H = page.viewportSize().height;
     const dedo = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
-    const joystick = () => anda(async () => { await dedo('touchStart', 120, H - 130); await dedo('touchMove', 120, H - 180); }, () => dedo('touchEnd'));
+    // hacia abajo: adelante, a tres pasos, está el Deepal y no deja seguir
+    const joystick = () => anda(async () => { await dedo('touchStart', 120, H - 130); await dedo('touchMove', 120, H - 80); }, () => dedo('touchEnd'));
     const hay = (v) => espera(page, (v) => document.body.classList.contains('touch') === v && document.getElementById('touch').classList.contains('hidden') === !v, v, 8000);
     if (E.movil) {
       check(eq, 'el joystick mueve', await joystick());
@@ -113,8 +114,10 @@ for (const eq of Object.keys(EQ)) {
       await page.tap('#btn-b');
       await page.tap('#btn-opts'); check(eq, 'Opciones abre con el dedo', await espera(page, () => !document.getElementById('opts').classList.contains('hidden'), null, 15000));
       await page.tap('#opts [data-close]');
-      await page.keyboard.press('KeyW');
+      await page.keyboard.down('KeyW');
       check(eq, 'una tecla los quita', await hay(false));
+      await page.keyboard.up('KeyW');
+      check(eq, 'la pista vuelve a su sitio, abajo y de un renglón', await espera(page, () => { const h = document.getElementById('hint'), r = h.getBoundingClientRect(); return !h.style.top && r.height < 60 && r.bottom > innerHeight - 60; }, null, 8000));
       await page.waitForTimeout(1500); await foto(page, `${eq}-vuelve-al-teclado`);
       await page.touchscreen.tap(700, 200); const otra = await hay(true); await page.waitForTimeout(1000);
       await page.mouse.move(500, 300); await page.mouse.move(640, 330);
@@ -132,11 +135,16 @@ for (const eq of Object.keys(EQ)) {
 await browser.close();
 
 // los otros motores: el de Safari (iPhone, iPad) y Firefox. Solo cómo abre: sin tarjeta gráfica no se juega ahí
-if (!antes && !solo) for (const [motor, nombre, eqs] of [[webkit, 'motor de Safari', ['iphone', 'ipad-como-mac', 'pc-sin-tactil']], [firefox, 'Firefox', ['pc-sin-tactil', 'pc-tactil']]]) {
+if (!antes && (!solo || solo.includes('motores'))) for (const [motor, nombre, eqs] of [[webkit, 'motor de Safari', ['iphone', 'ipad-como-mac', 'pc-sin-tactil']], [firefox, 'Firefox', ['pc-sin-tactil', 'pc-tactil']]]) {
   const b = await motor.launch();
   for (const eq of eqs) {
     const E = EQ[eq], c = { ...E.ctx }; if (motor === firefox) c.userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0'; else if (eq === 'pc-sin-tactil') c.userAgent = MAC;
     const ctx = await b.newContext(c), page = await ctx.newPage();
+    // al simular el toque, Firefox dice que no hay ratón: en una PC de verdad contesta que sí
+    if (motor === firefox && E.punteros) await ctx.addInitScript((p) => {
+      const real = window.matchMedia.bind(window), R = { '(pointer: coarse)': p.grueso, '(pointer: fine)': p.fino, '(any-pointer: coarse)': p.algunGrueso, '(any-pointer: fine)': p.algunFino };
+      window.matchMedia = (q) => (q in R ? { matches: R[q], media: q, addEventListener() {}, removeEventListener() {} } : real(q));
+    }, E.punteros);
     if (E.toques) await ctx.addInitScript((n) => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => n }), E.toques);
     await page.goto(base, { waitUntil: 'load' });
     const d = await page.evaluate(() => ({ cuerpo: document.body.classList.contains('touch'), n: `coarse ${matchMedia('(pointer: coarse)').matches} fine ${matchMedia('(pointer: fine)').matches} ontouchstart ${'ontouchstart' in window}` }));
