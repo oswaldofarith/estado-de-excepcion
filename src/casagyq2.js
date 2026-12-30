@@ -121,7 +121,7 @@ function build(north) {
   // y dos cuartos con la luz prendida: la ventana derecha del tercer piso y la puerta izquierda del balcón (del
   // resplandor solo se usa el centro, para que llene la ventana sin salirse)
   const vs = [], uv = [], ix = [];
-  for (const [x0, x1, y0, y1, z] of [[0.95, 3.75, 9.66, 10.66, -2.14], [-2.45, -0.88, 5.5, 6.95, -3.1]]) {
+  for (const [x0, x1, y0, y1, z] of [[0.95, 3.74, 9.41, 10.39, -2.14], [-2.45, -0.88, 5.4, 6.8, -3.1]]) {
     const k = vs.length / 3;
     vs.push(x0, y0 + PISO, z, x1, y0 + PISO, z, x1, y1 + PISO, z, x0, y1 + PISO, z);
     uv.push(0.32, 0.4, 0.68, 0.4, 0.68, 0.6, 0.32, 0.6);
