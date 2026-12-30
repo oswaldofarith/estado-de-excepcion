@@ -124,7 +124,7 @@ for (const size of ['pc', 'tel']) {
   const m = await page.evaluate(() => { const v = window.__car, m = window.__m; m.stop = true; return { max: +m.max.toFixed(1), giro: m.giro, dobla: +m.dobla.toFixed(2), atras: m.atras, anduvo: +Math.hypot(v.pos.x - m.d0[0], v.pos.z - m.d0[1]).toFixed(1), nivel: window.__H.level(v) }; });
   check(`${tag}: acelera, las ruedas giran y las de adelante doblan`, m.max > 5 && m.giro > 5 && m.dobla > 0.1 && m.atras === 0 && m.anduvo > 6 && m.nivel === 0, JSON.stringify({ ...m, fps }));
   // y chocar de verdad contra un carro parado adelante
-  await page.evaluate(() => { const g = window.__gye, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading); v.vel.x = v.vel.z = 0; const o = new v.constructor(T.world, 'm_chevrolet_sail', v.pos.x + fx * 11, v.pos.z + fz * 11, v.heading + 0.5); T.addVehicle(o); window.__otro = o; });
+  await page.evaluate(() => { const g = window.__gye, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading); v.vel.x = v.vel.z = 0; const o = new v.constructor(T.world, 'm_chevrolet_aveo', v.pos.x + fx * 11, v.pos.z + fz * 11, v.heading + 0.5); T.addVehicle(o); window.__otro = o; });
   await page.keyboard.down('KeyW');
   const choca = await page.waitForFunction(() => !!window.__car.mesh.userData.body.userData.dentGeo, null, { timeout: 60000 }).then(() => true, () => false);
   await page.keyboard.up('KeyW');

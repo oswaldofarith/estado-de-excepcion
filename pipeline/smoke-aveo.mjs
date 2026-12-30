@@ -45,7 +45,7 @@ const nv = (g) => g.attributes.position.count, bt = detailedBody(tx, '#f6c425', 
 check('el taxi lleva copete y no antena; el normal, antena y no copete', nv(bt) - nv(base) === d.parts.copete.idx.length && nv(bn) - nv(base) === d.parts.antena.idx.length && bt.attributes.uv && nv(bt) * 2 === bt.attributes.uv.array.length, { taxi: nv(bt), normal: nv(bn), base: nv(base) });
 {
   const c = {}; let ta = 0; for (let i = 0; i < 40000; i++) { const t = randomModelType(0.25); if (CAR_TYPES[t].taxi) { ta++; c[t] = (c[t] || 0) + 1; } }
-  const mios = c[ID + '_tx'] || 0; check('sale entre los taxis de la calle, mezclado con los de siempre', mios > ta * 0.12 && mios < ta * 0.35 && Object.keys(c).length >= 4, c);
-  const o = Object.keys(c).filter((k) => k !== ID + '_tx'); check('los demás taxis siguen iguales, o llevan su propio dibujo', o.length >= 3 && o.every((k) => (CAR_TYPES[k].model?.detail || null) === dibujoTaxi(CAR_TYPES[k].model.id)) && o.some((k) => !CAR_TYPES[k].model.detail));
+  const mios = c[ID + '_tx'] || 0, N = Object.keys(c).length; check('sale entre los taxis de la calle, mezclado con los demás y tan seguido como cada uno', N >= 2 && Math.abs(mios / ta - 1 / N) < 0.05, c);
+  const o = Object.keys(c).filter((k) => k !== ID + '_tx'); check('los demás taxis van con lo suyo, no con el dibujo del Aveo', o.length >= 1 && o.every((k) => { const q = CAR_TYPES[k].model?.detail; return !q || q === k.replace(/_tx$/, '-taxi'); }));
 }
 console.log(bad ? `=== ${bad} fallas` : '=== todo bien'); process.exit(bad ? 1 : 0);

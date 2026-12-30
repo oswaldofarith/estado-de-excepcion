@@ -37,7 +37,7 @@ check('es muy rara de ver: menos de uno de cada cien carros, pero sale', n > N /
 check('entre las estacionadas no va', !parkedTypes(18).some((t) => CAR_TYPES[t].model.id === ID));
 const cols = () => { const s = new Set(); for (let i = 0; i < 300; i++) s.add(pickPaint(Math.random, ID)); return [...s].sort().join(); };
 check('de fábrica, gris carbón', cols() === CARBON && carColors(ID).join() === CARBON);
-check('los demás siguen con los colores de siempre', carColors('m_kia_picanto') === PAINT_LIST && new Set(Array.from({ length: 900 }, () => pickPaint(Math.random, 'm_kia_picanto'))).size > 6);
+check('los demás siguen con los colores de siempre', carColors('m_chevrolet_spark') === PAINT_LIST && new Set(Array.from({ length: 900 }, () => pickPaint(Math.random, 'm_chevrolet_spark'))).size > 6);
 const pone = Object.keys(adminPrefs).find((k) => /^setColors$/i.test(k));
 if (pone) { adminPrefs[pone](ID, ['#e8e4d8']); check('en el panel se le escoge otro', cols() === '#e8e4d8'); adminPrefs[pone](ID, null); check('y vuelve al de fábrica', cols() === CARBON); } else check('el panel puede cambiar los colores', false, Object.keys(adminPrefs).join());
 check('las estacionadas llevan su color', parkedTypes(18).every((t) => /^#/.test(CAR_TYPES[t].paint)));
