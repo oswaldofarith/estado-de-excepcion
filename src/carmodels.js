@@ -74,6 +74,8 @@ const LIST = [
   ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
   ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 3.0, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
+  // La SWM G01, hecha con la lámina de Oswaldo (pipeline/swm-g01). Sale con el azul grisáceo de la lámina o con uno de los de siempre.
+  ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1, cols: ['#708598', '#e9eae6', '#1b1c1f', '#606368', '#b4b8bb', '#a81c22'] }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -221,7 +223,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino'];
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_swm_g01'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

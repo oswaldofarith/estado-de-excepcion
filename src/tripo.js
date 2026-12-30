@@ -11,6 +11,7 @@ export const TRIPO = {
   m_chevrolet_d_max: ['car:m_chevrolet_d_max'],
   m_dongfeng_z9: ['car:m_dongfeng_z9'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
+  m_swm_g01: ['car:m_swm_g01'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],
   metrovia: ['veh:metro'],
