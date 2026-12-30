@@ -105,9 +105,9 @@ jobs:
           - { n: calle-noche, c: "logan calle taxi 20.5", parte: "-2600,-6200" }
           - { n: calle-tel, c: "logan calle taxi tel" }
           - { n: jobs, c: jobs, m: 1 }
-          - { n: car3d, c: "car3d" }
+          - { n: car3d, c: "car3d", m: 1 }
           - { n: negros, c: "negros" }
-          - { n: admin, c: "panel", parte: pc }
+          - { n: admin, c: "panel", parte: pc, m: 1 }
           - { n: civiles-panel, c: "civiles panel" }
           - { n: aveo-taxi, c: "aveo fila taxi" }
           - { n: pregio-fila, c: "pregio fila" }
