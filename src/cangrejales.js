@@ -967,7 +967,7 @@ export class Cangrejales {
         for (const tp of s.trips) if (Math.hypot(tp.ax - px, tp.az - pz) < R && hash(tp.ax, tp.az, 911) < n * 0.9 + 0.1) trips.push(tp);
       }
       near.sort((a, b) => a[0] - b[0]);
-      this.sel = near.map((q) => q[1]);
+      this.sel = near.map((q) => q[1]); this.cambio = true;
       this.cookSel = cooks;
       this.tripSel = trips;
       this.reparte(near, px, pz);
@@ -986,11 +986,14 @@ export class Cangrejales {
       col.set(skin); g.attributes.aSkin.setXYZ(i, col.r, col.g, col.b);
     };
     const cr = this.traffic && this.traffic.crowd, vivos = this.vivos; this.cuadro++;
+    // los de lejos apenas se mecen: en un equipo modesto basta con acomodarlos cada tres cuadros (y enseguida si cambió quién es quién)
+    const lejos = !this.lowSpec || this.cambio || gk !== this.gkAntes || this.cuadro % 3 === 0; this.cambio = false; this.gkAntes = gk;
     // la pose de uno de cerca (true: ya está dibujado como persona). Los más lejanos no hace falta moverlos en cada cuadro
     const vivo = (o, i, x, y, z, a, sw, sit, seatY) => {
       const h = vivos.get(o);
       if (!h) return false;
-      const d = Math.hypot(x - px, z - pz), cada = sw || h.gk !== gk || !h.posed || d < 24 ? 1 : d < 50 ? 3 : 7;
+      const d = Math.hypot(x - px, z - pz), c3 = h.m3 && h.m3.cuerpo, fuera = c3 && c3.listo && !c3.visto; // fuera del cuadro no se ve cómo mastica
+      const cada = h.gk !== gk || !h.posed ? 1 : fuera ? (sw ? 3 : 8) : sw ? 1 : this.lowSpec ? (d < 9 ? 1 : d < 18 ? 2 : d < 32 ? 4 : 8) : d < 24 ? 1 : d < 50 ? 3 : 7;
       if ((this.cuadro + i) % cada === 0) { h.gk = gk; h.seatY = seatY; cr.pose(h, x, y, z, a, sw, sw ? 0.01 : 0, 0, sit); }
       return true;
     };
@@ -1002,6 +1005,7 @@ export class Cangrejales {
         vivo(st, i3, st.tx + (st.x - st.tx) * gk, st.y, st.tz + (st.z - st.tz) * gk, -st.ry + Math.sin(this.t * 0.3 + st.ph) * 0.05, 0, 1, st.y + SILLA * gk);
         continue;
       }
+      if (!lejos) continue;
       if (ns >= this.capSit) break;
       const bob = Math.sin(this.t * 2.2 + st.ph) * 0.012;
       // la silla se acerca a la mesa cuando la gente se encoge (vista baja)
@@ -1012,16 +1016,18 @@ export class Cangrejales {
       w.z += w.dir * w.sp * dt;
       const [x, z] = at(w.z, w.s), f = frame(w.z, {});
       if (vivo(w, 0, x, heightAt(x, z) + 0.19, z, Math.atan2(f.tz * w.dir, f.tx * w.dir), 0.3, 0, null)) continue;
-      if (nw >= this.capWalk) continue;
+      if (!lejos || nw >= this.capWalk) continue;
       const y = heightAt(x, z) + 0.19 + Math.abs(Math.sin(this.t * 5.5 + w.ph)) * 0.04;
       write(this.walk, nw++, x, y, z, Math.atan2(-f.tz * w.dir, f.tx * w.dir), w.shirt, w.skin);
     }
     for (const ck of this.cookSel || []) {
-      if (vivo(ck, ++i3, ck.x, heightAt(ck.x, ck.z) + 0.19, ck.z, -ck.ry, 0, 0, null)) continue;
+      const y = ck.y ?? (ck.y = heightAt(ck.x, ck.z) + 0.19);
+      if (vivo(ck, ++i3, ck.x, y, ck.z, -ck.ry, 0, 0, null) || !lejos) continue;
       if (nw >= this.capWalk) break;
-      write(this.walk, nw++, ck.x, heightAt(ck.x, ck.z) + 0.19 + Math.sin(this.t * 1.3 + ck.x) * 0.01, ck.z, ck.ry, '#f4f4f0', SKINS[Math.floor(hash(ck.x, ck.z, 921) * SKINS.length)]);
+      write(this.walk, nw++, ck.x, y + Math.sin(this.t * 1.3 + ck.x) * 0.01, ck.z, ck.ry, '#f4f4f0', SKINS[Math.floor(hash(ck.x, ck.z, 921) * SKINS.length)]);
     }
     for (const tp of this.tripSel || []) {
+      if (!lejos && !vivos.has(tp)) continue;
       // va, se queda un rato en la mesa y vuelve
       const c = Math.cos(this.t * tp.sp + tp.ph), u = Math.min(1, Math.max(0, 0.5 - c * 0.7));
       const goingOut = Math.sin(this.t * tp.sp + tp.ph) > 0;
@@ -1036,7 +1042,7 @@ export class Cangrejales {
       const y = heightAt(x, z) + 0.19 + (moving ? Math.abs(Math.sin(this.t * 6 + tp.ph)) * 0.04 : 0);
       write(this.walk, nw++, x, y, z, Math.atan2(-dz, dx), '#ffffff', SKINS[Math.floor(hash(tp.ax, tp.bz, 922) * SKINS.length)]);
     }
-    for (const [mesh, c] of [[this.sit, ns], [this.walk, nw]]) {
+    if (lejos) for (const [mesh, c] of [[this.sit, ns], [this.walk, nw]]) {
       mesh.count = c;
       if (!c) continue;
       mesh.instanceMatrix.needsUpdate = true;
