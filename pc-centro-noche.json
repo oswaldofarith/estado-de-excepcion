@@ -1,0 +1,206 @@
+{
+ "parte": "centro",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "centro 1: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":59.44,\"vmax\":57.67,\"dmin\":8.05,\"carros\":[\"49 expreso\",\"144 moto_civil\",\"175 m_kia_sonet\",\"184 bus_urbano\"],\"gente\":[87,123,140],\"trozos\":[345,349,349,355,355,356,357,358,361,362,368,368],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nCarros\":37,\"nGente\":63,\"vistosC\":4,\"cerca100\":1,\"vistosG\":3,\"resta\":187,\"avance\":759}"
+  },
+  {
+   "n": "centro 1: ningún carro sale de la nada a menos de 100 m",
+   "ok": false,
+   "extra": "1 de 37"
+  },
+  {
+   "n": "centro 2: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":61.82,\"vmax\":57.73,\"dmin\":8.05,\"carros\":[\"180 m_toyota_hilux\",\"239 muni_dmax\",\"287 metro2_T4\"],\"gente\":[60,62,71,85,91,95,100,128,135,156,157],\"trozos\":[348,353,357,359,359,360,360,362,362,367,369,370,374,376],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nGente\":73,\"nCarros\":35,\"vistosC\":3,\"cerca100\":0,\"vistosG\":11,\"resta\":775,\"avance\":819}"
+  },
+  {
+   "n": "centro 2: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 35"
+  },
+  {
+   "n": "centro 3: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":1843,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":47.57,\"vmax\":57.65,\"dmin\":8.08,\"carros\":[\"217 m_hyundai_grand_i10\",\"296 metro2_T2\"],\"gente\":[65,86,102,103,110,117,120,125,125,129,133,155],\"trozos\":[360,360,361,364,365,370,370,371,381],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nCarros\":19,\"nGente\":50,\"vistosC\":2,\"cerca100\":0,\"vistosG\":12,\"resta\":13,\"avance\":525}"
+  },
+  {
+   "n": "centro 3: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 19"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "centro 1": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 59.44,
+   "vmax": 57.67,
+   "dmin": 8.05,
+   "carros": [
+    "49 expreso",
+    "144 moto_civil",
+    "175 m_kia_sonet",
+    "184 bus_urbano"
+   ],
+   "gente": [
+    87,
+    123,
+    140
+   ],
+   "trozos": [
+    345,
+    349,
+    349,
+    355,
+    355,
+    356,
+    357,
+    358,
+    361,
+    362,
+    368,
+    368
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nCarros": 37,
+   "nGente": 63,
+   "vistosC": 4,
+   "cerca100": 1,
+   "vistosG": 3,
+   "resta": 187,
+   "avance": 759
+  },
+  "centro 2": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 61.82,
+   "vmax": 57.73,
+   "dmin": 8.05,
+   "carros": [
+    "180 m_toyota_hilux",
+    "239 muni_dmax",
+    "287 metro2_T4"
+   ],
+   "gente": [
+    60,
+    62,
+    71,
+    85,
+    91,
+    95,
+    100,
+    128,
+    135,
+    156,
+    157
+   ],
+   "trozos": [
+    348,
+    353,
+    357,
+    359,
+    359,
+    360,
+    360,
+    362,
+    362,
+    367,
+    369,
+    370,
+    374,
+    376
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nGente": 73,
+   "nCarros": 35,
+   "vistosC": 3,
+   "cerca100": 0,
+   "vistosG": 11,
+   "resta": 775,
+   "avance": 819
+  },
+  "centro 3": {
+   "n": 1843,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 47.57,
+   "vmax": 57.65,
+   "dmin": 8.08,
+   "carros": [
+    "217 m_hyundai_grand_i10",
+    "296 metro2_T2"
+   ],
+   "gente": [
+    65,
+    86,
+    102,
+    103,
+    110,
+    117,
+    120,
+    125,
+    125,
+    129,
+    133,
+    155
+   ],
+   "trozos": [
+    360,
+    360,
+    361,
+    364,
+    365,
+    370,
+    370,
+    371,
+    381
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nCarros": 19,
+   "nGente": 50,
+   "vistosC": 2,
+   "cerca100": 0,
+   "vistosG": 12,
+   "resta": 13,
+   "avance": 525
+  }
+ },
+ "fallas": 1
+}
