@@ -227,7 +227,7 @@ for t in TONO:
         if q: suma(k,q,t)
 B=PZ['body']
 if not CRUDO:
-    for k in('head','tail'): PZ[k]=PI.lente(B,k)
+    for k in('head','tail'): PZ[k]=PI.lente(B,k,*((.016,.007) if k=='tail' else ()))
 # de lejos, llantas sencillas con la misma cara (el aro sale del mismo dibujo que las de cerca)
 def calza(r0,r1):
     q=PZ['wheel'].reshape(-1,8);r=np.hypot(q[:,0],q[:,1]);q=q[(q[:,5]>.5)&(q[:,2]>0)&(r>=r0)&(r<r1)];M=np.c_[q[:,:2],np.ones(len(q))];rg=np.random.default_rng(1);mej=(0,)
