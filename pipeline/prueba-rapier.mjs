@@ -130,6 +130,51 @@ for (const [n, t] of Object.entries(TIPOS)) {
   ok('Forsa 1: liviano y ágil, con poca velocidad final', o.quieto && o.up > 0.9 && o.max < base.max - 12 && o.uz < base.uz * 0.9 && o.lad > base.lad, `${o.max.toFixed(0)} km/h, U de ${o.uz.toFixed(1)} m`);
   ok('Forsa 1 tuneado: rápido y pegado al piso', t.quieto && t.up > 0.95 && t.max > base.max + 15 && t.a60 < base.a60 && t.g > o.g * 1.2 && t.lad < o.lad * 0.6 && t.frena < o.frena, `${t.max.toFixed(0)} km/h, ${t.g.toFixed(2)} g, se ladea ${t.lad.toFixed(1)}°`);
 }
+// ---------- los dos Vitara (carmodels.js): el de calle y el 4x4 extremo, corto, alto y con llantas de 37 pulgadas ----------
+{
+  const ej = (x, z) => [[x, z], [x, -z], [-x, z], [-x, -z]];
+  const VITARA = { L: 3.62, W: 1.63, H: 1.665, max: 31, acc: 11, grip: 9, mass: 0.72, tall: 1.2, ruedas: ej(1.1, 0.7),
+    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.38, r: 0.344, bajo: 0.34 } };
+  const EXTREMO = { L: 3.74, W: 1.82, H: 1.93, max: 26, acc: 12.5, grip: 9, mass: 1.02, tall: 1.2, ruedas: ej(1.1, 0.77),
+    man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.6 } };
+  const arma = (t) => { const p = t.man, h = manejo({ ...t, grip: t.grip * p.agarre }); h.brakeK *= p.freno; return specDe(t, h, t.ruedas); };
+  const res = {};
+  for (const [n, t] of [['Vitara', VITARA], ['Vitara extremo', EXTREMO]]) {
+    const s = arma(t), k = (gas = 0, dir = 0, freno = false) => ({ gas, dir, freno, max: t.max, acc: t.acc });
+    const en = (env, x = 0, y = 0, z = 0, h = 0, v = 0) => { const f = new FisicaCarro(R, env, s); f.poner(x, y, z, h, Math.cos(h) * v, Math.sin(h) * v); return f; };
+    const lad = (f) => Math.acos(Math.max(-1, Math.min(1, f.up))) * 57.3;
+    const q = en(plano()); corre(q, 3, k(0, 0, true)); ok(`${n}: quieto`, Math.abs(q.pos.y) < 0.03 && q.up > 0.9995 && kmh(q) < 0.1, `y ${q.pos.y.toFixed(3)}, ruedas a ${q.ruedas[0].hub.toFixed(3)} y ${q.ruedas[2].hub.toFixed(3)}, radio ${s.r}`);
+    const a = en(plano()); const a60 = corre(a, 20, k(1), () => kmh(a) < 60); corre(a, 25, k(1));
+    const b = en(plano(), 0, 0, 0, 0, 14); corre(b, 9, k(-1), () => b.vel.x > 0.3);
+    const u = en(plano(), 0, 0, 0, 0, 4); let uz = 0; corre(u, 9, () => k(kmh(u) < 14 ? 0.5 : 0, 1), () => { uz = Math.max(uz, Math.abs(u.pos.z)); });
+    const e = en(plano(), 0, 0, 0, 0, 14); let g = 0, la = 0; corre(e, 4, () => k(kmh(e) < 50 ? 0.6 : 0, 1), (T) => { la = Math.max(la, lad(e)); if (T > 1.5) g = Math.max(g, (Math.abs(e.yawRate) * kmh(e)) / 3.6 / 9.81); });
+    res[n] = { a60, max: kmh(a), frena: b.pos.x, uz, g, la };
+    console.log(`info  ${n}: 0 a 60 en ${a60.toFixed(1)} s, máxima ${kmh(a).toFixed(0)}, frena de 50 en ${b.pos.x.toFixed(1)} m, vuelta en U de ${uz.toFixed(1)} m, curva ${g.toFixed(2)} g, se ladea ${la.toFixed(1)}°`);
+    // no se vuelca solo: a fondo a toda velocidad, zigzagueando a varios ritmos, con freno de mano y frenando en curva
+    let peor = 0, cual = ''; const ve = (f, c) => { if (lad(f) > peor) { peor = lad(f); cual = c; } };
+    for (const v of [8, 14, 20, t.max]) { const f = en(plano(), 0, 0, 0, 0, v); corre(f, 5, k(1, 1), () => ve(f, `a fondo a ${(v * 3.6).toFixed(0)}`)); }
+    for (const w of [1.5, 2.5, 4, 6]) { const f = en(plano(), 0, 0, 0, 0, t.max * 0.95); corre(f, 8, (T) => k(1, Math.sin(T * w) > 0 ? 1 : -1), () => ve(f, `zigzag ${w}`)); }
+    for (const v of [12, 20, t.max]) { const f = en(plano(), 0, 0, 0, 0, v); corre(f, 4, (T) => k(0, T < 2 ? 1 : -1, true), () => ve(f, 'freno de mano')); const j = en(plano(), 0, 0, 0, 0, v); corre(j, 4, k(-1, 1), () => ve(j, 'frenando en curva')); }
+    { let r = 7; const az = () => ((r = (r * 16807) % 2147483647) / 2147483647); let G1 = 1, D1 = 0, M1 = false, tt = 0; const f = en(plano()); corre(f, 240, (T) => { if (T > tt) { tt = T + 0.15 + az() * 1.2; G1 = az() < 0.65 ? 1 : az() < 0.6 ? -1 : 0; D1 = Math.round(az() * 2 - 1 + (az() - 0.5)); D1 = Math.max(-1, Math.min(1, D1)); M1 = az() < 0.12; } return k(G1, D1, M1); }, () => ve(f, 'cuatro minutos al azar')); }
+    ok(`${n}: no se vuelca solo`, peor < 25, `lo más ladeado ${peor.toFixed(0)}° (${cual})`);
+    // bordillo de 18 cm de frente y sesgado, y doblando sobre él
+    let ob = true, tx = ''; for (const [v, h] of [[5, 0.3], [15, 0.3], [t.max, 0.3], [12, 1.1], [20, 1.1]]) { const f = en(plano({ piso: (x) => (x > 15 ? 0.18 : 0) }), 0, 0, 0, h, v); let m = 0; corre(f, 6, k(0.4, 0), () => { m = Math.max(m, lad(f)); }); const bien = m < 25 && f.up > 0.99 && f.pos.x > 15 && Math.abs(f.pos.y - 0.18) < 0.07; ob = ob && bien; tx += ` ${(v * 3.6).toFixed(0)}/${(h * 57).toFixed(0)}°:${m.toFixed(0)}°`; }
+    ok(`${n}: bordillos`, ob, `lo más ladeado${tx}`);
+    // terreno con lomas de lado y lado (llantas cruzadas), ladera de 25°, cuesta de 45 %
+    const lom = plano({ heightAt: (x, z) => (x > 10 ? 0.35 * Math.sin(x * 0.7) * Math.sin(z * 0.35 + 0.8) : 0) }), lo = en(lom, 0, 0, 0, 0, 7); let ml = 0; corre(lo, 12, () => k(kmh(lo) < 32 ? 0.7 : 0), () => { ml = Math.max(ml, lad(lo)); }); ok(`${n}: lomas`, ml < 40 && lo.up > 0.85 && lo.pos.x > 60, `avanza ${lo.pos.x.toFixed(0)} m, lo más ladeado ${ml.toFixed(0)}°`);
+    const ld = plano({ heightAt: (x, z) => Math.max(0, Math.min(1, x / 30)) * z * Math.tan(25 / 57.3) }), l = en(ld, 0, 0, 0, 0, 8); corre(l, 8, () => k(kmh(l) < 30 ? 0.5 : 0, Math.max(-1, Math.min(1, -l.heading * 3)))); ok(`${n}: ladera de 25°`, l.up > 0.85 && l.pos.x > 35, `de lado ${lad(l).toFixed(0)}°`);
+    const cu = en(plano({ heightAt: (x) => Math.max(0, Math.min(25, (x - 10) * 0.45)) })); corre(cu, 20, k(1), () => cu.pos.x < 60); ok(`${n}: cuesta de 45 %`, cu.pos.x >= 60 && cu.pos.y > 20, `llega a ${cu.pos.x.toFixed(0)} m, ${kmh(cu).toFixed(0)} km/h`);
+    // caída de 1,5 m desde una plataforma: cae sobre las llantas y se queda de pie
+    const ca = en(plano({ heightAt: (x) => (x < 20 ? 1.5 : x < 25 ? 1.5 - (x - 20) * 0.3 : 0) }), 0, 1.5, 0, 0, 17); let mc = 0; corre(ca, 5, k(0.2), () => { mc = Math.max(mc, lad(ca)); }); ok(`${n}: salto`, ca.up > 0.99 && mc < 50, `lo más ladeado ${mc.toFixed(0)}°`);
+    // rampa y puente
+    const S = []; for (let x = 0; x <= 240; x += 3) { const kk = (w) => { w = Math.max(0, Math.min(1, w)); return w * w * (3 - 2 * w); }; const y = 6.5 * Math.min(kk(x / 55), kk((240 - x) / 55)); S.push({ x, y, z: 0, tx: 1, tz: 0, alto: y, col: false }); }
+    const f = en(plano({ vias: () => [{ id: 1, tunel: false, w: 9.8, hw: 5.7, S }], capa: (f) => (f.pos.y > 1.2 ? 'alto' : 'suelo') }), -20, 0, 0, 0, 10); let y = 0; corre(f, 30, k(0.5), () => { y = Math.max(y, f.pos.y); return f.pos.x < 255; }); ok(`${n}: puente`, y > 6.4 && y < 7.3 && f.pos.x > 250 && f.pos.y < 0.3, `sube a ${y.toFixed(2)} y baja a ${f.pos.y.toFixed(2)}`);
+    // pared
+    const pa = en(plano({ muros: (x, z, r, f) => { f(30, -20, 30, 0); f(30, 0, 30, 20); } }), 0, 0, 0, 0.3, 20); let mx = 0; corre(pa, 4, k(0.2), () => { mx = Math.max(mx, pa.pos.x); }); ok(`${n}: pared`, mx < 29.2 && pa.up > 0.9, `llega a ${mx.toFixed(1)} de 30, de pie ${pa.up.toFixed(2)}`);
+  }
+  const v = res.Vitara, x = res['Vitara extremo'];
+  ok('los dos Vitara manejan distinto', x.la > v.la * 1.2 && x.g < v.g * 0.95 && x.max < v.max - 10 && x.frena > v.frena * 1.1 && x.uz > v.uz * 1.05, `se ladea ${v.la.toFixed(1)}° y ${x.la.toFixed(1)}°, ${v.g.toFixed(2)} y ${x.g.toFixed(2)} g, U de ${v.uz.toFixed(1)} y ${x.uz.toFixed(1)} m`);
+}
 { // tiempo: 300 paredes, 12 carros
   const mu = []; for (let i = 0; i < 300; i++) { const a = i * 2.4, d = 12 + (i % 60); mu.push([Math.cos(a) * d, Math.sin(a) * d, Math.cos(a) * d + 6, Math.sin(a) * d + 2]); }
   const f = nuevo(plano({ muros: (x, z, r, g) => mu.forEach((m) => g(m[0], m[1], m[2], m[3])) })); const os = Array.from({ length: 12 }, (_, i) => ({ id: i, x: 100 + i * 6, y: 0, z: 0, h: 0, vx: 3, vz: 0, L: 4.4, W: 1.8, H: 1.5, masa: 1 }));

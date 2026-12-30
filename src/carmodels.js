@@ -80,6 +80,14 @@ const LIST = [
   ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, van: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6, cols: ['#f3f3f0', '#f3f3f0', '#f3f3f0', '#f3f3f0', '#c4c8cb', '#1f3a68', '#c9bc9c'] }],
   // La SWM G01, hecha con la lámina de Oswaldo (pipeline/swm-g01). Sale con el azul grisáceo de la lámina o con uno de los de siempre.
   ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1, cols: ['#708598', '#e9eae6', '#1b1c1f', '#606368', '#b4b8bb', '#a81c22'] }],
+  // El Chevrolet Vitara de tres puertas, hecho con las dos láminas de Oswaldo (pipeline/chevrolet-vitara). El de calle es corto y
+  // alto: cierra mucho la curva y se ladea. El 4x4 extremo va levantado, con llantas de lodo de 37 pulgadas: lento de volante,
+  // blando de suspensión, agarra menos en el asfalto y frena más largo, pero pasa por encima de todo. Los dos con prueba en
+  // pipeline/prueba-rapier.mjs (que no se vuelquen solos): si se cambia algo de man, se cambia también allá.
+  ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { p: 1.12, rough: 0.12 }, cols: ['#24503a', '#24503a', '#e9eae6', '#8f1d22', '#1f3a68', '#b4b8bb', '#1b1c1f'],
+    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.38, r: 0.344, bajo: 0.34 } }],
+  ['Chevrolet Vitara 4x4', 'u', 3.74, 1.82, 1.93, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, barro: 1 }, cols: ['#24503a'], note: 'versión extrema, con llantas de 37 pulgadas',
+    man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.6 } }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -220,7 +228,7 @@ function sound(m) {
   else if (m.sil === 'p') p = 0.74;
   if (m.diesel) rough = 0.8;
   if (m.v8) { p = 0.62; rough = 0.35; }
-  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0 };
+  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0, ...(m.o.snd || {}) }; // snd: el sonido propio de un modelo; barro: llantas de lodo, que zumban
 }
 
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos

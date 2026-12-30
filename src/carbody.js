@@ -60,6 +60,8 @@ const D = {
   'Chevrolet Sail': { hl: 'classic', gr: 'dual', tl: 'L', wh: 'steel' },
   'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', rr: 0.6, fr: 0.9, rails: 2 },
   'Chevrolet Tracker': { hl: 'split', gr: 'dual', tl: 'L', wh: 'multi', clad: 1, sun: 1, rr: 1.3, hood: 'vee' },
+  'Chevrolet Vitara': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rr: 0.5 },
+  'Chevrolet Vitara 4x4': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', clad: 1, flares: 1, rails: 1, fog: 1, rr: 0.5 },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
