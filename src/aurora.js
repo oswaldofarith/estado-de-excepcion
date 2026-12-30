@@ -9,6 +9,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { obx, palm, lamp, twoSided } from './oeste.js';
+import { colocada, sitios, solidosGarita } from './garitas.js';
 import { riojaFachadas, riojaJardines, boloniaParque, boloniaSolidos, riojaGarita } from './riojafach.js';
 
 // muro, remate, letrero y piedra de la portada de cada urbanización
@@ -20,6 +21,22 @@ const DESC = {
   vi: 'Urbanización de La Aurora (Daule), junto a la Av. León Febres Cordero: etapas cerradas con muro y garita, de nombres italianos.',
   lr: 'Urbanización de La Aurora (Daule), a lo largo de la Av. La Rioja hasta su redondel: etapas cerradas con muro y garita, de nombres españoles.',
 };
+
+// las plumas de una portada: la isla entre los carriles con la de entrada y la de salida; en una calzada de un solo
+// sentido la isla va a un lado, con una sola pluma, y en las que no tienen dónde ponerla no va (G, ya acomodada)
+export function plumas(b, G, S, y, largo = 8) {
+  if (S.i == null) return;
+  const tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), hw = G.w / 2, i = S.i;
+  const X = (u, v) => G.x + tx * u + G.ox * v, Z = (u, v) => G.z + tz * u + G.oz * v;
+  obx(b, X(i, -4), y, Z(i, -4), 0.9, 0.25, largo, a + Math.PI / 2, '#c9c4b8');
+  for (const s of Math.abs(i) < hw - 2.6 ? [-1, 1] : [i > 0 ? -1 : 1]) {
+    const v = -s * 2.5;
+    obx(b, X(i + s * 0.6 * (Math.abs(i) < 0.01 ? 1 : 0.2), v), y, Z(i + s * 0.6 * (Math.abs(i) < 0.01 ? 1 : 0.2), v), 0.5, 1.1, 0.5, a, '#f2c230');
+    // hasta cuatro tramos, sin pasarse del pilar
+    const n = Math.min(4, Math.max(2, Math.floor((s > 0 ? hw + 1.1 - i : hw + 1.1 + i) / 0.9 - 0.6)));
+    for (let k = 0; k < n; k++) { const u = i + s * (0.6 + k * 0.9 + 0.45); obx(b, X(u, v), y + 1.0, Z(u, v), 0.9, 0.12, 0.12, a, k % 2 ? '#ffffff' : '#d0342c'); }
+  }
+}
 
 export class Aurora {
   constructor(north, h) {
@@ -41,23 +58,17 @@ export class Aurora {
       for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
       const gs = gatesOf.get(e.key) || [];
       for (const G of gs) {
-        const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-        for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
+        // los pilares y la garita, fuera de los carriles (src/garitas.js); la de La Rioja lleva la torre y la oficina a la
+        // izquierda, entrando (src/riojafach.js)
+        for (const q of solidosGarita(G, e.u === 'lr' && !G.via ? 'rioja' : 'comun')) north.solid(h.ccw(q.p));
         if (e.u === 'lr' && !G.via) {
-          // la garita de La Rioja: la torre y la oficina a la izquierda, entrando (src/riojafach.js)
-          this.post(G.x + tx * (half + 3.9) - G.ox * 2.9, G.z + tz * (half + 3.9) - G.oz * 2.9, 4.6);
-          this.post(G.x + tx * (half + 1.05) - G.ox * 2.95, G.z + tz * (half + 1.05) - G.oz * 2.95, 1.1);
           // va en su propio sitio (malla chica, con radio amplio para que se arme antes que las casas al acercarse)
           north.site('au-garita-' + e.key + '-' + gs.indexOf(G), G.x, G.z, 150, () => {
             const g = new THREE.Group(), b = new Builder(), gl = new Builder();
             this.gate(g, b, gl, G, e, st);
             return this.pack(g, b, gl);
           });
-          continue;
         }
-        // la garita
-        const gx = G.x + tx * (half + 3.2) - G.ox * 4, gz = G.z + tz * (half + 3.2) - G.oz * 4;
-        this.post(gx, gz, 3.2);
       }
       const vacia = e.calles < 40;
       const desc = `Etapa ${e.n} de la urbanización ${urb}. ` + (e.plano
@@ -178,13 +189,14 @@ export class Aurora {
   }
 
   // portada: pilares, viga con el nombre de la etapa, isla con las plumas y garita del guardia
-  gate(g, b, gl, G, e, st) {
+  gate(g, b, gl, G0, e, st) {
+    const est = e.u === 'lr' && !G0.via && !this.S.urbs ? 'rioja' : 'comun', G = colocada(G0), S = sitios(est, G), sin = G.sin;
     const y = heightAt(G.x, G.z), tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), half = G.w / 2 + 2;
     // La Rioja: la garita de las fotos (src/riojafach.js), con sus palmeras afuera
-    if (e.u === 'lr' && !G.via) {
+    if (est === 'rioja') {
       riojaGarita(g, this.h, b, gl, G, e, this.north.lowSpec);
       const x = G.x - tx * (half + 2.5) + G.ox * 3, z = G.z - tz * (half + 2.5) + G.oz * 3;
-      palm(b, x, heightAt(x, z), z, 0.85);
+      if (!sin.has('palma-')) palm(b, x, heightAt(x, z), z, 0.85);
       return;
     }
     for (const s of [-1, 1]) {
@@ -197,25 +209,17 @@ export class Aurora {
     if (G.via) return;
     obx(b, G.x, y + 4.5, G.z, half * 2 + 1.8, 1.2, 1.1, a, st.band);
     twoSided(g, this.h, e.n.toUpperCase(), Math.min(half * 2 - 1, 11), 1.0, { bg: st.band, fg: st.fg, sub: st.urb }, G.x, y + 5.1, G.z, G.ox, G.oz, 0.6);
-    // isla central con la pluma de entrada y la de salida
-    obx(b, G.x - G.ox * 4, y, G.z - G.oz * 4, 0.9, 0.25, 8, a + Math.PI / 2, '#c9c4b8');
-    for (const s of [-1, 1]) {
-      const bx = G.x + tx * s * 0.6 - G.ox * s * 2.5, bz = G.z + tz * s * 0.6 - G.oz * s * 2.5;
-      obx(b, bx, y, bz, 0.5, 1.1, 0.5, a, '#f2c230');
-      for (let k = 0; k < 4; k++) {
-        const u = s * (0.6 + k * 0.9 + 0.45);
-        obx(b, G.x + tx * u - G.ox * s * 2.5, y + 1.0, G.z + tz * u - G.oz * s * 2.5, 0.9, 0.12, 0.12, a, k % 2 ? '#ffffff' : '#d0342c');
-      }
-    }
-    // garita, a un lado y adentro, con su ventana hacia la calle y la luz encendida
-    const gx = G.x + tx * (half + 3.2) - G.ox * 4, gz = G.z + tz * (half + 3.2) - G.oz * 4, gy = heightAt(gx, gz);
-    obx(b, gx, gy, gz, 3.2, 2.8, 3.2, a, st.stone);
-    obx(b, gx, gy + 2.8, gz, 4, 0.35, 4, a, st.band);
-    obx(b, gx + G.ox * 1.62, gy + 1.1, gz + G.oz * 1.62, 2.2, 1, 0.06, a, '#9cc0d8');
+    plumas(b, G, S, y);
+    // garita, a un lado y adentro (o en medio de las dos calzadas), con su ventana hacia la calle y la luz encendida
+    const [gu, gv, gL = 3.2] = S.g, gx = G.x + tx * gu + G.ox * gv, gz = G.z + tz * gu + G.oz * gv, gy = heightAt(gx, gz);
+    obx(b, gx, gy, gz, gL, 2.8, 3.2, a, st.stone);
+    obx(b, gx, gy + 2.8, gz, gL + 0.8, 0.35, 4, a, st.band);
+    obx(b, gx + G.ox * 1.62, gy + 1.1, gz + G.oz * 1.62, gL - 1, 1, 0.06, a, '#9cc0d8');
     gl.addGeometry(PRIM.box, M(gx, gy + 2.6, gz, 1, 0.12, 1), '#fff1c8');
     // palmeras y faroles a los lados, del lado de afuera
     for (const s of [-1, 1]) {
       const x = G.x + tx * s * (half + 2.5) + G.ox * 3, z = G.z + tz * s * (half + 2.5) + G.oz * 3;
+      if (sin.has(s < 0 ? 'palma-' : 'palma+')) continue;
       if (s < 0 || !G.main) palm(b, x, heightAt(x, z), z, 0.85);
       else lamp(b, gl, x, heightAt(x, z), z, 4.5);
     }
