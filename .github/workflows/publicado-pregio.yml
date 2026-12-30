@@ -1,0 +1,40 @@
+name: Kia Pregio publicada (prueba)
+# El juego tal como se publica (rama temporal, no unir): compara GitHub Pages con dist y juega la página de verdad
+on: { push: { branches: [comprueba-pregio] } }
+permissions: { contents: write }
+env: { SITIO_WEB: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  iguales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: publicada }
+      - run: node pipeline/publicado.mjs "$SITIO_WEB" publicada
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: escuela, c: "escuela", parte: "-776.1,-1697.6" }
+          - { n: escuela-tel, c: "escuela tel", parte: "-776.1,-1697.6" }
+          - { n: maneja, c: "maneja" }
+          - { n: maneja-expreso-tel, c: "maneja expreso tel" }
+          - { n: panel, c: "panel" }
+          - { n: calle, c: "calle", parte: "-1865,-2130" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - env: { PARTE: "${{ matrix.parte }}" }
+        run: BASE="$SITIO_WEB" node pipeline/shots-pregio.mjs capturas ${{ matrix.c }}
+      - if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas && git init -q -b capturas-pregio-publicada-${{ matrix.n }}
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD
