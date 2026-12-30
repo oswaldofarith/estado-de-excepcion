@@ -1,0 +1,33 @@
+{
+ "parte": "escuela",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "junto a la escuela espera un expreso, a un lado de la puerta",
+   "ok": false,
+   "extra": "{}"
+  },
+  {
+   "n": "a media distancia es la liviana",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "n": "no está metido en un edificio",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "n": "los carros pasan a su lado sin quedarse trabados ni golpearlo",
+   "ok": false,
+   "extra": "[null,null,null]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 4
+}
