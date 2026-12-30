@@ -9,14 +9,16 @@ coronilla): K píxeles por metro, la altura de los ojos y el centro de cada vist
 Uso desde assemble.py: pintar(Vh, Th, UVh, tex) → la textura (H, W, 3) con la cabeza pintada; donde ninguna
 vista ve el punto (bajo la mandíbula, la coronilla de arriba) queda la textura de antes.
 """
-import os, numpy as np
+import os, sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from perfil import mascara
 from render import vnormals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REF = os.path.join(HERE, 'ref', 'hoja-rostro.jpg')
+sys.path.append(os.path.join(HERE, '..'))
+from fuera import fuera
+REF = 'human/ref/hoja-rostro.jpg'   # la hoja no va en el repositorio: ver ../fuera.py
 # medido sobre la malla final (assemble) y la hoja del rostro a tamaño real (2576 de ancho)
 K = 1747.0                 # píxeles de la hoja por metro
 EYE_Y, EYE_V = 1.797, 652  # altura de los ojos en la malla y fila de los ojos en la hoja
@@ -115,8 +117,8 @@ def bilinear(img, u, v):
 
 
 def hoja():
-    ref = np.asarray(Image.open(REF).convert('RGB')).astype(float) / 255
-    mask = mascara(REF)
+    ruta = fuera(REF); ref = np.asarray(Image.open(ruta).convert('RGB')).astype(float) / 255
+    mask = mascara(ruta)
     dist, (iy, ix) = nd.distance_transform_edt(~nd.binary_erosion(mask, iterations=2), return_indices=True)
     img = ref[iy, ix]   # fuera de la figura, el color del borde más cercano (sin halo del fondo claro)
     # un poco menos de la luz de estudio (el juego pone la suya)
