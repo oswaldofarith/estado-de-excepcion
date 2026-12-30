@@ -13,13 +13,19 @@ const BIEN = 2.7, ADORNO = 1.2, ISLA = 1.0;
 const r1 = (v) => Math.round(v * 10) / 10;
 
 export function cargaCalles(dir = D) {
-  const casas = new Map();
+  const casas = new Map(), X = new Set(); // X: las casas de relleno que no se levantan (pipeline/franjas.mjs)
+  const ff = new URL('franjas.json', dir);
+  if (fs.existsSync(ff)) for (const c of Object.values(JSON.parse(fs.readFileSync(ff)).chunks)) for (let i = 0; i < (c.x || []).length; i += 2) X.add(r1(c.x[i]) + ',' + r1(c.x[i + 1]));
   for (const f of fs.readdirSync(new URL('regions/', dir))) for (const [k, c] of Object.entries(JSON.parse(fs.readFileSync(new URL('regions/' + f, dir))))) {
     if (c.roads) addRoads(k, c.roads);
     for (const b of c.buildings || []) {
       if (!b.p || b.p.length < 6) continue;
       const q = Math.floor(b.p[0] / 40) + '_' + Math.floor(b.p[1] / 40);
       if (!casas.has(q)) casas.set(q, []);
+      const n = b.p.length / 2;
+      let cx = 0, cz = 0;
+      for (let i = 0; i < b.p.length; i += 2) { cx += b.p[i] / n; cz += b.p[i + 1] / n; }
+      b.p.quitada = X.has(r1(cx) + ',' + r1(cz));
       casas.get(q).push(b.p);
     }
   }
@@ -103,11 +109,11 @@ export function acomoda(est, G0, casas, vuelta = 2.6) {
     if (h == null) memo.set(k, (h = holgura({ ...q, u: q.u + c, v: q.v + v }, C)));
     return h;
   };
-  const casa = (q, c, v) => {
+  const casa = (q, c, v, levantadas) => {
     for (const [a, b] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const u = q.u + c + (a * q.L) / 2, w = q.v + v + (b * q.W) / 2, x = G.x + tx * u + G.ox * w, z = G.z + tz * u + G.oz * w;
       const i = Math.floor(x / 40), j = Math.floor(z / 40);
-      for (let ii = i - 1; ii <= i + 1; ii++) for (let jj = j - 1; jj <= j + 1; jj++) for (const p of casas.get(ii + '_' + jj) || []) if (dentro(x, z, p)) return true;
+      for (let ii = i - 1; ii <= i + 1; ii++) for (let jj = j - 1; jj <= j + 1; jj++) for (const p of casas.get(ii + '_' + jj) || []) if (!(levantadas && p.quitada) && dentro(x, z, p)) return true;
     }
     return false;
   };
@@ -204,7 +210,7 @@ export function acomoda(est, G0, casas, vuelta = 2.6) {
   if (!aj.c) delete aj.c;
   if (!aj.v) delete aj.v;
   if (aj.w === G.w) delete aj.w; else aj.w = r1(aj.w);
-  // la isla de las plumas y los adornos: fuera del carril o no van (y las palmeras y los faroles, ni sobre el asfalto)
+  // la isla de las plumas y los adornos: fuera del carril o no van (y las palmeras y los faroles, ni sobre el asfalto ni dentro de una casa)
   const Q = colocada({ ...G, aj }), c = aj.c || 0, v = aj.v || 0;
   const isla = piezas(est, Q).find((q) => q.k === 'isla');
   if (isla && H(isla, c, v) < ISLA) {
@@ -213,7 +219,7 @@ export function acomoda(est, G0, casas, vuelta = 2.6) {
     if (est !== 'rioja') for (let u = -lim; u <= lim + 0.01; u += 0.45) { const h = H({ ...isla, u }, c, v); if (h >= ISLA + 0.2 && (!m || Math.abs(u) < Math.abs(m))) m = r1(u); }
     aj.i = m == null ? 0 : m || 0.1;
   }
-  const n = piezas(est, colocada({ ...G, aj })).filter((q) => !q.s && q.k !== 'isla' && q.k !== 'col' && (H(q, c, v) < (q.k === 'conos' || q.k[0] === 'b' ? 1.0 : ADORNO) || (/^(palma|farol|asta|flores)/.test(q.k) && pisa({ ...q, u: q.u + c, v: q.v + v }, C) > 0.5))).map((q) => q.k);
+  const n = piezas(est, colocada({ ...G, aj })).filter((q) => !q.s && q.k !== 'isla' && q.k !== 'col' && (H(q, c, v) < (q.k === 'conos' || q.k[0] === 'b' ? 1.0 : ADORNO) || (/^(palma|farol|asta|flores)/.test(q.k) && (pisa({ ...q, u: q.u + c, v: q.v + v }, C) > 0.5 || casa(q.k === 'flores' ? q : { ...q, L: q.L + 1, W: q.W + 1 }, c, v, true))))).map((q) => q.k);
   if (n.length) aj.n = n;
   const despues = Math.min(99, ...piezas(est, colocada({ ...G, aj })).filter((q) => q.s).map((q) => H(q, c, v)));
   return { antes, despues, aj: Object.keys(aj).length ? aj : null, cost: best.cost };
@@ -248,7 +254,7 @@ export function acomodarTodas(places, casas, log = false) {
       const len = Math.hypot(x2 - x1, z2 - z1) || 1;
       let quita = false;
       for (const o of L) {
-        if (!o.aj || quita) continue;
+        if (!o.aj || quita || Object.keys(o.aj).join() === 'n') continue; // (si solo perdió adornos, su muro no cambia)
         const Q = colocada(o.G), tx = -Q.oz, tz = Q.ox;
         for (const t of [0.15, 0.5, 0.85]) { const dx = x1 + (x2 - x1) * t - Q.x, dz = z1 + (z2 - z1) * t - Q.z; if (Math.abs(dx * tx + dz * tz) < Q.w / 2 + 1.5 && Math.abs(dx * Q.ox + dz * Q.oz) < 9) quita = true; }
       }
