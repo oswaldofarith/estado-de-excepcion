@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "taxi"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_aveo_tx\",\"tris\":[22491,25489,1574],\"luces\":false,\"ruedas\":[0.53,0.53,0,0],\"abre\":3,\"lejos\":[1,true,4595]}"
+  },
+  {
+   "n": "liviano como los demás",
+   "ok": true,
+   "extra": "[22491,25489,1574]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_aveo_tx\",\"tris\":[22491,25489,1574],\"luces\":false,\"ruedas\":[0.53,0.53,0,0],\"abre\":3,\"lejos\":[1,true,4595]}"
+  },
+  {
+   "n": "de lejos, el liviano con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4595]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
