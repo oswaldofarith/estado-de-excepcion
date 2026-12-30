@@ -1,0 +1,4 @@
+medida [pc]  cangrejales: {"trafico":1.91,"cangrejales":0.83,"juego":3.7,"p95":6.4,"dibujo":10,"llamadas":387,"triangulos":997561,"multitud":155,"cuerpos":56}
+medida [pc]  seminario: {"trafico":2.66,"cangrejales":0.01,"juego":3.97,"p95":8.4,"dibujo":7,"llamadas":329,"triangulos":867490,"multitud":94,"cuerpos":32}
+medida [pc]  barrio: {"trafico":2.73,"cangrejales":0.01,"juego":3.94,"p95":7.5,"dibujo":4,"llamadas":252,"triangulos":788440,"multitud":75,"cuerpos":28}
+medida [pc]  circo: {"trafico":2.32,"cangrejales":0.01,"juego":3.33,"p95":5.9,"dibujo":10,"llamadas":298,"triangulos":845838,"multitud":67,"cuerpos":17}
