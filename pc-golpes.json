@@ -1,0 +1,28 @@
+{
+ "parte": "golpes",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "cajas: la carga se hunde, se quema y se arregla con la camioneta",
+   "ok": true,
+   "extra": "{\"ok\":true,\"hundida\":true,\"cuelga\":true,\"arreglada\":true,\"negra\":true}"
+  },
+  {
+   "n": "viveres: la carga se hunde, se quema y se arregla con la camioneta",
+   "ok": true,
+   "extra": "{\"ok\":true,\"hundida\":true,\"cuelga\":true,\"arreglada\":true,\"negra\":true}"
+  },
+  {
+   "n": "platanos: la carga se hunde, se quema y se arregla con la camioneta",
+   "ok": true,
+   "extra": "{\"ok\":true,\"hundida\":true,\"cuelga\":true,\"arreglada\":true,\"negra\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

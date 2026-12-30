@@ -1,0 +1,4 @@
+ok   hilux: queda manejando 3.43 s, ok
+ok   hilux: por la puerta del conductor -1
+ok   hilux: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   sin errores en la consola 
