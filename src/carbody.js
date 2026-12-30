@@ -98,6 +98,8 @@ const D = {
   'Kia Pregio': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel',
     forma: { belt: 1.16, hoodFront: 1.02, noseTop: 0.94, xf: 2.2, roofF: 1.28, roofR: -2.14, xr: -2.37, fxw: 1.246, rxw: -1.277, r: 0.345 } },
   'Aymesa Andino': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', rollbar: 1, step: 1, fog: 1 },
+  'Suzuki Forsa 1': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', hood: 'flat', rr: 0.8, hm: 1.1 },
+  'Suzuki Forsa 1 tuneado': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', hood: 'flat', rr: 0.8, hm: 1.1, flares: 1, spoiler: 1, fog: 1 },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
