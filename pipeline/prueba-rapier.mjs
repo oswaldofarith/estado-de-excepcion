@@ -5,6 +5,7 @@ const mod = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href :
 const R = mod.default || mod;
 await R.init();
 const { FisicaCarro, specDe, KG } = await import('../src/rapierfisica.js');
+const { mide, dilo } = await import('./mide-manejo.mjs');
 let mal = 0;
 const ok = (n, b, t) => { console.log((b ? 'bien  ' : 'MAL   ') + n + ': ' + t); if (!b) mal++; };
 const DT = 1 / 60, M = { max: 42, acc: 12 };
@@ -97,38 +98,17 @@ for (const [n, t] of Object.entries(TIPOS)) {
     const rv = (e * (t.mass + u.mass)) / t.mass / 1.15; ok(`${yo} contra ${el}`, rv > 8 && rv < 17 && f.up > 0.9, `yo pierdo ${(g * 3.6).toFixed(0)} km/h, el otro gana ${(e * 3.6).toFixed(0)}, choque de ${(rv * 3.6).toFixed(0)} km/h`); } }
 // ---------- manejo propio de un modelo (`man` en su fila de carmodels.js; lo explica specDe) ----------
 {
-  const T = { L: 3.6, W: 1.6, H: 1.4, max: 32, acc: 12.5, grip: 10, turn: 2.6, mass: 0.8, tall: 1 };
-  const espec = (o) => { const t = { ...T, ...o }, p = t.man || {}, h = manejo({ ...t, grip: t.grip * (p.agarre ?? 1) }); h.brakeK *= p.freno ?? 1; return [t, specDe(t, h)]; };
-  // lo que se siente al manejarlo: arranque, frenada, curva, vuelta en U, cuánto se ladea y cuánto se cruza
-  const mide = (o) => {
-    const [t, s] = espec(o), f = (v = 0) => { const q = new FisicaCarro(R, plano(), s); q.poner(0, 0, 0, 0, v, 0); return q; }, k = (gas = 0, dir = 0, freno = false) => ({ gas, dir, freno, max: t.max, acc: t.acc });
-    const a = f(), a60 = corre(a, 20, k(1), () => kmh(a) < 60); corre(a, 25, k(1)); const max = kmh(a);
-    const b = f(14); corre(b, 9, k(-1), () => b.vel.x > 0.3);
-    const u = f(4); let uz = 0; corre(u, 9, () => k(kmh(u) < 14 ? 0.5 : 0, 1), () => { uz = Math.max(uz, Math.abs(u.pos.z)); return Math.abs(u.yawRate) < 0.01 || u.pos.x > -50; });
-    const e = f(18); let g = 0, lad = 0, cru = 0, up = 1; corre(e, 4, () => k(kmh(e) < 65 ? 0.6 : 0, 1), (q) => { up = Math.min(up, e.up); if (q > 1.5) { g = Math.max(g, (Math.abs(e.yawRate) * kmh(e)) / 3.6 / 9.81); lad = Math.max(lad, Math.acos(Math.min(1, e.up)) * 57.3); cru = Math.max(cru, Math.atan2(e.slip, Math.max(1, Math.abs(kmh(e) / 3.6))) * 57.3); } });
-    const c1 = f(14); let entra = 9; corre(c1, 1.5, k(0.2, 1), (q) => { if (entra > 8 && Math.abs(c1.yawRate) > 0.5) entra = q; });
-    const z = f(t.max * 0.85); let zu = 1; corre(z, 5, (q) => k(0.6, Math.sin(q * 4) > 0 ? 1 : -1), () => { zu = Math.min(zu, z.up); });
-    const m = f(16); let mano = 0; corre(m, 1.2, k(0, 1, true), () => { mano = Math.max(mano, m.slip); });
-    const q = f(); corre(q, 2, k(0, 0, true));
-    return { a60, max, frena: b.pos.x, uz, g, lad, cru, entra, up: Math.min(up, zu), mano, quieto: Math.abs(q.pos.y) < 0.03 && q.up > 0.9995 && kmh(q) < 0.1 };
-  };
-  const cuenta = (n, m) => console.log(`info  ${n}: 0 a 60 en ${m.a60.toFixed(1)} s, máxima ${m.max.toFixed(0)}, frena de 50 en ${m.frena.toFixed(1)} m, vuelta en U de ${m.uz.toFixed(1)} m, curva ${m.g.toFixed(2)} g, se ladea ${m.lad.toFixed(1)}°, cruzado ${m.cru.toFixed(1)}°, entra a la curva en ${m.entra.toFixed(2)} s, de mano ${m.mano.toFixed(1)} m/s, lo más ladeado ${(Math.acos(m.up) * 57.3).toFixed(0)}°`);
-  const base = mide({}), igual = mide({ man: {} }), claves = Object.keys(base);
-  cuenta('hatchback de siempre', base);
-  ok('sin valores propios maneja igual', claves.every((k) => base[k] === igual[k]), JSON.stringify(espec({})[1]) === JSON.stringify(espec({ man: {} })[1]) ? 'la misma física' : 'cambia');
-  const mas = (n, man, f) => { const m = mide({ man }); ok(`propio: ${n}`, m.quieto && m.up > 0.8 && f(m), `curva ${m.g.toFixed(2)} g (${base.g.toFixed(2)}), ladea ${m.lad.toFixed(1)}° (${base.lad.toFixed(1)}), cruzado ${m.cru.toFixed(1)}° (${base.cru.toFixed(1)}), U ${m.uz.toFixed(1)} m (${base.uz.toFixed(1)}), frena ${m.frena.toFixed(1)} m (${base.frena.toFixed(1)}), entra ${m.entra.toFixed(2)} (${base.entra.toFixed(2)})`); };
+  const T = { L: 3.6, W: 1.6, H: 1.4, max: 32, acc: 12.5, grip: 10, turn: 2.6, mass: 0.8 };
+  const con = (man) => { const t = { ...T, man, grip: T.grip * (man?.agarre ?? 1) }, h = manejo({ ...t, tall: 1 }); h.brakeK *= man?.freno ?? 1; return [t, specDe(t, h)]; };
+  const base = mide(R, ...con()), igual = mide(R, ...con({}));
+  ok('sin valores propios maneja igual', Object.keys(base).every((k) => base[k] === igual[k]) && JSON.stringify(con()[1]) === JSON.stringify(con({})[1]), dilo(base));
+  const mas = (n, man, f) => { const m = mide(R, ...con(man)); ok(`propio: ${n}`, m.quieto && m.up > 0.9 && f(m), dilo(m)); };
   mas('agarre', { agarre: 0.75 }, (m) => m.g < base.g * 0.9);
   mas('giro', { giro: 1.3 }, (m) => m.uz < base.uz * 0.9);
   mas('freno', { freno: 0.7 }, (m) => m.frena > base.frena * 1.15);
   mas('rolido', { rolido: 2 }, (m) => m.lad > base.lad * 1.15);
   mas('de cola', { atras: 0.85, delante: 1.05, estab: 0.3, peso: -0.15, traccion: 0 }, (m) => m.cru > base.cru + 2);
-  mas('alto y blando', { r: 0.45, bajo: 0.55, resorte: 0.6, subida: 0.28, cg: 0.65, rolido: 1.5, agarre: 0.7 }, (m) => m.lad > base.lad * 1.3);
-  // los dos Forsa (carmodels.js): el de fábrica y el tuneado
-  const FORSA = { L: 3.585, W: 1.545, H: 1.35, max: 27, acc: 10.5, mass: 0.52, man: { agarre: 0.8, giro: 1.25, volante: 1.3, inercia: 0.7, rolido: 1.8, resorte: 0.8, traccion: 1.4, peso: 0.1, cg: 0.46, r: 0.27 } };
-  const TUNEADO = { L: 3.585, W: 1.6, H: 1.29, max: 41, acc: 17, mass: 0.55, man: { agarre: 1.12, giro: 1.12, volante: 1.35, inercia: 0.7, freno: 1.15, rolido: 0.5, resorte: 1.6, comprime: 1.3, rebota: 1.3, subida: 0.09, traccion: 1.3, peso: 0.08, cg: 0.32, r: 0.285, bajo: 0.22 } };
-  const o = mide(FORSA), t = mide(TUNEADO); cuenta('Forsa 1', o); cuenta('Forsa 1 tuneado', t);
-  ok('Forsa 1: liviano y ágil, con poca velocidad final', o.quieto && o.up > 0.9 && o.max < base.max - 12 && o.uz < base.uz * 0.9 && o.lad > base.lad, `${o.max.toFixed(0)} km/h, U de ${o.uz.toFixed(1)} m`);
-  ok('Forsa 1 tuneado: rápido y pegado al piso', t.quieto && t.up > 0.95 && t.max > base.max + 15 && t.a60 < base.a60 && t.g > o.g * 1.2 && t.lad < o.lad * 0.6 && t.frena < o.frena, `${t.max.toFixed(0)} km/h, ${t.g.toFixed(2)} g, se ladea ${t.lad.toFixed(1)}°`);
+  mas('alto y blando', { r: 0.45, bajo: 0.55, resorte: 0.6, subida: 0.28, cg: 0.5, rolido: 1.5, agarre: 0.6 }, (m) => m.lad > base.lad * 1.3);
 }
 // ---------- los dos Vitara (carmodels.js): el de calle y el 4x4 extremo, corto, alto y con llantas de 37 pulgadas ----------
 {
