@@ -65,7 +65,7 @@ const LIST = [
   ['Nissan Kicks', 'u', 4.30, 1.76, 1.59, 1.6, {}],
   ['Nissan Versa', 'h', 4.29, 1.70, 1.53, 2.2, { tx: 1 }],
   ['Nissan X-Trail', 'u', 4.68, 1.84, 1.72, 1.0, {}],
-  ['Renault Duster', 'u', 4.34, 1.80, 1.66, 1.6, { box: 1 }],
+  ['Renault Duster', 'u', 4.34, 1.80, 1.69, 1.6, { box: 1, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/renault-duster)
   ['Renault Logan', 's', 4.40, 1.73, 1.50, 1.8, { tx: 1 }],
   ['Suzuki Fronx', 'u', 4.00, 1.77, 1.55, 1.2, { coupe: 1 }],
   ['Suzuki Swift', 'h', 3.86, 1.73, 1.50, 1.8, {}],
