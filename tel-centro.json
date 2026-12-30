@@ -1,0 +1,217 @@
+{
+ "parte": "centro",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "centro 1: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":59.67,\"vmax\":57.65,\"dmin\":8.85,\"carros\":[\"49 expreso\",\"177 m_hyundai_creta\"],\"gente\":[63,69,77,115,120,145],\"trozos\":[348,349,350,354,356,356,357,357,358,359,360,366,375],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nGente\":80,\"nCarros\":42,\"vistosC\":2,\"cerca100\":1,\"vistosG\":6,\"resta\":181,\"avance\":765}"
+  },
+  {
+   "n": "centro 1: ningún carro sale de la nada a menos de 100 m",
+   "ok": false,
+   "extra": "1 de 42"
+  },
+  {
+   "n": "centro 2: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":152.28,\"vmax\":57.69,\"dmin\":8.48,\"carros\":[\"172 m_haval_h6\",\"284 metro2_T4\"],\"gente\":[64,64,100,115,153],\"trozos\":[344,356,359,361,361,362,364,371,377,378,402],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nCarros\":28,\"nGente\":78,\"vistosC\":2,\"cerca100\":0,\"vistosG\":5,\"resta\":743,\"avance\":729}"
+  },
+  {
+   "n": "centro 2: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 28"
+  },
+  {
+   "n": "centro 3: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.26,\"giro\":46.29,\"vmax\":57.65,\"dmin\":8.51,\"carros\":[\"293 metro\"],\"gente\":[83,93,99,101,104,120,123,137,145,148,157],\"trozos\":[347,349,361,367,391],\"fueC\":[[309,\"bus_urbano\"],[339,\"pol_sportage\"],[309,\"m_chevrolet_sail_tx\"],[309,\"m_haval_h6\"],[309,\"m_chevrolet_d_max\"],[309,\"bus_urbano\"]],\"fueG\":[],\"atras\":0,\"ej\":[],\"nGente\":40,\"nCarros\":22,\"vistosC\":1,\"cerca100\":0,\"vistosG\":11,\"resta\":323,\"avance\":297}"
+  },
+  {
+   "n": "centro 3: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 22"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "centro 1": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 59.67,
+   "vmax": 57.65,
+   "dmin": 8.85,
+   "carros": [
+    "49 expreso",
+    "177 m_hyundai_creta"
+   ],
+   "gente": [
+    63,
+    69,
+    77,
+    115,
+    120,
+    145
+   ],
+   "trozos": [
+    348,
+    349,
+    350,
+    354,
+    356,
+    356,
+    357,
+    357,
+    358,
+    359,
+    360,
+    366,
+    375
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nGente": 80,
+   "nCarros": 42,
+   "vistosC": 2,
+   "cerca100": 1,
+   "vistosG": 6,
+   "resta": 181,
+   "avance": 765
+  },
+  "centro 2": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 152.28,
+   "vmax": 57.69,
+   "dmin": 8.48,
+   "carros": [
+    "172 m_haval_h6",
+    "284 metro2_T4"
+   ],
+   "gente": [
+    64,
+    64,
+    100,
+    115,
+    153
+   ],
+   "trozos": [
+    344,
+    356,
+    359,
+    361,
+    361,
+    362,
+    364,
+    371,
+    377,
+    378,
+    402
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nCarros": 28,
+   "nGente": 78,
+   "vistosC": 2,
+   "cerca100": 0,
+   "vistosG": 5,
+   "resta": 743,
+   "avance": 729
+  },
+  "centro 3": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.26,
+   "giro": 46.29,
+   "vmax": 57.65,
+   "dmin": 8.51,
+   "carros": [
+    "293 metro"
+   ],
+   "gente": [
+    83,
+    93,
+    99,
+    101,
+    104,
+    120,
+    123,
+    137,
+    145,
+    148,
+    157
+   ],
+   "trozos": [
+    347,
+    349,
+    361,
+    367,
+    391
+   ],
+   "fueC": [
+    [
+     309,
+     "bus_urbano"
+    ],
+    [
+     339,
+     "pol_sportage"
+    ],
+    [
+     309,
+     "m_chevrolet_sail_tx"
+    ],
+    [
+     309,
+     "m_haval_h6"
+    ],
+    [
+     309,
+     "m_chevrolet_d_max"
+    ],
+    [
+     309,
+     "bus_urbano"
+    ]
+   ],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nGente": 40,
+   "nCarros": 22,
+   "vistosC": 1,
+   "cerca100": 0,
+   "vistosG": 11,
+   "resta": 323,
+   "avance": 297
+  }
+ },
+ "fallas": 1
+}
