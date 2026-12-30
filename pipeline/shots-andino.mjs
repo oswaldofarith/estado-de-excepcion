@@ -209,7 +209,7 @@ if (parte === 'fila') {
     const m = g.admin.model, b = m && (m.children[0].userData.body || m.children[0]); return { n, cur: g.admin.cur && g.admin.cur.name, sub: it.sub, grupo: it.group, dibujo: !!(b && b.material.map), pintura: g.admin.view.paint, chips: document.querySelectorAll('#admin [data-paint]').length, calle: g.admin.sampleColors(ID, 200), sale: g.admin.sample(4000, 0, 0).count[ID] || 0 };
   }, ID);
   check('sale una vez, con su modelo y entre las hechas con Tripo', r.n === 1 && r.dibujo && /Tripo/.test(r.grupo), r);
-  check('su color de fábrica es el gris carbón, y así sale a la calle', r.pintura === '#2e3135' && r.calle.join() === '#2e3135' && r.sale > 20, r);
+  check('su color de fábrica es el gris carbón, y así sale a la calle', r.pintura === '#2e3135' && r.calle.join() === '#2e3135' && r.sale > 3 && r.sale < 60, r);
   await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/${pre}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
   const c = await E(async (ID) => {
     const g = window.__gye, espera = (ms) => new Promise((r) => setTimeout(r, ms)); g.admin.addColor('#e8e4d8'); await espera(4000); const m = g.admin.model, b = m.children[0].userData.body || m.children[0], a = b.geometry.attributes.color.array, o = { calle: g.admin.sampleColors(ID, 300).sort(), blanco: Math.max(...a.slice(0, 3000)) }; return o;

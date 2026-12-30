@@ -32,12 +32,13 @@ check('faros y luces de atrás en su sitio', nt(d, 'head') > 20 && nt(d, 'tail')
 const col = (q) => detailedBody(d, q).attributes.color.array, r = col('#c01818'), z = col('#1840c0');
 check('se pinta del color que toque', r[0] > r[2] && z[2] > z[0]);
 check('sale en el tráfico, con sus créditos', DETAILED.includes(ID) && MODELS.some((m) => m.id === ID) && lee('carros3d/index.json').some((q) => q.id === ID));
-let n = 0; for (let i = 0; i < 20000; i++) if (randomModelType(0.25) === ID) n++;
-check('de cada cien carros salen unas pocas', n > 200 && n < 1200, `${n / 200} %`);
+const N = 100000; let n = 0; for (let i = 0; i < N; i++) if (randomModelType(0.25) === ID) n++;
+check('es muy rara de ver: menos de uno de cada cien carros, pero sale', n > N / 1000 && n < N / 140, `uno de cada ${Math.round(N / n)}`);
+check('entre las estacionadas no va', !parkedTypes(18).some((t) => CAR_TYPES[t].model.id === ID));
 const cols = () => { const s = new Set(); for (let i = 0; i < 300; i++) s.add(pickPaint(Math.random, ID)); return [...s].sort().join(); };
 check('de fábrica, gris carbón', cols() === CARBON && carColors(ID).join() === CARBON);
 check('los demás siguen con los colores de siempre', carColors('m_kia_picanto') === PAINT_LIST && new Set(Array.from({ length: 900 }, () => pickPaint(Math.random, 'm_kia_picanto'))).size > 6);
 const pone = Object.keys(adminPrefs).find((k) => /^setColors$/i.test(k));
 if (pone) { adminPrefs[pone](ID, ['#e8e4d8']); check('en el panel se le escoge otro', cols() === '#e8e4d8'); adminPrefs[pone](ID, null); check('y vuelve al de fábrica', cols() === CARBON); } else check('el panel puede cambiar los colores', false, Object.keys(adminPrefs).join());
-check('estacionadas llevan su color', parkedTypes(18).every((t) => /^#/.test(CAR_TYPES[t].paint) && (CAR_TYPES[t].model.id !== ID || CAR_TYPES[t].paint === CARBON)));
+check('las estacionadas llevan su color', parkedTypes(18).every((t) => /^#/.test(CAR_TYPES[t].paint)));
 console.log(bad ? `=== ${bad} fallas` : '=== todo bien'); process.exit(bad ? 1 : 0);
