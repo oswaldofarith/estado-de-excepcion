@@ -1,0 +1,130 @@
+name: Las persecuciones de la Policía (prueba)
+
+# Las patrullas que te persiguen (police.js, persecucion.js): si llegan hasta donde estás, cuánto se traban y cuánto cuesta
+# perderlas, en este juego y en el de main, con las mismas salidas y las mismas huidas; y las pruebas que ya tenía el juego.
+# No publica nada: las medidas quedan juntas en la rama «capturas-persecucion».
+on:
+  workflow_dispatch:
+  push:
+    branches: [persecucion-patrullas]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: persecucion-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    if: "!contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs: { lista: "${{ steps.l.outputs.lista }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - id: l
+        # qué se corre: todo, o solo lo que diga «[solo: a b]» en el mensaje del commit (a es el principio del nombre)
+        env: { MSG: "${{ github.event.head_commit.message }}" }
+        run: |
+          node -e '
+            const L = ["centro", "suburbio", "malvinas", "sinai", "guasmo", "bastion", "urdesa", "alborada"], out = [], otro = (n, c) => out.push({ n, c, m: 1 });
+            const caza = (e, l, o = "") => out.push({ n: [e, l, o].filter(Boolean).join("-").replace(/ /g, "-"), c: `caceria ${e} ${l} ${o}`, dos: 1 });
+            for (const l of L) { caza("carro", l); caza("pie", l); caza("huye", l); }
+            for (const l of ["centro", "suburbio", "sinai", "alborada"]) { caza("carro", l, "tel"); caza("pie", l, "tel"); caza("huye", l, "tel"); caza("huye", l, "trafico"); }
+            caza("costo", "centro"); caza("costo", "suburbio", "tel");
+            otro("ronda", "motopolicia persigue"); otro("ronda-par", "motopolicia persigue par"); otro("ronda-tel", "motopolicia persigue tel"); otro("barrios", "motopolicia barrios"); otro("barrios-tel", "motopolicia barrios tel");
+            otro("misiones", "missions");
+            const s = (process.env.MSG.match(/\[solo: ([^\]]*)\]/) || [])[1];
+            const v = s ? out.filter((x) => s.split(" ").some((p) => x.n === p || x.n.startsWith(p + "-"))) : out;
+            console.log("lista=" + JSON.stringify(v.length ? v : [{ n: "nada", c: "" }]));' >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { x: "${{ fromJson(needs.build.outputs.lista) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        with: { name: dist-main, path: servir-main }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium > /dev/null
+      - name: En el navegador (${{ matrix.x.n }})
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          sleep 2
+          set -- ${{ matrix.x.c }}
+          [ -n "$1" ] || exit 0
+          p=$1; shift
+          if [ -n "${{ matrix.x.dos }}" ]; then # el de main y este, a la vez
+            BASE=http://localhost:4174/ node pipeline/shots-$p.mjs junto/${{ matrix.x.n }}/main "$@" > /tmp/main.txt 2>&1 & M=$!
+            node pipeline/shots-$p.mjs junto/${{ matrix.x.n }}/rama "$@" > /tmp/rama.txt 2>&1; r=$?
+            wait $M || true
+            echo "=========== main"; cat /tmp/main.txt; echo "=========== esta rama"; cat /tmp/rama.txt; exit $r
+          fi
+          node pipeline/shots-$p.mjs junto/${{ matrix.x.n }} "$@" && exit 0
+          echo "=========== lo mismo con main"
+          BASE=http://localhost:4174/ node pipeline/shots-$p.mjs junto/${{ matrix.x.n }}-main "$@" && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          exit 1
+      - if: always()
+        run: mkdir -p junto/${{ matrix.x.n }} && cp /tmp/main.txt junto/${{ matrix.x.n }}/main.txt 2>/dev/null; cp /tmp/rama.txt junto/${{ matrix.x.n }}/rama.txt 2>/dev/null; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "caza-${{ matrix.x.n }}", path: junto, retention-days: 3 }
+  junta:
+    needs: navegador
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "caza-*", merge-multiple: true, path: capturas }
+      - run: |
+          cd capturas; grep -rh RESUMEN --include=*.txt . | sort | head -400 || true
+          git init -q -b capturas-persecucion
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "medidas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-persecucion
