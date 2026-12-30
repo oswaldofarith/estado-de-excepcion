@@ -33,9 +33,9 @@ async function abre(q) {
     const g = window.__gye, R = g.look.render.bind(g.look), el = g.renderer.domElement, H = (window.__H = {});
     window.__ver = false; g.look.render = (x) => { if (window.__ver) R(x); };
     g.damage.off = true; const d = g.daynight; d.update = () => d.apply();
-    H.corre = async (seg, f) => { const n = Math.round(seg * 30); for (let i = 0; i < n; i++) { window.__tick(); if (i % 20 === 19) await new Promise((r) => setTimeout(r, 5)); if (f && f(i / 30)) return i / 30; } return seg; };
+    H.corre = async (seg, f) => { const n = Math.round(seg * 30); g.traffic.p3d.t0 = 0; for (let i = 0; i < n; i++) { window.__tick(); if (i % 20 === 19) await new Promise((r) => setTimeout(r, 5)); if (f && f(i / 30)) return i / 30; } return seg; };
     // foto con cámara propia: desde (x, y, z) hacia (a, b, c)
-    H.foto = (p, l, fov = 42) => { const k = g.camera.clone(); k.near = 0.2; k.far = 900; k.fov = fov; k.aspect = el.width / el.height; k.up.set(0, 1, 0); k.position.set(...p); k.lookAt(...l); k.updateProjectionMatrix(); k.updateMatrixWorld(); g.renderer.render(g.scene, k); return el.toDataURL('image/jpeg', 0.9); };
+    H.foto = (p, l, fov = 42) => { const k = g.camera.clone(); k.near = 0.2; k.far = 900; k.fov = fov; k.aspect = el.width / el.height; k.up.set(0, 1, 0); k.position.set(...p); k.lookAt(...l); k.updateProjectionMatrix(); k.updateMatrixWorld(); g.traffic.p3d.emite(k); g.renderer.render(g.scene, k); return el.toDataURL('image/jpeg', 0.9); };
     // desde dónde se ve libre un punto: hacia el ángulo a, o lo más cerca de él
     H.desde = (x, z, a, r) => { let m = null; for (let i = 0; i < 12; i++) { const t = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.35; let ok = true; for (let d = 0.8; d <= r; d += 0.5) if (g.world.blocked(x + Math.cos(t) * d, z + Math.sin(t) * d)) { ok = false; break; } if (ok) return t; } return m ?? a; };
   });
@@ -59,7 +59,7 @@ if (parte === 'parques') for (const [n, q] of [['barrio', '-2190,-6368'], ['semi
       P.vehicle || (P.pos.x = b.x + Math.cos(a) * 7.5, P.pos.z = b.z + Math.sin(a) * 7.5); await H.corre(1.5);
       out.fotos['cerca' + i] = H.foto([b.x + Math.cos(a) * 4.6, y + 1.7, b.z + Math.sin(a) * 4.6], [b.x, y + 0.6, b.z]);
       if (!i) out.fotos.plaza = H.foto([b.x + Math.cos(a) * 15, y + 6, b.z + Math.sin(a) * 15], [b.x, y, b.z], 50);
-      out['c3d' + i] = b.quien.filter(Boolean).map((p) => [p.h.id3 || (p.h.m3 && 'm3'), +(p.h.seatY - y).toFixed(2), b.nueva]);
+      out['c3d' + i] = b.quien.filter(Boolean).map((p) => [p.h.m3 && p.h.m3.cuerpo.id, +(p.h.seatY - y).toFixed(2), b.nueva]);
     }
     // alguien que pasa y se sienta
     let quien = null; out.pasan = 0; const ya = new Set();
@@ -75,7 +75,7 @@ if (parte === 'parques') for (const [n, q] of [['barrio', '-2190,-6368'], ['semi
   nota(n, r); check(`${n}: hay bancas y gente sentada`, r.antes.bancas > 0 && r.ocupadas > 0); check(`${n}: sin errores`, !page.errores.length, page.errores.slice(0, 2).join(' | '));
   await page.context().close();
 }
-if (parte === 'gente') for (const [n, q] of [['cangrejal', 'cangrejales&hora=21'], ['circo', 'circo&hora=17'], ['consulado', 'consulado&hora=10'], ['registro', 'registrocivil&hora=10'], ['terminal', 'terminal&hora=11']]) {
+if (parte === 'gente') for (const [n, q] of [['cangrejal', 'cangrejales&hora=21'], ['circo', 'circo&hora=17'], ['consulado', 'embajada&hora=10'], ['registro', 'registrocivil&hora=10'], ['terminal', 'terminal&hora=11']]) {
   const page = await abre(`en=${q}`);
   const r = await page.evaluate(async (n) => {
     const g = window.__gye, H = window.__H, T = g.traffic, P = g.player, C = g.cangrejales, out = { fotos: {} };
@@ -106,7 +106,7 @@ if (parte === 'autos') {
       const c = Math.cos(h), s = Math.sin(h), at = (a, b) => [v.pos.x + a * c - b * s, v.pos.z + a * s + b * c]; const [x, z] = at(0.3, -v.t.W / 2 - 1.2);
       P.pos.x = x; P.pos.z = z; P.heading = Math.atan2(v.pos.z - z, v.pos.x - x); P.speed = 0; await H.corre(0.2); P.near = v; P.toggleCar(true);
       let q = null; const f = (n) => { const o = q ? q.pos : { x, z }; const [px, pz] = at(2.6, -5.6); out.fotos[`${k}-${n}`] = H.foto([px, v.y + 2.1, pz], [o.x * 0.7 + v.pos.x * 0.3, v.y + 0.75, o.z * 0.7 + v.pos.z * 0.3]); };
-      for (let i = 0; i < 8; i++) { await H.corre(0.45); q = q || g.carjack.list[0]; if (i > 0) f(i); if (q) out.ids[k] = q.h && q.h.id3; }
+      for (let i = 0; i < 8; i++) { await H.corre(0.45); q = q || g.carjack.list[0]; if (i > 0) f(i); if (q) out.ids[k] = q.h && q.h.m3 && q.h.m3.cuerpo.id; }
     };
     if (taxi) await toma(taxi, 'taxi'); out.taxi = taxi;
     for (const [k, re] of [['auto', /^m_kia_rio/], ['moto', /moto|mototaxi/]]) { const t = tipos.find((q) => re.test(q)); if (t && k !== 'moto') await toma(t, k); }
@@ -116,7 +116,7 @@ if (parte === 'autos') {
     for (const [k, lying, hail] of [['pasajero', false, true], ['herido', true, false]]) {
       const l = [0, 1, 2].map((i) => J.addPerson(sx + Math.cos(h) * (i - 1) * 2.2, sz + Math.sin(h) * (i - 1) * 2.2, a0 + Math.PI, lying, hail));
       for (let i = 0; i < 60; i++) { for (const p of l) J.posaPersona(p, 1 / 30); window.__tick(); }
-      out.ids[k] = l.map((p) => p.h && p.h.id3); const p = l[1], y = p.h && p.h.lp ? p.h.lp[1] : 0;
+      out.ids[k] = l.map((p) => p.h && p.h.m3 && p.h.m3.cuerpo.id); const p = l[1], y = p.h && p.h.lp ? p.h.lp[1] : 0;
       out.fotos[k] = H.foto([p.x - Math.cos(a0) * 5.5, y + (lying ? 2.6 : 1.6), p.z - Math.sin(a0) * 5.5], [p.x, y + (lying ? 0.2 : 0.8), p.z]); for (const q of l) J.removePerson(q);
     }
     return out;

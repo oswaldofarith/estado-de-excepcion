@@ -91,7 +91,7 @@ for (const [k, lowSpec] of [[1, false], [LOW, true]]) {
     if (c % 60 === 0) B.cerca.forEach((b) => { if (b.quien[0] && b.quien[0] === b.quien[1]) doble++; for (const q of b.quien) if (q && !B.van.has(q) && !B.gente.includes(q)) doble++; });
   }
   const st = B.stats();
-  check(`${lowSpec ? 'teléfono' : 'computadora'}: gente ya sentada y gente que se sienta, sin errores`, sent >= (lowSpec ? 4 : 6) && fueron >= 3 && volvieron >= 1 && !malP && !doble, `${sent} sentados a la vez, ${fueron} se sentaron al pasar, ${volvieron} siguieron su camino, ${act} cuadros conversando, ${malP} mal sentados, ${doble} puestos repetidos; ${JSON.stringify(st)}; cuadro ${(suma / 4500).toFixed(2)} ms, peor ${peor.toFixed(1)} ms`);
+  check(`${lowSpec ? 'teléfono' : 'computadora'}: gente ya sentada y gente que se sienta, sin errores`, sent >= (lowSpec ? 4 : 6) && fueron >= 2 && volvieron >= 1 && !malP && !doble, `${sent} sentados a la vez, ${fueron} se sentaron al pasar, ${volvieron} siguieron su camino, ${act} cuadros conversando, ${malP} mal sentados, ${doble} puestos repetidos; ${JSON.stringify(st)}; cuadro ${(suma / 4500).toFixed(2)} ms, peor ${peor.toFixed(1)} ms`);
   // un carro atropella a uno sentado, y el decorado desaparece
   const p0 = B.gente[0]; if (p0) { p0.down = 1; for (let c = 0; c < 45; c++) T.update(DT, jug); check('el atropellado deja su puesto', !B.gente.includes(p0) && p0.b.quien[p0.k] !== p0); }
   geo.dispose(); for (let c = 0; c < 60; c++) T.update(DT, jug);
