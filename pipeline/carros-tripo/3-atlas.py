@@ -2,9 +2,11 @@
 # una sola imagen y copia el color, la máscara y el brillo desde el modelo original (<quién>-tex.npz de 1-partes.py). Necesita scipy.
 # Uso: python3 -I 3-atlas.py carpeta-de-1-partes carpeta-liviana carpeta-de-salida [tamaño]
 import sys, os, json, shutil, glob
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.append(os.path.join(AQUI, '..'))
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
+from fuera import fuera  # los recortes de las láminas están fuera del repositorio
 SRC, LIV, OUT = sys.argv[1:4]; TEX = int(sys.argv[4]) if len(sys.argv) > 4 else 1536; SS = 2; PAD = 3
 os.makedirs(OUT, exist_ok=True)
 WHO = os.path.basename(glob.glob(f'{SRC}/*-tex.npz')[0])[:-8]; PARR = os.path.exists(f'{SRC}/{WHO}-parrilla.bin')
@@ -101,7 +103,7 @@ K = lo; print('puntos por metro', round(K))
 
 D = np.load(f'{SRC}/{WHO}-tex.npz'); N = TEX * SS; BUF = np.zeros((N, N, 5), np.float32); LL = np.zeros((N, N), bool)
 W6 = np.r_[np.ones(3), np.full(3, .02)]; PEND = {'body': [], 'wheel': []}
-LOGO = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'{WHO}-logos.png'))).astype(float)
+LOGO = np.asarray(Image.open(fuera('carros-tripo/h6-logos.png') if WHO == 'h6' else os.path.join(AQUI, f'{WHO}-logos.png'))).astype(float)
 def pega(a, u, v):  # lee el logo con suavizado; u hacia la derecha, v hacia abajo, de 0 a 1
     h, w = a.shape; x = np.clip(u * w - .5, 0, w - 1.001); y = np.clip(v * h - .5, 0, h - 1.001); i, j = y.astype(int), x.astype(int); f, g = y - i, x - j
     return (a[i, j] * (1 - g) + a[i, j + 1] * g) * (1 - f) + (a[i + 1, j] * (1 - g) + a[i + 1, j + 1] * g) * f
@@ -138,7 +140,7 @@ for w, Q in PEND.items():
                     r = np.zeros(len(p), bool)
                     for i in range(len(V)): (x0, y0), (x1, y1) = V[i], V[(i + 1) % len(V)]; r ^= ((y0 > my) != (y1 > my)) & (mz < (x1 - x0) * (my - y0) / (y1 - y0 + 1e-12) + x0)
                     return r
-                k = dentro(V) & adel; borde = dentro([(a * 1.05, (b + .033) * 1.07 - .033) for a, b in V]) & adel & ~k; FOTO = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sonata-parrilla.png'))).astype(float)
+                k = dentro(V) & adel; borde = dentro([(a * 1.05, (b + .033) * 1.07 - .033) for a, b in V]) & adel & ~k; FOTO = np.asarray(Image.open(fuera('carros-tripo/sonata-parrilla.png'))).astype(float)
                 c[borde & (c[:, 3] < .95)] = np.median(c[borde & (c[:, 3] > .95)], 0)  # la orilla del marco viejo que asoma, del color del carro
                 q = np.stack([pega(FOTO[..., i], (.112 + mz[k]) / .224, (.0135 - my[k]) / .0945) for i in range(3)], 1); lu = q @ [.3, .59, .11]
                 c[k] = np.concatenate([aLin(q), np.zeros((len(q), 1)), np.clip((lu - 50) / 160, .08, .7)[:, None]], 1)

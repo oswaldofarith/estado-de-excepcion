@@ -18,6 +18,9 @@ El Great Wall Ora 5 (Tripo H3.1, 94 mil triángulos) sigue el mismo camino; su p
 - En el juego: `texturedCarMat` en `src/carpaint.js` y `src/car3d.js`. La puerta del conductor es `doorL` (lado -1).
 - Prueba: `pipeline/shots-tripo.mjs` y `.github/workflows/tripo-check.yml`.
 
+Los recortes de las láminas no van en el repositorio: `3-atlas.py` los lee de `referencias/fuera-del-repositorio/carros-tripo/` en la carpeta
+del proyecto (`../fuera.py`; con `REFERENCIAS=<carpeta>` si está en otro lado).
+
 ## Haval H6
 
 Su original (Tripo H3.1, 381 mil triángulos, 29 MB) tiene el dibujo partido en miles de retazos y al aligerarlo se manchaba:
@@ -30,7 +33,7 @@ por eso lleva un paso más, que hace un dibujo nuevo sobre la malla ya liviana (
     cp atl/h6.webp ../../public/carros3d/m_haval_h6.webp; cp atl/h6-m.webp ../../public/carros3d/m_haval_h6-m.webp
 
 - La parrilla son miles de huequitos de verdad: se cambia por una lámina curva con ese mismo dibujo (`1-partes.py`).
-- `h6-logos.png`: la placa del frente y las letras de atrás, que en el original salían borrosas.
+- `h6-logos.png` (fuera del repositorio): la placa del frente y las letras de atrás, que en el original salían borrosas.
 - Prueba: `pipeline/shots-haval.mjs` y `.github/workflows/haval-check.yml`.
 
 ## Hyundai Sonata híbrido
@@ -43,7 +46,7 @@ Su original (Tripo H3.1, 373 mil triángulos, 27 MB) sigue el mismo camino del H
     LISTO=1 node 2-malla.mjs sonata atl ../../public/carros3d/m_hyundai_sonata.json
     cp atl/sonata.webp ../../public/carros3d/m_hyundai_sonata.webp; cp atl/sonata-m.webp ../../public/carros3d/m_hyundai_sonata-m.webp
 
-- `sonata-parrilla.png`: la parrilla de la vista de frente de su hoja; en el modelo las barras salieron rotas.
+- `sonata-parrilla.png` (fuera del repositorio): la parrilla de la vista de frente de su hoja; en el modelo las barras salieron rotas.
 - `sonata-logos.png`: «SONATA», «plug-in hybrid» y «blue drive», que salieron deformes. `3-atlas.py` los escribe de nuevo.
 - El techo corredizo de la vista de arriba se pinta en `1-partes.py`.
 - Prueba: `pipeline/shots-sonata.mjs` y `.github/workflows/sonata-check.yml`.

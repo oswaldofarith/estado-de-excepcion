@@ -3,3 +3,9 @@ dist/
 pipeline/raw/*.json
 .DS_Store
 pipeline/renault-logan/letreros/
+# láminas y recortes de láminas: van en la carpeta del proyecto (pipeline/fuera.py)
+pipeline/human/ref/
+pipeline/ford-f150/letreros/
+pipeline/hyundai-ioniq/letreros/
+pipeline/carros-tripo/h6-logos.png
+pipeline/carros-tripo/sonata-parrilla.png

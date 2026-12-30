@@ -12,7 +12,8 @@ La lámina y el original de Tripo no van en el repositorio. Con numpy, scipy, nu
 1. `base.py` pasa el modelo a metros (x adelante, y arriba, z a la derecha), lo centra y lo apoya en el piso; `medidas.py` tiene lo
    que se midió sobre él (llantas, puertas, ventanas, faros, parachoques y letreros).
 2. `gcc -O3 ../policia-3d/aligera.c -o aligera -lm` y `W=<trabajo> python3 partes.py ./aligera <p.npz>` separa llantas y puertas y lo aligera.
-3. `python3 letreros.py <vistas limpias>` recorta IONIQ, hybrid y el óvalo (ya están en `letreros/`).
+3. `W=<trabajo> python3 letreros.py <vista de atrás>` recorta IONIQ, hybrid y el óvalo en `<trabajo>/letreros`. No van en el repositorio: si no
+   se recortan de nuevo, `atlas.py` lee la copia de `referencias/fuera-del-repositorio/` en la carpeta del proyecto (`../fuera.py`).
 4. `W=<trabajo> python3 atlas.py <p.npz> <salida>` reparte todo en un solo dibujo. `pintura.py` separa el azul de lo demás (vidrios,
    cromos, faros), y en los bordes manda lo que dicen los vecinos, para que queden parejos. También agrega lo que Tripo no hizo: lo que
    se ve al abrir una puerta y el fondo de las llantas.

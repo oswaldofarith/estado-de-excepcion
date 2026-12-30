@@ -7,7 +7,7 @@ lado izquierdo usa la misma vista de lado (la hoja dibuja solo uno). Las manos q
 
 Uso desde export.py: proyectar(o) → dict(atlas=imagen, uv=(n,3,2) en [0,1], w=(n,3), a=(n,) cuánto pesa).
 """
-import os, numpy as np
+import os, sys, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from scipy.ndimage import maximum_filter
@@ -16,7 +16,9 @@ from rig import IDX
 from render import vnormals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REF = os.path.join(HERE, 'ref', 'hoja-protagonista.jpg')
+sys.path.append(os.path.join(HERE, '..'))
+from fuera import fuera
+REF = 'human/ref/hoja-protagonista.jpg'   # la hoja no va en el repositorio: ver ../fuera.py
 # recuadros de las vistas en la hoja (coordenadas a 2000 de ancho)
 BOX = {'front': (80, 160, 540, 1060), 'side': (1110, 160, 1370, 1060), 'back': (1470, 160, 1920, 1060)}
 ANGV = {'front': 0.0, 'side': -np.pi / 2, 'back': np.pi}
@@ -109,8 +111,8 @@ def proyectar(o, sharp=3.0):
     V0, T, K = o['V'], o['T'], o['K']
     Pk = o['d']['Pk']
     V = apose(V0, o['I'], o['W'], Pk)
-    ref = np.asarray(Image.open(REF).convert('RGB')).astype(float) / 255
-    mask = mascara(REF); S = mask.shape[1] / 2000
+    hoja = fuera(REF); ref = np.asarray(Image.open(hoja).convert('RGB')).astype(float) / 255
+    mask = mascara(hoja); S = mask.shape[1] / 2000
     F = sheet_frames(mask, S)
     dist, (iy, ix) = nd.distance_transform_edt(~nd.binary_erosion(mask, iterations=3), return_indices=True)
     img = albedo(ref[iy, ix], mask)
