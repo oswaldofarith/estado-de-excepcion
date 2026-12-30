@@ -105,7 +105,10 @@ jobs:
           - { n: f150-panel, c: "f150 panel" }
           - { n: portada, c: portada }
           - { n: manejo, c: manejo, a: juego, m: 1 }
-          - { n: misiones, c: missions, m: 1 }
+          - { n: misiones-pc, c: missions, a: pc, m: 1 }
+          - { n: misiones-pc-2, c: missions, a: pc, m: 1 }
+          - { n: misiones-tel, c: missions, a: tel, m: 1 }
+          - { n: misiones-tel-2, c: missions, a: tel, m: 1 }
           - { n: guardar, c: save, m: 1 }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes
