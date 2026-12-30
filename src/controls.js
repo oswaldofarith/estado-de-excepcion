@@ -10,7 +10,7 @@ const hooks = { onOpen: null, onClose: null, isBusy: null, running: null, flipRu
 // main.js: onOpen/onClose pausan y retoman el juego; isBusy() dice si otra escena manda (diálogo, viaje…)
 export function setOverlayHooks(h) { Object.assign(hooks, h); }
 const shown = (id) => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); };
-export function overlayOpen() { return shown('ctrls') || shown('info') || shown('hist'); } // hist: el historial de misiones (historial.js)
+export function overlayOpen() { return shown('ctrls') || shown('info') || shown('hist') || shown('ropa'); } // hist: el historial de misiones (historial.js); ropa: el ropero (vestuario.js)
 // start.js avisa al abrir y cerrar los créditos, para pausar el juego si se abren desde las opciones
 let pausedBy = 0;
 export function overlayOpened() { if (pausedBy++ === 0 && hooks.onOpen && hooks.running && hooks.running()) hooks.onOpen(); }
@@ -58,6 +58,7 @@ const PC = [
     [k('M'), 'mapa de Guayaquil'],
     [k('G'), 'gasolinera: cargar, arreglar o pintar; lejos, marca la más cercana'],
     [k('B'), 'Metrovía y Aerovía: en el andén escoges a dónde; lejos, marca la estación más cercana'],
+    [k('E'), 'junto a la marca 👕, en la casa esquinera de Sauces 9: cambiarte de ropa'],
     [k('J'), 'empezar o dejar un trabajo (bomberos, ambulancia o taxi)'],
     [k('T'), 'adelantar una hora'],
     [k('C'), 'zoom de la cámara'],
@@ -122,6 +123,7 @@ const TOUCH = [
     [t('🗺️ Mapa'), 'mapa de Guayaquil; también tocando el minimapa'],
     [t('⛽'), 'gasolinera: cargar, arreglar o pintar'],
     [t('🚇'), 'Metrovía y Aerovía'],
+    [t('Ropa'), 'el botón grande, junto a la marca 👕 de la casa esquinera de Sauces 9: cambiarte de ropa'],
     [t('💼 Trabajo'), 'aparece en un camión de bomberos, una ambulancia o un taxi'],
     [t('☀ reloj'), 'tócalo para adelantar una hora'],
     [t('Zoom'), 'acercar o alejar la cámara'],
@@ -188,7 +190,7 @@ class Controls {
   canOpen() {
     if (!this.el) return false;
     // con otro panel abierto (mapa, gasolinera, Metrovía, teléfono, opciones, administración, historial) no se abre encima
-    if (['map', 'shop', 'metro', 'aero', 'phone', 'opts', 'admin', 'hist', 'travel', 'new-confirm'].some(shown)) return false;
+    if (['map', 'shop', 'metro', 'aero', 'phone', 'opts', 'admin', 'hist', 'ropa', 'travel', 'new-confirm'].some(shown)) return false;
     if (hooks.isBusy && hooks.isBusy()) return false;
     return true;
   }

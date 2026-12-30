@@ -22,6 +22,8 @@ import { face } from './celestemuros.js';
 const A = [-1301.3, -6907.6], E1 = [0.63857, 0.76956], E2 = [-E1[1], E1[0]];
 export const CASA_R7 = { A, E1, E2 };
 const X = (s, t) => A[0] + E1[0] * s + E2[0] * t, Z = (s, t) => A[1] + E1[1] * s + E2[1] * t;
+// el ropero (vestuario.js): la marca delante del portón gris, en la peatonal del garaje
+export const ROPERO = { x: X(-2.3, 4.75), z: Z(-2.3, 4.75), r: 2.4 };
 const ANG = Math.atan2(E1[1], E1[0]);
 
 const CREMA = '#e8dccd', CREMA2 = '#efe6d9', BASE = '#d3c6b5', PILA = '#a38b79', BLANCO = '#f6f4ef';
@@ -44,6 +46,8 @@ export function casaR7(north, h) {
   north.site('casa-r7-sauces9', X(2.5, 5), Z(2.5, 5), 40, () => build(north));
   // ?en=casasauces9: en la esquina de enfrente, entre las casas del otro lado de la Peatonal 3A (main.js suma 25 m)
   lm.pos.casasauces9 = [X(-4.2, -6.4) - 25, Z(-4.2, -6.4) - 25];
+  // ?en=ropero: a unos pasos de la marca para cambiarse de ropa
+  lm.pos.ropero = [X(-2.5, -0.5) - 25, Z(-2.5, -0.5) - 25];
 }
 // el poste de luz de la esquina de enfrente (en el pedazo de grama entre las casas)
 const POSTE = [-4.3, -5.9];

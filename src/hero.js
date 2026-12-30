@@ -33,8 +33,9 @@ const b64 = (s) => {
   if (typeof atob === 'function') { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; }
   const b = Buffer.from(s, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 };
-function buildGeometry() {
-  const D = HERO_BODY, n = D.n;
+// D: el cuerpo con la chaqueta de cuero (herobody-data.js) o uno de los conjuntos de public/ropa (vestuario.js), con las mismas partes
+function buildGeometry(D = HERO_BODY) {
+  const n = D.n;
   const geo = new THREE.BufferGeometry();
   const pos = new Int16Array(b64(D.pos)), nrm = new Int8Array(b64(D.nrm)), uv = new Uint16Array(b64(D.uv));
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2);
@@ -60,7 +61,8 @@ if (typeof Image !== 'undefined') {
   im.src = HERO_BODY.tex;
 }
 // un poco de luz propia (como la luz de personaje de los juegos): de noche y a contraluz se le ve la cara
-const matHero = new THREE.MeshLambertMaterial({ map: heroTex, emissive: '#ffffff', emissiveMap: heroTex, emissiveIntensity: 0.16 });
+const materialDe = (tex) => new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 });
+const matHero = materialDe(heroTex);
 
 let heroGeo = null;
 // las medidas de su cuerpo para cubrirse: dónde tiene la nariz, los hombros y los puños
@@ -96,6 +98,18 @@ export function makeHero(opts = {}) {
     w: [1, 0, 0], act: null, at: 0, arate: 1, aw: 0, ahold: false };
   regPerson(g, (opts.scale || 1.05) * UP); // mismo tamaño que el resto de personas
   return g;
+}
+
+// Otra ropa (vestuario.js): cambia la malla y la textura, con los mismos huesos y las mismas animaciones.
+// ropa: lo que devuelve cortaRopa, o null para volver a la chaqueta de cuero.
+export function cortaRopa(D, tex) {
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; tex.needsUpdate = true;
+  return { geo: buildGeometry(D), mat: materialDe(tex), dispose() { this.geo.dispose(); this.mat.map.dispose(); this.mat.dispose(); } };
+}
+export function visteHeroe(g, ropa) {
+  const u = g.userData;
+  u.mesh.geometry = ropa ? ropa.geo : heroGeo; u.mesh.material = ropa ? ropa.mat : matHero;
+  u.ropa = ropa ? ropa.id || null : null; // ratos.js: sin chaqueta no se la acomoda
 }
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);

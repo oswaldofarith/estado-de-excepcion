@@ -24,7 +24,7 @@ export function rato(st, u, quieto, solo, dt) {
   if ((st.falta -= dt) > 0) return null;
   st.t = 0;
   if (st.quieto > st.largo && st.golpe >= 2 && solo()) { st.golpe = 0; st.pega = st.pega === 'combo' ? 'patada' : 'combo'; return (st.id = st.pega); }
-  if (!st.orden.length) st.orden = baraja(CALMAS, st.ult);
+  if (!st.orden.length) st.orden = baraja(u.ropa && u.ropa !== 'terno' ? CALMAS.filter((c) => c[0] !== 'chaqueta') : CALMAS, st.ult); // sin chaqueta ni terno no hay qué acomodarse
   const [id, dura] = st.orden.shift(); st.ult = id; st.dura = dura; st.golpe++;
   return (st.id = id);
 }
