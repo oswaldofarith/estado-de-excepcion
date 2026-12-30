@@ -210,6 +210,13 @@
   "url": ""
  },
  {
+  "id": "m_hyundai_ioniq_hybrid",
+  "title": "Hyundai Ioniq híbrido (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
   "id": "m_swm_g01",
   "title": "SWM G01 (hecha para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
