@@ -1,0 +1,74 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":43810,\"sonata\":42182,\"escarabajo\":47670}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":43762,\"sonata\":43518,\"escarabajo\":47658}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 147,
+   "tris": 428288,
+   "ms": 770
+  },
+  "arriba, un Haval H6": {
+   "calls": 159,
+   "tris": 472098,
+   "ms": 758
+  },
+  "arriba, el Sonata": {
+   "calls": 157,
+   "tris": 470470,
+   "ms": 756
+  },
+  "arriba, el Escarabajo": {
+   "calls": 162,
+   "tris": 475958,
+   "ms": 773
+  },
+  "detras, nada": {
+   "calls": 271,
+   "tris": 643969,
+   "ms": 1406
+  },
+  "detras, un Haval H6": {
+   "calls": 282,
+   "tris": 687731,
+   "ms": 1384
+  },
+  "detras, el Sonata": {
+   "calls": 283,
+   "tris": 687487,
+   "ms": 1398
+  },
+  "detras, el Escarabajo": {
+   "calls": 286,
+   "tris": 691627,
+   "ms": 1400
+  }
+ },
+ "fallas": 0
+}
