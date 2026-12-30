@@ -1,0 +1,34 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":5.16,\"cerca\":true,\"abollada\":false,\"key\":\"m_suzuki_forsa_1#a51f24\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 33,
+   "vistas": 2,
+   "parqueadas": 0,
+   "anda": [
+    [
+     115.62,
+     12.5
+    ],
+    [
+     121.85,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
