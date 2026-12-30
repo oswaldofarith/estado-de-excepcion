@@ -1,0 +1,291 @@
+{
+ "parte": "centro",
+ "op": [
+  "atras"
+ ],
+ "pruebas": [
+  {
+   "n": "centro 1: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":63.69,\"vmax\":57.65,\"dmin\":8.05,\"carros\":[\"153 m_hyundai_creta\",\"174 m_great_wall_ora_5\"],\"gente\":[91,97,112,113,136,139,144],\"trozos\":[],\"fueC\":[],\"fueG\":[[199,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"]],\"atras\":3000,\"ej\":[],\"nGente\":74,\"nCarros\":44,\"vistosC\":2,\"cerca100\":0,\"vistosG\":7,\"resta\":181,\"avance\":765}"
+  },
+  {
+   "n": "centro 1: mira atrás todo el camino",
+   "ok": true,
+   "extra": "{\"atras\":3000,\"n\":3000}"
+  },
+  {
+   "n": "centro 1: ningún carro desaparece a la vista",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "centro 1: nadie desaparece a menos de 60 m",
+   "ok": true,
+   "extra": "[[199,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"]]"
+  },
+  {
+   "n": "centro 1: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 44"
+  },
+  {
+   "n": "centro 2: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.22,\"giro\":65.31,\"vmax\":57.61,\"dmin\":7.76,\"carros\":[\"165 m_chevrolet_aveo\",\"168 muni_dmax\",\"176 pol_cerato\",\"192 m_suzuki_swift\",\"221 m_chery_tiggo_2_pro\"],\"gente\":[70,117,139],\"trozos\":[],\"fueC\":[[308,\"m_chery_tiggo_2_pro\"]],\"fueG\":[[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"]],\"atras\":3000,\"ej\":[],\"nGente\":16,\"nCarros\":15,\"vistosC\":5,\"cerca100\":0,\"vistosG\":3,\"resta\":754,\"avance\":258}"
+  },
+  {
+   "n": "centro 2: mira atrás todo el camino",
+   "ok": true,
+   "extra": "{\"atras\":3000,\"n\":3000}"
+  },
+  {
+   "n": "centro 2: ningún carro desaparece a la vista",
+   "ok": true,
+   "extra": "[[308,\"m_chery_tiggo_2_pro\"]]"
+  },
+  {
+   "n": "centro 2: nadie desaparece a menos de 60 m",
+   "ok": true,
+   "extra": "[[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"]]"
+  },
+  {
+   "n": "centro 2: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 15"
+  },
+  {
+   "n": "centro 3: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3000,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.04,\"giro\":13.06,\"vmax\":57.63,\"dmin\":7.72,\"carros\":[],\"gente\":[63,64,65,65,85,94,95,117,142],\"trozos\":[],\"fueC\":[],\"fueG\":[[198,\"gente\"],[199,\"gente\"]],\"atras\":3000,\"ej\":[],\"nCarros\":20,\"nGente\":21,\"vistosC\":0,\"cerca100\":0,\"vistosG\":9,\"resta\":946,\"avance\":123}"
+  },
+  {
+   "n": "centro 3: mira atrás todo el camino",
+   "ok": true,
+   "extra": "{\"atras\":3000,\"n\":3000}"
+  },
+  {
+   "n": "centro 3: ningún carro desaparece a la vista",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "centro 3: nadie desaparece a menos de 60 m",
+   "ok": true,
+   "extra": "[[198,\"gente\"],[199,\"gente\"]]"
+  },
+  {
+   "n": "centro 3: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 20"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "centro 1": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 63.69,
+   "vmax": 57.65,
+   "dmin": 8.05,
+   "carros": [
+    "153 m_hyundai_creta",
+    "174 m_great_wall_ora_5"
+   ],
+   "gente": [
+    91,
+    97,
+    112,
+    113,
+    136,
+    139,
+    144
+   ],
+   "trozos": [],
+   "fueC": [],
+   "fueG": [
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ]
+   ],
+   "atras": 3000,
+   "ej": [],
+   "nGente": 74,
+   "nCarros": 44,
+   "vistosC": 2,
+   "cerca100": 0,
+   "vistosG": 7,
+   "resta": 181,
+   "avance": 765
+  },
+  "centro 2": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.22,
+   "giro": 65.31,
+   "vmax": 57.61,
+   "dmin": 7.76,
+   "carros": [
+    "165 m_chevrolet_aveo",
+    "168 muni_dmax",
+    "176 pol_cerato",
+    "192 m_suzuki_swift",
+    "221 m_chery_tiggo_2_pro"
+   ],
+   "gente": [
+    70,
+    117,
+    139
+   ],
+   "trozos": [],
+   "fueC": [
+    [
+     308,
+     "m_chery_tiggo_2_pro"
+    ]
+   ],
+   "fueG": [
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ]
+   ],
+   "atras": 3000,
+   "ej": [],
+   "nGente": 16,
+   "nCarros": 15,
+   "vistosC": 5,
+   "cerca100": 0,
+   "vistosG": 3,
+   "resta": 754,
+   "avance": 258
+  },
+  "centro 3": {
+   "n": 3000,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.04,
+   "giro": 13.06,
+   "vmax": 57.63,
+   "dmin": 7.72,
+   "carros": [],
+   "gente": [
+    63,
+    64,
+    65,
+    65,
+    85,
+    94,
+    95,
+    117,
+    142
+   ],
+   "trozos": [],
+   "fueC": [],
+   "fueG": [
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ]
+   ],
+   "atras": 3000,
+   "ej": [],
+   "nCarros": 20,
+   "nGente": 21,
+   "vistosC": 0,
+   "cerca100": 0,
+   "vistosG": 9,
+   "resta": 946,
+   "avance": 123
+  }
+ },
+ "fallas": 0
+}
