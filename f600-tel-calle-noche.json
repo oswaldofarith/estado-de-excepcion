@@ -1,0 +1,28 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel",
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_ford_f_600#c4302a\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 73,
+   "vistas": 0,
+   "parqueadas": 0,
+   "anda": []
+  }
+ },
+ "fallas": 0
+}
