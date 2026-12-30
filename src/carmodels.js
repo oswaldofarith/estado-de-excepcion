@@ -140,11 +140,12 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     L, W, H,
     max: o.max || b.max * (o.tiny ? 0.985 : 1),
     acc: o.acc || b.acc * tiny,
-    grip: b.grip, turn: b.turn * (L < 4 ? 1.06 : L > 5.2 ? 0.92 : 1),
+    grip: b.grip * (o.man?.agarre ?? 1), turn: b.turn * (L < 4 ? 1.06 : L > 5.2 ? 0.92 : 1) * (o.man?.giro ?? 1),
     mass: o.mass || b.mass * (o.e ? 1.1 : 1),
     ev: m.ev, model: m,
     snd: sound(m),
     make: makeModelMesh,
+    ...(o.man ? { man: o.man } : {}), // manejo propio (specDe en rapierfisica.js dice qué lleva)
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
   };
   if (o.tx) {
