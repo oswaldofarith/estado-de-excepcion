@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_suzuki_forsa_1#e2d8be\",\"tris\":[27059,26686,18672],\"luces\":false,\"ruedas\":[0.61,0.61,0,0],\"abre\":3,\"lejos\":[1,true,4668]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[27059,26686,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_suzuki_forsa_1#e2d8be\",\"tris\":[27059,26686,18672],\"luces\":false,\"ruedas\":[0.61,0.61,0,0],\"abre\":3,\"lejos\":[1,true,4668]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4668]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
