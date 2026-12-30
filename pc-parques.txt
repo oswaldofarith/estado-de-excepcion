@@ -1,0 +1,18 @@
+medida [pc]  barrio: {"antes":{"bancas":29,"nuevas":29,"sentados":5,"van":1,"cerca":8},"ocupadas":4,"c3d0":[["hombre-mayor-guayabera",0.46,true],["hombre-mayor-guayabera",0,true]],"c3d1":[["senora-vestido",0.46,true]],"c3d2":[["hombre-mayor-guayabera",0.46,true],["senora-vestido",0.46,true]],"pasan":4,"despues":{"bancas":38,"nuevas":38,"sentados":5,"van":3,"cerca":8}}
+ok    [pc] barrio: hay bancas y gente sentada 
+ok    [pc] barrio: sin errores 
+medida [pc]  seminario: {"antes":{"bancas":52,"nuevas":22,"sentados":24,"van":2,"cerca":38},"ocupadas":16,"c3d0":[["joven-terno",0.46,true],["hombre-afroecuatoriano",0.46,true]],"c3d1":[["mujer-trenzas",0.5,false],["hombre-mayor-guayabera",0.5,false]],"c3d2":[["senora-cartera",0.5,false],["hombre-mayor-guayabera",0.5,false]],"pasan":8,"despues":{"bancas":52,"nuevas":22,"sentados":15,"van":2,"cerca":38}}
+ok    [pc] seminario: hay bancas y gente sentada 
+ok    [pc] seminario: sin errores 
+medida [pc]  montalvo: {"antes":{"bancas":38,"nuevas":8,"sentados":5,"van":0,"cerca":8},"ocupadas":3,"c3d0":[["senora-vestido",0.46,true],["hincha-barcelona",0.46,true]],"c3d1":[["hombre-afroecuatoriano",0.46,true],["mujer-curvilinea",0.46,true]],"c3d2":[["senora-vestido",0.46,true]],"pasan":0,"despues":{"bancas":46,"nuevas":12,"sentados":3,"van":0,"cerca":6}}
+ok    [pc] montalvo: hay bancas y gente sentada 
+ok    [pc] montalvo: sin errores 
+medida [pc]  rocafuerte: {"antes":{"bancas":40,"nuevas":10,"sentados":5,"van":1,"cerca":8},"ocupadas":4,"c3d0":[["hombre-afroecuatoriano",0.46,true],["mujer-trenzas",0.46,true]],"c3d1":[["hincha-emelec",0.46,true],["mujer-curvilinea",0.46,true]],"c3d2":[["senora-vestido",0.46,true]],"pasan":9,"despues":{"bancas":40,"nuevas":10,"sentados":4,"van":5,"cerca":8}}
+ok    [pc] rocafuerte: hay bancas y gente sentada 
+ok    [pc] rocafuerte: sin errores 
+medida [pc]  centenario: {"antes":{"bancas":117,"nuevas":53,"sentados":24,"van":4,"cerca":75},"ocupadas":17,"c3d0":[["nengoso",0.49,false],["hombre-mayor-guayabera",0.49,false]],"c3d1":[["nengoso",0.49,false],["mujer-trenzas",0.49,false]],"c3d2":[["mujer-trenzas",0.49,false],["hincha-emelec",0.49,false]],"pasan":15,"despues":{"bancas":121,"nuevas":57,"sentados":15,"van":6,"cerca":70}}
+ok    [pc] centenario: hay bancas y gente sentada 
+ok    [pc] centenario: sin errores 
+medida [pc]  malecon: {"antes":{"bancas":49,"nuevas":19,"sentados":9,"van":1,"cerca":13},"ocupadas":6,"c3d0":[["mujer-trenzas",0.46,true],["senora-vestido",0.46,true]],"c3d1":[["senora-cartera",0.46,true],["mujer-curvilinea",0.46,true]],"c3d2":[["hombre-mayor-guayabera",0.46,true],["hombre-afroecuatoriano",0.46,true]],"pasan":8,"despues":{"bancas":49,"nuevas":19,"sentados":7,"van":5,"cerca":13}}
+ok    [pc] malecon: hay bancas y gente sentada 
+ok    [pc] malecon: sin errores 
