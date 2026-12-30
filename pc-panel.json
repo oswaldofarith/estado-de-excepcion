@@ -1,0 +1,33 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Aveo\",\"sub\":\"Sedán · también taxi\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":14,\"taxi\":true,\"calle\":[\"#16181b\",\"#1f3a68\",\"#2c5a3a\",\"#c9bc9c\",\"#2f6fb0\",\"#a51f24\",\"#b9bec3\",\"#f3f3f0\",\"#6d7378\",\"#3d4f5e\",\"#5a1a2a\",\"#7a2f12\",\"#d46a1f\"],\"sale\":824}"
+  },
+  {
+   "n": "sale a la calle en los colores de siempre",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Aveo\",\"sub\":\"Sedán · también taxi\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":14,\"taxi\":true,\"calle\":[\"#16181b\",\"#1f3a68\",\"#2c5a3a\",\"#c9bc9c\",\"#2f6fb0\",\"#a51f24\",\"#b9bec3\",\"#f3f3f0\",\"#6d7378\",\"#3d4f5e\",\"#5a1a2a\",\"#7a2f12\",\"#d46a1f\"],\"sale\":824}"
+  },
+  {
+   "n": "el botón de taxi muestra el suyo, con otro dibujo y copete",
+   "ok": true,
+   "extra": "{\"a\":{\"u\":\"cebc3dc1-9acb-4465-9423-a58bf06ddc5f\",\"n\":16236},\"b\":{\"u\":\"5c4ebc9e-5eba-483a-a1a4-20edaec367e3\",\"n\":16206}}"
+  },
+  {
+   "n": "y con otro color vuelve el normal",
+   "ok": true,
+   "extra": "{\"u\":\"cebc3dc1-9acb-4465-9423-a58bf06ddc5f\",\"n\":16236}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
