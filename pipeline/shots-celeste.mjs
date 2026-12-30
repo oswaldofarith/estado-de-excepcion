@@ -21,7 +21,10 @@ const KEYS = [['plazabatan', 'ce-plazabatan', 'ce-plazabatan'], ['batantown', 'c
   ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla'], ['areasocialestribor', 'ce-estsocial', 'ce-estsocial'], ['parqueoasis', 'ce-oasis', 'ce-oasis'], ['casaoasis', 'ce-casaoasis', 'ce-casaoasis'], ['areaverdeestribor', 'ce-estverde', 'ce-estverde']];
 // SOLO=humboldt (por ejemplo) prueba solo los lugares cuyo ?en= lo contiene, sin las vistas generales
 const SOLO = process.env.SOLO || '';
+// SIZES=pc o tel, y TROZO=0/3: una parte de los lugares, para repartir la prueba en varias máquinas
+const SIZES = (process.env.SIZES || 'pc,tel').split(','), [TROZO, TROZOS] = (process.env.TROZO || '0/1').split('/').map(Number), toca = (_, i) => i % TROZOS === TROZO;
 if (SOLO) KEYS.splice(0, KEYS.length, ...KEYS.filter((r) => r[0].includes(SOLO)));
+KEYS.splice(0, KEYS.length, ...KEYS.filter(toca));
 const NIGHT = ['plazaceleste', 'piazzaceleste', 'clubbabor', 'areasocialestribor'];
 
 // el objeto del lugar en la escena y su aviso
@@ -90,7 +93,7 @@ async function spawnPass(ctx, size, tel) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  for (const key of EN.filter((k) => k.includes(SOLO))) {
+  for (const key of EN.filter((k) => k.includes(SOLO)).filter(toca)) {
     await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load', timeout: 90000 });
     const ready = await waitFor(page, () => !document.getElementById('play').disabled, 240000);
     if (!ready) { check(size, `?en=${key} carga`, false); continue; }
@@ -109,7 +112,7 @@ async function spawnPass(ctx, size, tel) {
   await page.close();
 }
 
-for (const size of ['pc', 'tel']) {
+for (const size of SIZES) {
   const tel = size === 'tel';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -150,7 +153,7 @@ for (const size of ['pc', 'tel']) {
       await page.waitForTimeout(800);
     }
   }
-  if (!tel && (!SOLO || 'humboldt'.includes(SOLO) || SOLO.includes('humboldt'))) {
+  if (!tel && TROZO === TROZOS - 1 && (!SOLO || 'humboldt'.includes(SOLO) || SOLO.includes('humboldt'))) {
     // el Colegio Alemán Humboldt de cerca: la reja del frente desde la avenida, las lamas de Köln y Hamburg, el kínder, las canchas y la pista
     const ok = await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.humboldtsamborondon; if (!q) return false; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; return true; });
     if (ok) {
@@ -180,7 +183,7 @@ for (const size of ['pc', 'tel']) {
       fs.writeFileSync(`${out}/${size}-humb-aire.png`, await look(page, [H.plaza.x + 60, 190, H.plaza.z + 170], [H.plaza.x + 60, 0, H.plaza.z]));
     } else check(size, 'Humboldt de cerca', false, 'sin ?en=humboldtsamborondon');
   }
-  if (!tel && !SOLO) {
+  if (!tel && !SOLO && TROZO === 0) {
     // vistas generales: la Av. León Febres Cordero desde el Primer Redondel y la isla desde el aire
     await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.plazaceleste; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; });
     await waitFor(page, () => window.__gye.world.pending === 0, 60000);
