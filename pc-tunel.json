@@ -1,0 +1,43 @@
+{
+ "parte": "tunel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "túnel arriba",
+   "ok": true,
+   "extra": "{\"pareja\":{\"capas\":\"2\",\"lift\":-7.5,\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4},\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\"}"
+  },
+  {
+   "n": "túnel arriba: adentro, toda en la misma capa",
+   "ok": true,
+   "extra": "{\"pareja\":{\"capas\":\"2\",\"lift\":-7.5,\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4},\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\"}"
+  },
+  {
+   "n": "túnel arriba: la pareja, en la misma capa",
+   "ok": true,
+   "extra": "{\"capas\":\"2\",\"lift\":-7.5,\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4}"
+  },
+  {
+   "n": "túnel detras",
+   "ok": true,
+   "extra": "{\"pareja\":{\"capas\":\"2\",\"lift\":-7.5,\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4},\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\"}"
+  },
+  {
+   "n": "túnel detras: adentro, toda en la misma capa",
+   "ok": true,
+   "extra": "{\"pareja\":{\"capas\":\"2\",\"lift\":-7.5,\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4},\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\"}"
+  },
+  {
+   "n": "túnel detras: la pareja, en la misma capa",
+   "ok": true,
+   "extra": "{\"capas\":\"2\",\"lift\":-7.5,\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
