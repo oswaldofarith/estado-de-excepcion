@@ -1,0 +1,20 @@
+- ✓ [tel] se arma la casa en 2 s
+- ✓ [tel] ?en=casaoasis empieza cerca, afuera de la casa -24.4,12.3
+- ✓ [tel] de cerca entra el modelo con interiores {"tri":108386,"lejos":17148,"puertas":13}
+- ✓ [tel] entra caminando por la puerta principal {"x":6.76,"z":-6.83,"h":0.6,"adentro":true,"techo":true,"k":0.6419354380597173,"y":0.6,"libre":true,"cam":[6.54,3.12,-6.45],"tapada":false,"visto":false} en 27 s
+- ✓ [tel] recién entrado, la cámara lo encuadra [6.8,3.29,-6.24]
+- ✓ [tel] sigue hasta la sala {"x":5.83,"z":-17.97,"h":0.63,"adentro":true,"techo":true,"k":0.6419354380597173,"y":0.63,"libre":true,"cam":[5.5,2.78,-14.41],"tapada":false,"visto":true} en 42 s
+- ✓ [tel] en la sala: bajo techo, en su piso y a tamaño real 
+- ✓ [tel] la cámara queda adentro, sin meterse en una pared, y se ve al protagonista [5.53,2.77,-14.56]
+- ✓ [tel] la pared o los muebles lo detienen [7.57,-18.18]
+- ✓ [tel] llega al pie de la escalera {"x":6.06,"z":-15.55,"h":0.6,"adentro":true,"techo":true,"k":0.6419354380597173,"y":0.6,"libre":true,"cam":[2.49,2.75,-15.54],"tapada":false,"visto":true} en 8 s
+- ✓ [tel] en el caracol se lo ve subir {"x":7.59,"z":-14.18,"h":1.93,"adentro":true,"techo":true,"k":0.6419354380597173,"y":1.91,"libre":true,"cam":[6.03,3.89,-14.79],"tapada":false,"visto":true}
+- ✓ [tel] sube por el caracol solo con «adelante» {"x":5.94,"z":-16.22,"h":3.86,"adentro":true,"techo":true,"k":0.6419354380597173,"y":3.8,"libre":true,"cam":[8.84,5.92,-14.52],"tapada":false,"visto":true}
+- ✓ [tel] llega al dormitorio principal {"x":5.85,"z":-18.42,"h":3.86,"adentro":true,"techo":true,"k":0.6419354380597173,"y":3.86,"libre":true,"cam":[5.96,6.34,-17.82],"tapada":false,"visto":false} en 9 s
+- ✓ [tel] sale al balcón de atrás {"x":6.69,"z":-22.69,"h":3.86,"adentro":true,"techo":true,"k":0.6419354380597173,"y":3.86,"libre":true,"cam":[6.22,6.02,-19.16],"tapada":false,"visto":true} en 16 s
+- ✓ [tel] desde arriba se ve el dormitorio (se corta el techo) {"corte":6.07,"alto":37.5}
+- ✓ [tel] desde arriba se ve la sala 2.87
+- ✓ [tel] sale al patio {"x":4.42,"z":-26.39,"h":0.3,"adentro":true,"techo":true,"k":0.6419354380597173,"y":0.31,"libre":true,"cam":[4.72,2.38,-23.42],"tapada":false,"visto":true} en 27 s
+- ✓ [tel] vuelve a la calle {"x":7.91,"z":2.82,"h":0.06,"adentro":false,"techo":false,"k":0.6419354380597173,"y":0.06,"libre":true,"cam":[9.21,2.63,9.21],"tapada":false,"visto":true} en 42 s
+- ✓ [tel] afuera, todo vuelve a su sitio y las puertas se cierran {"adentro":false,"corte":100000,"abiertas":0}
+- ✓ [tel] sin errores en la consola 
