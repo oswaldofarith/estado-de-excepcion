@@ -1,0 +1,74 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":43750,\"sonata\":44888,\"tiggo\":42928}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":48244,\"sonata\":45522,\"tiggo\":42334}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 154,
+   "tris": 434394,
+   "ms": 899
+  },
+  "arriba, un Haval H6": {
+   "calls": 167,
+   "tris": 478144,
+   "ms": 914
+  },
+  "arriba, el Sonata": {
+   "calls": 167,
+   "tris": 479282,
+   "ms": 910
+  },
+  "arriba, el Tiggo 2": {
+   "calls": 167,
+   "tris": 477322,
+   "ms": 911
+  },
+  "detras, nada": {
+   "calls": 280,
+   "tris": 652949,
+   "ms": 1592
+  },
+  "detras, un Haval H6": {
+   "calls": 291,
+   "tris": 701193,
+   "ms": 1618
+  },
+  "detras, el Sonata": {
+   "calls": 292,
+   "tris": 698471,
+   "ms": 1621
+  },
+  "detras, el Tiggo 2": {
+   "calls": 292,
+   "tris": 695283,
+   "ms": 1613
+  }
+ },
+ "fallas": 0
+}
