@@ -1,0 +1,36 @@
+{
+ "parte": "maneja",
+ "op": [
+  "tel",
+  "chiva"
+ ],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":7.22,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chiva fiestera\",\"kind\":\"Diésel\"}}"
+  },
+  {
+   "n": "detras: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":7.51,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chiva fiestera\",\"kind\":\"Diésel\"}}"
+  },
+  {
+   "n": "en una curva se ladea pero no se vuelca",
+   "ok": true,
+   "extra": "{\"lad\":1.29,\"vel\":10.02}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
