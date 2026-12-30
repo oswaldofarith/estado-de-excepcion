@@ -6,7 +6,7 @@ name: Las persecuciones de la Policía (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [persecucion-patrullas]
+    branches: [persecucion-patrullas, persecucion-patrullas-alcance]
 
 permissions:
   contents: write
