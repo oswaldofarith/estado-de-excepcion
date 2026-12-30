@@ -135,7 +135,7 @@ export class Persecucion {
     for (const e of edgesNear(V.x, V.z, 260)) {
       if (!anda(e) || this.tapada(e) || (e.pf && (e.pf[V.k * 4 + 2] === V.id || e.pf[V.k * 4 + 3] === V.id))) continue;
       const q = distToEdge(e, V.x, V.z), g = 40 + q.d * 0.5, c = demora(e);
-      V.fines.set(e, { t: q.t, g }); this.mete(g + c * q.t, e, 0); this.mete(g + c * (1 - q.t), e, 1);
+      V.fines.set(e, { t: q.t, g, aparte: true }); this.mete(g + c * q.t, e, 0); this.mete(g + c * (1 - q.t), e, 1);
     }
   }
   // ¿se llega rápido desde esta calle? (para que las patrullas nuevas no salgan del otro lado de un cerramiento)
@@ -251,7 +251,7 @@ export class Persecucion {
       n.mira = (n.mira || 0) - dt;
       if (n.mira <= 0) { n.mira = 0.15; n.recto = this.libre(c, px, pz); }
     } else { n.recto = false; n.mira = 0; }
-    if (seen) n.busca = false;
+    if (seen) n.busca = n.seva > this.t;
     let want, target = max, para = false, off = 0;
     if (n.recto) {
       want = Math.atan2(pz + (pv ? pv.vel.z * 0.5 : 0) - c.pos.z, px + (pv ? pv.vel.x * 0.5 : 0) - c.pos.x);
@@ -266,6 +266,8 @@ export class Persecucion {
         if (!n.cam || n.vez !== this.vez || n.rel <= 0) { n.rel = 0.5; this.traza(c, tx, tz); }
         const w = this.sigue(c, dt, n.busca ? 15 : max, tx, tz);
         want = w.a; target = w.v; para = w.para; off = w.off;
+        // esperó un rato en lo más cerca que se puede y por ahí no hay cómo llegar: se va, y viene otra por una calle que sí llegue
+        if (para && seen && n.fin && n.fin.aparte && dP > 45) { if ((n.espera = (n.espera || 0) + dt) > 6) { n.espera = 0; n.seva = this.t + 20; n.cam = null; } } else if (!para) n.espera = 0;
       } else want = Math.atan2(tz - c.pos.z, tx - c.pos.x);
     }
     const diff = giroA(c.heading, want), ad = Math.abs(diff);

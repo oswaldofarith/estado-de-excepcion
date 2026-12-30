@@ -577,7 +577,7 @@ export class Police {
       const d = Math.hypot(c.pos.x - px, c.pos.z - pz);
       if (c.mode === 'chase' && this.level === 0) { c.mode = 'cruise'; c.lights = false; }
       if (c.mode !== 'parked') {
-        if (d > (c.mode === 'chase' ? 420 : 330) || (c.nav.stucks > 4 && d > 70)) { this.dropCar(c); continue; }
+        if (d > (c.mode === 'chase' ? 420 : 330) || ((c.nav.stucks > 4 || (this.caza && c.nav.seva > this.caza.t)) && d > 70)) { this.dropCar(c); continue; }
         if (c.home && c.mode === 'cruise' && Math.hypot(c.pos.x - c.home.x, c.pos.z - c.home.z) > 420) { this.dropCar(c); continue; }
         this.drivePatrol(c, dt, player);
         if (c.mode === 'chase') nearestChase = Math.min(nearestChase, d);

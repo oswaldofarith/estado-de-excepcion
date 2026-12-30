@@ -110,7 +110,7 @@ jobs:
           BASE=http://localhost:4174/ node pipeline/shots-$p.mjs junto/${{ matrix.x.n }}-main "$@" && echo "ROTA EN LA RAMA" || echo "también falla en main"
           exit 1
       - if: always()
-        run: mkdir -p junto/${{ matrix.x.n }} && cp /tmp/main.txt junto/${{ matrix.x.n }}/main.txt 2>/dev/null; cp /tmp/rama.txt junto/${{ matrix.x.n }}/rama.txt 2>/dev/null; true
+        run: mkdir -p junto/${{ matrix.x.n }} && for f in main rama; do if [ -f /tmp/$f.txt ]; then cp /tmp/$f.txt junto/${{ matrix.x.n }}/; fi; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "caza-${{ matrix.x.n }}", path: junto, retention-days: 3 }
