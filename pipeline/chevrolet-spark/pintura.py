@@ -14,7 +14,6 @@ def zonas(p,s,pi):  # 0 lo negro y los bajos, 1 pintura, 3 vidrio, 4 luces, 5 cr
     lado=NA>np.abs(NX)*1.1  # lo que mira más hacia el costado que hacia adelante o atrás
     # los bajos y los guardafangos por dentro
     z[(Y<.40)&~azul&(v<92)]=0;z[(NY<-.75)&(Y<.27)]=0;z[(Y<.17)]=0;z[(r<.330)&(Y<.70)]=0;z[(r<.395)&(Y<.70)&~azul&(v<110)]=0;z[(r<.40)&(Y<.70)&(A<.69)]=0;z[(A<.62)&(Y<.55)&(np.abs(X)<1.40)]=0
-    z[(NY>.50)&(Y>.255)&(Y<.305)&(A>.66)&(np.abs(X)<1.05)]=8  # el filo del estribo que mira para arriba queda a la sombra de la puerta
     # la trompa
     f=(X>1.15)&(NX>-.35);k=np.concatenate([den(f&~lado&(X>1.45)&(Y>.32)&(Y<.93)|(X>1.18)&~lado&(A>.40)&(Y>.70)&(Y<.93),ZY,TROMPA),den(f&lado&(Y>.67)&(Y<.93),XY,FARO_L),np.nonzero((X>1.62)&(A<.50)&(Y>.34)&(Y<.80))[0][dist(ZY[(X>1.62)&(A<.50)&(Y>.34)&(Y<.80)],TROMPA)>.012]]);z[k]=np.where(v[k]>104,5,6)
     d=np.where(lado[k],dist(XY[k],FARO_L),dist(ZY[k],FARO));z[k[(d>-.004)&(Y[k]>.67)]]=4
@@ -38,6 +37,7 @@ def zonas(p,s,pi):  # 0 lo negro y los bajos, 1 pintura, 3 vidrio, 4 luces, 5 cr
         if not len(q): continue
         N_=p[:,3:]*.006;a=q;t=cKDTree(np.c_[p[a,:3],N_[a]]);e,i=t.query(np.c_[p[q,:3],N_[q]],k=48,workers=-1);za=z[a][i];w=np.exp(-(e/(.012 if lejos else .005))**2/2)+1e-9;f=((za!=1)*w).sum(1)/w.sum(1);ORLA[q]=f;c=(z[q]==1)&(f>.5);d=(z[q]!=1)&(f<.5);z[q[d]]=1
         j=np.nonzero(c)[0];b=za[j];T=[0,3,4,5,6,7,8];n=np.stack([(b==t_).sum(1) for t_ in T],1).argmax(1);z[q[j]]=np.array(T)[n]
+    z[(NY>.40)&(Y>.255)&(Y<.315)&(A>.55)&(np.abs(X)<1.05)&((pi!=2)&(pi!=3))]=8  # el filo del estribo que mira para arriba queda a la sombra de la puerta
     return z
 def _media(p,v,k,na,nc,rng,vec):  # el tono de la vecindad de cada punto
     a=rng.choice(k,min(len(k),na),False);t=cKDTree(p[a,:3]);ce=a[:nc];me=np.median(v[a][t.query(p[ce,:3],k=vec,workers=-1)[1]],1);e,i=cKDTree(p[ce,:3]).query(p[k,:3],k=4,workers=-1);w=1/(e+.01);return (me[i]*w).sum(1)/w.sum(1)
