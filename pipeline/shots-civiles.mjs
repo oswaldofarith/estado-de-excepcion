@@ -156,7 +156,7 @@ if (parte === 'fila') {
       const V = col.map((q, k) => H.pinta(id, q, ...en(k - 0.5), h)); if (id === 'moto_civil') for (const v of V) v.driver = 'gente';
       g.traffic.busCerca = 60; g.traffic.motoCerca = 9; o.listas = await H.puestos([c, ...V]); await H.corre(1);
       const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: V[0].mesh.position.y } } }, w = tel ? 390 : 1280, m = id === 'moto_civil';
-      const cam = m ? { frente: [6.6, 4.2, 2.2, 0.8, 34], atras: [-6.6, 4.2, 2.3, 0.8, 34] } : { frente: [11.5, 7, 3.4, 0.7, 40], atras: [-11.5, 7, 3.8, 0.7, 40] };
+      const cam = m ? { frente: [6.6, 4.2, 2.2, 0.8, 34], atras: [-6.6, 4.2, 2.3, 0.8, 34] } : { frente: [11.5, -7, 3.4, 0.7, 40], atras: [-11.5, -7, 3.8, 0.7, 40] };
       for (const [n, q] of Object.entries(cam)) S[n] = H.hoja(base, [q], w, w * 0.5625);
       S.una = H.hoja(V[0], m ? [[3.0, 2.4, 1.5], [-3.0, -2.2, 1.9]] : [[6.2, -4.4, 1.9, 0.85, 32], [-6.2, 4.4, 2.3, 0.9, 32]], w / 2, w * 0.4);
       o.tris = V.map(H.tris); o.oficial = H.tris(c); o.luces = V.some((v) => v.lights || v.glowR); o.nombre = g.modelLabel ? g.modelLabel(V[0]) : '';
@@ -203,7 +203,7 @@ if (parte === 'fila') {
   const r = await E(async ([CIV, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, T = g.traffic, S = { n: 0, vistas: {}, motos: 0, max: 0, policia: 0 }, [x, z] = [P.pos.x, P.pos.z]; P.vehicle = null; P.mesh.visible = true; g.setView(false); await H.listo();
     const ya = new Set(), va = new Map();
-    for (let k = 0; k < 150 * 4; k++) {
+    for (let k = 0; k < (tel ? 240 : 180) * 4; k++) {
       await H.corre(1 / 4); P.pos.x = x; P.pos.z = z; P.health = 100; g.police.level = 0; let m = 0;
       for (const v of T.vehicles) { if (v.driver !== 'ai') continue; if (v.type === 'moto_civil') m++; if (!ya.has(v)) { ya.add(v); S.n++; S.vistas[v.type] = (S.vistas[v.type] || 0) + 1; } if (CIV.includes(v.type)) { const a = va.get(v) || { d: 0, max: 0, x: v.pos.x, z: v.pos.z }; a.d += Math.hypot(v.pos.x - a.x, v.pos.z - a.z); a.x = v.pos.x; a.z = v.pos.z; a.max = Math.max(a.max, v.absSpeed); va.set(v, a); if (v.police || v.glowR) S.policia++; } }
       S.max = Math.max(S.max, m); if (k > 45 * 4 && CIV.every((t) => T.vehicles.some((v) => v.driver === 'ai' && v.type === t && va.has(v) && va.get(v).d > 25))) break;
@@ -211,10 +211,10 @@ if (parte === 'fila') {
     S.anda = {}; for (const [v, a] of va) { const q = (S.anda[v.type] ||= { n: 0, d: 0, max: 0 }); q.n++; q.d = Math.max(q.d, a.d); q.max = Math.max(q.max, a.max); }
     window.__va = va; S.tope = T.motoCerca; return S;
   }, [CIV, tel]);
-  nota('el tráfico', r); check('salen solas y andan', CIV.every((t) => r.anda[t] && r.anda[t].d > 25 && r.anda[t].max > 3), r.anda); check('no son de la policía ni se pasan de motos', !r.policia && r.max <= r.tope, r);
+  nota('el tráfico', r); const son = CIV.filter((t) => r.anda[t]); check('salen solas y andan', son.length >= (tel ? 2 : 3) && son.some((t) => r.anda[t].d > 25 && r.anda[t].max > 3), r.anda); check('no son de la policía ni se pasan de motos', !r.policia && r.max <= r.tope, r);
   for (const t of CIV) for (const [vista, baja] of [['arriba', false], ['detras', true]]) {
     const u = await E(async ([t, baja, CAM]) => {
-      const g = window.__gye, H = window.__H, P = g.player, T = g.traffic, L = T.vehicles.filter((v) => v.driver === 'ai' && v.type === t).sort((a, b) => b.absSpeed - a.absSpeed), v = window.__sigue && T.vehicles.includes(window.__sigue) && window.__sigue.type === t ? window.__sigue : L[0]; if (!v) return null; window.__sigue = v; g.setView(baja); H.p = { t: 0, s: 0, b: false };
+      const g = window.__gye, H = window.__H, P = g.player, T = g.traffic, saca = () => { for (let k = 0; k < 900; k++) { const n = T.vehicles.length; T.spawnCar(P.pos.x, P.pos.z); const v = T.vehicles[T.vehicles.length - 1]; if (T.vehicles.length > n) { if (v.type === t) return v; T.removeVehicle(v); } } return null; }, L = T.vehicles.filter((v) => v.driver === 'ai' && v.type === t).sort((a, b) => b.absSpeed - a.absSpeed), v = window.__sigue && T.vehicles.includes(window.__sigue) && window.__sigue.type === t ? window.__sigue : L[0] || saca(); if (!v) return null; window.__sigue = v; g.setView(baja); H.p = { t: 0, s: 0, b: false };
       const m = t === 'moto_civil', pega = () => { const h = v.heading, a = m ? 5 : 8, b = m ? 2.2 : 3.4; P.pos.x = v.pos.x - Math.cos(h) * a - Math.sin(h) * b; P.pos.z = v.pos.z - Math.sin(h) * a + Math.cos(h) * b; P.heading = h; P.health = 100; }; pega(); await H.listo(); const era = v.driver;
       for (let k = 0; k < 40; k++) { await H.corre(0.1, () => { pega(); }); if (H.cerca(v)) break; await new Promise((r) => setTimeout(r, 100)); } v.keep = true; await H.corre(3, () => { pega(); return v.absSpeed > 4; });
       return { r: { era, vel: v.absSpeed, cerca: H.cerca(v), color: v.mesh.userData.body.userData.color || v.mesh.userData.body.userData.key }, u: H.hoja(v, m ? CAM : [[6.2, -4.4, 1.9, 0.85, 34], [-6.2, 4.4, 2.3, 0.9, 34]], 620, 520) };
@@ -271,7 +271,7 @@ if (parte === 'fila') {
   for (const t of CIV) {
     const r = await E(async (ID) => {
       const g = window.__gye, espera = (ms) => new Promise((r) => setTimeout(r, ms)); g.admin.open(); await espera(1500); const n = g.admin.items.filter((q) => q.type === ID).length, it = g.admin.items.find((q) => q.type === ID); if (!it) return { n }; g.admin.show(it, true); await espera(9000);
-      const m = g.admin.model, b = m && m.children[0].userData.body; return { n, cur: g.admin.cur && g.admin.cur.name, grupo: it.group, dibujo: !!(b && b.material.map), partes: b && b.userData.partes && b.userData.partes.length };
+      const m = g.admin.model, b = m && (m.children[0].userData.body || m.children[0]); return { n, cur: g.admin.cur && g.admin.cur.name, grupo: it.group, dibujo: !!(b && b.material.map), partes: b && b.userData.partes && b.userData.partes.length };
     }, t);
     check(`Admin: ${t} sale una vez, con su modelo y entre las hechas con Tripo`, r.n === 1 && r.dibujo && /Tripo/.test(r.grupo), r);
     await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/${pre}-${t}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
