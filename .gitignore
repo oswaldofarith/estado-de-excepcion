@@ -2,3 +2,4 @@ node_modules/
 dist/
 pipeline/raw/*.json
 .DS_Store
+pipeline/renault-logan/letreros/

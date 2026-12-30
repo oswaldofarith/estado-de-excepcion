@@ -1,6 +1,6 @@
 # Lo que va escrito, como en la lámina de Oswaldo: LOGAN atrás en las dos versiones y, en el taxi, la cooperativa, los números, el escudo de la
 # puerta de atrás, la placa y el copete. Se dibuja nítido con las medidas de la vista lateral y de los recuadros (en las vistas de atrás y de
-# tres cuartos las letras de la lámina salen deformes). El escudo se recortó de la lámina (letreros/escudo.png).
+# tres cuartos las letras de la lámina salen deformes). El escudo se recorta de la lámina con la orden de abajo; ni ella ni el recorte van en el repositorio (el recorte está en /mnt/project-files/carros3d/renault-logan/escudo.png).
 # uso: python3 letreros.py escudo <lámina>   vuelve a recortar el escudo
 #      python3 letreros.py muestra.png       los dibuja todos para mirarlos
 import os,sys,numpy as np
