@@ -6,7 +6,19 @@ import { CAR_TYPES } from './actors.js';
 
 const CLAVE = 'gye-admin-sonido', RALENTI = 0.14;
 // un carro parado casi no suena entre todo lo del juego; aquí está solo y se lo oye de cerca
-class Vitrina extends CityAudio { busGain(k) { return super.busGain(k) * (k === 'general' ? 2 : 1); } }
+class Vitrina extends CityAudio {
+  busGain(k) { return super.busGain(k) * (k === 'general' ? 2 : 1); }
+  start() {
+    const nuevo = !this.ctx;
+    super.start();
+    if (!nuevo || !this.ctx) return;
+    // un motor en ralentí es casi todo grave, y el parlante de un teléfono no da graves: se le suben los armónicos de encima,
+    // que en el juego los ponen las llantas, el viento y la calle
+    const f = this.ctx.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 150; f.gain.value = 12;
+    f.connect(this.fx);
+    for (const n of [this.eng, this.boxer, this.rough.g]) { n.disconnect(); n.connect(f); }
+  }
+}
 
 export class Motor {
   constructor(delJuego) {

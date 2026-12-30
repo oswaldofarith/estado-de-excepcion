@@ -7,11 +7,18 @@ import fs from 'node:fs';
 const out = process.argv[2] || 'capturas', size = process.argv[3] || 'pc';
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=document-user-activation-required'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const T = { pc: { viewport: { width: 1440, height: 900 } }, tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, acostado: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } };
 let fails = 0;
 const check = (n, ok, x = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${n} ${x}`); };
 const tel = size !== 'pc', ctx = await browser.newContext(T[size]), page = await ctx.newPage(), errors = [];
+// como en un navegador de verdad: el sonido no arranca hasta que hay un clic, un dedo que se levanta o una tecla (aquí los
+// evaluate de la prueba cuentan como toque y no dejarían ver ese caso)
+await page.addInitScript(() => {
+  let tocado = false; const De = window.AudioContext;
+  for (const ev of ['mousedown', 'touchend', 'keydown']) window.addEventListener(ev, (e) => { if (e.isTrusted) tocado = true; }, true);
+  window.AudioContext = class extends De { constructor(...a) { super(...a); if (!tocado) super.suspend(); } resume() { return tocado ? super.resume() : Promise.resolve(); } };
+});
 page.on('pageerror', (e) => errors.push(String(e).split('\n')[0]));
 const shot = (n) => page.screenshot({ path: `${out}/${size}-motor-${n}.png`, timeout: 90000 }).catch(() => console.log('sin captura', n));
 const cdp = tel ? await ctx.newCDPSession(page) : null;
@@ -24,12 +31,12 @@ const oye = () => page.evaluate(async () => {
   const m = window.__gye.admin.motor, a = m.a;
   if (!a || !a.ctx) return { nivel: 0, hz: 0, estado: 'sin' };
   const an = a.ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; a.out.connect(an);
-  const b = new Float32Array(an.fftSize), f = new Float32Array(an.frequencyBinCount); let s = 0, n = 0, num = 0, den = 0;
-  for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 180)); an.getFloatTimeDomainData(b); for (const v of b) { s += v * v; n++; } an.getFloatFrequencyData(f); f.forEach((d, k) => { const p = 10 ** (d / 10); num += p * k * a.ctx.sampleRate / an.fftSize; den += p; }); }
+  const b = new Float32Array(an.fftSize), f = new Float32Array(an.frequencyBinCount); let s = 0, n = 0, num = 0, den = 0, alt = 0;
+  for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 180)); an.getFloatTimeDomainData(b); for (const v of b) { s += v * v; n++; } an.getFloatFrequencyData(f); f.forEach((d, k) => { const p = 10 ** (d / 10); const h = k * a.ctx.sampleRate / an.fftSize; num += p * h; den += p; if (h > 200) alt += p; }); }
   a.out.disconnect(an);
-  return { nivel: Math.sqrt(s / n), hz: num / (den || 1), estado: a.ctx.state, juego: (window.__gye.sound.ctx || {}).state };
+  return { nivel: Math.sqrt(s / n), agudo: Math.sqrt(s / n * alt / (den || 1)), hz: num / (den || 1), estado: a.ctx.state, juego: (window.__gye.sound.ctx || {}).state };
 });
-const di = (o) => `nivel ${o.nivel.toFixed(4)}, ${o.hz.toFixed(0)} Hz, ${o.estado}`;
+const di = (o) => `nivel ${o.nivel.toFixed(4)}, ${o.hz.toFixed(0)} Hz, sobre 200 Hz ${(o.agudo || 0).toFixed(4)}, ${o.estado}`;
 const cur = () => page.evaluate(() => window.__gye.admin.cur.id);
 const escoge = async (re, malo = 'x^') => { const id = await page.evaluate(([r, n]) => { const a = window.__gye.admin, it = a.items.find((i) => i.tab === 'car' && new RegExp(r, 'i').test(i.name) && !new RegExp(n, 'i').test(i.name)); a.show(it); a.paintList(true); return it.id; }, [re, malo]); await page.waitForTimeout(1200); return id; };
 try {
