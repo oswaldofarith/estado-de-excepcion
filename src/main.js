@@ -23,7 +23,8 @@ import { Admin } from './admin.js';
 import { adminPrefs } from './adminprefs.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
-import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch, consumeView, consumeAtras, consumeLook, initLook } from './input.js';
+import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, esTactil, consumeView, consumeAtras, consumeLook, initLook } from './input.js';
+import { esMovil } from './equipo.js';
 import { Horizon, setLowFog } from './horizon.js';
 import { StreetLevel } from './streetlevel.js';
 import { handleActions, initKeyboardUI } from './keyboard.js';
@@ -77,15 +78,15 @@ import { Historial } from './historial.js';
 import { Vestuario } from './vestuario.js';
 import { setCerradas } from './cerradas.js';
 
-const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
+const lowSpec = esMovil || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
 if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); setTrailerLejos(38, 1); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
-if (isTouch) document.body.classList.add('touch');
+if (esTactil()) document.body.classList.add('touch'); // en una PC con pantalla táctil lo cambia input.js
 
 // ---------- render ----------
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
-let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !esMovil, powerPreference: 'high-performance' });
+let pixelRatio = Math.min(devicePixelRatio, esMovil ? 1.5 : 2);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 
@@ -107,7 +108,7 @@ const daynight = new DayNight({ scene, sun, hemi, startHour: Number.isFinite(hq)
 const skids = new Skids(scene);
 const damage = new Damage(scene, lowSpec); // abolladuras, luces rotas, chispas y humo
 const sound = new CityAudio();
-const radio = new Radio(sound, { clock: () => daynight.label, mono: isTouch });
+const radio = new Radio(sound, { clock: () => daynight.label, mono: esMovil });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -124,7 +125,7 @@ playBtn.disabled = true;
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 initSuelo(world); // el piso que pisan los pies del protagonista (suelo.js)
 // calidad visual (sombras, nubes, brillo) según el equipo; ?calidad=alta|media|baja la fija
-const look = new Look({ renderer, scene, camera, sun, world, isTouch });
+const look = new Look({ renderer, scene, camera, sun, world, esMovil });
 const horizon = new Horizon(scene, world, { lowSpec, quality: () => look.tier });
 const streetLevel = new StreetLevel(scene, world, { lowSpec }); // plantas bajas en relieve para la vista baja
 look.initBloom();
@@ -180,7 +181,7 @@ async function boot() {
   // panel de administración (⚙️ Opciones → Administración, o ?admin): ver cada modelo aparte, cambiar el color de
   // los carros y apagar modelos; se engancha ahora, antes de armar la ciudad, para que lo apagado no se arme (admin.js)
   admin = new Admin({
-    world, getLandmarks: () => landmarks, isTouch, clock: () => daynight.label,
+    world, getLandmarks: () => landmarks, isTouch: esMovil, clock: () => daynight.label,
     onOpen: () => { if (options) options.close(); if (fuelSt) fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); if (radio) radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling && running) sound.ctx.resume(); last = performance.now(); },
   });
@@ -624,7 +625,7 @@ let traveling = false, options = null, phone = null, admin = null, historial = n
 function travelTo(d, road, op = null) {
   if (!running || !player || traveling) return 'Espera un momento.';
   if (police.level > 0) return 'Con la policía buscándote no puedes trasladarte. Piérdete de su vista primero.';
-  if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${isTouch ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de trasladarte.`;
+  if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${esTactil() ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de trasladarte.`;
   if (!op && missions && missions.noTravel) return missions.noTravel; // a media pelea o persecución de una misión
   const B = world.bounds;
   if (d.x < B.minX || d.x > B.maxX || d.z < B.minZ || d.z > B.maxZ) return 'Ese punto queda fuera de la ciudad del juego. Marca otro lugar.';
@@ -849,7 +850,7 @@ function rideBlock(what = 'la Metrovía') {
   if (!running || !player || traveling) return 'Espera un momento.';
   if (player.vehicle) return `Bájate del carro para subir a ${what}.`;
   if (police.level > 0) return `Con la policía buscándote no puedes subir a ${what}. Piérdete de su vista primero.`;
-  if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${isTouch ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de viajar.`;
+  if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${esTactil() ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de viajar.`;
   return null;
 }
 // dónde queda el personaje al llegar: al pie de la rampa de la estación (o junto a la parada), en un lugar libre
@@ -1146,8 +1147,8 @@ function yawAlBajar(v) {
 function toggleView() {
   lowView = !lowView;
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
-  if (player.vehicle) { hud.toast(lowView ? `<b>Vista detrás del vehículo</b>${isTouch ? 'El joystick va con el carro: arriba acelera, a los lados gira, abajo frena y retrocede. Con «Mirar atrás» ves quién te sigue.' : 'Arrastra con el ratón para mirar alrededor. Con X miras hacia atrás.'}` : '<b>Vista desde arriba</b>', 3); return; }
-  hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
+  if (player.vehicle) { hud.toast(lowView ? `<b>Vista detrás del vehículo</b>${esTactil() ? 'El joystick va con el carro: arriba acelera, a los lados gira, abajo frena y retrocede. Con «Mirar atrás» ves quién te sigue.' : 'Arrastra con el ratón para mirar alrededor. Con X miras hacia atrás.'}` : '<b>Vista desde arriba</b>', 3); return; }
+  hud.toast(lowView ? `<b>Vista baja</b>${esTactil() ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
 let camTope = 0, camBajo = 0; // bajo el techo de un andén: hasta qué altura sube la cámara, y cuánto se aplica (0 a 1)
 function updateLowView(dt, v, gy) {
@@ -1177,7 +1178,7 @@ function updateLowView(dt, v, gy) {
     return 0;
   }
   if (v) {
-    const o = { mira: atras ? QUIETA : lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake, desde: s > 0.5 ? Math.atan2(ultL.z, ultL.x) : undefined };
+    const o = { mira: atras ? QUIETA : lookD, touch: esTactil(), vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake, desde: s > 0.5 ? Math.atan2(ultL.z, ultL.x) : undefined };
     vistaCarro.pose(dt, v, o); // sigue andando aunque se mire atrás: al soltar, la vista de adelante está donde iba
     if (atras) { o.mira = lookD; vistaAtras.pose(dt, v, o); }
     const c = atras ? vistaAtras : vistaCarro;
@@ -1242,8 +1243,8 @@ function poseAPie(dt, want, s, gy) {
   }
   if (want) {
     if (lookD.x || lookD.y) {
-      camYaw += lookD.x * (isTouch ? 0.007 : 0.0055);
-      camPitch = Math.max(-0.3, Math.min(0.85, camPitch + lookD.y * (isTouch ? 0.005 : 0.004)));
+      camYaw += lookD.x * (esTactil() ? 0.007 : 0.0055);
+      camPitch = Math.max(-0.3, Math.min(0.85, camPitch + lookD.y * (esTactil() ? 0.005 : 0.004)));
       lookHold = 1.6;
     }
     lookHold -= dt;
@@ -1271,7 +1272,7 @@ function poseAPie(dt, want, s, gy) {
   }
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), rx = -fz, rz = fx;
   // hombro derecho; si ahí hay una pared, el izquierdo, o ninguno
-  const sh0 = isTouch ? 0.35 : 0.45;
+  const sh0 = esMovil ? 0.35 : 0.45;
   let sh = sh0;
   if (world.blocked(player.pos.x + rx * 0.75, player.pos.z + rz * 0.75, 0.25)) sh = world.blocked(player.pos.x - rx * 0.75, player.pos.z - rz * 0.75, 0.25) ? 0 : -sh0;
   const pared = (k) => casa.tapa(player.pos.x + rx * k, py + 1.65, player.pos.z + rz * k);
@@ -1279,7 +1280,7 @@ function poseAPie(dt, want, s, gy) {
   camShoulder += (sh - camShoulder) * Math.min(1, dt * 4);
   pivot.set(player.pos.x + rx * camShoulder, py + 1.65, player.pos.z + rz * camShoulder);
   // distancia: más atrás en el celular (pantalla angosta) y al correr; se acerca si hay una pared detrás
-  const distWant = ((isTouch ? 6.4 : 5.4) + Math.min(1, player.speed / 7) * 0.9) * (1 - (yo.techo ? 0.45 : 0.2) * casaK);
+  const distWant = ((esMovil ? 6.4 : 5.4) + Math.min(1, player.speed / 7) * 0.9) * (1 - (yo.techo ? 0.45 : 0.2) * casaK);
   const cp = Math.cos(camPitch), spch = Math.sin(camPitch);
   let free = distWant;
   for (let t = 0.6; t <= distWant + 0.01; t += 0.35) {
@@ -1429,7 +1430,7 @@ playBtn.addEventListener('click', () => {
   sound.start();
   radio.prime();
   hud.show();
-  if (isTouch) initTouch();
+  initTouch();
   initLook(canvas);
   running = true;
   if (options) options.enabled = true;

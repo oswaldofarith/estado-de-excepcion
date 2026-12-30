@@ -367,10 +367,11 @@ export class Jobs {
     this.panel.classList.toggle('hidden', !on);
     document.body.classList.toggle('job-on', on);
     // el aviso del celular (hud.js) avisa dónde termina con --aviso-fin: si cambió, se reacomoda en este cuadro
-    const fin = avisoFin();
-    if (this.pt % 8 && fin === this.lastFin) return;
-    this.lastFin = fin;
-    this.placeTouch(this.touch(), on);
+    // (también al pasar de los botones al teclado o al revés, en una PC con pantalla táctil)
+    const fin = avisoFin(), tactil = this.touch();
+    if (this.pt % 8 && fin === this.lastFin && tactil === this.lastTouch) return;
+    this.lastFin = fin; this.lastTouch = tactil;
+    this.placeTouch(tactil, on);
     if (!on) return;
     const K = KIND[this.shift], j = this.job;
     let task = '', meta = '';
