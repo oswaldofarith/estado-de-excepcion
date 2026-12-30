@@ -79,6 +79,7 @@ try {
   await escoge('escarabajo'); q = await oye(); check('el Escarabajo suena', q.nivel > 0.003, di(q));
   await escoge('deepal'); await page.waitForTimeout(1000); q = await oye(); check('el eléctrico, parado, calla', q.nivel < 0.002, di(q));
   await shot('3-electrico');
+  check('dice que parado no suena, sin tapar el nombre', await page.evaluate(() => { const s = document.querySelector('#admin .adm-motor span').getBoundingClientRect(), n = document.querySelector('#admin .adm-chip').getBoundingClientRect(); return s.width > 0 && !(n.width && n.right > s.left && n.top < s.bottom && s.top < n.bottom); }));
   await aprieta('gas'); await page.waitForTimeout(2500); q = await oye(); check('y zumba al acelerar', q.nivel > 0.002, di(q)); await suelta();
   if (size === 'tel') { await page.tap('#admin [data-ver="lista"]'); await page.waitForTimeout(800); await shot('4-lista'); await page.tap('#admin [data-ver="opts"]'); }
   await escoge('hilux'); await page.waitForTimeout(500);
