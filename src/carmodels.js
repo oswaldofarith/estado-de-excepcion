@@ -84,7 +84,7 @@ const LIST = [
   // El VW Escarabajo de los sesenta, hecho con la lámina de Oswaldo (pipeline/vw-escarabajo). Motor atrás, enfriado por aire, y baúl adelante:
   // lento, blando, con el peso y el empuje en la cola y su propio ruido. Con el cg más alto se vuelca a volantazos (smoke-escarabajo.mjs).
   ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
-    man: { peso: -0.2, cg: 0.32, traccion: 0, atras: 1.05, agarre: 0.78, freno: 0.75, estab: 0.8, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
+    man: { peso: -0.2, cg: 0.32, traccion: 0, delante: 1.02, atras: 0.92, agarre: 0.78, freno: 0.75, estab: 0.4, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
     cols: ['#86b4c9', '#86b4c9', '#ece7d6', '#c9bc9c', '#a8382c', '#5f8f7b', '#3c5f8a', '#d9b13b', '#1b1c1f'], note: 'el «pichirilo»: motor atrás y baúl adelante' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
