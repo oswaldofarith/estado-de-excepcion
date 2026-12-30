@@ -89,6 +89,7 @@ jobs:
           - { n: panel-expreso-tel, c: "pregio panel expreso tel" }
           - { n: calle, c: "pregio calle", parte: "-1865,-2130" }
           - { n: calle-tel, c: "pregio calle tel" }
+          - { n: casa, c: casagyq2, parte: dia }
           - { n: andino-fila, c: "andino fila" }
           - { n: f150-fila, c: "f150 fila" }
           - { n: f150-panel, c: "f150 panel" }
