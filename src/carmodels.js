@@ -22,7 +22,7 @@ const LIST = [
   ['BYD Sealion', 'u', 4.83, 1.93, 1.62, 1.1, { e: 1, max: 46, acc: 14, coupe: 1 }],
   ['BYD Tang', 'x', 4.97, 1.95, 1.75, 0.7, { e: 1, max: 45, acc: 13, mass: 1.5 }],
   ['BYD Yuan Plus', 'u', 4.46, 1.88, 1.62, 1.4, { e: 1, max: 42, acc: 12 }],
-  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11 }],
+  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11, lejos: 1, cols: ['#437d9d', '#e9eae6', '#1b1c1f', '#7d838a', '#b9bec3', '#56695f'] }], // su modelo, hecho de la lámina de Oswaldo (pipeline/byd-yuan-pro)
   ['Deepal S05', 'u', 4.62, 1.90, 1.60, 0.5, { e: 1, max: 42, acc: 12, coupe: 1 }],
   ['Dongfeng Nammi', 'h', 4.02, 1.81, 1.57, 0.6, { e: 1, max: 36, acc: 10.5 }],
   ['Dongfeng Vigo', 'u', 4.03, 1.81, 1.57, 0.5, { e: 1, max: 36, acc: 10.5 }],
@@ -225,7 +225,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01'];
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
