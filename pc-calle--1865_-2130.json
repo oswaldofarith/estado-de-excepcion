@@ -1,0 +1,34 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":8.24,\"cerca\":true,\"abollada\":false,\"key\":\"m_chery_tiggo_2_pro#2f6fb0\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 31,
+   "vistas": 2,
+   "parqueadas": 0,
+   "anda": [
+    [
+     346.36,
+     12.5
+    ],
+    [
+     63.4,
+     9.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
