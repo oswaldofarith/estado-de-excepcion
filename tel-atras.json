@@ -1,0 +1,821 @@
+{
+ "parte": "atras",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "propio: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":8.99}"
+  },
+  {
+   "n": "propio: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.75,\"despues\":1,\"alto\":2.91}"
+  },
+  {
+   "n": "propio: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.41,\"alto\":0.21,\"abajo\":0.26,\"arriba\":0.47}"
+  },
+  {
+   "n": "propio: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0.01,\"giro\":0}"
+  },
+  {
+   "n": "propio: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "propio: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0.01,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "sedan: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":8.65}"
+  },
+  {
+   "n": "sedan: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":1,\"despues\":1,\"alto\":2.73}"
+  },
+  {
+   "n": "sedan: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.41,\"alto\":0.2,\"abajo\":0.27,\"arriba\":0.47}"
+  },
+  {
+   "n": "sedan: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "sedan: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "sedan: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "moto: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":7.61}"
+  },
+  {
+   "n": "moto: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":1,\"despues\":1,\"alto\":2.74}"
+  },
+  {
+   "n": "moto: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.21,\"alto\":0.18,\"abajo\":0.27,\"arriba\":0.45}"
+  },
+  {
+   "n": "moto: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "moto: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "moto: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "mototaxi: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":8.16}"
+  },
+  {
+   "n": "mototaxi: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":1,\"despues\":1,\"alto\":2.91}"
+  },
+  {
+   "n": "mototaxi: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.3,\"alto\":0.2,\"abajo\":0.26,\"arriba\":0.46}"
+  },
+  {
+   "n": "mototaxi: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "mototaxi: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "mototaxi: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "bus_urbano: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":15.86}"
+  },
+  {
+   "n": "bus_urbano: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.5,\"despues\":0.5,\"alto\":8.96}"
+  },
+  {
+   "n": "bus_urbano: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.38,\"alto\":0.4,\"abajo\":0.08,\"arriba\":0.48}"
+  },
+  {
+   "n": "bus_urbano: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "bus_urbano: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "bus_urbano: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "metro: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":13.01}"
+  },
+  {
+   "n": "metro: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.5,\"despues\":0.5,\"alto\":8.07}"
+  },
+  {
+   "n": "metro: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.41,\"alto\":0.36,\"abajo\":0.07,\"arriba\":0.43}"
+  },
+  {
+   "n": "metro: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "metro: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "metro: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "rig_p0: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":14.1}"
+  },
+  {
+   "n": "rig_p0: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.5,\"despues\":0.5,\"alto\":11.96}"
+  },
+  {
+   "n": "rig_p0: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.32,\"alto\":0.38,\"abajo\":0.01,\"arriba\":0.39}"
+  },
+  {
+   "n": "rig_p0: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "rig_p0: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "rig_p0: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "camion_p0: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":14.34}"
+  },
+  {
+   "n": "camion_p0: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.5,\"despues\":0.5,\"alto\":8.69}"
+  },
+  {
+   "n": "camion_p0: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.35,\"alto\":0.36,\"abajo\":0.12,\"arriba\":0.48}"
+  },
+  {
+   "n": "camion_p0: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "camion_p0: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "camion_p0: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "basura: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":14.21}"
+  },
+  {
+   "n": "basura: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.5,\"despues\":0.5,\"alto\":7.91}"
+  },
+  {
+   "n": "basura: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.39,\"alto\":0.36,\"abajo\":0.12,\"arriba\":0.48}"
+  },
+  {
+   "n": "basura: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "basura: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "basura: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "pol: con X la cámara pasa adelante mirando atrás",
+   "ok": true,
+   "extra": "{\"mira\":0,\"delante\":8.95}"
+  },
+  {
+   "n": "pol: se ve al que viene detrás",
+   "ok": true,
+   "extra": "{\"al\":0.75,\"despues\":0.75,\"alto\":2.94}"
+  },
+  {
+   "n": "pol: el vehículo no tapa la calle",
+   "ok": true,
+   "extra": "{\"ancho\":0.4,\"alto\":0.21,\"abajo\":0.26,\"arriba\":0.47}"
+  },
+  {
+   "n": "pol: llega ya acomodada, sin saltos",
+   "ok": true,
+   "extra": "{\"salto\":0,\"giro\":0}"
+  },
+  {
+   "n": "pol: al soltar vuelve a la de adelante de una",
+   "ok": true,
+   "extra": "{\"mira\":0,\"dif\":0,\"on\":false}"
+  },
+  {
+   "n": "pol: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":42,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"columna\":0,\"salto\":0,\"giro\":0,\"ej\":[]}"
+  },
+  {
+   "n": "un carro trabado no se borra mientras se lo mira, y después sí",
+   "ok": true,
+   "extra": "{\"ve\":72.47,\"sigue\":true,\"luego\":false,\"d\":67}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "propio": {
+   "id": "propio",
+   "L": 4.62,
+   "H": 1.6,
+   "cola": 2.31,
+   "v": 36.06,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 8.99,
+    "alto": 2.85,
+    "seVe": 0.75,
+    "ocupa": {
+     "ancho": 0.43,
+     "alto": 0.22,
+     "abajo": 0.25,
+     "arriba": 0.47
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 9.11,
+    "alto": 2.91,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.41,
+     "alto": 0.21,
+     "abajo": 0.26,
+     "arriba": 0.47
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0.01,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "sedan": {
+   "id": "sedan",
+   "L": 4.4,
+   "H": 1.45,
+   "cola": 2.2,
+   "v": 36.63,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 8.65,
+    "alto": 2.69,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.43,
+     "alto": 0.21,
+     "abajo": 0.26,
+     "arriba": 0.47
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 8.75,
+    "alto": 2.73,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.41,
+     "alto": 0.2,
+     "abajo": 0.27,
+     "arriba": 0.47
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "moto": {
+   "id": "moto_policia",
+   "L": 2.19,
+   "H": 1.5,
+   "cola": 1.09,
+   "v": 36.38,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 7.61,
+    "alto": 2.7,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.22,
+     "alto": 0.19,
+     "abajo": 0.27,
+     "arriba": 0.45
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 7.71,
+    "alto": 2.74,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.21,
+     "alto": 0.18,
+     "abajo": 0.27,
+     "arriba": 0.45
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "mototaxi": {
+   "id": "mototaxi",
+   "L": 2.79,
+   "H": 1.68,
+   "cola": 1.4,
+   "v": 36.06,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 8.16,
+    "alto": 2.9,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.3,
+     "alto": 0.2,
+     "abajo": 0.26,
+     "arriba": 0.46
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 8.17,
+    "alto": 2.91,
+    "seVe": 1,
+    "ocupa": {
+     "ancho": 0.3,
+     "alto": 0.2,
+     "abajo": 0.26,
+     "arriba": 0.46
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "bus_urbano": {
+   "id": "bus_urbano",
+   "L": 13,
+   "H": 3.5,
+   "cola": 6.5,
+   "v": 36.14,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 15.86,
+    "alto": 8.93,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.38,
+     "alto": 0.41,
+     "abajo": 0.07,
+     "arriba": 0.48
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 15.89,
+    "alto": 8.96,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.38,
+     "alto": 0.4,
+     "abajo": 0.08,
+     "arriba": 0.48
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "metro": {
+   "id": "metro",
+   "L": 8.36,
+   "H": 3.13,
+   "cola": 10.4,
+   "v": 36.06,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 13.01,
+    "alto": 8.05,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.42,
+     "alto": 0.37,
+     "abajo": 0.07,
+     "arriba": 0.43
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 13.03,
+    "alto": 8.07,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.41,
+     "alto": 0.36,
+     "abajo": 0.07,
+     "arriba": 0.43
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "rig_p0": {
+   "id": "rig_p0",
+   "L": 8.04,
+   "H": 4.01,
+   "cola": 14.15,
+   "v": 36.07,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 14.1,
+    "alto": 11.96,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.32,
+     "alto": 0.38,
+     "abajo": 0.01,
+     "arriba": 0.39
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 14.13,
+    "alto": 11.96,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.32,
+     "alto": 0.38,
+     "abajo": 0.01,
+     "arriba": 0.39
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "camion_p0": {
+   "id": "camion_p0",
+   "L": 9.4,
+   "H": 3.7,
+   "cola": 4.7,
+   "v": 36.02,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 14.34,
+    "alto": 8.66,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.36,
+     "alto": 0.37,
+     "abajo": 0.11,
+     "arriba": 0.48
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 14.37,
+    "alto": 8.69,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.35,
+     "alto": 0.36,
+     "abajo": 0.12,
+     "arriba": 0.48
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "basura": {
+   "id": "basura",
+   "L": 10,
+   "H": 3.4,
+   "cola": 5,
+   "v": 36.01,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 14.21,
+    "alto": 7.89,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.39,
+     "alto": 0.37,
+     "abajo": 0.11,
+     "arriba": 0.48
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 14.23,
+    "alto": 7.91,
+    "seVe": 0.5,
+    "ocupa": {
+     "ancho": 0.39,
+     "alto": 0.36,
+     "abajo": 0.12,
+     "arriba": 0.48
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  },
+  "pol": {
+   "id": "pol_sportage",
+   "L": 4.44,
+   "H": 1.65,
+   "cola": 2.22,
+   "v": 36.35,
+   "mira": 0,
+   "b": {
+    "mira": 0,
+    "delante": 8.95,
+    "alto": 2.9,
+    "seVe": 0.75,
+    "ocupa": {
+     "ancho": 0.42,
+     "alto": 0.22,
+     "abajo": 0.25,
+     "arriba": 0.47
+    },
+    "on": true
+   },
+   "c": {
+    "mira": 0,
+    "delante": 9.03,
+    "alto": 2.94,
+    "seVe": 0.75,
+    "ocupa": {
+     "ancho": 0.4,
+     "alto": 0.21,
+     "abajo": 0.26,
+     "arriba": 0.47
+    },
+    "on": true
+   },
+   "d": {
+    "mira": 0,
+    "dif": 0,
+    "on": false
+   },
+   "m": {
+    "n": 42,
+    "edificio": 0,
+    "losa": 0,
+    "vehiculo": 0,
+    "suelo": 0,
+    "columna": 0,
+    "salto": 0,
+    "giro": 0,
+    "ej": []
+   }
+  }
+ },
+ "fallas": 0
+}
