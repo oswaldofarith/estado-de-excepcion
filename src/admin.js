@@ -25,13 +25,13 @@ import { adminPrefs } from './adminprefs.js';
 import { RadioPanel } from './adminradio.js';
 import { radioPrefs } from './radioprefs.js';
 import { STATIONS } from './radio.js';
-import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors } from './carmodels.js';
+import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors, CARGAS } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
-import { buildCarBody, buildCarLights } from './carbody.js';
+import { buildCarBody, buildCarLights, buildCarga } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId, dibujoTaxi } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
@@ -565,6 +565,7 @@ export class Admin {
     const V = this.view, B = [], btn = (k, label, largo, on) => `<button data-tool="${k}" class="${on ? 'on' : ''}" title="${largo}" aria-label="${largo}">${label}</button>`;
     if (this.deCerca(it) && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', V.detail ? '✨ Detallado' : '🧊 Sencillo', V.detail ? 'Modelo detallado: tocar para ver el sencillo' : 'Modelo sencillo: tocar para ver el detallado', V.detail));
     if (this.hasDoors) B.push(btn('open', V.open ? '🚪 Cerrar' : '🚪 Abrir', V.open ? 'Cerrar las puertas' : this.hasDoors === 'todo' ? 'Abrir puertas, capó y compuerta' : 'Abrir las puertas', V.open));
+    if (it.m && it.m.o.cargas && !it.lock) { const c = CARGAS[V.carga]; B.push(btn('carga', c ? '📦 ' + c[0].toUpperCase() + c.slice(1) : '📦 Vacía', 'Cambiar la carga: vacía, ' + Object.values(CARGAS).join(', '), !!c)); }
     B.push(btn('spin', '🔄 Girar', 'Girar solo', this.controls && this.controls.autoRotate), btn('fit', '🎯 Centrar', 'Volver a encuadrar'));
     this.$.info.innerHTML = `<div class="adm-tools">${B.join('')}</div>`;
     this.$.chip.textContent = it.name;
@@ -632,7 +633,7 @@ export class Admin {
     scene.add(this.holder);
     this.militares = new Militares3D(this.holder, { cap: 24, siempre: true }); // los soldados que tenga lo que se esté viendo
     this.umos = new Umos3D(this.holder, { cap: 24, siempre: true }); // y los de la UMO
-    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, pose: null, open: false, seed: 1 };
+    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, pose: null, open: false, seed: 1, carga: '' };
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.$.view);
     this.resize();
@@ -700,7 +701,7 @@ export class Admin {
     if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
     for (const g of this.own || []) g.dispose();
     this.own = [];
-    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.waitFull = null; this.waitVitrina = null; this.hookJob = (this.hookJob || 0) + 1;
+    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.waitCarga = null; this.waitFull = null; this.waitVitrina = null; this.hookJob = (this.hookJob || 0) + 1;
     if (this.$) this.$.loading.classList.add('hidden');
   }
 
@@ -720,7 +721,7 @@ export class Admin {
         this.view.taxi = p === 'taxi' && !!it.m.o.tx;
         this.view.paint = p && p !== 'taxi' && (!it.toggle || cols.includes(p)) ? p : cols.includes(DEFAULT_PAINT) || !cols.length ? DEFAULT_PAINT : cols[0];
       }
-      this.view.walk = false; this.view.open = false; // (la pose escogida se queda, para verla en otro personaje)
+      this.view.walk = false; this.view.open = false; this.view.carga = ''; // (la pose escogida se queda, para verla en otro personaje)
       this.lastShown = it;
     }
     this.clearModel();
@@ -857,12 +858,12 @@ export class Admin {
       const taxi = V.taxi && m.o.tx, color = taxi ? TAXI : V.paint;
       if (V.detail && this.deCerca(it) && hasDetail(detId(m))) {
         const cual = (taxi && dibujoTaxi(m.id)) || detId(m), dd = detailFor(cual, it.tripo);
-        if (dd) return this.detailedCar(dd, color, taxi);
+        if (dd) return this.cargar(this.detailedCar(dd, color, taxi), m, true);
         // todavía bajando: se muestra el sencillo y se cambia cuando llegue
         this.waitDetail = cual;
         this.$.loading.classList.remove('hidden');
       }
-      return this.simpleCar(m, color, taxi);
+      return this.cargar(this.simpleCar(m, color, taxi), m, false);
     }
     if (m && t.fijo) {
       // el carro del personaje y la Tahoe: su modelo detallado (se ve así aunque la opción de carros reales esté apagada)
@@ -885,6 +886,20 @@ export class Admin {
     const beam = g.userData && g.userData.beam;
     if (beam) beam.visible = false;
     return g;
+  }
+  // la carga escogida con el botón «Carga» (los que salen vacíos o cargados: carmodels.js)
+  cargar(body, m, cerca) {
+    const c = m.o.cargas && m.o.cargas.includes(this.view.carga) ? this.view.carga : null;
+    if (!c) return body;
+    const de = cerca && cargasFor(detId(m));
+    if (de && de[c]) ponCarga(body, de[c].g, de.mat);
+    else {
+      const g = buildCarga(m, c);
+      this.own.push(g);
+      ponCarga(body, g, matCar);
+      if (cerca) this.waitCarga = detId(m); // se cambia por la de verdad cuando llegue
+    }
+    return body;
   }
   simpleCar(m, color, taxi, livery) {
     const geo = buildCarBody(m, color, taxi, livery), lg = buildCarLights(m);
@@ -1324,7 +1339,7 @@ export class Admin {
   sample(n = 2000, x = null, z = null) {
     const cars = new Set(), kinds = new Set(), count = {};
     for (let i = 0; i < n; i++) {
-      const id = randomModelType(0.3, Math.random, x, z).replace(/_tx$/, '');
+      const id = CAR_TYPES[randomModelType(0.3, Math.random, x, z)].model.id;
       cars.add(id); count[id] = (count[id] || 0) + 1;
       kinds.add(randomLook(Math.random, { kid: Math.random() < 0.3 }).kind);
     }
@@ -1340,6 +1355,7 @@ export class Admin {
     const V = this.view, it = this.cur;
     if (k === 'detail') { V.detail = !V.detail; this.show(it, false); }
     else if (k === 'walk') { V.walk = !V.walk; V.pose = null; this.paintInfo(); }
+    else if (k === 'carga') { const c = ['', ...it.m.o.cargas]; V.carga = c[(c.indexOf(V.carga || '') + 1) % c.length]; this.show(it, false); }
     else if (k === 'open') { V.open = !V.open; this.paintInfo(); }
     else if (k === 'again') { V.seed++; this.show(it, false); }
     else if (k === 'spin') { this.giraSolo = this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }
@@ -1357,6 +1373,7 @@ export class Admin {
     // llegó el carro detallado que se estaba bajando
     if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
     if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }
+    if (this.waitCarga && cargasFor(this.waitCarga)) { this.waitCarga = null; this.show(this.cur, false); }
     if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
     if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.deCerca(this.cur)) this.show(this.cur, false); }

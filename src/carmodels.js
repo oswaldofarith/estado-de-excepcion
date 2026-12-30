@@ -7,12 +7,13 @@ import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
-import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi } from './car3d.js';
+import { buildCarBody, buildCarLights, buildCarga, LIVERY } from './carbody.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
-// silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
+// silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina (con «cs», de una sola cabina)
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
 // tx: también sale de taxi amarillo; raro: casi no se ve (sin el piso de los demás); van: furgoneta
 const LIST = [
@@ -63,7 +64,9 @@ const LIST = [
   ['Suzuki Swift', 'h', 3.86, 1.73, 1.50, 1.8, {}],
   ['Toyota Corolla Cross', 'u', 4.46, 1.82, 1.62, 1.8, { y: 1 }],
   ['Toyota Fortuner', 'x', 4.80, 1.86, 1.84, 1.2, { d: 1, max: 34, acc: 12.5, mass: 1.5 }],
-  ['Toyota Hilux', 'p', 5.33, 1.86, 1.82, 3.0, { d: 1 }],
+  // La Toyota Hilux de una sola cabina, hecha con la lámina de Oswaldo (pipeline/toyota-hilux). Sale vacía o cargada de cajas, de
+  // víveres o de plátanos verdes: es el mismo carro con otra carga en el balde («cargas», más abajo).
+  ['Toyota Hilux', 'p', 5.325, 1.80, 1.69, 3.0, { d: 1, cs: 1, lejos: 1, cargas: ['cajas', 'viveres', 'platanos'], note: 'de una cabina: vacía o con cajas, víveres o plátanos' }],
   ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
   ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 3.0, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
@@ -144,6 +147,8 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     const detail = dibujoTaxi(id);
     CAR_TYPES[id + '_tx'] = { ...CAR_TYPES[id], ...(detail && { model: { ...m, detail } }), taxi: true };
   }
+  // el mismo carro cargado: un tipo por carga (m_toyota_hilux_cajas…)
+  for (const c of o.cargas || []) CAR_TYPES[id + '_' + c] = { ...CAR_TYPES[id], carga: c };
   MODELS.push(m);
 }
 // ---- vehículos de la policía, los militares y la seguridad municipal (police.js) ----
@@ -254,8 +259,17 @@ export function randomModelType(taxi = 0.25, rnd = Math.random, x = null, z = nu
   const w = det ? (m) => (m.o.raro ? m.w : Math.max(m.w, 2)) : (m) => m.w;
   const tx = list.filter((m) => m.o.tx && f(m) > 0);
   if (tx.length && rnd() < taxi) return pickWeighted(tx, det ? () => 1 : w, f, rnd).id + '_tx';
-  return pickWeighted(list, w, f, rnd).id;
+  return conCarga(pickWeighted(list, w, f, rnd), rnd);
 }
+// los que llevan carga: dos de cada cinco van vacíos y los demás, repartidos entre sus cargas
+const VACIAS = 0.4;
+function conCarga(m, rnd) {
+  const c = m.o.cargas;
+  if (!c) return m.id;
+  const q = rnd();
+  return q < VACIAS ? m.id : m.id + '_' + c[Math.min(c.length - 1, Math.floor(((q - VACIAS) / (1 - VACIAS)) * c.length))];
+}
+export const CARGAS = { cajas: 'con cajas', viveres: 'con víveres', platanos: 'con plátanos verdes' };
 
 // ---------- geometría (carbody.js) ----------
 
@@ -285,8 +299,17 @@ function makeModelMesh(type, rnd = Math.random) {
   let lg = lights.get(m.id);
   if (!lg) lights.set(m.id, (lg = buildCarLights(m)));
   mesh.add(new THREE.Mesh(lg.f, headMat), new THREE.Mesh(lg.b, tailMat));
+  if (t.carga) ponCarga(mesh, cargaSimple(m, t.carga), matCar);
   mesh.userData.lampGeo = lg; // las luces del carro de siempre (car3d.js las cambia de cerca)
   ponHaz(g, m.L, { largo: 22, hw: 6.5, frenos: true });
+  return g;
+}
+// la carga hecha de cajas simples, una por modelo y carga (de lejos y mientras baja la de verdad)
+const simples = new Map();
+function cargaSimple(m, c) {
+  const k = m.id + c;
+  let g = simples.get(k);
+  if (!g) simples.set(k, (g = buildCarga(m, c)));
   return g;
 }
 // llamar cuando un carro sale de la escena para siempre
@@ -339,7 +362,7 @@ export function updateCarLods(vehicles, px, pz) {
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
     if (t && t.lod) { t.lod(v, px, pz); continue; } // el articulado de la Metrovía lleva los suyos (bus3d.js)
-    if (!t || !t.model || !body || body.userData.dentGeo) continue;
+    if (!t || !t.model || !body || body.userData.dentGeo) continue; // abollado: se queda como está
     const e = bodies.get(body.userData.key);
     if (!e) continue;
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
@@ -364,6 +387,7 @@ function setLevel(v, body, e, lv) {
   if (lv === 0) {
     const dd = detailFor(detId(t.model), t.fijo);
     if (!dd) return false;
+    if (t.carga) carga(body, t, 'g');
     if (body.userData.level === 0 && body.geometry === e.gd) return true;
     if (!e.gd) e.gd = detailedBody(dd, colorOfKey(body.userData.key, t), t.taxi);
     body.geometry = e.gd;
@@ -387,10 +411,12 @@ function setLevel(v, body, e, lv) {
         bodyMat(body, s.mat); lamps(body, s.f, s.b);
         detachWheels(body); detachDoors(body);
       }
+      if (t.carga) carga(body, t, 'f');
       body.userData.level = lv;
       return true;
     }
   }
+  if (t.carga) carga(body, t);
   const g = lv === 2 ? (e.gf || (e.gf = buildCarBody(t.model, colorOfKey(body.userData.key, t), t.taxi, t.livery, true))) : e.g;
   if (body.geometry !== g) body.geometry = g;
   if (body.userData.level === 0) {
@@ -402,6 +428,12 @@ function setLevel(v, body, e, lv) {
   }
   body.userData.level = lv;
   return true;
+}
+// la carga que le toca: la de cerca ('g'), la liviana ('f') o, sin eso y mientras baja, la simple
+function carga(body, t, que) {
+  const c = que && cargasFor(detId(t.model)), p = c && c[t.carga];
+  if (p) ponCarga(body, p[que], c.mat);
+  else ponCarga(body, cargaSimple(t.model, t.carga), matCar);
 }
 // el material de la carrocería: el de siempre o el de los modelos con textura (a un carro quemado se le deja para cuando
 // lo arreglen: damage.js)
@@ -444,8 +476,13 @@ export function parkedBodyGeo(type) {
   if (!e) bodies.set(key, (e = { g: buildCarBody(m, t.paint, false, t.livery), n: 0 }));
   if (!e.pinned) { e.pinned = true; e.n++; }
   if (!e.gf) e.gf = buildCarBody(m, t.paint, false, t.livery, true);
-  return e.gf;
+  if (!t.carga) return e.gf;
+  // cargada: la carrocería y su carga en una sola malla
+  let g = cargadas.get(key + t.carga);
+  if (!g) cargadas.set(key + t.carga, (g = mergeGeometries([e.gf, cargaSimple(m, t.carga)])));
+  return g;
 }
+const cargadas = new Map();
 function colorOfKey(key, t) { return t.taxi ? TAXI : key.slice(t.model.id.length, t.model.id.length + 7); }
 export function carModelStats() { return { geos: bodies.size, models: MODELS.length }; }
 
@@ -457,7 +494,7 @@ export function modelLabel(v) {
     : m.v8 ? 'Motor V8' : m.o.van ? 'Furgoneta diésel' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
   // el nombre que se le puso en el panel de administración, si se cambió
   const name = adminPrefs.text('nombre:' + m.id) || m.name;
-  return { name: name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
+  return { name: name + (v.t.carga ? ' · ' + CARGAS[v.t.carga] : '') + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
 }
 
 // para revisar los modelos: los pone todos estacionados en filas alrededor de (x, z)
