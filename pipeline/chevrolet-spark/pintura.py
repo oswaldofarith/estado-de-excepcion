@@ -14,6 +14,7 @@ def zonas(p,s,pi):  # 0 lo negro y los bajos, 1 pintura, 3 vidrio, 4 luces, 5 cr
     lado=NA>np.abs(NX)*1.1  # lo que mira más hacia el costado que hacia adelante o atrás
     # los bajos y los guardafangos por dentro
     z[(Y<.40)&~azul&(v<92)]=0;z[(NY<-.75)&(Y<.27)]=0;z[(Y<.17)]=0;z[(r<.330)&(Y<.70)]=0;z[(r<.395)&(Y<.70)&~azul&(v<110)]=0;z[(r<.40)&(Y<.70)&(A<.69)]=0;z[(A<.62)&(Y<.55)&(np.abs(X)<1.40)]=0
+    z[(NY>.50)&(Y>.255)&(Y<.305)&(A>.66)&(np.abs(X)<1.05)]=8  # el filo del estribo que mira para arriba queda a la sombra de la puerta
     # la trompa
     f=(X>1.15)&(NX>-.35);k=np.concatenate([den(f&~lado&(X>1.45)&(Y>.32)&(Y<.93)|(X>1.18)&~lado&(A>.40)&(Y>.70)&(Y<.93),ZY,TROMPA),den(f&lado&(Y>.67)&(Y<.93),XY,FARO_L),np.nonzero((X>1.62)&(A<.50)&(Y>.34)&(Y<.80))[0][dist(ZY[(X>1.62)&(A<.50)&(Y>.34)&(Y<.80)],TROMPA)>.012]]);z[k]=np.where(v[k]>104,5,6)
     d=np.where(lado[k],dist(XY[k],FARO_L),dist(ZY[k],FARO));z[k[(d>-.004)&(Y[k]>.67)]]=4
