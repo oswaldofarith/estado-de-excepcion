@@ -166,15 +166,15 @@ const HANDLING = new Map();
 export function handling(t) {
   let h = HANDLING.get(t);
   if (h) return h;
-  const m = t.mass || 1;
+  const m = t.mass || 1, p = t.man || {}; // manejo propio del modelo (specDe en rapierfisica.js dice qué lleva)
   const sil = t.model ? t.model.sil : null;
   const tall = sil === 'p' || sil === 'x' ? 1.45 : sil === 'u' ? 1.2 : t.H > 2.4 ? 1.9 : t.H > 1.7 ? 1.35 : 1;
   h = {
-    yawK: 11 / (0.55 + 0.45 * m), // qué tan rápido responde el giro (inercia)
-    steerK: 1 / Math.sqrt(0.6 + 0.4 * m), // qué tan rápido gira el volante
+    yawK: 11 / (0.55 + 0.45 * m) / (p.inercia ?? 1), // qué tan rápido responde el giro (inercia)
+    steerK: (1 / Math.sqrt(0.6 + 0.4 * m)) * (p.volante ?? 1), // qué tan rápido gira el volante
     lat: t.grip * 2.05 * (t.ev ? 1.06 : 1) / Math.pow(tall, 0.35) / Math.pow(m, 0.12), // agarre lateral máximo (m/s²)
-    brakeK: 0.72 / (0.6 + 0.4 * m), // frenos: un sedán frena a ~20 m/s², un bus a menos de la mitad
-    roll: tall, // cuánto se inclina en las curvas
+    brakeK: (0.72 / (0.6 + 0.4 * m)) * (p.freno ?? 1), // frenos: un sedán frena a ~20 m/s², un bus a menos de la mitad
+    roll: tall * (p.rolido ?? 1), // cuánto se inclina en las curvas
     scrub: m > 2 ? 0.6 : 0.74, // impulso que conserva al alinearse mientras derrapa
   };
   HANDLING.set(t, h);
