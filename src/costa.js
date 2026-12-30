@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
+import { colocada, sitios, solidosGarita } from './garitas.js';
+import { plumas } from './aurora.js';
 import { parkSlot } from './parked.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
 
@@ -102,8 +104,7 @@ export class Costa {
     const seen = new Set();
     for (const G of S.gates || []) {
       const base = G.key.split('-')[0], U = URB[base];
-      const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-      for (const s of [-1, 1]) this.post(`gate-${G.key}-${s}`, G.x + tx * s * half, G.z + tz * s * half, 1.8);
+      for (const q of solidosGarita(G, 'costa')) this.solidOnce(`gate-${G.key}-${q.k}`, q.p); // fuera de los carriles
       north.site('co-gate-' + G.key, G.x, G.z, 40, () => this.gate(G));
       if (!U || seen.has(base)) continue;
       seen.add(base);
@@ -290,7 +291,8 @@ export class Costa {
   }
 
   // ---------- portada de urbanización: pilares, viga con el nombre, garita y pluma ----------
-  gate(G) {
+  gate(G0) {
+    const G = colocada(G0), S = sitios('costa', G), sin = G.sin;
     const g = new THREE.Group(), b = new Builder(), gl = new Builder();
     const y = heightAt(G.x, G.z), tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), half = G.w / 2 + 2;
     const STYLE = {
@@ -310,25 +312,16 @@ export class Costa {
     obx(b, G.x, y + 5, G.z, half * 2 + 1.8, 1.3, 1.2, a, band);
     const sub = G.key.startsWith('puertoazul-') ? 'PUERTA ' + G.key.split('-')[1] : 'URBANIZACIÓN';
     twoSided(g, this.h, G.name, Math.min(half * 2 - 1, 12), 1.1, { bg: band, fg, sub }, G.x, y + 5.65, G.z, G.ox, G.oz, 0.65);
-    // isla central con la pluma de entrada y la de salida
-    obx(b, G.x - G.ox * 4, y, G.z - G.oz * 4, 0.9, 0.25, 9, a + Math.PI / 2, '#c9c4b8');
-    for (const s of [-1, 1]) {
-      const bx = G.x + tx * s * 0.6 - G.ox * s * 2.5, bz = G.z + tz * s * 0.6 - G.oz * s * 2.5;
-      obx(b, bx, y, bz, 0.5, 1.1, 0.5, a, '#f2c230');
-      for (let k = 0; k < 4; k++) {
-        const u = s * (0.6 + k * 0.9 + 0.45);
-        obx(b, G.x + tx * u - G.ox * s * 2.5, y + 1.0, G.z + tz * u - G.oz * s * 2.5, 0.9, 0.12, 0.12, a, k % 2 ? '#ffffff' : '#d0342c');
-      }
-    }
-    // garita del guardia, a un lado y adentro
-    const gx = G.x + tx * (half + 3.2) - G.ox * 4, gz = G.z + tz * (half + 3.2) - G.oz * 4, gy = heightAt(gx, gz);
-    obx(b, gx, gy, gz, 3.2, 2.8, 3.2, a, stone);
-    obx(b, gx, gy + 2.8, gz, 4, 0.35, 4, a, band);
-    obx(b, gx + G.ox * 1.62, gy + 1.1, gz + G.oz * 1.62, 2.2, 1, 0.06, a, '#9cc0d8');
+    plumas(b, G, S, y, 9);
+    // garita del guardia, a un lado y adentro (o en medio de las dos calzadas)
+    const [gu, gv, gL = 3.2] = S.g, gx = G.x + tx * gu + G.ox * gv, gz = G.z + tz * gu + G.oz * gv, gy = heightAt(gx, gz);
+    obx(b, gx, gy, gz, gL, 2.8, 3.2, a, stone);
+    obx(b, gx, gy + 2.8, gz, gL + 0.8, 0.35, 4, a, band);
+    obx(b, gx + G.ox * 1.62, gy + 1.1, gz + G.oz * 1.62, gL - 1, 1, 0.06, a, '#9cc0d8');
     gl.addGeometry(PRIM.box, M(gx, gy + 2.6, gz, 1, 0.12, 1), '#fff1c8');
     for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
       const x = G.x + tx * s * (half + 2.5 + k * 5) + G.ox * 3, z = G.z + tz * s * (half + 2.5 + k * 5) + G.oz * 3;
-      if (k || s < 0) palm(b, x, heightAt(x, z), z, 0.9);
+      if ((k || s < 0) && !sin.has(`palma${k ? 2 : ''}${s < 0 ? '-' : '+'}`)) palm(b, x, heightAt(x, z), z, 0.9);
     }
     return this.pack(g, b, gl);
   }

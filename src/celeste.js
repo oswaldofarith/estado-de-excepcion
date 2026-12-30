@@ -10,7 +10,8 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
-import { drawWall, drawGate, gateSolids, MUROS_DESC } from './celestemuros.js';
+import { drawWall, drawGate, MUROS_DESC } from './celestemuros.js';
+import { solidosGarita } from './garitas.js';
 import { estParque } from './estriboroasis.js';
 import { CasaEstribor } from './casaestribor.js';
 import { fachada, fachadas } from './celestefach.js';
@@ -107,7 +108,7 @@ export class Celeste {
       // el muro es sólido desde el inicio, para que nadie lo atraviese de lejos
       for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
       const gs = gatesOf.get(e.key) || [];
-      gs.forEach((G, n) => { for (const [x, z, d] of gateSolids(G, e.gm)) this.post(`eg-${e.key}-${n}-${x.toFixed(1)}-${z.toFixed(1)}`, x, z, d); });
+      gs.forEach((G, n) => { for (const q of solidosGarita(G, e.gm || 'torre')) this.solidOnce(`eg-${e.key}-${n}-${q.k}`, q.p); });
       const U = URB[e.key];
       info('ce-urb-' + e.key, U ? U[0] : e.n, U ? U[1] : MUROS_DESC, e.c[0], e.c[1], Math.min(e.r, 300), { short: U ? U[0] : e.n });
       // el punto de partida: afuera de la portada principal; si la etapa solo tiene un paso desde la vecina, adentro

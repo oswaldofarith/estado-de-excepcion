@@ -540,8 +540,8 @@ export function riojaGarita(g, h, b, gl, G, e, low) {
     twoSided(g, h, txt, Math.min(W * 0.4, 4.2), 0.75, { bg: DARKS, fg: '#ffffff' }, x, y + 4.75, z, G.ox, G.oz, 0.08);
   }
   // la isla con las plumas (blanco y rojo) de los dos carriles
-  box(W / 2 - 0.5, W / 2 + 0.5, -2.5, 6, 0, 0.22, '#c9c4b8');
-  for (const s of [-1, 1]) {
+  if (G.i !== 0) box(W / 2 - 0.5, W / 2 + 0.5, -2.5, 6, 0, 0.22, '#c9c4b8');
+  if (G.i !== 0) for (const s of [-1, 1]) {
     const v = s < 0 ? -1.8 : 3.5, u0 = W / 2 + s * 0.6;
     box(u0 - 0.25, u0 + 0.25, v - 0.25, v + 0.25, 0, 1.1, '#e9e6df');
     const L = W / 2 - 1.2;
@@ -567,7 +567,7 @@ export function riojaGarita(g, h, b, gl, G, e, low) {
   box(T0 + 0.8, T0 + 1.8, 0.5, 0.6, 0, 2.2, '#3b3631');
   gl.addGeometry(PRIM.box, M(F.X((T0 + T1) / 2, 0.3), y + 3.05, F.Z((T0 + T1) / 2, 0.3), 0.8, 0.1, 0.4), '#fff1c8');
   // rejas oscuras y setos del otro lado (−t)
-  if (!low) { box(W + 0.6, W + 7, 0.3, 0.38, 0, 1.9, '#2a2a2a'); box(W + 0.6, W + 7, -1.2, 0.2, 0, 0.9, HEDGE); }
+  if (!low && !(G.sin && G.sin.has('reja'))) { box(W + 0.6, W + 7, 0.3, 0.38, 0, 1.9, '#2a2a2a'); box(W + 0.6, W + 7, -1.2, 0.2, 0, 0.9, HEDGE); }
   // las líneas amarillas del piso antes de la pluma
   if (!low) for (let k = 0; k < 6; k++) { const u = 0.8 + k * (W - 1.6) / 5; box(u - 0.5, u + 0.5, -4.2, -3.9, 0, 0.03, '#e6c229'); }
 }

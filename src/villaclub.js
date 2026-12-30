@@ -13,6 +13,7 @@ import { Builder, PRIM, M, addPrism, addFlatPolygon, cyl } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
 import { rng, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar } from './oeste.js';
+import { solidosGarita } from './garitas.js';
 
 // muro, remate, letrero y piedra de la portada de cada urbanización (colores originales)
 const STYLE = {
@@ -77,9 +78,7 @@ export class VillaClub {
       for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
       const gs = gatesOf.get(e.key) || [];
       for (const G of gs) {
-        const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-        for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
-        if (!G.via) this.post(G.x + tx * (half + 3.2) - G.ox * 4, G.z + tz * (half + 3.2) - G.oz * 4, 3.2);
+        for (const q of solidosGarita(G, 'comun')) north.solid(h.ccw(q.p)); // los pilares y la garita, fuera de los carriles
       }
       const spot = S.spots && S.spots[e.key];
       const urb = URB[e.u];
