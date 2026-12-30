@@ -151,7 +151,7 @@ const TOUCH = [
 const group = ([ico, title, rows]) => `<section class="cg"><h3><span>${ico}</span>${title}</h3>
   ${rows.map(([keys, what]) => `<div class="cr"><span class="ck">${keys}</span><span class="cw">${what}</span></div>`).join('')}</section>`;
 
-const coarse = () => document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches;
+const coarse = () => document.body.classList.contains('touch');
 
 class Controls {
   constructor() {
