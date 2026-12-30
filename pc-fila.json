@@ -1,0 +1,33 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_ford_f_150#606368\",\"tris\":[26416,8329,20895],\"luces\":false,\"ruedas\":[0.65,0.65,0,0],\"abre\":3,\"lejos\":[1,true,4806]}"
+  },
+  {
+   "n": "liviana como las demás",
+   "ok": true,
+   "extra": "[26416,8329,20895]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_ford_f_150#606368\",\"tris\":[26416,8329,20895],\"luces\":false,\"ruedas\":[0.65,0.65,0,0],\"abre\":3,\"lejos\":[1,true,4806]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4806]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
