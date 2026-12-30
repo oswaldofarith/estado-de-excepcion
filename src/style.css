@@ -270,7 +270,7 @@ body.touch #map-help .tip-touch { display: inline; }
   #speed { font-size: 24px; }
 }
 
-@media (pointer: coarse) { #hint { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 16px; transform: none; } }
+body.touch #hint { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 16px; transform: none; }
 
 /* dinero, velocidad y combustible en una fila (economy.js, fuel.js) */
 #dash { display: flex; width: fit-content; max-width: 100%; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
@@ -357,7 +357,7 @@ body.job-on #toast { top: calc(78px + env(safe-area-inset-top)); }
   #wallet { font-size: 17px; }
   #job { max-width: calc(100vw - 150px); top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; }
 }
-@media (pointer: coarse) { #hint { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); } }
+body.touch #hint { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); }
 /* en el celular, el panel del trabajo va debajo del nombre de la calle y el aviso baja */
 body.touch #job { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); bottom: auto; left: calc(12px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 150px); text-align: left; padding: 5px 10px; }
 body.touch.job-on #hint { top: max(calc(196px + env(safe-area-inset-top)), calc(var(--aviso-fin, 0px) + 64px)); }
