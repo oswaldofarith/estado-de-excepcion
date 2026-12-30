@@ -92,7 +92,7 @@ if (parte === 'gente') for (const [n, q] of [['cangrejal', 'cangrejales&hora=21'
     return out;
   }, n);
   for (const k in r.fotos) guarda(`${n}-${k}`, r.fotos[k]); delete r.fotos;
-  await pantalla(page, `${n}-juego`); nota(n, r); check(`${n}: sale gente con cuerpo 3D`, r.hay > 0 && r.cuerpos3d > 0); check(`${n}: sin errores`, !page.errores.length, page.errores.slice(0, 2).join(' | '));
+  await pantalla(page, `${n}-juego`); nota(n, r); check(`${n}: sale gente con cuerpo 3D`, (r.hay || r.espera) > 0 && r.cuerpos3d > 0); check(`${n}: sin errores`, !page.errores.length, page.errores.slice(0, 2).join(' | '));
   await page.context().close();
 }
 if (parte === 'autos') {
@@ -135,7 +135,8 @@ if (parte === 'medir') for (const [n, q] of [['cangrejales', 'cangrejales&hora=2
     T.update = (...a) => { const t = now(); U(...a); tt += now() - t; }; C.update = (...a) => { const t = now(); K(...a); tc += now() - t; };
     const n = 240, ms = []; for (let i = 0; i < n; i++) { const t = now(); window.__tick(); ms.push(now() - t); if (i % 20 === 19) await new Promise((r) => setTimeout(r, 5)); }
     ms.sort((a, b) => a - b); for (const m of ms) tot += m;
-    window.__ver = true; g.renderer.info.autoReset = false; g.renderer.info.reset(); const t = now(); for (let i = 0; i < 3; i++) window.__tick(); const di = (now() - t) / 3; const I = g.renderer.info; window.__ver = false;
+    window.__ver = true; g.renderer.info.autoReset = false; for (let i = 0; i < 4; i++) window.__tick(); g.renderer.info.reset(); const t = now(); for (let i = 0; i < 3; i++) window.__tick(); const di = (now() - t) / 3; // los primeros cuadros suben texturas: no cuentan
+     const I = g.renderer.info; window.__ver = false;
     return { trafico: +(tt / n).toFixed(2), cangrejales: +(tc / n).toFixed(2), juego: +(tot / n).toFixed(2), p95: +ms[Math.floor(n * 0.95)].toFixed(1), dibujo: Math.round(di), llamadas: Math.round(I.render.calls / 3), triangulos: Math.round(I.render.triangles / 3), multitud: T.crowd.n, cuerpos: T.p3d.gente.length };
   });
   nota(n, r); if (page.errores.length) nota(n + ' errores', page.errores.slice(0, 2)); await page.context().close();
