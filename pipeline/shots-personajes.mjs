@@ -127,6 +127,29 @@ if (parte === 'autos') {
   nota('autos', r); check('el taxista, de guayabera', !r.taxi || /guayabera/.test(r.ids.taxi || ''), r.ids.taxi); check('el otro conductor, no', !!r.ids.auto && !/guayabera/.test(r.ids.auto), r.ids.auto);
   check('sin errores', !page.errores.length, page.errores.slice(0, 2).join(' | ')); await page.context().close();
 }
+// quien maneja cada carro con modelo propio, bajándose: por su puerta, a su altura y sin atravesar la carrocería
+if (parte === 'carros') {
+  const page = await abre('en=53,-565&hora=10');
+  const tipos = await page.evaluate(() => { const g = window.__gye, T = g.traffic; T.maxCars = 0; T.life.spawnAny = () => {}; g.setView(true); return Object.keys(g.CAR_TYPES).filter((k) => /yuan|tiggo_2|aveo|spark|vitara|duster|logan|forsa|hilux|escarabajo/.test(k)); });
+  check('hay carros que probar', tipos.length > 0, tipos.join());
+  for (const k of tipos) {
+    const r = await page.evaluate(async (k) => {
+      const g = window.__gye, H = window.__H, T = g.traffic, P = g.player, V = g.ownCar.constructor, h = Math.atan2(115, -29), out = { fotos: {} };
+      for (const q of [...g.carjack.list]) g.carjack.remove(q);
+      for (const v of [...T.vehicles]) if (v !== g.ownCar) T.removeVehicle(v); P.vehicle = null; P.entering = null; P.mesh.visible = false; P.pos.x = 53 + 9; P.pos.z = -565 - 9;
+      const v = new V(g.world, k, 53, -565, h); T.addVehicle(v); v.driver = 'ai'; v.keep = true; v.pilot = () => true; v.ai = { edge: {}, stuck: 0 }; v.sync();
+      for (let i = 0; i < 25; i++) { await H.corre(0.2); await new Promise((r) => setTimeout(r, 60)); }
+      const c = Math.cos(h), s = Math.sin(h), at = (a, b) => [v.pos.x + a * c - b * s, v.pos.z + a * s + b * c], [px, pz] = at(2.4, -5.2);
+      const f = (n) => (out.fotos[k + '-' + n] = H.foto([px, v.y + 1.9, pz], [v.pos.x + s * 0.8, v.y + 0.8, v.pos.z - c * 0.8], 46));
+      f('antes'); const q = g.carjack.eject(v, P); let antes = 0;
+      for (const [n, t] of [['sale1', 0.12], ['sale2', 0.35], ['sale3', 0.62], ['sale4', 1.1]]) { await H.corre(t - antes); antes = t; if (n === 'sale3') { const dx = q.pos.x - v.pos.x, dz = q.pos.z - v.pos.z; out.lado = +(Math.abs(-dx * s + dz * c) - v.t.W / 2).toFixed(2); out.largo = +(dx * c + dz * s).toFixed(2); } f(n); }
+      out.id = q.h && q.h.m3 && q.h.m3.cuerpo.id; out.L = v.t.L; return out;
+    }, k);
+    for (const n in r.fotos) guarda(n, r.fotos[n]); delete r.fotos;
+    nota(k, r); check(`${k}: se baja al lado de su puerta`, r.lado > 0.15 && r.lado < 3 && Math.abs(r.largo) < r.L / 2 + 0.6, `${r.lado} ${r.largo}`); check(`${k}: no es de guayabera`, !!r.id && !/guayabera/.test(r.id), r.id);
+  }
+  check('sin errores', !page.errores.length, page.errores.slice(0, 2).join(' | ')); await page.context().close();
+}
 if (parte === 'medir') for (const [n, q] of [['cangrejales', 'cangrejales&hora=21'], ['seminario', '39,336&hora=11'], ['barrio', '-2190,-6368&hora=11'], ['circo', 'circo&hora=17']]) {
   const page = await abre(`en=${q}`);
   const r = await page.evaluate(async () => {

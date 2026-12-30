@@ -5,13 +5,13 @@ name: Personajes y bancas (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [gente-3d-bancas]
+    branches: [prueba-gente-carros]
 
 permissions:
   contents: write
 
 concurrency:
-  group: personajes-check
+  group: junto-check
   cancel-in-progress: true
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [parques, gente, autos, medir]
+        parte: [parques, gente, autos, medir, carros]
         tam: [pc, tel]
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
         run: |
           [ -d capturas ] || exit 0
           cd capturas
-          R=capturas-personajes-${{ matrix.parte }}-${{ matrix.tam }}
+          R=capturas-junto-${{ matrix.parte }}-${{ matrix.tam }}
           git init -q -b $R
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

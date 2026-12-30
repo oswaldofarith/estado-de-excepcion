@@ -126,14 +126,13 @@ await E(() => {
   H.puestos = async (vs, n = 150) => { for (let k = 0; k < n; k++) { await H.corre(0.1); if (vs.every(H.cerca) && vs.every((v) => v.driver !== 'gente' || v.mesh.userData.body.userData.partes)) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
   H.tris = (v) => { let n = 0; v.mesh.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return Math.round(n); };
 });
-// la Hilux es de otra hechura, sin dibujo encima (sus colores van en los vértices): no cuenta para saber si ya llegaron
 if (parte === 'fila') {
   const r = await E(async ([ID, X, Z, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas();
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
     const en = (k) => [X - si * 3.4 * k, Z + co * 3.4 * k]; P.pos.x = X - co * 8; P.pos.z = Z - si * 8;
     const a = H.pinta(ID, '#606368', ...en(0), h); const V = [a, H.pinta('m_toyota_hilux', '#e9eae6', ...en(1), h), H.pinta('m_chevrolet_d_max', '#a81c22', ...en(-1), h)];
-    o.listas = await H.puestos([a, V[2]]); await H.corre(1); o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
+    o.listas = await H.puestos(V); await H.corre(1); o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
     const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } }, w = tel ? 390 : 1280, F = [11.5, -7, 3.4, 0.7, 40];
     S.frente = H.hoja(base, [F], w, w * 0.5625); S.atras = H.hoja(base, [[-11.5, -7, 3.8, 0.7, 40]], w, w * 0.5625);
     for (const v of V.slice(1)) H.pon(v, X + 4000, Z, h); await H.corre(0.4);

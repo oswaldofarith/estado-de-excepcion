@@ -14,7 +14,7 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 53) fail('el listado no cuadra (deberían ser 53, con el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio y la SWM G01)');
+if (MODELS.length !== 58) fail('el listado no cuadra (deberían ser 58, con los dos Chevrolet Vitara, los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata', 'Ceibo Chongón']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
@@ -84,18 +84,20 @@ if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular')
 }
 
 // colores
-const N = 3000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);
-let nn = 0, taxis = 0, evs = 0, chongon = 0;
+// neutro es cualquier blanco, negro, gris o plateado, también los que un modelo trae en sus propios tonos: casi sin color
+const N = 12000, neutro = (key) => { const h = /#([0-9a-f]{6})$/.exec(key); if (!h) return false; const c = [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) <= 16; };
+let nn = 0, taxis = 0, epoca = 0, evs = 0, chongon = 0;
 for (let i = 0; i < N; i++) {
   const t = randomModelType(0.25);
   const v = new Vehicle(world, t, 0, 0, 0);
   const key = v.mesh.userData.body.userData.key;
   if (t === 'm_ceibo_chongon') chongon++;
+  if (t === 'm_vw_escarabajo') epoca++; // sale a propósito en sus colores de los sesenta: no entra en la cuenta de neutros
   if (CAR_TYPES[t].taxi) taxis++;
-  else { if ([...neutral].some((c) => key.endsWith(c))) nn++; if (CAR_TYPES[t].ev) evs++; }
+  else { if (t !== 'm_vw_escarabajo' && neutro(key)) nn++; if (CAR_TYPES[t].ev) evs++; }
   releaseCarMesh(v);
 }
-const share = nn / (N - taxis);
+const share = nn / (N - taxis - epoca);
 console.log(`colores neutros ${(share * 100).toFixed(0)} % · taxis ${(taxis / N * 100).toFixed(0)} % · eléctricos ${(evs / (N - taxis) * 100).toFixed(0)} % de los particulares`);
 if (share < 0.6) fail('blanco, negro, gris y plateado no llegan al 60 %');
 // la Ceibo Chongón (diseño propio, pipeline/ceibo-chongon.mjs) sale en la calle, pero poco
@@ -103,7 +105,7 @@ console.log(`Ceibo Chongón: ${chongon} de ${N} carros`);
 if (!chongon || chongon > N * 0.08) fail('la Ceibo Chongón debería salir en el tráfico, y poco');
 if (!CAR_TYPES.m_ceibo_chongon || CAR_TYPES.m_ceibo_chongon.model.name !== 'Ceibo Chongón') fail('falta el tipo m_ceibo_chongon');
 const st = carModelStats();
-console.log('geometrías guardadas después de 3000 carros:', st.geos);
+console.log('geometrías guardadas después de tantos carros:', st.geos);
 if (st.geos > 120) fail('las geometrías no se liberan');
 
 // aceleración de 0 a 100 km/h con el acelerador a fondo
