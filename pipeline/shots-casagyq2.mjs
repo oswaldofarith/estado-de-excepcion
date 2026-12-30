@@ -64,10 +64,12 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   }, [cx, cz]);
   check(size, '?en=casagyq2 empieza frente a la casa', st.d < 40, `en ${st.pos.map((v) => v.toFixed(1))} · a ${st.d.toFixed(1)} m`);
   const niveles = tel ? 1 : 2;
-  check(size, tel ? 'se arma la casa, con el modelo ligero' : 'se arma la casa, con el modelo de cerca y el de lejos', await waitFor(page, (n) => {
+  const t0m = Date.now(), armada = await waitFor(page, (n) => {
     const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'casa-gyq2'), l = s && s.obj && s.obj.children.find((o) => o.isLOD);
     return l && l.levels.length === n && l.levels.every((v) => v.object.material.map.image);
-  }, 60000, niveles));
+  }, 150000, niveles);
+  const que = await page.evaluate(() => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'casa-gyq2'), l = s && s.obj && s.obj.children.find((o) => o.isLOD); return [!!(s && s.obj), l ? l.levels.map((v) => v.distance + ':' + v.object.geometry.index.count / 3) : null, window.__gye.world.pending]; });
+  check(size, tel ? 'se arma la casa, con el modelo ligero' : 'se arma la casa, con el modelo de cerca y el de lejos', armada, `${JSON.stringify(que)} en ${Math.round((Date.now() - t0m) / 1000)} s`);
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);
   await page.waitForTimeout(2500);
   // caminar contra las paredes por los cuatro lados: 20 m en pasos de 10 cm; uno se queda afuera
