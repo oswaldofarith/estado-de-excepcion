@@ -58,7 +58,7 @@ const LIST = [
   ['Mazda CX-5', 'u', 4.57, 1.84, 1.68, 1.4, {}],
   ['Nissan Kicks', 'u', 4.30, 1.76, 1.59, 1.6, {}],
   ['Nissan X-Trail', 'u', 4.68, 1.84, 1.72, 1.0, {}],
-  ['Renault Duster', 'u', 4.34, 1.80, 1.66, 1.6, { box: 1 }],
+  ['Renault Duster', 'u', 4.34, 1.80, 1.69, 1.6, { box: 1, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/renault-duster)
   ['Renault Logan', 's', 4.35, 1.73, 1.52, 1.8, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de su lámina (pipeline/renault-logan)
   ['Suzuki Fronx', 'u', 4.00, 1.77, 1.55, 1.2, { coupe: 1 }],
   ['Suzuki Swift', 'h', 3.86, 1.73, 1.50, 1.8, {}],

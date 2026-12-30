@@ -20,6 +20,7 @@ export const TRIPO = {
   m_toyota_hilux: ['car:m_toyota_hilux'], // vacía o cargada: la misma ficha, con su botón «Carga»
   m_toyota_hilux_cargas: ['car:m_toyota_hilux'],
   m_byd_yuan_pro: ['car:m_byd_yuan_pro'],
+  m_renault_duster: ['car:m_renault_duster'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],
   metrovia: ['veh:metro'],

@@ -97,20 +97,6 @@
    ]
   },
   {
-   "id": "m_renault_duster",
-   "file": "/mnt/project-files/carros3d/originales/duster2011.glb",
-   "L": 4.32,
-   "tris": 11000,
-   "title": "2011 Dacia (Renault) Duster",
-   "author": "razor24",
-   "license": "CC-BY-4.0",
-   "url": "https://sketchfab.com/3d-models/2011-dacia-renault-duster-30bc2e09de66426bb67be72c95fa2476",
-   "roles": {
-    "^varnish \\|": "paint",
-    "^black_plastic \\|": "dark"
-   }
-  },
-  {
    "id": "m_suzuki_swift",
    "file": "/mnt/project-files/carros3d/originales/swift.glb",
    "L": 3.86,
