@@ -1,0 +1,77 @@
+{
+ "parte": "rend",
+ "op": [
+  "expreso",
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":22877,\"dmax\":19171,\"pregio\":20729}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":34759,\"dmax\":22581,\"pregio\":22453}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 109,
+   "tris": 246322,
+   "ms": 234
+  },
+  "arriba, un Haval H6": {
+   "calls": 118,
+   "tris": 269199,
+   "ms": 235
+  },
+  "arriba, la D-Max": {
+   "calls": 118,
+   "tris": 265493,
+   "ms": 237
+  },
+  "arriba, la Pregio": {
+   "calls": 117,
+   "tris": 267051,
+   "ms": 237
+  },
+  "detras, nada": {
+   "calls": 205,
+   "tris": 411991,
+   "ms": 336
+  },
+  "detras, un Haval H6": {
+   "calls": 215,
+   "tris": 446750,
+   "ms": 352
+  },
+  "detras, la D-Max": {
+   "calls": 215,
+   "tris": 434572,
+   "ms": 345
+  },
+  "detras, la Pregio": {
+   "calls": 215,
+   "tris": 434444,
+   "ms": 346
+  }
+ },
+ "fallas": 0
+}
