@@ -128,6 +128,14 @@ for (const eq of Object.keys(EQ)) {
       await dedo('touchStart', 120, H - 130); await page.waitForTimeout(1000); await page.mouse.move(700, 300); await page.mouse.move(800, 330); await page.waitForTimeout(400);
       check(eq, 'con el dedo en el joystick, el ratón no lo quita', (await datos(page)).botones); await dedo('touchEnd');
     }
+    // al Deepal, que está al lado: con el dedo si se está tocando la pantalla, y con las teclas (el dibujo sin tarjeta gráfica es lento: de ahí la espera)
+    if (!E.movil) {
+      const enCarro = (v) => espera(page, (v) => !!window.__gye.player.vehicle === v, v, 180000);
+      if (!await espera(page, () => window.__gye.input.nearCar, null, 5000)) { await page.keyboard.down('KeyW'); await espera(page, () => window.__gye.input.nearCar, null, 60000); await page.keyboard.up('KeyW'); }
+      if (E.ctx.hasTouch) { await page.touchscreen.tap(700, 200); await hay(true); await page.tap('#btn-enter'); check(eq, '«Subir» lo sube al carro', await enCarro(true)); await page.waitForTimeout(1000); await page.keyboard.press('KeyE'); check(eq, 'E lo baja', await enCarro(false)); await page.waitForTimeout(1500); }
+      await page.keyboard.press('Space'); check(eq, 'Espacio lo sube al carro', await enCarro(true));
+      await page.waitForTimeout(1000); await page.keyboard.press('KeyE'); check(eq, 'E lo baja del carro', await enCarro(false));
+    }
     check(eq, 'sin errores', !errores.length, errores.slice(0, 2).join(' | '));
   }
   await ctx.close();
