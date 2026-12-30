@@ -1,0 +1,14 @@
+ok    vía 0 {"i":0,"n":"Túnel Cerro del Carmen","id":"rig_p0","dir":1,"L":541.07,"s":36.47,"seg":120.21,"d":6.99,"en":1,"dy":0.18,"v":59.15,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":573.33,"z":-1413.4,"dano":0}
+ok    vía 0 {"i":0,"n":"Túnel Cerro del Carmen","id":"rig_p0","dir":-1,"L":541.07,"s":36.48,"seg":120.21,"d":6.93,"en":1,"dy":0.26,"v":59.12,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":775.56,"z":-930.1,"dano":0}
+ok    vía 1 {"i":1,"n":"Túnel Cerro del Carmen","id":"rig_p0","dir":1,"L":735.61,"s":49.08,"seg":159.12,"d":6.82,"en":1,"dy":0.2,"v":59.14,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":133.59,"z":-913.3,"dano":0}
+FALLA vía 1 {"i":1,"n":"Túnel Cerro del Carmen","id":"rig_p0","dir":-1,"L":735.61,"s":49.52,"seg":159.12,"d":6.99,"en":1,"dy":0.19,"v":59.24,"choques":2,"fuerte":1,"atasco":0,"vuelco":0,"fuera":null,"duros":[[28.3,13.8,0.38,"muni_dmax:police:12",523,-1444]],"x":525.94,"z":-1451.56,"dano":0.38}
+ok    vía 2 {"i":2,"n":"Túnel San Eduardo","id":"rig_p0","dir":1,"L":1298.33,"s":85.95,"seg":271.67,"d":6.88,"en":1,"dy":0.18,"v":57.55,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4778.87,"z":-1697.45,"dano":0}
+ok    vía 2 {"i":2,"n":"Túnel San Eduardo","id":"rig_p0","dir":-1,"L":1298.33,"s":76.82,"seg":271.67,"d":6.85,"en":1,"dy":0.18,"v":62.64,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4868.14,"z":-2956.92,"dano":0}
+ok    vía 3 {"i":3,"n":"Túnel San Eduardo","id":"rig_p0","dir":1,"L":1294.95,"s":76.53,"seg":270.99,"d":6.77,"en":1,"dy":0.16,"v":62.64,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4845.07,"z":-2948.79,"dano":0}
+ok    vía 3 {"i":3,"n":"Túnel San Eduardo","id":"rig_p0","dir":-1,"L":1294.95,"s":85.78,"seg":270.99,"d":6.82,"en":1,"dy":0.18,"v":57.55,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4762.1,"z":-1693.1,"dano":0}
+FALLA vía 4 {"i":4,"n":"BUS","id":"rig_p0","dir":1,"L":176.33,"s":15.42,"seg":47.27,"d":6.93,"en":1,"dy":0.36,"v":59.22,"choques":4,"fuerte":1,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":528.35,"z":-5228.25,"dano":0.01}
+ok    vía 4 {"i":4,"n":"BUS","id":"rig_p0","dir":-1,"L":176.33,"s":12.88,"seg":47.27,"d":7,"en":1,"dy":0.26,"v":58.19,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":442.64,"z":-5093.4,"dano":0}
+=== vías {"true":24,"false":2}
+ok    sin errores en la página 
+ok    Rapier no se cayó 
+2 fallas
