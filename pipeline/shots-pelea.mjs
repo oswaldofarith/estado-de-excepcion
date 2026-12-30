@@ -156,7 +156,7 @@ async function play(size, viewport, phone) {
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   // la pantalla de controles, con la sección de pelea
   try {
-    if (phone) await page.locator('[data-open-controls]:visible').first().click({ timeout: 5000 }); else await page.keyboard.press('F1');
+    await page.keyboard.press('F1'); // en el celular se llega por ⚙️ Opciones, ya jugando (shots-keys.mjs)
     await page.waitForTimeout(500);
     const txt = await page.evaluate(() => document.body.innerText);
     check(size, 'la pantalla de controles tiene la sección de pelea', /Pelea, a pie/i.test(txt) && /cubr/i.test(txt) && /combo/i.test(txt));
