@@ -1,0 +1,13 @@
+{
+ "parte": "video-rapida",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
