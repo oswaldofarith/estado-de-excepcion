@@ -116,7 +116,8 @@ const skip = async (page, tel, lines = 0) => {
 };
 // deja la línea actual escrita completa y saca una captura
 const shotLine = async (page, tel, file) => {
-  await adv(page, tel); // completa la línea
+  // completa la línea; si ya se escribió sola (la máquina de pruebas va lenta), otro toque pasaría a la siguiente
+  if (await page.evaluate(() => { const t = window.__gye.missions.talk; return !!t.lines && t.shown < t.full.length; })) await adv(page, tel);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${file}` });
 };

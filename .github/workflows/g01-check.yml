@@ -84,7 +84,8 @@ jobs:
           - { n: civiles-panel, c: "civiles panel" }
           - { n: civiles-maneja, c: "civiles maneja" }
           - { n: manejo, c: "manejo juego" }
-          - { n: misiones, c: missions, m: 1 }
+          - { n: misiones-pc, c: missions, m: 1, a: pc }
+          - { n: misiones-tel, c: missions, m: 1, a: tel }
           - { n: guardar, c: save, m: 1 }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes

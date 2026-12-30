@@ -637,7 +637,7 @@ export class Forest {
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (taken.has((i + a) * 100000 + j + b)) return false;
       return true;
     };
-    const clear = (x, z) => !world.treeClear.some((e) => Math.hypot(x - e.x, z - e.z) < e.r);
+    const clear = (x, z) => !world.treeClear.some((e) => Math.hypot(x - e.x, z - e.z) < e.r) && !(world.enPuesto && world.enPuesto(x, z));
     // dentro del bosque de los cerros protegidos (bosque.js) ya hay un árbol por celda: no van los sueltos
     const wild = (kind) => kind === 'hill' || kind === 'osm';
     const add = (x, z, kind, maxD, rule) => {

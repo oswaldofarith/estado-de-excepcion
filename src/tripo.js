@@ -10,6 +10,7 @@ export const TRIPO = {
   m_hyundai_sonata: ['car:m_hyundai_sonata'],
   m_chevrolet_d_max: ['car:m_chevrolet_d_max'],
   m_dongfeng_z9: ['car:m_dongfeng_z9'],
+  m_kia_pregio: ['car:m_kia_pregio', 'veh:expreso'], // la misma malla con dos pinturas (expreso.js)
   m_ford_f_150: ['car:m_ford_f_150'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_swm_g01: ['car:m_swm_g01'],
