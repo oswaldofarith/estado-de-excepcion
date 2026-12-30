@@ -1,0 +1,93 @@
+{
+ "parte": "rapida",
+ "op": [
+  "antes"
+ ],
+ "pruebas": [
+  {
+   "n": "rapida 1: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4800,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.97,\"giro\":84.82,\"vmax\":136.9,\"dmin\":7.82,\"carros\":[\"116 camion\",\"122 mototaxi\",\"122 trailer40\",\"138 trailerVan\",\"148 mototaxi\",\"151 m_ceibo_chongon\",\"157 m_chevrolet_sail_tx\",\"159 m_hyundai_creta\",\"172 mototaxi\",\"173 moto_civil\",\"190 m_chevrolet_aveo_tx\",\"222 m_aymesa_andino\",\"233 mil_poer\",\"235 camion\"],\"gente\":[32,38,43,43,44,49,49,53,55,59,64,64,65,68],\"trozos\":[292,295,295,296,296,297,302,303,304,305,305,305,306,306],\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nGente\":204,\"nCarros\":105,\"vistosC\":15,\"cerca100\":0,\"vistosG\":58,\"resta\":8763,\"avance\":1611}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "rapida 1": {
+   "n": 4800,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.97,
+   "giro": 84.82,
+   "vmax": 136.9,
+   "dmin": 7.82,
+   "carros": [
+    "116 camion",
+    "122 mototaxi",
+    "122 trailer40",
+    "138 trailerVan",
+    "148 mototaxi",
+    "151 m_ceibo_chongon",
+    "157 m_chevrolet_sail_tx",
+    "159 m_hyundai_creta",
+    "172 mototaxi",
+    "173 moto_civil",
+    "190 m_chevrolet_aveo_tx",
+    "222 m_aymesa_andino",
+    "233 mil_poer",
+    "235 camion"
+   ],
+   "gente": [
+    32,
+    38,
+    43,
+    43,
+    44,
+    49,
+    49,
+    53,
+    55,
+    59,
+    64,
+    64,
+    65,
+    68
+   ],
+   "trozos": [
+    292,
+    295,
+    295,
+    296,
+    296,
+    297,
+    302,
+    303,
+    304,
+    305,
+    305,
+    305,
+    306,
+    306
+   ],
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nGente": 204,
+   "nCarros": 105,
+   "vistosC": 15,
+   "cerca100": 0,
+   "vistosG": 58,
+   "resta": 8763,
+   "avance": 1611
+  }
+ },
+ "fallas": 0
+}
