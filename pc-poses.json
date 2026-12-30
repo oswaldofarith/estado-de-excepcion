@@ -1,0 +1,83 @@
+{
+ "parte": "poses",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "con terno",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Detenido",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0.13,\"vel\":0}"
+  },
+  {
+   "n": "Acelerando",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":6.5}"
+  },
+  {
+   "n": "A fondo",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":22.8}"
+  },
+  {
+   "n": "Curva a la derecha",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0.53,\"vel\":14.4}"
+  },
+  {
+   "n": "Curva a la izquierda",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":-0.53,\"vel\":14.4}"
+  },
+  {
+   "n": "Frenando",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":15.2}"
+  },
+  {
+   "n": "En reversa",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":-5.2}"
+  },
+  {
+   "n": "se acuesta para el lado de la curva y retrocede",
+   "ok": true,
+   "extra": "{\"d\":0.53,\"i\":-0.53,\"vel\":-5.2}"
+  },
+  {
+   "n": "choque 0",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":-0.05,\"vel\":4.8}"
+  },
+  {
+   "n": "choque 1",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0.01,\"vel\":4.1}"
+  },
+  {
+   "n": "choque 2",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":1.9}"
+  },
+  {
+   "n": "choque 3",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0}"
+  },
+  {
+   "n": "chocó y sigue en la moto",
+   "ok": true,
+   "extra": "{\"s\":2.53,\"max\":16.29}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
