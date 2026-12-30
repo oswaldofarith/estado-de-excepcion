@@ -1242,8 +1242,9 @@ function poseAPie(dt, want, s, gy) {
       camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
     } else if (lookHold <= 0 && sp > 0.5) {
       // al caminar, la cámara vuelve detrás del personaje (en el celular solo si va más o menos hacia adelante)
-      const d = angD(camYaw, player.heading);
-      if (Math.abs(d) < (input.touchMode ? 1.2 : 2.3)) camYaw += d * Math.min(1, dt * (input.touchMode && !yo.techo ? 1.4 : 3.2) * Math.min(1, sp / 3));
+      // (en el caracol se queda media vuelta atrás, por el hueco: pegada a su espalda chocaría con la baranda y no se lo vería)
+      const c = yo.escalera && yo.c ? yo.c.sentido : 0, d = angD(camYaw, player.heading - c * 0.85);
+      if (c || Math.abs(d) < (input.touchMode ? 1.2 : 2.3)) camYaw += d * Math.min(1, dt * (input.touchMode && !yo.techo ? 1.4 : 3.2) * (c ? 1 : Math.min(1, sp / 3)));
       camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
     }
   }

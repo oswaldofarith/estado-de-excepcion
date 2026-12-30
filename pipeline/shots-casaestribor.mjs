@@ -141,7 +141,8 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await page.evaluate(() => window.__gye.setView(true)); // la cámara baja
     await waitFor(page, () => window.__gye.lowView > 0.99, 30000);
     await ir('entra caminando por la puerta principal', [[6.86, 0.26], [6.86, -4.14], [6.75, -7]]);
-    await page.waitForTimeout(1200); await foto('ingreso');
+    let ai = null; for (let i = 0; i < 20 && !(ai && ai.visto); i++) { await page.waitForTimeout(800); ai = await donde(); }
+    check(size, 'recién entrado, la cámara lo encuadra', ai.visto && !ai.tapada, JSON.stringify(ai.cam)); await foto('ingreso');
     const sala = await ir('sigue hasta la sala', [[6.67, -8.34], [5.33, -11.5], [5.53, -15.5], [5.9, -18.15]]);
     check(size, 'en la sala: bajo techo, en su piso y a tamaño real', sala.adentro && sala.techo && Math.abs(sala.h - 0.62) < 0.1 && Math.abs(sala.y - sala.h) < 0.15 && sala.k < 0.7);
     await page.waitForTimeout(2500); await foto('sala');
@@ -157,6 +158,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     // la escalera: solo adelante, sin girar
     await page.evaluate(() => { const g = window.__gye, P = window.__piloto; P.ruta = [[6.25, -14.95], [6.3, -14.55]]; P.sigue = true; P.fijo = false; P.anda = true; });
     const medio = await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas[0]; return y.piso - c.y > 1.9; }, 60000);
+    const ae = await donde(); check(size, 'en el caracol se lo ve subir', ae.visto && !ae.tapada, JSON.stringify(ae));
     await foto('escalera');
     const arriba = medio && await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas[0]; return y.piso - c.y > 3.8; }, 60000);
     await page.evaluate(() => { window.__piloto.sigue = false; window.__piloto.para(); });
