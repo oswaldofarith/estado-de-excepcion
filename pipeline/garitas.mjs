@@ -252,10 +252,11 @@ export function acomodarTodas(places, casas, log = false) {
         // si se mete a la calzada, se recorta hasta que quede libre; lo que sobra de menos de un metro, no va
         const M = { x: mx, z: mz, ox: -(z2 - z1) / len, oz: (x2 - x1) / len }, C = carriles(M, len / 2 + 5);
         const h = holgura({ u: 0, v: 0, L: len, W: 0.25 }, C);
-        if (h < 2.3) {
+        const mete = (t) => pisa({ u: (0.5 - t) * len, v: 0, L: 0.1, W: 0.1 }, C); // cuánto pisa el asfalto en ese punto
+        if (h < 2.3 || mete(0) > 0.5 || mete(1) > 0.5) {
           const n = Math.ceil(len / 0.25), L = []; let a = null;
-          for (let i = 0; i <= n; i++) { const t = i / n, ok = holgura({ u: (0.5 - t) * len, v: 0, L: 0.1, W: 0.25 }, C) >= 2.4; if (ok && a == null) a = t; if (a != null && (!ok || i === n)) { const b = ok ? t : (i - 1) / n; if ((b - a) * len > 1) L.push([a, b]); a = null; } }
-          if (!L.length && h >= 1.9) continue; // va a lo largo de la calle, por la orilla
+          for (let i = 0; i <= n; i++) { const t = i / n, ok = holgura({ u: (0.5 - t) * len, v: 0, L: 0.1, W: 0.25 }, C) >= 2.4 && mete(t) <= 0.4; if (ok && a == null) a = t; if (a != null && (!ok || i === n)) { const b = ok ? t : (i - 1) / n; if ((b - a) * len > 1) L.push([a, b]); a = null; } }
+          if (h >= 1.9 && L.reduce((s, [a, b]) => s + b - a, 0) < 0.5) continue; // va a lo largo de la calle, por la orilla
           e.w.splice(q, 4, ...L.flatMap(([a, b]) => [a, b].flatMap((t) => [r1(x1 + (x2 - x1) * t), r1(z1 + (z2 - z1) * t)]))); tot.muros++;
         }
       }
