@@ -94,6 +94,10 @@ jobs:
           - { n: puentes-main, c: "vistacarro puentes", s: servir-main }
           - { n: tipos-main, c: "vistacarro tipos", s: servir-main }
           - { n: tipos-main-tel, c: "vistacarro tipos tel", s: servir-main }
+          - { n: huye, c: caceria, a: huye centro, m: 1 }
+          - { n: huye-tel, c: caceria, a: huye suburbio tel, m: 1 }
+          - { n: persigue, c: motopolicia, a: persigue, m: 1 }
+          - { n: misiones, c: missions, m: 1 }
           - { n: apie, c: vista, m: 1 }
           - { n: bajar-pc, c: bajar, a: pc, m: 1 }
           - { n: bajar-tel, c: bajar, a: tel, m: 1 }
