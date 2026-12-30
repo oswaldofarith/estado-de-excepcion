@@ -39,7 +39,7 @@ for (const ID of ['m_chevrolet_vitara', 'm_chevrolet_vitara_4x4']) {
 }
 const [A, B] = ['m_chevrolet_vitara', 'm_chevrolet_vitara_4x4'].map((k) => CAR_TYPES[k]), [na, nb] = Object.values(cuantos);
 check('el de calle se ve bastante y el 4x4 extremo poco', na > 200 && na < 2000 && nb > 40 && nb < na / 2, { calle: na / 200, extremo: nb / 200 });
-check('el extremo corre menos, pesa más, va más alto y agarra menos', B.max < A.max * 0.9 && B.mass > A.mass * 1.2 && B.man.bajo > A.man.bajo * 1.5 && B.man.agarre < A.man.agarre, [A.max, B.max, A.mass, B.mass]);
+check('el extremo corre menos, pesa más, va más alto y agarra menos', B.max < A.max * 0.9 && B.mass > A.mass * 1.2 && B.H > A.H * 1.2 && B.man.r > A.man.r * 1.3 && B.man.agarre < A.man.agarre, [A.max, B.max, A.mass, B.mass]);
 const pq = parkedTypes(18), pint = new Set(pq.map((t) => CAR_TYPES[t].paint)); // los 18 estacionados salen siempre del mismo sorteo
 check('cabe en un puesto de parqueo, y los estacionados siguen con sus colores', A.L < 5 && pq.length === 18 && pint.size >= 5, `${pint.size} colores`);
 console.log(bad ? `=== ${bad} fallas` : '=== todo bien'); process.exit(bad ? 1 : 0);
