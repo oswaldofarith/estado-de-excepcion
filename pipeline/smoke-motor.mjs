@@ -39,6 +39,9 @@ m.tick(0.02, autos[0].type);
 check('la partida queda en pausa', juego.ctx.state === 'suspended');
 m.despierta();
 check('con el primer toque suena', m.suena);
+// el navegador puede no soltar el sonido todavía: el panel sigue andando, callado
+m.a.ctx.state = 'suspended'; for (let i = 0; i < 60; i++) { m.pisa = i > 40; m.tick(0.02, autos.find((q) => /hilux/i.test(q.id)).type); } m.pisa = false;
+check('sin permiso para sonar, nada se rompe', !malos && !m.suena, malos); m.a.ctx.state = 'running';
 
 const dt = 1 / 60, corre = (s, tipo) => { for (let i = 0; i < s / dt; i++) { m.a.ctx.currentTime += dt; m.tick(dt, tipo); } };
 const mide = (a) => ({ motor: a.eng.gain.value, boxer: a.boxer.gain.value, zumba: a.whine.gain.value, hz: a.o1.frequency.value, calle: a.road.g.gain.value + a.wind.g.gain.value + a.skid.g.gain.value + a.pass.gain.value, dentro: a.eng.gain.value + a.boxer.gain.value });
