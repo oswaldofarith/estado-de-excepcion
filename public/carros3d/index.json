@@ -187,5 +187,12 @@
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""
+ },
+ {
+  "id": "m_ford_f_150",
+  "title": "Ford F-150 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  }
 ]
