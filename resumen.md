@@ -1,0 +1,152 @@
+- ✓ [oswaldo 1536x714 guardada] nada tapa el título ni la cinta libre 32 px 
+- ✓ [oswaldo 1536x714 guardada] el título sale entero 
+- ✓ [oswaldo 1536x714 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [oswaldo 1536x714 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [oswaldo guardada] sin errores 
+- ✓ [oswaldo-sin-tactil 1536x714 guardada] nada tapa el título ni la cinta libre 32 px 
+- ✓ [oswaldo-sin-tactil 1536x714 guardada] el título sale entero 
+- ✓ [oswaldo-sin-tactil 1536x714 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [oswaldo-sin-tactil 1536x714 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [oswaldo-sin-tactil guardada] sin errores 
+- ✓ [pc 1536x714 guardada] nada tapa el título ni la cinta libre 32 px 
+- ✓ [pc 1536x714 guardada] el título sale entero 
+- ✓ [pc 1536x714 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1536x714 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1536x695 guardada] nada tapa el título ni la cinta libre 22 px 
+- ✓ [pc 1536x695 guardada] el título sale entero 
+- ✓ [pc 1536x695 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1536x695 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1602x871 guardada] nada tapa el título ni la cinta libre 73 px 
+- ✓ [pc 1602x871 guardada] el título sale entero 
+- ✓ [pc 1602x871 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1602x871 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1920x1080 guardada] nada tapa el título ni la cinta libre 141 px 
+- ✓ [pc 1920x1080 guardada] el título sale entero 
+- ✓ [pc 1920x1080 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1920x1080 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1920x945 guardada] nada tapa el título ni la cinta libre 73 px 
+- ✓ [pc 1920x945 guardada] el título sale entero 
+- ✓ [pc 1920x945 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1920x945 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1366x768 guardada] nada tapa el título ni la cinta libre 49 px 
+- ✓ [pc 1366x768 guardada] el título sale entero 
+- ✓ [pc 1366x768 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1366x768 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1366x641 guardada] nada tapa el título ni la cinta libre 15 px 
+- ✓ [pc 1366x641 guardada] el título sale entero 
+- ✓ [pc 1366x641 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1366x641 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1280x720 guardada] nada tapa el título ni la cinta libre 35 px 
+- ✓ [pc 1280x720 guardada] el título sale entero 
+- ✓ [pc 1280x720 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1280x720 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1280x585 guardada] nada tapa el título ni la cinta libre 32 px 
+- ✓ [pc 1280x585 guardada] el título sale entero 
+- ✓ [pc 1280x585 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1280x585 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1440x900 guardada] nada tapa el título ni la cinta libre 88 px 
+- ✓ [pc 1440x900 guardada] el título sale entero 
+- ✓ [pc 1440x900 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1440x900 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 2560x1305 guardada] nada tapa el título ni la cinta libre 179 px 
+- ✓ [pc 2560x1305 guardada] el título sale entero 
+- ✓ [pc 2560x1305 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 2560x1305 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 2560x950 guardada] nada tapa el título ni la cinta libre 30 px 
+- ✓ [pc 2560x950 guardada] el título sale entero 
+- ✓ [pc 2560x950 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 2560x950 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 3440x1300 guardada] nada tapa el título ni la cinta libre 74 px 
+- ✓ [pc 3440x1300 guardada] el título sale entero 
+- ✓ [pc 3440x1300 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 3440x1300 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1024x700 guardada] nada tapa el título ni la cinta libre 59 px 
+- ✓ [pc 1024x700 guardada] el título sale entero 
+- ✓ [pc 1024x700 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1024x700 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 900x860 guardada] nada tapa el título ni la cinta libre 76 px 
+- ✓ [pc 900x860 guardada] el título sale entero 
+- ✓ [pc 900x860 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 900x860 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 860x900 guardada] nada tapa el título ni la cinta libre 336 px 
+- ✓ [pc 860x900 guardada] el título sale entero 
+- ✓ [pc 860x900 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 860x900 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1000x1000 guardada] nada tapa el título ni la cinta libre 386 px 
+- ✓ [pc 1000x1000 guardada] el título sale entero 
+- ✓ [pc 1000x1000 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1000x1000 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc 1600x450 guardada] nada tapa el título ni la cinta libre 23 px 
+- ✓ [pc 1600x450 guardada] el título sale entero 
+- ✓ [pc 1600x450 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [pc 1600x450 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [pc guardada] sin errores 
+- ✓ [movil 844x390 guardada] nada tapa el título ni la cinta libre 36 px 
+- ✓ [movil 844x390 guardada] el título sale entero 
+- ✓ [movil 844x390 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 844x390 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 844x340 guardada] nada tapa el título ni la cinta libre 31 px 
+- ✓ [movil 844x340 guardada] el título sale entero 
+- ✓ [movil 844x340 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 844x340 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 932x430 guardada] nada tapa el título ni la cinta libre 46 px 
+- ✓ [movil 932x430 guardada] el título sale entero 
+- ✓ [movil 932x430 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 932x430 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 740x360 guardada] nada tapa el título ni la cinta libre 33 px 
+- ✓ [movil 740x360 guardada] el título sale entero 
+- ✓ [movil 740x360 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 740x360 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 667x375 guardada] nada tapa el título ni la cinta libre 42 px 
+- ✓ [movil 667x375 guardada] el título sale entero 
+- ✓ [movil 667x375 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 667x375 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 568x320 guardada] nada tapa el título ni la cinta libre 26 px 
+- ✓ [movil 568x320 guardada] el título sale entero 
+- ✓ [movil 568x320 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 568x320 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 915x412 guardada] nada tapa el título ni la cinta libre 38 px 
+- ✓ [movil 915x412 guardada] el título sale entero 
+- ✓ [movil 915x412 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 915x412 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 390x844 guardada] nada tapa el título ni la cinta libre 350 px 
+- ✓ [movil 390x844 guardada] el título sale entero 
+- ✓ [movil 390x844 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 390x844 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 390x664 guardada] nada tapa el título ni la cinta libre 241 px 
+- ✓ [movil 390x664 guardada] el título sale entero 
+- ✓ [movil 390x664 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 390x664 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 360x640 guardada] nada tapa el título ni la cinta libre 223 px 
+- ✓ [movil 360x640 guardada] el título sale entero 
+- ✓ [movil 360x640 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 360x640 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 320x568 guardada] nada tapa el título ni la cinta libre 178 px 
+- ✓ [movil 320x568 guardada] el título sale entero 
+- ✓ [movil 320x568 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 320x568 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 430x932 guardada] nada tapa el título ni la cinta libre 405 px 
+- ✓ [movil 430x932 guardada] el título sale entero 
+- ✓ [movil 430x932 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 430x932 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 768x1024 guardada] nada tapa el título ni la cinta libre 504 px 
+- ✓ [movil 768x1024 guardada] el título sale entero 
+- ✓ [movil 768x1024 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 768x1024 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 1024x768 guardada] nada tapa el título ni la cinta libre 50 px 
+- ✓ [movil 1024x768 guardada] el título sale entero 
+- ✓ [movil 1024x768 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 1024x768 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 820x1180 guardada] nada tapa el título ni la cinta libre 593 px 
+- ✓ [movil 820x1180 guardada] el título sale entero 
+- ✓ [movil 820x1180 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 820x1180 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 1180x820 guardada] nada tapa el título ni la cinta libre 65 px 
+- ✓ [movil 1180x820 guardada] el título sale entero 
+- ✓ [movil 1180x820 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 1180x820 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil 1366x1024 guardada] nada tapa el título ni la cinta libre 125 px 
+- ✓ [movil 1366x1024 guardada] el título sale entero 
+- ✓ [movil 1366x1024 guardada] el menú cabe en la pantalla y no se monta sobre sí mismo ni sobre el pie fuera:  · pie:  · encima: 
+- ✓ [movil 1366x1024 guardada] sin plata, carro ni controles CONTINUAR Partida guardada hace una hora Partida nueva Créditos
+- ✓ [movil guardada] sin errores 
