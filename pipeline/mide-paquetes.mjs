@@ -51,7 +51,15 @@ console.log(`vueltas con salto: ${LADOS.map(([k]) => k + ' ' + suma(ids.map((j) 
 const lento = suma(Object.values(T.ahora)) / suma(Object.values(T.antes)), pesa = peso.ahora / peso.antes;
 console.log(`modelos: tiempo ×${lento.toFixed(3)}, descarga ×${pesa.toFixed(3)}`);
 await browser.close();
-process.exit(lento > 1.05 || pesa > 1.02 ? 1 : 0);
+// el tiempo se juzga con todos los modelos juntos (cada tercio trae unos pocos carros grandes, y uno solo lo mueve); la descarga, en cada parte
+const libreta = `/tmp/medida-${equipo}.json`, todo = { ...(parte !== '0' && fs.existsSync(libreta) ? JSON.parse(fs.readFileSync(libreta, 'utf8')) : {}), [parte]: LADOS.map(([k]) => suma(Object.values(T[k]))) };
+fs.writeFileSync(libreta, JSON.stringify(todo));
+let mal = pesa > 1.02 || lento > 1.1;
+if (Object.keys(todo).length === 3) {
+  const [a, b] = [0, 1].map((n) => suma(Object.values(todo).map((x) => x[n])));
+  console.log(`${equipo} todos los modelos: ${(a / 1000).toFixed(2)} s antes, ${(b / 1000).toFixed(2)} s ahora, ×${(b / a).toFixed(3)}`); mal ||= b / a > 1.05;
+}
+process.exit(mal ? 1 : 0);
 }
 
 // ---------- el juego: de abrir la página a poder jugar ----------
