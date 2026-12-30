@@ -84,7 +84,7 @@ if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular')
 }
 
 // colores
-const N = 3000, neutro = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) <= 12; }; // sin color: también los blancos, grises y negros propios de un modelo
+const N = 12000, neutro = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) <= 12; }; // sin color: también los blancos, grises y negros propios de un modelo
 let nn = 0, taxis = 0, evs = 0, chongon = 0;
 for (let i = 0; i < N; i++) {
   const t = randomModelType(0.25);
