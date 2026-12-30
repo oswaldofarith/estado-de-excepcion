@@ -44,6 +44,21 @@ export function carriles(G, R = 34) {
       if (Math.abs(u) < R && Math.abs(v) < R) out.eje.push([u, v, e.w / 2]);
     }
   }
+  // y por dónde doblan en cada esquina: del carril por el que llegan al carril por el que siguen
+  out.vueltas = [];
+  const nudos = new Set();
+  for (const e of edgesNear(G.x, G.z, R)) if (e.drive && !e.steps) for (const n of [e.a, e.b]) nudos.add(n);
+  for (const n of nudos) for (const e of n.edges) for (const f of n.edges) {
+    if (e === f || !e.drive || !f.drive || e.steps || f.steps || (e.oneway && e.a === n) || (f.oneway && f.b === n)) continue;
+    const A = e.a === n ? e.b : e.a, B = f.a === n ? f.b : f.a, u1 = (n.x - A.x) / (e.len || 1), w1 = (n.z - A.z) / (e.len || 1), u2 = (B.x - n.x) / (f.len || 1), w2 = (B.z - n.z) / (f.len || 1), d = u1 * u2 + w1 * w2;
+    if (d > 0.95 || d < -0.7) continue;
+    const o1 = e.oneway ? 0 : Math.max(1.6, e.w * 0.25), o2 = f.oneway ? 0 : Math.max(1.6, f.w * 0.25), s1 = Math.min(6, e.len / 2), s2 = Math.min(6, f.len / 2);
+    const P = [[n.x - u1 * s1 - w1 * o1, n.z - w1 * s1 + u1 * o1], [n.x - (w1 * o1 + w2 * o2) / (1 + d), n.z + (u1 * o1 + u2 * o2) / (1 + d)], [n.x + u2 * s2 - w2 * o2, n.z + w2 * s2 + u2 * o2]];
+    for (let t = 0; t <= 1; t += 0.1) {
+      const [x, z] = [0, 1].map((k) => (1 - t) * (1 - t) * P[0][k] + 2 * t * (1 - t) * P[1][k] + t * t * P[2][k]), dx = x - G.x, dz = z - G.z, u = dx * tx + dz * tz, v = dx * G.ox + dz * G.oz;
+      if (Math.abs(u) < R && Math.abs(v) < R) out.vueltas.push([u, v]);
+    }
+  }
   return out;
 }
 // lo que hay libre entre una pieza y el carril más cercano
@@ -101,8 +116,9 @@ export function acomoda(est, G0, casas) {
     if (x === Infinity) return x;
     const k = `${r1(q.u + c)},${r1(q.v + v)},${q.L},${q.W}`;
     let p = pisado.get(k);
-    if (p == null) pisado.set(k, (p = pisa({ ...q, u: q.u + c, v: q.v + v }, C)));
-    return x + p * 2;
+    // (y al doblar una esquina, el carro se abre o se cierra: ahí, un poco más de sitio)
+    if (p == null) pisado.set(k, (p = pisa({ ...q, u: q.u + c, v: q.v + v }, C) * 2 + Math.max(0, 2.6 - holgura({ ...q, u: q.u + c, v: q.v + v }, C.vueltas)) * 6));
+    return x + p;
   };
   const antes = Math.min(99, ...piezas(est, Q0).filter((q) => q.s).map((q) => H(q, 0, 0)));
   const hw0 = G.w / 2, combos = [];
@@ -113,7 +129,8 @@ export function acomoda(est, G0, casas) {
   combos.sort((a, b) => a[0] - b[0]);
   const ala = est === 'madera' || est === 'torre';
   // si ya estaba libre, se queda como está (solo se miran los adornos)
-  let best = antes >= 2.2 ? { cost: 0, aj: { w: G.w } } : null;
+  const dobla = Math.min(99, ...piezas(est, Q0).filter((q) => q.s).map((q) => holgura(q, C.vueltas)));
+  let best = antes >= 2.2 && dobla >= 1.9 ? { cost: 0, aj: { w: G.w } } : null;
   if (!best) for (const [base, c, hw, v] of combos) {
     if (best && base >= best.cost) break;
     const Q = { ...G, w: hw * 2 }, half = hw + 2;
@@ -219,7 +236,7 @@ export function acomodarTodas(places, casas, log = false) {
   }
   // el muro: un tramo atravesado en una calzada, o dentro del paso de la portada ya acomodada, se abre
   for (const z of Object.keys(ZONAS)) for (const e of (places[z] && places[z].etapas) || []) {
-    const L = res.filter((r) => Math.hypot(r.G.x - e.c[0], r.G.z - e.c[1]) < e.r + 60);
+    const L = res.filter((r) => Math.hypot(r.G.x - e.c[0], r.G.z - e.c[1]) < e.r + 90);
     for (let q = e.w.length - 4; q >= 0; q -= 4) {
       const [x1, z1, x2, z2] = e.w.slice(q, q + 4), mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
       const r = L.find((o) => Math.hypot(o.G.x - mx, o.G.z - mz) < 30);
