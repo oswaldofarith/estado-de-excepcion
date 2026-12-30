@@ -11,6 +11,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const out = process.argv[2] || 'capturas', parte = process.argv[3] || 'tipos', hoy = process.argv[4] === 'hoy' || parte === 'hoy';
+const TIPO = process.env.TIPO; // con TIPO=m_…, las partes tipos, cerros y vias van con ese vehículo
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -105,7 +106,7 @@ if (parte === 'hoy') {
   check('con el manejo de hoy: no se baja Rapier', !pedidos.some((u) => /rapier/i.test(u)), `${pedidos.length} pedidos`);
 } else if (parte === 'tipos') {
   await E(() => { window.__gye.damage.off = true; return window.__quieto(); });
-  const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'cisterna', 'ambulancia', 'basura', 'mixer_0', 'pol_'];
+  const tipos = TIPO ? [TIPO] : ['propio', 'sedan', 'taxi', 'moto_', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'cisterna', 'ambulancia', 'basura', 'mixer_0', 'pol_'];
   for (const k of tipos) {
     const r = await E(async ([k, h]) => {
       const g = window.__gye, P = g.player;
@@ -147,13 +148,13 @@ if (parte === 'hoy') {
   const metas = [[640, -760], [330, -1500], [-620, -900], [-300, -250]];
   let total = 0, metros = 0;
   for (const [i, m] of metas.entries()) {
-    const r = await E(async ([m, i]) => {
+    const r = await E(async ([m, i, sinPoli]) => {
       const g = window.__gye, v = g.player.vehicle || window.__v; window.__v = v; if (!g.player.vehicle) { g.damage.repair(v); window.__sube(v); } const r = window.__trazo(v, m[0], m[1]); if (!r) return { nada: true };
       window.__r = r;
-      v.fuel = 1; g.police.level = 0; g.police.heat = 0;
+      v.fuel = 1; g.police.level = 0; g.police.heat = 0; if (sinPoli) g.police.crime = () => {}; // con SINPOLI=1, sin persecución: solo el tráfico
       const s = await window.__corre(200, () => window.__r.d < 12 || !g.player.vehicle);
       return { s, len: r.len, d: window.__r.d, avance: window.__r.i / window.__r.P.length, dentro: !!g.player.vehicle, dano: +(window.__s.golpe + v.damage).toFixed(2), muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s, duros: window.__s.duros.splice(0).sort((a, b) => b[0] - a[0]).slice(0, 6) };
-    }, [m, i]);
+    }, [m, i, !!process.env.SINPOLI]);
     if (i % 2 === 0) await foto(`${parte}${hoy ? '-hoy' : ''}-${i + 1}.jpg`);
     if (r.d >= 12 || r.s > 150) console.log('traza', i + 1, (await E(() => (window.__r && window.__r.traza) || [])).join(' | '));
     total += r.s || 0; metros += r.len || 0; res.medidas[i + 1] = r;
@@ -171,6 +172,7 @@ if (parte === 'hoy') {
     espol: { a: [-6990, -5480], b: [-9400, -5200], v: 'propio' }, antenas: { a: [-7779, -656], b: [-8300, -2915], v: 'propio' },
     perimetral: { a: [-6932, -5400], b: [-7279, -3414], v: 'bus_p0' }, aeropuerto: { a: null, b: null, v: 'propio' },
   };
+  if (TIPO) for (const V of Object.values(VIAS)) V.v = TIPO;
   await E(async () => {
     const g = window.__gye; await g.hud.ruta.load(); window.__sube(g.ownCar); window.__solo(); window.__piloto();
     window.__lleva = async (x, z) => { const P = g.player, v = P.vehicle || g.ownCar; for (let i = 0; i < 400; i++) { v.pos.x = P.pos.x = x; v.pos.z = P.pos.z = z; v.vel.x = v.vel.z = 0; g.world.update(x, z); window.__ver = false; window.__tick(); await new Promise((r) => setTimeout(r, 60)); if (i > 15 && g.world.pending === 0) break; } window.__ver = true; };
@@ -299,7 +301,7 @@ if (parte === 'hoy') {
   // todos los puentes y túneles, de punta a punta y sin tráfico: no se cae, no se traba y no choca con barandas
   await E(() => window.__quieto());
   const k4 = +parte.slice(5), n = await E(() => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); return window.__gye.manejo.g.elevated.paths.length; });
-  const clase = ['propio', 'bus_urbano', 'moto_', 'rig_p0'], cuenta = {};
+  const clase = TIPO ? [TIPO, TIPO, TIPO, TIPO] : ['propio', 'bus_urbano', 'moto_', 'rig_p0'], cuenta = {};
   for (let i = 0; i < n; i++) if (i < 5 ? k4 < 4 : i % 8 === k4) {
     const tipo = i < 5 ? clase[k4] : clase[((i >> 3) + k4) % 4];
     for (const dir of i < 5 ? [1, -1] : [i & 16 ? 1 : -1]) {

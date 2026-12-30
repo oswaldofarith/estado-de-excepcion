@@ -81,6 +81,15 @@ const LIST = [
   ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
     man: { peso: -0.2, cg: 0.32, traccion: 0, delante: 1.02, atras: 0.92, agarre: 0.78, freno: 0.75, estab: 0.4, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
     cols: ['#86b4c9', '#86b4c9', '#ece7d6', '#c9bc9c', '#a8382c', '#5f8f7b', '#3c5f8a', '#d9b13b', '#1b1c1f'], note: 'el «pichirilo»: motor atrás y baúl adelante' }],
+  // El Chevrolet Vitara de tres puertas, hecho con las dos láminas de Oswaldo (pipeline/chevrolet-vitara). El de calle es corto y
+  // alto: cierra mucho la curva y se ladea. El 4x4 extremo va levantado, con llantas de lodo de 37 pulgadas: lento de volante,
+  // blando de suspensión, agarra menos en el asfalto y frena más largo, pero pasa por encima de todo. Los dos con prueba en
+  // pipeline/prueba-rapier.mjs (que no se vuelquen solos) y pipeline/golpes-manejo.mjs (ni contra una baranda: con bajo más alto
+  // que el centro de masa se montan en ella): si se cambia algo de man, se cambia también en la primera.
+  ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { p: 1.12, rough: 0.12, brillo: 1.1 }, cols: ['#24503a', '#24503a', '#e9eae6', '#8f1d22', '#1f3a68', '#b4b8bb', '#1b1c1f'],
+    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.32 } }],
+  ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, cols: ['#24503a'], note: 'versión extrema, con llantas de 37 pulgadas',
+    man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.4 } }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -228,7 +237,8 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // sonido del motor: tono y aspereza según el carro. Un modelo puede traer el suyo en su fila, `snd: { … }`, y lo que no ponga
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
-// (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire. Lo toca audio.js.
+// (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire.
+// barro: 1, llantas de lodo, que rugen y zumban al rodar. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
   let p = 1, rough = 0;
@@ -247,7 +257,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

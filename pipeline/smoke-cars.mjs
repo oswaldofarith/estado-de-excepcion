@@ -14,7 +14,7 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 56) fail('el listado no cuadra (deberían ser 56, con los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
+if (MODELS.length !== 58) fail('el listado no cuadra (deberían ser 58, con los dos Chevrolet Vitara, los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata', 'Ceibo Chongón']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
@@ -85,7 +85,7 @@ if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular')
 
 // colores
 // neutro es cualquier blanco, negro, gris o plateado, también los que un modelo trae en sus propios tonos: casi sin color
-const N = 12000, neutro = (key) => { const h = /#([0-9a-f]{6})$/.exec(key); if (!h) return false; const c = [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) <= 16; };
+const N = 12000, neutro = (key) => { const h = /#([0-9a-f]{6})$/.exec(key); if (!h) return false; const c = [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) <= 12; };
 let nn = 0, taxis = 0, epoca = 0, evs = 0, chongon = 0;
 for (let i = 0; i < N; i++) {
   const t = randomModelType(0.25);
