@@ -3,8 +3,8 @@
 // solo archivo por modelo. El juego sigue pidiendo cada archivo por su nombre de siempre: aquí se baja el paquete una vez y
 // se le entrega a cada quien lo suyo, tal como era. Si la red falla se reintenta, y lo que falle es solo ese modelo.
 (function (PAQ) {
-  const raiz = new URL('./', document.baseURI).href, dueño = {}, bajando = new Map(), ESPERAS = [600, 2500];
-  for (const j in PAQ) for (const s of PAQ[j]) dueño[j.slice(0, -5) + s] = j;
+  const raiz = new URL('./', document.baseURI).href, dueno = new Map(), bajando = new Map(), ESPERAS = [600, 2500];
+  for (const j in PAQ) for (const s of PAQ[j]) dueno.set(j.slice(0, -5) + s, j);
   const nombre = (u) => { try { const h = new URL(u, document.baseURI).href.split(/[?#]/)[0]; return h.startsWith(raiz) ? h.slice(raiz.length) : ''; } catch { return ''; } };
   const pideRed = window.fetch.bind(window);
   async function baja(j) {
@@ -33,7 +33,7 @@
   }
   window.fetch = function (u, o) {
     const j = typeof u === 'string' && !o ? nombre(u) : '';
-    if (!Object.hasOwn(PAQ, j)) return pideRed(u, o);
+    if (!Array.isArray(PAQ[j])) return pideRed(u, o);
     return paquete(j).then((p) => new Response(p.json, { headers: { 'content-type': 'application/json' } }),
       (e) => { if (e.status) return new Response('', { status: e.status }); throw e; });
   };
@@ -41,7 +41,7 @@
   Object.defineProperty(HTMLImageElement.prototype, 'src', {
     ...src,
     set(u) {
-      const n = nombre(u), j = Object.hasOwn(dueño, n) ? dueño[n] : null;
+      const n = nombre(u), j = dueno.get(n);
       if (!j) return src.set.call(this, u);
       paquete(j).then((p) => { this.removeAttribute('crossorigin'); src.set.call(this, 'data:image/webp;base64,' + p.img[n.slice(j.length - 5)]); },
         () => src.set.call(this, u)); // no llegó: el archivo suelto no existe, así que el juego recibe su error de siempre
