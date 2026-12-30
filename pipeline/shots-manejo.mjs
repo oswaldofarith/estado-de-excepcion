@@ -148,13 +148,13 @@ if (parte === 'hoy') {
   const metas = [[640, -760], [330, -1500], [-620, -900], [-300, -250]];
   let total = 0, metros = 0;
   for (const [i, m] of metas.entries()) {
-    const r = await E(async ([m, i]) => {
+    const r = await E(async ([m, i, sinPoli]) => {
       const g = window.__gye, v = g.player.vehicle || window.__v; window.__v = v; if (!g.player.vehicle) { g.damage.repair(v); window.__sube(v); } const r = window.__trazo(v, m[0], m[1]); if (!r) return { nada: true };
       window.__r = r;
-      v.fuel = 1; g.police.level = 0; g.police.heat = 0;
+      v.fuel = 1; g.police.level = 0; g.police.heat = 0; if (sinPoli) g.police.crime = () => {}; // con SINPOLI=1, sin persecución: solo el tráfico
       const s = await window.__corre(200, () => window.__r.d < 12 || !g.player.vehicle);
       return { s, len: r.len, d: window.__r.d, avance: window.__r.i / window.__r.P.length, dentro: !!g.player.vehicle, dano: +(window.__s.golpe + v.damage).toFixed(2), muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s, duros: window.__s.duros.splice(0).sort((a, b) => b[0] - a[0]).slice(0, 6) };
-    }, [m, i]);
+    }, [m, i, !!process.env.SINPOLI]);
     if (i % 2 === 0) await foto(`${parte}${hoy ? '-hoy' : ''}-${i + 1}.jpg`);
     if (r.d >= 12 || r.s > 150) console.log('traza', i + 1, (await E(() => (window.__r && window.__r.traza) || [])).join(' | '));
     total += r.s || 0; metros += r.len || 0; res.medidas[i + 1] = r;

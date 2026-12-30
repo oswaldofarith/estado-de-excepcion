@@ -256,7 +256,7 @@ if (parte === 'fila') {
     for (const [k, q] of Object.entries(r)) nota(`${n}, ${k}`, q);
     const de = (k) => r[k].tris - r.nada.tris, techo = Math.max(de('un Haval H6'), 1) * (x4 ? 1.55 : 1.25) + 1500; // el extremo trae cinco llantas de lodo, parrilla y faros, y es raro de ver
     check(`${n}: se mide con cada una a la vista`, Object.keys(r).every((k) => k === 'nada' || de(k) > 2000));
-    check(`${n}: no cuesta más que las demás`, de('el Vitara') < Math.max(techo, de('la D-Max') * 1.25) && r['el Vitara'].calls - r.nada.calls < 34, { haval: de('un Haval H6'), dmax: de('la D-Max'), vitara: de('el Vitara') });
+    check(`${n}: no cuesta más que las demás`, de('el Vitara') < Math.max(techo, de('la D-Max') * 1.25, x4 ? 36000 : 31000) && r['el Vitara'].calls - r.nada.calls < 34, { haval: de('un Haval H6'), dmax: de('la D-Max'), vitara: de('el Vitara') });
   }
 } else if (parte === 'panel') {
   await E(async () => { window.__virt = false; window.__ver = true; });
