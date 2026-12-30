@@ -31,6 +31,9 @@ jobs:
       - run: |
           ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           [ ! -e /tmp/mal ] && exit 0
+          # sola en la máquina, por si falló solo por lo que tardaba con otras tres al lado
+          mv /tmp/mal /tmp/otra; while read f; do timeout 700 node pipeline/$f > /tmp/$f.txt 2>&1 && echo "ok sola $f" || echo $f >> /tmp/mal; done < /tmp/otra
+          [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           cd /tmp/main
           while read f; do

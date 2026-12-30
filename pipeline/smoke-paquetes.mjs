@@ -20,12 +20,14 @@ check('caben, con sitio para más', hay.size + 10 <= 505, `${hay.size} archivos 
 // ---------- una página de mentira: la red lee del disco y puede cortarse ----------
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), g = html.match(/<script>([\s\S]*?)<\/script>/);
 check('el guion va antes del juego', g && html.indexOf(g[0]) < html.indexOf('type="module"'));
+// como llega de la red: en pedazos de cualquier largo, que cortan nombres, dibujos y hasta letras con tilde
+const porTrozos = (b) => { let i = 0, n = 0; return new ReadableStream({ pull(q) { if (i >= b.length) return q.close(); const l = [1, 7, 3, 1, 65536, 40001, 2][n++ % 7]; q.enqueue(b.subarray(i, i += l)); } }); };
 const abre = (corta = () => 0) => {
   const pedidos = [], base = 'https://x.test/pagina/';
   class HTMLImageElement { get src() { return this._s; } set src(u) { this._s = u; const f = u.startsWith('data:') ? null : new URL(u, base).href.slice(base.length); setTimeout(() => (f === null || hay.has(f) ? this.onload : this.onerror)?.()); } removeAttribute() {} }
-  const fetch = async (u) => { const f = new URL(u, base).href.slice(base.length); pedidos.push(f); const c = corta(f, pedidos.filter((x) => x === f).length); if (c === 'red') throw new TypeError('Failed to fetch'); if (c) return new Response('', { status: c }); return hay.has(f) ? new Response(fs.readFileSync(path.join(dir, f))) : new Response('', { status: 404 }); };
+  const fetch = async (u) => { const f = new URL(u, base).href.slice(base.length); pedidos.push(f); const c = corta(f, pedidos.filter((x) => x === f).length); const todo = hay.has(f) && fs.readFileSync(path.join(dir, f)); if (c === 'mitad') { let k = 0; return new Response(new ReadableStream({ pull(q) { if (!k++) q.enqueue(todo.subarray(0, todo.length * 0.9)); else q.error(new TypeError('network error')); } })); } if (c === 'red') throw new TypeError('Failed to fetch'); if (c) return new Response('', { status: c }); return hay.has(f) ? new Response(porTrozos(todo)) : new Response('', { status: 404 }); };
   const w = { fetch }, reloj = (fn, ms) => { const t = setTimeout(fn, ms > 5000 ? ms : ms / 50); if (ms > 5000) t.unref(); return t; };
-  vm.runInNewContext(g[1], { window: w, document: { baseURI: base + '?hora=10#a' }, HTMLImageElement, URL, Response, setTimeout: reloj });
+  vm.runInNewContext(g[1], { window: w, document: { baseURI: base + '?hora=10#a' }, HTMLImageElement, URL, Response, TextDecoder, setTimeout: reloj });
   const img = (u) => new Promise((si, no) => { const i = new HTMLImageElement(); i.onload = () => si(i.src); i.onerror = () => no(new Error('sin dibujo')); i.src = u; });
   return { w, img, pedidos };
 };
@@ -49,6 +51,8 @@ check('los dibujos que se piden aparte siguen sueltos', ['m_kia_pregio-expreso',
 const M = 'carros3d/m_haval_h6', pide = async (p, m) => (await Promise.allSettled([p.w.fetch(`./${m}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), p.img(`./${m}.webp`), p.img(`./${m}-m.webp`)])).map((x) => x.status === 'fulfilled');
 let p = abre((f, n) => (f === M + '.json' && n < 3 ? (n === 1 ? 'red' : 503) : 0));
 check('dos cortes seguidos y el modelo llega', (await pide(p, M)).every(Boolean) && p.pedidos.length === 3, p.pedidos.length + ' intentos');
+p = abre((f, n) => (f === M + '.json' && n < 2 ? 'mitad' : 0));
+check('un corte a media bajada y el modelo llega', (await pide(p, M)).every(Boolean) && p.pedidos.length === 2, p.pedidos.length + ' intentos');
 p = abre((f, n) => (f === M + '.json' && n < 4 ? 'red' : 0));
 const [a, b] = await Promise.all([pide(p, M), pide(p, 'carros3d/m_swm_g01')]);
 check('si no llega, falta solo ese modelo', !a.some(Boolean) && b.every(Boolean), JSON.stringify([a, b]));
