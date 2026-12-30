@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       base: { description: 'La dirección ya publicada donde probar (vacío: el juego recién armado)', default: '' }
+      claude: { description: 'si: el juego preparado como para la página de Claude', default: '' }
       solo: { description: 'Solo estas partes, separadas por un espacio (vacío: todas)', default: '' }
   push:
     branches: [f600-chiva]
@@ -125,8 +126,9 @@ jobs:
         if: steps.va.outputs.si
         env: { PARTE: "${{ matrix.parte }}", BASE: "${{ inputs.base || 'http://localhost:4173/' }}" }
         run: |
-          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
-          sleep 2
+          if [ -n "${{ inputs.claude }}" ]; then cp -r servir /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina && node pipeline/sirve.mjs /tmp/pagina 4173 &
+          else python3 -m http.server 4173 --directory servir > /dev/null 2>&1 & fi
+          sleep 6
           set -- ${{ matrix.c }}
           p=$1; shift
           if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$p.mjs capturas "$@"; exit; fi
@@ -138,7 +140,7 @@ jobs:
           exit 1
       - name: Guardar capturas en su rama
         if: always() && steps.va.outputs.si
-        env: { CAP: "capturas-f600-chiva-${{ inputs.base && 'publicado-' }}${{ matrix.n }}" }
+        env: { CAP: "capturas-f600-chiva-${{ inputs.base && 'publicado-' || inputs.claude && 'claude-' }}${{ matrix.n }}" }
         run: |
           [ -d capturas ] || exit 0
           cd capturas
