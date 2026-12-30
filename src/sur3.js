@@ -6,10 +6,11 @@
 // bodegas de la 25 de Julio). Los letreros llevan solo el nombre en letra propia, sin logos.
 // Como en sur.js, cada lugar se arma al acercarse y se libera al alejarse; el puerto va por partes.
 // Los contornos y los patios vienen de OpenStreetMap (data/places.json → south3).
+import { persona } from './gentefija.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, addFlatPolygon } from './geom.js';
 import { glowMat } from './fx.js';
-import { rng, obx, frame, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE } from './sur.js';
+import { rng, obx, frame, tree, palm, bench, lamp, parkedCar, truck, flag, GABLE } from './sur.js';
 import { ambSpot } from './ambulance.js';
 import { parkSlot } from './parked.js';
 
@@ -415,7 +416,7 @@ export class Sur3 {
       for (const s of [-1, 1]) b.addGeometry(PRIM.cyl6, M(sx + tx * s * 2.4, 1.5, sz + tz * s * 2.4, 0.16, 3, 0.16), '#3a3f44');
       g.add(this.h.put(this.h.sign('LA PLAZITA', 4.6, 1.1, { bg: '#1f6f8b', fg: '#ffffff', sub: 'GUASMO SUR' }), sx, 2.6, sz, p.fx, p.fz));
       // gente
-      for (let k = 0; k < 6; k++) { const t = R() * TAU, d = r * (0.3 + R() * 0.5), [x, z] = P(Math.cos(t) * d, Math.sin(t) * d); figure(b, x, 0, z, R() * TAU, 0.95, ['#d0342c', '#2f6db5', '#f2c230', '#3bb273', '#f4f4f0'][k % 5], '#a8774f'); }
+      for (let k = 0; k < 6; k++) { const t = R() * TAU, d = r * (0.3 + R() * 0.5), [x, z] = P(Math.cos(t) * d, Math.sin(t) * d); persona(b, x, 0, z, R() * TAU); }
     }
     return this.pack(g, b, null, gl);
   }
@@ -440,7 +441,7 @@ export class Sur3 {
     gl.addGeometry(PRIM.box, M(ax, 2.6, az, 0.6, 0.2, 1.0, -f.a), '#ff5a4a');
     // gente esperando en la entrada principal, bancas y palmeras
     const R = rng(5);
-    for (let k = 0; k < 7; k++) { const [x, z] = f.F(-12 + R() * 14, B.v1 + 2 + R() * 4); figure(b, x, 0, z, R() * TAU, 0.95, ['#e8a6c0', '#2f6db5', '#f4f4f0', '#d0342c', '#3bb273'][k % 5], '#a8774f'); }
+    for (let k = 0; k < 7; k++) { const [x, z] = f.F(-12 + R() * 14, B.v1 + 2 + R() * 4); persona(b, x, 0, z, R() * TAU); }
     for (let u = B.u0 + 4; u < B.u1 - 18; u += 12) { const [x, z] = f.F(u, f.D / 2 - 2); palm(b, x, z, 0.85); }
     this.fence(b, f, this.S.maternidad, 1.6, '#e9e2cf', 8);
     return this.pack(g, b, bw, gl);
@@ -519,7 +520,7 @@ export class Sur3 {
     obx(b, ax, 0.9, az, 3.6, 0.4, 0.4, f.a, '#2b2f33');
     for (const [k, kind] of [[-1, 'ec'], [0, 'navy'], [1, 'gye']]) { const [x, z] = f.F(k * 6, r * 1.95 + 5); flag(b, x, z, 11, f.nx, f.nz, kind); }
     for (let k = 0; k < 14; k++) { const t = (k / 14) * TAU, [x, z] = f.F(Math.cos(t) * r * 1.9, Math.sin(t) * r * 1.9); if (Math.abs(Math.cos(t)) < 0.25 && Math.sin(t) > 0) continue; palm(b, x, z, 0.9 + R() * 0.2); }
-    for (let k = 0; k < 5; k++) { const [x, z] = f.F(-8 + k * 4, pv + 8); figure(b, x, 0, z, f.a + Math.PI / 2, 0.8, ['#f4f4f0', '#1f3f7a', '#f2c230'][k % 3], '#a8774f'); }
+    for (let k = 0; k < 5; k++) { const [x, z] = f.F(-8 + k * 4, pv + 8); persona(b, x, 0, z, f.a + Math.PI / 2, { nino: true }); }
     return this.pack(g, b, bw, gl);
   }
 
@@ -550,14 +551,14 @@ export class Sur3 {
     f.box(b, 0, 30, 0.03, 60, 0.08, 26, '#b9b4a8');
     for (const [k, kind] of [[-1, 'ec'], [0, 'navy'], [1, 'ec']]) { const [x, z] = f.F(k * 8, 45); flag(b, x, z, 14, f.nx, f.nz, kind); }
     // marineros en formación
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { const [x, z] = f.F(-14 + c * 4, 24 + r * 3); figure(b, x, 0, z, f.a + Math.PI / 2, 0.95, '#f4f6f8', '#a8774f'); }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { const [x, z] = f.F(-14 + c * 4, 24 + r * 3); persona(b, x, 0, z, f.a + Math.PI / 2, { fijo: { shirt: '#f4f6f8', pants: '#f4f6f8' }, firme: true }); }
     // el portón con la garita, la barrera y el muro
     const D = f.D;
     f.box(bw, 10, D / 2 - 4, 0, 5, 3.2, 4, GREY);
     f.box(b, 10, D / 2 - 4, 3.2, 6, 0.3, 5, NAVY);
     f.box(b, -2, D / 2 - 1, 1, 9, 0.18, 0.18, '#d0342c');
     f.box(b, 3, D / 2 - 1, 0, 0.3, 1.1, 0.3, '#2b2f33');
-    for (let k = 0; k < 2; k++) { const [x, z] = f.F(-6 + k * 12, D / 2 + 1); figure(b, x, 0, z, f.a + Math.PI / 2, 1, '#2f4a3a', '#a8774f'); }
+    for (let k = 0; k < 2; k++) { const [x, z] = f.F(-6 + k * 12, D / 2 + 1); persona(b, x, 0, z, f.a + Math.PI / 2, { fijo: { shirt: '#2f4a3a', pants: '#2f4a3a' }, firme: true }); }
     this.fence(b, f, this.S.basenaval, 3, '#e9e6de', 12);
     // el muelle sobre el estero con una patrullera gris
     const q = (this.S.quay && this.S.quay.basenaval) || [];
@@ -616,7 +617,7 @@ export class Sur3 {
       }
     }
     for (let u = -L / 2; u <= L / 2; u += 14) { const [x, z] = f.F(u, B.v1 + 13); palm(b, x, z, 0.9); }
-    for (let k = 0; k < 10; k++) { const [x, z] = f.F(-10 + R() * 20, B.v1 + 2 + R() * 6); figure(b, x, 0, z, R() * TAU, 0.95, ['#2f6db5', '#f4f4f0', '#d0342c', '#3bb273', '#f2c230'][k % 5], '#a8774f'); }
+    for (let k = 0; k < 10; k++) { const [x, z] = f.F(-10 + R() * 20, B.v1 + 2 + R() * 6); persona(b, x, 0, z, R() * TAU); }
     this.fence(b, f, this.S.hospital, 2.0, '#d9d4c7', 14);
     return this.pack(g, b, bw, gl);
   }
@@ -699,7 +700,7 @@ export class Sur3 {
       else for (let k = 0; k < 3; k++) f.box(b, u + (k - 1) * 1.3, v, 0.95, 0.8, 0.35, 0.8, FR[Math.floor(R() * FR.length)]);
       f.box(b, u, v - s * 0.6, 2.4, 4.6, 0.08, 3.2, TOLDO[idx % 4]);
       if (idx % 2) { const [lx, lz] = f.F(u, v); gl.addGeometry(PRIM.sphere, M(lx, 3.1, lz, 0.35, 0.35, 0.35), '#fff3d6'); }
-      if (R() < 0.5) { const [px, pz] = f.F(u + 1.5, vc); figure(b, px, 0, pz, R() * TAU, 0.95, ['#d0342c', '#2f6db5', '#f2c230', '#3bb273'][idx % 4], '#a8774f'); }
+      if (R() < 0.5) { const [px, pz] = f.F(u + 1.5, vc); persona(b, px, 0, pz, R() * TAU); }
     }
     return this.pack(g, b, null, gl);
   }
@@ -727,7 +728,7 @@ export class Sur3 {
       } else {
         const t = R() * TAU;
         obx(b, x, 0.06, z, 1.8, 0.06, 1, t, ['#d1495b', '#00798c', '#edae49', '#30638e', '#f4f4f0'][i % 5]); // toalla
-        if (R() < 0.6) figure(b, x + 1.2, 0, z, t, 0.9, ['#d0342c', '#2f6db5', '#f2c230', '#3bb273'][i % 4], '#a8774f');
+        if (R() < 0.6) persona(b, x + 1.2, 0, z, t);
       }
     });
     const [tx, tz] = spots.length ? spots[0] : [cx, cz];

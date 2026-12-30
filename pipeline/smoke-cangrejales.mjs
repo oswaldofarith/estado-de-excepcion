@@ -112,5 +112,24 @@ if (tot[0].verts > t2.verts) fail('la calidad baja no aliviana');
   cg.update(0.1, mx - 900, mz, {});
   if (cg.sit.count || cg.walk.count) fail('la gente sigue lejos del bulevar');
 }
+
+// con la multitud de verdad: los de cerca comen sentados como cualquier otro personaje, y al irse no queda nadie
+{
+  const { Traffic } = await import('../src/traffic.js'), scene = new THREE.Scene();
+  const world = { chunkHooks: [], chunks: new Map(), facadeQ: 2, blocked: () => false, collide: (p, r, o) => { o.hit = false; }, elev: null };
+  for (const lowSpec of [false, true]) {
+    const T = new Traffic(scene, world, { cars: 0, peds: 0, park: 0, metroBuses: 0, lowSpec, daynight: { hour: 21 }, metro: [], metroRoutes: [] }), lm = { info: [], pos: {} };
+    world.chunkHooks.length = 0; world.chunks.clear();
+    const cg = new C.Cangrejales(scene, world, T, lm, { lowSpec });
+    for (const key of keys) { const group = new THREE.Group(); world.chunks.set(key, { group }); for (const h of world.chunkHooks) h(data[key], group, { ...box(key), hfn: null }); }
+    const { x, z } = lm.exact.cangrejales; NIGHT.value = 1; cg.selT = 0;
+    let ms = 0; for (let i = 0; i < 150; i++) { const t = performance.now(); cg.update(1 / 30, x, z, {}); T.crowd.flush(1 / 30); if (i > 30) ms += performance.now() - t; }
+    const hs = [...cg.vivos.values()].map((v) => v.h || v), sent = hs.filter((h) => h.seatY != null).length;
+    console.log(lowSpec ? 'teléfono' : 'computadora', 'personajes', hs.length, 'sentados', sent, 'muñecos lejos', cg.sit.count, (ms / 119).toFixed(2), 'ms por cuadro');
+    if (sent < (lowSpec ? 15 : 40) || hs.length !== T.crowd.n || new Set(hs.map((h) => h.i)).size !== hs.length) fail('los comensales no salen como personajes', sent, hs.length, T.crowd.n);
+    cg.selT = 0; cg.update(0.1, x - 900, z, {});
+    if (cg.vivos.size || T.crowd.n) fail('quedaron comensales lejos', cg.vivos.size, T.crowd.n);
+  }
+}
 if (bad) process.exit(1);
 console.log('bien');

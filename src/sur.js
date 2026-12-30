@@ -11,6 +11,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { parkStall, parkSlot } from './parked.js';
+import { asiento } from './bancas.js';
 
 const TAU = Math.PI * 2;
 const ID = new THREE.Matrix4();
@@ -83,7 +84,7 @@ function palm(b, x, z, s = 1) {
   b.addGeometry(PRIM.cyl6, M(x, 4 * s, z, 0.4 * s, 8 * s, 0.4 * s), '#8a7a62');
   for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; b.addGeometry(PRIM.box, M(x + Math.cos(a) * 1.6 * s, 7.8 * s, z + Math.sin(a) * 1.6 * s, 3.4 * s, 0.15, 0.8 * s, -a, 0, -0.35), '#4c8a3c'); }
 }
-function bench(b, x, z, a) { obx(b, x, 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a'); obx(b, x, 0, z, 1.6, 0.42, 0.4, a, '#6b6f73'); }
+function bench(b, x, z, a) { asiento(b, x, 0, z, a); obx(b, x, 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a'); obx(b, x, 0, z, 1.6, 0.42, 0.4, a, '#6b6f73'); }
 function lamp(b, gl, x, z, h = 4.5) {
   b.addGeometry(PRIM.cyl6, M(x, h / 2, z, 0.16, h, 0.16), '#2f3438');
   gl.addGeometry(PRIM.sphere, M(x, h + 0.2, z, 0.55, 0.55, 0.55), '#fff1c8');

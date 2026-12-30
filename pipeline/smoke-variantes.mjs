@@ -88,5 +88,23 @@ for (const low of [false, true]) {
   const L = randomLook(Math.random, { kind: 'man' }); Object.assign(L, { team: null, indig: false, fiesta: false, pat: 0, shirt: '#2d7dd2' }); const ok = cambiaCamiseta(L, ['#2d7dd2', '#e15554']);
   check('quien quedaría igual al de al lado se cambia la camiseta', ok && !parecidos(L.shirt, '#2d7dd2') && !parecidos(L.shirt, '#e15554'), L.shirt);
 }
+// ---------- quien maneja: guayabera en el taxi, y en los demás carros nunca ----------
+{
+  const { taxista, cualquiera, viste3d, TAXISTAS } = await import('../src/personaje.js');
+  const world = { chunks: new Map(), blocked: () => false, collide: (p, r, o) => { o.hit = false; }, elev: null };
+  for (const lowSpec of [false, true]) {
+    const T = new Traffic(new THREE.Scene(), world, { cars: 0, peds: 0, park: 0, metroBuses: 0, lowSpec, daynight: { hour: 12 }, metro: [], metroRoutes: [] });
+    let mal = 0, sin = 0, ninos = 0; const quien = new Set(), tx = new Set();
+    for (let i = 0; i < 700; i++) {
+      const taxi = i % 7 === 0, h = taxi ? taxista(T, 0, 0) : cualquiera(T, 0, 0, { guayabera: false });
+      T.crowd.pose(h, 0, 0, 0, 0, 0, 0); viste3d(T, h, 0, 0);
+      const id = h.m3 && h.m3.cuerpo.id;
+      if (!id) sin++; else { (taxi ? tx : quien).add(id); if (taxi !== TAXISTAS.includes(id)) mal++; }
+      if (h.look.kind === 'kid') ninos++;
+      T.crowd.remove(h);
+    }
+    check(`${lowSpec ? 'teléfono' : 'computadora'}: la guayabera, solo en los taxistas; en los demás carros, de todo menos niños`, !mal && !ninos && sin < 30 && quien.size > 6 && tx.size === 2, JSON.stringify({ mal, sin, ninos, taxis: tx.size, demas: quien.size }));
+  }
+}
 console.log(fails ? `${fails} fallas` : 'todo bien');
 process.exit(fails ? 1 : 0);

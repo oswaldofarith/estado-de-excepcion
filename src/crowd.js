@@ -450,6 +450,8 @@ function huesos(j0, hx, hy, hz) {
 // el punto v del hueso j, en el cuerpo
 const enHueso = (j, v, o) => { const m = j * 12; for (let a = 0; a < 3; a++) o[a] = MB[m + a * 4] * v[0] + MB[m + a * 4 + 1] * v[1] + MB[m + a * 4 + 2] * v[2] + MB[m + a * 4 + 3]; return o; };
 
+// cuánto tiene la mano en la boca quien está comiendo (0 en el plato, 1 en la boca): un bocado cada tanto
+const come = (t) => { const f = (t * 0.17) % 1; return f < 0.12 ? f / 0.12 : f < 0.2 ? 1 : f < 0.32 ? 1 - (f - 0.2) / 0.12 : 0; };
 export class Crowd {
   constructor(scene, cap = 128, shadows = false) {
     this.cap = cap;
@@ -541,8 +543,9 @@ export class Crowd {
   gesture(h, moving, fall, sit) {
     const L = h.look;
     if (fall > 0.01) return 'limp';
-    if (sit > 0.01) return h.act === 'talk' ? 'talk' : L.phone && L.seed > 0.5 ? 'phone' : 'lap';
+    if (sit > 0.01) return h.act === 'talk' || h.act === 'come' ? h.act : L.phone && L.seed > 0.5 ? 'phone' : 'lap';
     if (h.act === 'push') return 'push'; // empuja su carretilla, ande o esté parado
+    if (h.act === 'avisa' || h.act === 'protesta' || h.act === 'bandeja') return h.act; // corre con el brazo en alto, reclama, lleva los platos: también andando
     if (h.leash) return 'leash'; // paseando al perro: la mano derecha con la correa
     if (L.acc === 'umbrella' && this.day) return 'umbrella';
     if (moving) return L.walkText ? 'text' : 'swing';
@@ -554,7 +557,7 @@ export class Crowd {
   // un gesto de poses.js (h.gesto: su nombre, o null; h.gestoLado: con qué mano, si importa). Solo parado y con las manos desocupadas: si camina,
   // cae, se sienta, pelea, empuja su carretilla o lleva al perro, los brazos vuelven a lo suyo. Devuelve el gesto en curso, o null
   gestual(h, dt, moving, fall, sit, act) {
-    const g = h.po || (h.po = nuevoGesto()), L = h.look, m = h.m3 && h.m3.cuerpo, ocupada = act === 'push' || act === 'leash' || (h.fx && h.fx.w > 1e-3) || fall > 0.01 || sit > 0.01;
+    const g = h.po || (h.po = nuevoGesto()), L = h.look, m = h.m3 && h.m3.cuerpo, ocupada = act === 'push' || act === 'avisa' || act === 'protesta' || act === 'bandeja' || act === 'come' || act === 'leash' || (h.fx && h.fx.w > 1e-3) || fall > 0.01 || sit > 0.01;
     const libre = g.libre;
     // qué manos tiene libres: una puede ir en el paraguas, en la correa del bolso o en la mano de su hijo
     if (g.w <= 0) {
@@ -647,12 +650,14 @@ export class Crowd {
     let act = this.gesture(h, moving, fall, sit);
     const ge = h.gesto || (h.po && h.po.w > 0) ? this.gestual(h, dt, moving, fall, sit, act) : null;
     if (ge && act !== 'umbrella') act = 'rest'; // guarda el celular
-    let yaw = 0, pitch = 0;
+    let yaw = 0, pitch = 0, boca = 0;
     if (act === 'phone' || act === 'text') pitch = -0.38;
     else if (act === 'watch') { pitch = -0.3; yaw = -0.3; }
     else if (act === 'look') yaw = 0.75 * Math.sin(t * 0.45);
     else if (act === 'talk') { pitch = 0.08 * Math.sin(t * 3.1); yaw = 0.15 * Math.sin(t * 0.7); }
     else if (act === 'call') yaw = 0.25 * Math.sin(t * 0.6);
+    else if (act === 'come') { boca = come(t); pitch = -0.32 * (1 - boca) - 0.05; yaw = 0.2 * Math.sin(t * 0.31) * (1 - boca); }
+    else if (act === 'cocina') { pitch = -0.3; yaw = 0.2 * Math.sin(t * 0.5); }
     pitch += L.stoop * 0.6;
     // brazos: null = el de la captura
     let R = null, Lf = null;
@@ -666,6 +671,11 @@ export class Crowd {
         Lf = [0.15 + 0.15 * Math.sin(t * 1.7 + 1), 0.1, 0.45 + 0.5 * pos(Math.sin(t * 1.9 + 2))];
         break;
       case 'umbrella': R = [0.75, 0.08, 1.05]; umbOn = true; break;
+      case 'avisa': R = [0.15, 2.5 + 0.25 * Math.sin(t * 10), 0.3]; break; // corre a avisar, con un brazo en alto
+      case 'protesta': R = [0.35, 2.15 + 0.4 * Math.sin(t * 9), 0.55]; Lf = [0.35, 2.15 - 0.4 * Math.sin(t * 9), 0.55]; break; // los dos brazos arriba, uno y otro
+      case 'come': R = [0.72 - 0.1 * boca, -0.05 - 0.2 * boca, 0.85 + 1.2 * boca]; Lf = [0.68, 0.02, 0.85 + 0.08 * Math.sin(t * 2.3)]; break; // del plato a la boca
+      case 'cocina': R = [0.7 + 0.12 * Math.sin(t * 3.1), 0.05 + 0.12 * Math.cos(t * 3.1), 0.75]; Lf = [0.55, 0.05, 0.9]; break;
+      case 'bandeja': R = [0.3, 0.02, 1.35]; Lf = [0.3, 0.02, 1.35]; break;
       case 'push': R = PUSH; Lf = PUSH; break;
       case 'leash': R = [0.3, 0.1, 0.55 + 0.06 * Math.sin(t * 2.3)]; break;
       case 'lap': R = [0.55, 0.05, 0.7]; Lf = [0.55, 0.05, 0.7]; break;

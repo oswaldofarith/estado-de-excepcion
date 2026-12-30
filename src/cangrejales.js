@@ -9,6 +9,8 @@
 // Costo: por chunk, una malla de utilería (colores por vértice), dos de rótulos (un atlas de 1024² dibujado
 // al arrancar), una de foquitos, una de charcos de luz, una de cables y una de humo (puntos). La gente es
 // por instancias: dos mallas para todo el bulevar. Los carros parqueados son vehículos del tráfico.
+import { randomLook } from './crowd.js';
+import { azar, huella } from './vida.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { NIGHT, poolMat } from './fx.js';
@@ -276,6 +278,7 @@ export function cangrejalMats() {
 // ---------------- armado de un tramo (sin escena: también lo usa la prueba en Node) ----------------
 const _c = new THREE.Color();
 const _wc = new THREE.Color('#ffffff');
+const SILLA = 0.42 * 1.45 + 0.025; // el alto de la silla sobre el piso
 const P = 1.45; // muebles a la escala de la gente (que se dibuja más grande para leerse desde arriba);
 // en la vista baja la mesa y sus sillas se encogen con la gente alrededor del centro de la mesa (gente.js)
 const ACCENT = ['#1d6fb8', '#0f8b8d', '#d7263d', '#f29e4c', '#2a9d8f', '#5e548e', '#e76f51'];
@@ -812,6 +815,10 @@ export class Cangrejales {
     const vm = this.mats.people;
     this.sit = instMesh(scene, seated, this.capSit, vm, false);
     this.walk = instMesh(scene, (b, t) => person(b, t), this.capWalk, vm, !this.lowSpec);
+    // los de cerca son gente de la multitud con cuerpo 3D (crowd.js, peatones3d.js): comen, conversan, cocinan y llevan las bandejas.
+    // Estos muñecos sencillos quedan para los de más lejos, donde ya no se distinguen
+    this.vivos = new Map(); // asiento, cocinero, mesero o caminante -> su asa en la multitud
+    this.cap3 = this.lowSpec ? [34, 14] : [110, 44]; this.R3 = this.lowSpec ? 55 : 95; this.cuadro = 0;
     this.music = opts.sound ? new Cumbia(opts.sound) : null;
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(1, 1, 1); this._e = new THREE.Euler(); this._col = new THREE.Color();
     const skip0 = world.barrioSkip; // (otro lugar puede haber puesto ya los suyos)
@@ -919,6 +926,7 @@ export class Cangrejales {
 
   spawnWalker(px, pz) {
     const z = Math.min(ZB - 3, Math.max(ZA + 3, pz + (Math.random() - 0.5) * 220));
+    if (this.vivos.size && Math.abs(z - pz) < 30) return; // no aparece delante del jugador
     const s = 6.65 + Math.random() * 0.45;
     this.walkers.push({ z, s, dir: Math.random() < 0.5 ? 1 : -1, sp: 0.9 + Math.random() * 0.5, ph: Math.random() * 6.28, life: 30 + Math.random() * 60, shirt: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], skin: SKINS[Math.floor(Math.random() * SKINS.length)] });
   }
@@ -944,7 +952,7 @@ export class Cangrejales {
       const prox = Math.max(0, 1 - far / 150);
       this.music.update(0.32 * prox * prox * (0.3 + 0.7 * n) * (o.vehicle ? 0.55 : 1), !!o.vehicle || far > 60);
     }
-    if (far > 330) { this.sit.count = 0; this.walk.count = 0; this.walkers.length = 0; return; }
+    if (far > 330) { this.sit.count = 0; this.walk.count = 0; this.walkers.length = 0; this.sel = this.cookSel = this.tripSel = null; if (this.vivos.size) this.despide(() => true); return; }
     // los que comen: los asientos más cercanos que están ocupados (de noche, casi todos)
     this.selT -= dt;
     if (this.selT <= 0) {
@@ -959,13 +967,14 @@ export class Cangrejales {
         for (const tp of s.trips) if (Math.hypot(tp.ax - px, tp.az - pz) < R && hash(tp.ax, tp.az, 911) < n * 0.9 + 0.1) trips.push(tp);
       }
       near.sort((a, b) => a[0] - b[0]);
-      this.sel = near.map((q) => q[1]);
+      this.sel = near.map((q) => q[1]); this.cambio = true;
       this.cookSel = cooks;
       this.tripSel = trips;
+      this.reparte(near, px, pz);
     }
     // la gente que pasea por la vereda
     const want = Math.round((this.lowSpec ? 3 : 6) + (this.lowSpec ? 12 : 30) * n);
-    this.walkers = this.walkers.filter((w) => (w.life -= dt) > 0 && w.z > ZA && w.z < ZB && Math.abs(w.z - pz) < 170);
+    this.walkers = this.walkers.filter((w) => ((w.life -= dt) > 0 || Math.abs(w.z - pz) < 45) && w.z > ZA && w.z < ZB && Math.abs(w.z - pz) < 170);
     if (this.walkers.length < want && Math.random() < dt * 3) this.spawnWalker(px, pz);
     const _e = this._e, _m = this._m, _q = this._q, _p = this._p, _s = this._s.setScalar(gente.k), col = this._col, gk = gente.k;
     const write = (mesh, i, x, y, z, ry, shirt, skin) => {
@@ -976,8 +985,27 @@ export class Cangrejales {
       col.set(shirt); g.attributes.aShirt.setXYZ(i, col.r, col.g, col.b);
       col.set(skin); g.attributes.aSkin.setXYZ(i, col.r, col.g, col.b);
     };
-    let ns = 0;
+    const cr = this.traffic && this.traffic.crowd, vivos = this.vivos; this.cuadro++;
+    // los de lejos apenas se mecen: en un equipo modesto basta con acomodarlos cada tres cuadros (y enseguida si cambió quién es quién)
+    const lejos = !this.lowSpec || this.cambio || gk !== this.gkAntes || this.cuadro % 3 === 0; this.cambio = false; this.gkAntes = gk;
+    // la pose de uno de cerca (true: ya está dibujado como persona). Los más lejanos no hace falta moverlos en cada cuadro
+    const vivo = (o, i, x, y, z, a, sw, sit, seatY) => {
+      const h = vivos.get(o);
+      if (!h) return false;
+      const d = Math.hypot(x - px, z - pz), c3 = h.m3 && h.m3.cuerpo, fuera = c3 && c3.listo && !c3.visto; // fuera del cuadro no se ve cómo mastica
+      const cada = h.gk !== gk || !h.posed ? 1 : fuera ? (sw ? 3 : 8) : sw ? 1 : this.lowSpec ? (d < 9 ? 1 : d < 18 ? 2 : d < 32 ? 4 : 8) : d < 24 ? 1 : d < 50 ? 3 : 7;
+      if ((this.cuadro + i) % cada === 0) { h.gk = gk; h.seatY = seatY; cr.pose(h, x, y, z, a, sw, sw ? 0.01 : 0, 0, sit); }
+      return true;
+    };
+    let ns = 0, i3 = 0;
     for (const st of this.sel || []) {
+      if (vivos.has(st)) { // sentado en su silla: la mayoría come; por ratos conversan
+        const h = vivos.get(st); i3++;
+        h.act = Math.sin(this.t * 0.11 + st.ph * 3) > 0.45 ? 'talk' : 'come';
+        vivo(st, i3, st.tx + (st.x - st.tx) * gk, st.y, st.tz + (st.z - st.tz) * gk, -st.ry + Math.sin(this.t * 0.3 + st.ph) * 0.05, 0, 1, st.y + SILLA * gk);
+        continue;
+      }
+      if (!lejos) continue;
       if (ns >= this.capSit) break;
       const bob = Math.sin(this.t * 2.2 + st.ph) * 0.012;
       // la silla se acerca a la mesa cuando la gente se encoge (vista baja)
@@ -985,28 +1013,36 @@ export class Cangrejales {
     }
     let nw = 0;
     for (const w of this.walkers) {
-      if (nw >= this.capWalk) break;
       w.z += w.dir * w.sp * dt;
       const [x, z] = at(w.z, w.s), f = frame(w.z, {});
+      if (vivo(w, 0, x, heightAt(x, z) + 0.19, z, Math.atan2(f.tz * w.dir, f.tx * w.dir), 0.3, 0, null)) continue;
+      if (!lejos || nw >= this.capWalk) continue;
       const y = heightAt(x, z) + 0.19 + Math.abs(Math.sin(this.t * 5.5 + w.ph)) * 0.04;
       write(this.walk, nw++, x, y, z, Math.atan2(-f.tz * w.dir, f.tx * w.dir), w.shirt, w.skin);
     }
     for (const ck of this.cookSel || []) {
+      const y = ck.y ?? (ck.y = heightAt(ck.x, ck.z) + 0.19);
+      if (vivo(ck, ++i3, ck.x, y, ck.z, -ck.ry, 0, 0, null) || !lejos) continue;
       if (nw >= this.capWalk) break;
-      write(this.walk, nw++, ck.x, heightAt(ck.x, ck.z) + 0.19 + Math.sin(this.t * 1.3 + ck.x) * 0.01, ck.z, ck.ry, '#f4f4f0', SKINS[Math.floor(hash(ck.x, ck.z, 921) * SKINS.length)]);
+      write(this.walk, nw++, ck.x, y + Math.sin(this.t * 1.3 + ck.x) * 0.01, ck.z, ck.ry, '#f4f4f0', SKINS[Math.floor(hash(ck.x, ck.z, 921) * SKINS.length)]);
     }
     for (const tp of this.tripSel || []) {
-      if (nw >= this.capWalk) break;
+      if (!lejos && !vivos.has(tp)) continue;
       // va, se queda un rato en la mesa y vuelve
       const c = Math.cos(this.t * tp.sp + tp.ph), u = Math.min(1, Math.max(0, 0.5 - c * 0.7));
       const goingOut = Math.sin(this.t * tp.sp + tp.ph) > 0;
       const x = tp.ax + (tp.bx - tp.ax) * u, z = tp.az + (tp.bz - tp.az) * u;
       const dx = (tp.bx - tp.ax) * (goingOut ? 1 : -1), dz = (tp.bz - tp.az) * (goingOut ? 1 : -1);
       const moving = u > 0.02 && u < 0.98;
+      if (vivos.has(tp)) { // de ida, con la bandeja; de vuelta, con las manos libres
+        vivos.get(tp).act = goingOut || u > 0.98 ? 'bandeja' : null;
+        vivo(tp, ++i3, x, heightAt(x, z) + 0.19, z, Math.atan2(dz, dx), moving ? 0.3 : 0, 0, null); continue;
+      }
+      if (nw >= this.capWalk) continue;
       const y = heightAt(x, z) + 0.19 + (moving ? Math.abs(Math.sin(this.t * 6 + tp.ph)) * 0.04 : 0);
       write(this.walk, nw++, x, y, z, Math.atan2(-dz, dx), '#ffffff', SKINS[Math.floor(hash(tp.ax, tp.bz, 922) * SKINS.length)]);
     }
-    for (const [mesh, c] of [[this.sit, ns], [this.walk, nw]]) {
+    if (lejos) for (const [mesh, c] of [[this.sit, ns], [this.walk, nw]]) {
       mesh.count = c;
       if (!c) continue;
       mesh.instanceMatrix.needsUpdate = true;
@@ -1015,7 +1051,38 @@ export class Cangrejales {
     }
   }
 
-  get visible() { return this.sit.count + this.walk.count; }
+  // quiénes son personas de la multitud: los más cercanos, hasta donde alcanza
+  reparte(near, px, pz) {
+    const T = this.traffic, cr = T && T.crowd;
+    if (!cr || !cr.pose) return;
+    const R = this.R3, k = Math.max(0.4, T.scale ?? 1), quiere = new Map();
+    let n = 0;
+    for (const [d, st] of near) { if (n >= this.cap3[0] * k || d > R + 12) break; if (d < R || this.vivos.has(st)) { quiere.set(st, 'come'); n++; } }
+    const otros = [];
+    for (const w of this.walkers) { const [x, z] = at(w.z, w.s); otros.push([Math.hypot(x - px, z - pz), w, 'anda']); }
+    for (const c of this.cookSel) otros.push([Math.hypot(c.x - px, c.z - pz), c, 'cocina']);
+    for (const p of this.tripSel) otros.push([Math.hypot(p.ax - px, p.az - pz), p, 'mesero']);
+    otros.sort((a, b) => a[0] - b[0]); n = 0;
+    for (const [d, o, q] of otros) { if (n >= this.cap3[1] * k || d > R + 12) break; if (d < R || this.vivos.has(o)) { quiere.set(o, q); n++; } }
+    this.despide((o) => !quiere.has(o));
+    for (const [o, q] of quiere) {
+      if (this.vivos.has(o)) continue;
+      const h = cr.add(o.look3 || (o.look3 = this.aspecto(o, q)));
+      if (!h) break;
+      if (q === 'cocina') h.act = 'cocina';
+      this.vivos.set(o, h);
+    }
+  }
+  despide(cual) { for (const [o, h] of this.vivos) if (cual(o)) { this.traffic.crowd.remove(h); this.vivos.delete(o); } }
+  aspecto(o, q) {
+    const R = azar(huella(o.x ?? o.ax ?? o.s * 31 + o.ph * 97, o.z ?? o.az ?? o.ph * 53)); for (let k = 0; k < 7; k++) R();
+    const trabaja = q === 'cocina' || q === 'mesero', L = randomLook(R, trabaja ? { kind: R() < 0.5 ? 'man' : 'woman' } : {});
+    if (trabaja) { L.fixed = { shirt: '#f4f4f0', pants: q === 'cocina' ? '#3a3f45' : '#22252b' }; L.acc = null; }
+    if (q === 'come') { L.acc = null; L.holdStrap = false; } // la cartera, en la silla
+    return L;
+  }
+
+  get visible() { return this.sit.count + this.walk.count + this.vivos.size; }
   get parked() { return this.cars.size; }
   get stats() {
     const t = { locales: 0, terrazas: 0, mesas: 0, asientos: 0, motos: 0 };

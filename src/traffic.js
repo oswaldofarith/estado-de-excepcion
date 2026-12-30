@@ -1,5 +1,7 @@
 // Tráfico ambiental, peatones e iguanas. Los peatones se dibujan con la multitud de instancias
 // (crowd.js); los buses de la Metrovía y la gente de andenes y parques vienen de citylife.js.
+import { Bancas } from './bancas.js';
+import { GenteFija } from './gentefija.js';
 import * as THREE from 'three';
 import { PosesCalle } from './poses-calle.js';
 import { Vehicle, randomCarType, matActor } from './actors.js';
@@ -28,6 +30,7 @@ import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
+import { taxista, cualquiera } from './personaje.js';
 import { Esquiva, largoAtras, otroPiso, caja, cajasDe, tocan } from './esquiva.js';
 import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado, costado } from './bocacalle.js';
 
@@ -74,7 +77,8 @@ export class Traffic {
     this.scale = 1;
     this.dtAvg = 1 / 60;
     this.scaleTimer = 0;
-    const cap = opts.peds + (opts.park ?? 20) + 60; // y la gente de andenes y paradas
+    // y la gente de andenes y paradas, la de relleno (gentefija.js), los comensales (cangrejales.js) y los de las bancas (bancas.js)
+    const cap = opts.peds + (opts.park ?? 20) + 60 + (opts.lowSpec ? 90 : 230);
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
     // la ropa de cada persona depende del sector donde aparece (ropa.js)
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
@@ -91,6 +95,8 @@ export class Traffic {
     this.motoCerca = opts.lowSpec ? 2 : 4; // cuántas mototaxis a la vez con todo su detalle; las demás, con la malla liviana
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
+    this.bancas = new Bancas(this, opts); // las bancas y quien se sienta en ellas
+    this.fija = new GenteFija(this, opts); // los que esperan, hacen fila o pasean en los lugares armados
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
     this.perros = new Perros(scene, opts.lowSpec ? 8 : 14, !opts.lowSpec);
     this._hand = [0, 0, 0];
@@ -602,6 +608,7 @@ export class Traffic {
       if (p.nino) this.p3d.ponNino(p, this.crowd, this.world);
       return;
     }
+    if (p.ba && !(p.scare > 0) && this.bancas.sigue(p, dt)) return; // va a una banca, está sentado o se levanta (bancas.js)
     let speed = p.speed;
     // en la calzada apuran el paso (aunque sean mayores o vayan con el celular)
     if (p.edge.drive && Math.abs(((p.pos.x - p.from.x) * dz - (p.pos.z - p.from.z) * dx) / l) < p.edge.w / 2 + 0.3) speed = Math.max(speed, 1.6);
@@ -626,6 +633,7 @@ export class Traffic {
     if (quite) { mx = quite.x; mz = quite.z; speed = quite.v; p.flee = 0.6; }
     if (p.flee > 0) { if (p.ge) this.poses.corta(p); } else if (huia && Math.random() < 0.3) p.susto = true; // se le acaba de cruzar un carro
     if (!p.nino && this.hitBy(p)) { this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1); return; }
+    if (!(p.flee > 0) && !(p.scare > 0) && !p.ba && this.bancas && this.bancas.toca(p, dt)) return;
     if (!(p.flee > 0) && (p.scare > 0 ? this.poses.aterra(p, dt) : this.poses.pasea(p, dt))) {
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
       if (p.nino) this.p3d.ponNino(p, this.crowd, this.world);
@@ -642,10 +650,10 @@ export class Traffic {
   }
 
   // el conductor que se baja cuando el jugador toma su carro
-  spawnDriverOut(x, z) {
-    const h = this.crowd.add(randomLook());
+  spawnDriverOut(x, z, v = null) { // el de un taxi, de guayabera; en los demás, cualquier otra persona (personaje.js)
+    const h = v && v.t.taxi ? taxista(this, x, z) : cualquiera(this, x, z, { guayabera: false });
     if (!h) return;
-    if (!this.adoptPed({ h, pos: { x, z }, speed: 1.6 })) this.crowd.remove(h);
+    if (!this.adoptPed({ h, pos: { x, z }, speed: h.paso3 || 1.6 })) this.crowd.remove(h);
   }
 
   // iguanas del Parque Seminario
@@ -743,7 +751,7 @@ export class Traffic {
       if (v.driver === 'ai' && v.dead && !v.metro && !v.route) {
         v.driver = null; v.ai = null;
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-        this.spawnDriverOut(v.pos.x + fz * (v.t.W / 2 + 1.2), v.pos.z - fx * (v.t.W / 2 + 1.2));
+        this.spawnDriverOut(v.pos.x + fz * (v.t.W / 2 + 1.2), v.pos.z - fx * (v.t.W / 2 + 1.2), v);
       }
       if (v.driver === 'ai') {
         const alive = v.pilot ? v.pilot(v, dt, player, this) // los buses de los andenes del Terminal Terrestre (terminalbuses.js)
@@ -781,6 +789,8 @@ export class Traffic {
     this.perros.end();
     this.life.update(dt, player, dens.ped, this.scale);
     if (this.daynight) { const hr = this.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
+    if (this.fija) this.fija.update(dt, px, pz);
+    if (this.bancas) this.bancas.update(dt, px, pz, dens.ped);
     this.p3d.emite(this.camara);
     this.crowd.flush(dt); // después: las gorras y carteras de quienes tienen cuerpo 3D salen de los huesos que acaba de armar emite
     this.updateIguanas(dt, player);

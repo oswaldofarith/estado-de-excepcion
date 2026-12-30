@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { parkStall } from './parked.js';
+import { asiento } from './bancas.js';
 import { cenepa } from './cenepa.js';
 
 const TAU = Math.PI * 2;
@@ -75,6 +76,7 @@ function laurel(b, x, z, s) {
 }
 function arbusto(b, x, z, s) { b.addGeometry(PRIM.ico, M(x, 0.6 * s, z, 1.8 * s, 1.3 * s, 1.8 * s, x), '#4e7f3a'); }
 function bench(b, x, z, a) {
+  asiento(b, x, 0, z, a);
   obx(b, x, 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a');
   obx(b, x, 0, z, 1.6, 0.42, 0.4, a, '#6b6f73');
 }

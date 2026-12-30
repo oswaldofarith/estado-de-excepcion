@@ -4,6 +4,7 @@
 // Bellavista, la central térmica de El Salitral, las portadas de los túneles de San Eduardo y los carteles
 // de los puentes de la 17 y El Velero. Como en north.js, cada lugar se arma al acercarse y se libera al
 // alejarse. Los contornos vienen de OpenStreetMap (data/places.json → west).
+import { persona } from './gentefija.js';
 import { PORTADAS } from './bocatunel.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
@@ -11,6 +12,7 @@ import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { heightAt } from './terrain.js';
 import { parkStall } from './parked.js';
+import { asiento } from './bancas.js';
 
 const TAU = Math.PI * 2;
 const netMat = new THREE.MeshLambertMaterial({ color: '#f4f4f4', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
@@ -85,7 +87,7 @@ function palm(b, x, y, z, s = 1) {
   b.addGeometry(PRIM.cyl6, M(x, y + 4 * s, z, 0.4 * s, 8 * s, 0.4 * s), '#8a7a62');
   for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; b.addGeometry(PRIM.box, M(x + Math.cos(a) * 1.6 * s, y + 7.8 * s, z + Math.sin(a) * 1.6 * s, 3.4 * s, 0.15, 0.8 * s, -a, 0, -0.35), '#4c8a3c'); }
 }
-function bench(b, x, y, z, a) { obx(b, x, y + 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a'); obx(b, x, y, z, 1.6, 0.42, 0.4, a, '#6b6f73'); }
+function bench(b, x, y, z, a) { asiento(b, x, y, z, a); obx(b, x, y + 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a'); obx(b, x, y, z, 1.6, 0.42, 0.4, a, '#6b6f73'); }
 function lamp(b, gl, x, y, z, h = 4.5) {
   b.addGeometry(PRIM.cyl6, M(x, y + h / 2, z, 0.16, h, 0.16), '#2f3438');
   gl.addGeometry(PRIM.sphere, M(x, y + h + 0.2, z, 0.55, 0.55, 0.55), '#fff1c8');
@@ -606,7 +608,7 @@ export class Oeste {
     const [qx, qz] = f.F(f.L * 0.25, f.D / 2 + 2);
     obx(b, qx, y + 3, qz, 26, 0.2, 3.5, f.a, '#ece7dd');
     for (const s of [-1, 1]) obx(b, qx + f.tx * s * 12.5, y, qz + f.tz * s * 12.5, 0.15, 3, 0.15, f.a, '#5b6168');
-    for (let k = 0; k < 10; k++) { const [x, z] = f.F(f.L * 0.25 - 11 + k * 2.3, f.D / 2 + 2); figure(b, x, y, z, f.a + Math.PI / 2, 0.87, ['#3a5f8a', '#8a3a3a', '#5a5a5a', '#d9c39a'][k % 4], '#b88a66'); }
+    for (let k = 0; k < 10; k++) { const [x, z] = f.F(f.L * 0.25 - 11 + k * 2.3, f.D / 2 + 2); persona(b, x, y, z, f.a + Math.PI / 2); }
     this.sign(g, 'CONSULADO GENERAL DE LOS ESTADOS UNIDOS', 18, 1.2, { bg: '#1c2b44', fg: '#ffffff', sub: 'GUAYAQUIL' }, f, 0, v1 + 0.1, y + 14.5, 0.2);
     // jardín con palmeras entre el muro y el edificio
     for (let k = 0; k < 8; k++) { const [x, z] = f.F(-f.L * 0.4 + k * (f.L * 0.8 / 7), f.D / 2 - 8); if (this.clear(x, z, 2)) palm(b, x, y, z, 0.9); }

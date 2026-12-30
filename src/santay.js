@@ -10,12 +10,13 @@
 // casas de los barrios el relleno de build-chunks.mjs y las fábricas de la vía Durán–Tambo perimetral.js.
 // Los contornos y puntos vienen de pipeline/santay.mjs (data/places.json → santay). Como en north.js, cada lugar se
 // arma al acercarse y se libera al alejarse.
+import { persona } from './gentefija.js';
 import { Umo3D } from './umo3d.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { ambSpot } from './ambulance.js';
-import { cen, obx, frame, tree, palm, lamp, flag, twoSided, figure } from './oeste.js';
+import { cen, obx, frame, tree, palm, lamp, flag, twoSided } from './oeste.js';
 
 const P3 = (p, y) => [p[0], y, p[1]];
 const AP = ' (El edificio es una recreación aproximada; el terreno sigue el contorno de OpenStreetMap.)';
@@ -300,8 +301,8 @@ export class Santay {
       for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(x + ox * s * 0.6, 5.2, z + oz * s * 0.6, 8.4, 0.12, 1.5, -a, s * 0.5), '#c9a86a');
       twoSided(g, h, 'ECO ALDEA ISLA SANTAY', 7, 0.8, { bg: '#2f5a3a', fg: '#ffffff', sub: 'ÁREA NACIONAL DE RECREACIÓN' }, x, 3.6, z, ox, oz, 0.35);
       // un par de pescadores y las redes al sol
-      figure(b, x + tx * 6, 0, z + tz * 6, a, 1, '#3d6e8f', '#8a5a3c');
-      figure(b, x - tx * 7 + ox * 3, 0, z - tz * 7 + oz * 3, a + 1, 1, '#c96a2a', '#6e4630');
+      persona(b, x + tx * 6, 0, z + tz * 6, a);
+      persona(b, x - tx * 7 + ox * 3, 0, z - tz * 7 + oz * 3, a + 1);
       for (const s of [-1, 1]) b.addGeometry(PRIM.cyl6, M(x + tx * (9 + s * 2) - ox * 4, 0.9, z + tz * (9 + s * 2) - oz * 4, 0.1, 1.8, 0.1), '#5c4a36');
       obx(b, x + tx * 9 - ox * 4, 0.6, z + tz * 9 - oz * 4, 4, 1.1, 0.04, a, '#4a5a4e');
       palm(b, x - tx * 12, 0, z - tz * 12, 0.9);

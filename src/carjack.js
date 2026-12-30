@@ -1,20 +1,15 @@
 // El conductor que se baja cuando le quitas el carro: sale por su puerta, y según el caso protesta
 // (brazos en alto, saltitos y un grito), sale corriendo, o corre a avisar a la policía si hay un puesto
 // o un patrullero cerca. Si lo alcanza, sube un nivel de alerta (solo si todavía no te buscaban).
-// Son pocas personas a la vez (máximo tres) y cada una cuesta cinco llamadas de dibujo.
-import { regPerson, UP } from './gente.js';
+// Son personas de la multitud con su cuerpo 3D (personaje.js), tres a la vez como mucho: el de un taxi, un señor de guayabera.
+import { gente } from './gente.js';
 import * as THREE from 'three';
-import { Builder, PRIM, M } from './geom.js';
-import { matActor } from './actors.js';
-import { heightAt } from './terrain.js';
+import { stepWalk } from './crowd.js';
+import { taxista, cualquiera, viste3d } from './personaje.js';
 import { pisoEn } from './suelo.js';
 import { enAndenAlto } from './anden.js';
 import { openDoor, specOf } from './puerta.js';
 
-const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52'];
-const SHIRT = ['#f4f1e8', '#2d7dd2', '#f2c14e', '#e15554', '#3bb273', '#1d3557', '#ffffff', '#f5c400', '#1e4fa3', '#444b55', '#7768ae'];
-const PANTS = ['#2b2d42', '#3d405b', '#5c4b3a', '#1f4e79', '#6c757d', '#22223b', '#38506b'];
-const HAIR = ['#1b1b1b', '#2e1f14', '#3b2a1a', '#555555', '#140d08'];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
@@ -22,37 +17,6 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 const PROTEST = ['¡Oe, mi carro!', '¡Ñaño, bájate de ahí!', '¡Ladrón!', '¡Ve, qué te pasa!', '¡Mi carro, no!', '¡Chuta, mi carro!', '¡Devuélveme el carro!', '¡Auxilio, me roban!'];
 const SCARED = ['¡Llévatelo, llévatelo!', '¡Tranquilo, tranquilo!', '¡No me hagas nada!', '¡Auxilio!'];
 const REPORT = ['¡Policía, policía!', '¡Me robaron el carro!', '¡Ayuda, policía!'];
-
-// ---------- la persona: cuerpo, dos brazos y dos piernas que se mueven por separado ----------
-function makeVictim() {
-  const skin = pick(SKIN), shirt = pick(SHIRT), pants = pick(PANTS), hair = pick(HAIR);
-  const b = new Builder();
-  b.addGeometry(PRIM.box, M(0, 1.22, 0, 0.32, 0.62, 0.52), shirt); // torso
-  b.addGeometry(PRIM.box, M(0, 0.95, 0, 0.3, 0.16, 0.48), pants); // cadera
-  b.addGeometry(PRIM.box, M(0, 1.72, 0, 0.28, 0.3, 0.27), skin); // cabeza
-  b.addGeometry(PRIM.box, M(-0.02, 1.88, 0, 0.32, 0.08, 0.3), hair);
-  b.addGeometry(PRIM.box, M(0.14, 1.75, 0, 0.04, 0.06, 0.18), '#2a2a2a'); // ojos (miran a +x)
-  const arm = new Builder();
-  arm.addGeometry(PRIM.box, M(0, -0.28, 0, 0.18, 0.6, 0.14), shirt); // cuelga desde el hombro
-  arm.addGeometry(PRIM.box, M(0, -0.63, 0, 0.14, 0.14, 0.12), skin);
-  const leg = new Builder();
-  leg.addGeometry(PRIM.box, M(0, -0.42, 0, 0.2, 0.84, 0.2), pants);
-  leg.addGeometry(PRIM.box, M(0.05, -0.86, 0, 0.3, 0.1, 0.22), '#222222');
-  const g = new THREE.Group();
-  const geos = [b.build(), arm.build(), leg.build()];
-  const body = new THREE.Mesh(geos[0], matActor);
-  const armL = new THREE.Mesh(geos[1], matActor), armR = new THREE.Mesh(geos[1], matActor);
-  armL.position.set(0, 1.5, 0.33); armR.position.set(0, 1.5, -0.33);
-  const legL = new THREE.Mesh(geos[2], matActor), legR = new THREE.Mesh(geos[2], matActor);
-  legL.position.set(0, 0.9, 0.12); legR.position.set(0, 0.9, -0.12);
-  const rig = new THREE.Group(); // todo lo que se inclina o se cae junto
-  rig.add(body, armL, armR, legL, legR);
-  body.castShadow = true;
-  g.add(rig);
-  g.userData = { rig, body, armL, armR, legL, legR, geos };
-  regPerson(g, (0.95 + Math.random() * 0.12) * UP);
-  return g;
-}
 
 // globo con el grito, siempre de frente a la cámara
 const bubbleTex = new Map();
@@ -103,18 +67,17 @@ export class Carjack {
     const lx = fz * side, lz = -fx * side; // hacia afuera de la puerta
     openDoor(v, -side, 1.4); // la puerta del conductor se abre mientras sale (puerta.js)
     const S = specOf(v), door = S.hx - 0.55 * S.len; // por donde está su puerta
-    const mesh = makeVictim();
-    this.scene.add(mesh);
     const p = {
-      mesh, age: 0, st: 'exit', t: 0, speed: 0,
+      h: null, age: 0, st: 'exit', t: 0, speed: 0,
       from: { x: v.pos.x + fx * door + lx * (v.t.W / 2 - 0.35), z: v.pos.z + fz * door + lz * (v.t.W / 2 - 0.35) },
       out: { x: v.pos.x + fx * door + lx * out, z: v.pos.z + fz * door + lz * out },
       // y se hace a un lado, hacia adelante, para no quedarse en la puerta por la que entra el jugador
       aside: { x: v.pos.x + fx * (S.hx + 0.75) + lx * (v.t.W / 2 + 2), z: v.pos.z + fz * (S.hx + 0.75) + lz * (v.t.W / 2 + 2) }, side,
       carro: { x: v.pos.x, z: v.pos.z }, pos: { x: 0, z: 0 }, heading: Math.atan2(lz, lx), phase: Math.random() * 6, car: v,
-      bubble: null, bubbleT: 0, down: 0, target: null,
+      bubble: null, bubbleT: 0, down: 0, target: null, swing: 0, bob: 0,
     };
     p.pos.x = p.from.x; p.pos.z = p.from.z;
+    p.h = v.t.taxi ? taxista(this.traffic, p.pos.x, p.pos.z) : cualquiera(this.traffic, p.pos.x, p.pos.z, { guayabera: false });
     // ¿qué hace? si hay policía cerca, puede correr a avisar; si no, protesta o se asusta y huye
     const pol = this.police && this.police.level === 0 ? this.nearestPolice(p.pos.x, p.pos.z, 170) : null;
     const r = Math.random();
@@ -144,11 +107,20 @@ export class Carjack {
   }
 
   remove(p) {
-    this.scene.remove(p.mesh);
-    for (const g of p.mesh.userData.geos) g.dispose();
+    if (p.h) { if (this.traffic.crowd) this.traffic.crowd.remove(p.h); p.h = null; }
     if (p.bubble) this.scene.remove(p.bubble);
     const i = this.list.indexOf(p);
     if (i >= 0) this.list.splice(i, 1);
+  }
+
+  // deja de ser el dueño del carro: un peatón más, o se va
+  suelta(p, queda) {
+    const h = p.h, T = this.traffic;
+    if (queda && h && T.adoptPed) {
+      h.act = null; h.seatY = null; h.up = 0;
+      if (T.adoptPed({ h, pos: p.pos, heading: p.heading, speed: h.paso3 || 1.3 })) p.h = null;
+    }
+    this.remove(p);
   }
 
   update(dt, player, camera) {
@@ -158,13 +130,14 @@ export class Carjack {
       const p = this.list[i];
       p.age += dt; p.t += dt;
       const dPlayer = Math.hypot(p.pos.x - player.pos.x, p.pos.z - player.pos.z);
-      if (dPlayer > 120 || p.age > 40) { this.remove(p); continue; }
+      // ya lejos, desaparece; si pasó el rato y ya camina tranquilo, sigue su vida por la vereda
+      if (dPlayer > 120 || (p.age > 40 && !(p.down > 0))) { this.suelta(p, dPlayer <= 120); continue; }
       // atropellado: se cae, se levanta y sale corriendo
       if (p.down <= 0 && pv && pv.absSpeed > 4 && p.st !== 'exit') {
         const ox = p.pos.x - pv.pos.x, oz = p.pos.z - pv.pos.z;
         const fx = Math.cos(pv.heading), fz = Math.sin(pv.heading);
         if (Math.abs(ox * fx + oz * fz) < pv.t.L / 2 + 0.4 && Math.abs(-ox * fz + oz * fx) < pv.t.W / 2 + 0.4) {
-          p.down = 3; p.heading = Math.atan2(pv.vel.z, pv.vel.x) + Math.PI;
+          p.down = 3; p.heading = Math.atan2(pv.vel.z, pv.vel.x);
           const vs = pv.absSpeed; p.pos.x += (pv.vel.x / vs) * 2.2; p.pos.z += (pv.vel.z / vs) * 2.2;
           pv.vel.x *= 0.88; pv.vel.z *= 0.88;
           if (p.mood !== 'report') p.mood = 'flee';
@@ -261,45 +234,27 @@ export class Carjack {
     if (!this.world.blocked(nx, nz) && (!enAndenAlto(nx, nz) || enAndenAlto(p.pos.x, p.pos.z))) { p.pos.x = nx; p.pos.z = nz; }
   }
 
-  // pone el cuerpo y anima piernas y brazos según lo que está haciendo
+  // pone el cuerpo según lo que está haciendo: se baja sentado y se endereza, reclama con los brazos en alto, corre o cae
   place(p, dt) {
-    const u = p.mesh.userData;
     const piso = pisoEn(p.pos.x, p.pos.z), y = p.py = p.py == null || Math.abs(piso - p.py) > 1 ? piso : p.py + (piso - p.py) * Math.min(1, dt * 14);
-    p.mesh.position.set(p.pos.x, y, p.pos.z);
-    p.mesh.rotation.y = -p.heading;
-    p.phase += dt * (2 + p.speed * 2.4);
-    let legA = 0, armL = 0, armR = 0, armSide = 0, hop = 0, crouch = 0, fall = 0;
-    if (p.st === 'exit') {
-      crouch = (1 - Math.min(1, p.t / 0.6)) * 0.45;
-      legA = Math.sin(p.t * 10) * 0.35;
-    } else if (p.st === 'protest') {
-      // brazos en alto, uno y otro, con saltitos de rabia
-      const w = p.age * 9;
-      armSide = 1;
-      armL = 2.5 + Math.sin(w) * 0.45; armR = 2.5 + Math.sin(w + Math.PI) * 0.45;
-      hop = Math.max(0, Math.sin(p.age * 7)) * 0.12;
-      legA = p.speed ? Math.sin(p.phase) * 0.4 : 0;
-    } else if (p.st === 'down') {
-      fall = Math.min(1, p.t / 0.2) * (p.down < 0.6 ? p.down / 0.6 : 1);
-    } else {
-      const k = Math.min(1, p.speed / 6.2);
-      legA = Math.sin(p.phase) * (0.35 + 0.55 * k);
-      // corriendo: brazos que bombean; si corre a la policía, uno levantado
-      armL = Math.sin(p.phase) * (0.25 + 0.75 * k);
-      armR = -armL;
-      if (p.mood === 'report' && p.speed > 3) { armSide = 1; armR = 2.6 + Math.sin(p.age * 10) * 0.3; }
-      hop = Math.abs(Math.cos(p.phase)) * 0.08 * k;
+    const h = p.h;
+    if (h && h.i >= 0) {
+      let sit = 0, fall = 0;
+      h.act = null; h.up = 0; h.seatY = null;
+      if (p.st === 'exit') {
+        const k = Math.min(1, p.t / 0.6);
+        sit = 1 - k * k * (3 - 2 * k); p.swing = p.bob = 0;
+        if (sit > 0.01) h.seatY = y + 0.83 * h.look.scale * gente.k * (1 - sit) + 0.55 * sit; // del asiento del carro a de pie
+      } else if (p.st === 'down') {
+        fall = Math.min(1, p.t / 0.2) * (p.down < 0.6 ? p.down / 0.6 : 1); p.swing = p.bob = 0;
+      } else {
+        if (p.speed > 0.05) stepWalk(p, p.speed, dt); else { p.swing *= 0.8; p.bob = 0; }
+        if (p.st === 'protest') { h.act = 'protesta'; h.up = Math.max(0, Math.sin(p.age * 7)) * 0.1; } // con saltitos de rabia
+        else if (p.mood === 'report' && p.speed > 3) h.act = 'avisa';
+      }
+      this.traffic.crowd.pose(h, p.pos.x, y, p.pos.z, p.heading, p.swing, p.bob, fall, sit);
+      if (!h.m3 && (p.viste = (p.viste || 0) - dt) <= 0) { p.viste = 0.3; viste3d(this.traffic, h, p.pos.x, p.pos.z); }
     }
-    u.legL.rotation.z = legA; u.legR.rotation.z = -legA;
-    if (armSide) {
-      // levantar los brazos a los costados (gira sobre el eje x del hombro)
-      u.armL.rotation.set(-armL, 0, 0); u.armR.rotation.set(armR, 0, 0);
-    } else {
-      u.armL.rotation.set(0, 0, armL); u.armR.rotation.set(0, 0, armR);
-    }
-    u.rig.position.y = hop - crouch;
-    u.rig.rotation.z = fall * (-Math.PI / 2 + 0.1);
-    u.rig.position.x = 0;
     // globo del grito
     if (p.bubble) {
       p.bubbleT -= dt;

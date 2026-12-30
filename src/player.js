@@ -127,7 +127,7 @@ export class Player {
         if (this.carjack) out = this.carjack.eject(v, this);
         else {
           const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-          this.traffic.spawnDriverOut?.(v.pos.x + fz * 2.2, v.pos.z - fx * 2.2);
+          this.traffic.spawnDriverOut?.(v.pos.x + fz * 2.2, v.pos.z - fx * 2.2, v);
         }
         v.ai = null;
       }

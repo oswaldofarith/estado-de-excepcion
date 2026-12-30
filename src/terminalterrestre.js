@@ -12,13 +12,14 @@
 //
 // Antes este lugar era una pirámide genérica (monumentos.js) sobre una caja (north.js). Las casas de relleno que caían en
 // el lote se quitan (world.exclusions). Los letreros son de texto propio y genérico (sin logotipos ni marcas).
+import { persona } from './gentefija.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat, NIGHT } from './fx.js';
 import { heightAt } from './terrain.js';
 import { CAR_TYPES } from './actors.js';
 import { TAXI } from './carmodels.js';
-import { palm, tree, lamp, bench, figure } from './oeste.js';
+import { palm, tree, lamp, bench } from './oeste.js';
 import { parkSlot } from './parked.js';
 import { tickTerminalBuses } from './terminalbuses.js';
 
@@ -366,8 +367,8 @@ function build(north, h, site) {
   canopy(OUTER, low ? 20 : 30, low ? [[0.5, 'BUSES URBANOS']] : [[0.12, 'ANDÉN 1'], [0.31, 'ANDÉN 2'], [0.5, 'BUSES URBANOS'], [0.69, 'ANDÉN 3'], [0.88, 'ANDÉN 4']]);
   canopy(INNER, low ? 14 : 22, low ? [[0.5, 'BUSES URBANOS']] : [[0.18, 'ANDÉN 5'], [0.5, 'BUSES URBANOS'], [0.82, 'ANDÉN 6']]);
   // la gente que espera
-  const CLOTH = ['#c0392b', '#2f6fb0', '#e8e3d6', '#3c7d4f', '#d08b2c', '#5b4a86', '#2c3e50', '#b9517a'], SKIN = ['#a8744f', '#8d5b3c', '#c08a63'];
-  const wait = (rA, rB, a0, a1, n) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * ((i + 0.2 + rnd() * 0.6) / n), [x, , z] = AR(rA + (rB - rA) * rnd(), a, 0); figure(b, x, y0 + 0.2, z, a + Math.PI + (rnd() - 0.5) * 1.6, 0.92 + rnd() * 0.12, CLOTH[Math.floor(rnd() * 8)], SKIN[Math.floor(rnd() * 3)]); } };
+  const espera = (x, y, z, a) => { persona(b, x, y, z, a); rnd(); rnd(); rnd(); }; // (los tres números que gastaba el muñeco: lo demás sale igual)
+  const wait = (rA, rB, a0, a1, n) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * ((i + 0.2 + rnd() * 0.6) / n), [x, , z] = AR(rA + (rB - rA) * rnd(), a, 0); espera(x, y0 + 0.2, z, a + Math.PI + (rnd() - 0.5) * 1.6); } };
   wait(70.8, 77, 40 * D, 172 * D, low ? 14 : 44); wait(50.6, 56.4, 46 * D, 170 * D, low ? 8 : 26);
   // los pasos cebra de las puntas de los carriles
   for (const [r0, r1, a] of [[58.4, 68.8, 34.5], [58.4, 68.8, 179], [42, 49, 31], [42, 49, 172]]) for (let r = r0; r < r1; r += 1.5) {
@@ -452,7 +453,7 @@ function build(north, h, site) {
     }
   }
   // los viajeros en los andenes de atrás
-  for (let i = 0; i < (low ? 8 : 26); i++) { const s = -58 + rnd() * 128; figure(b, X(s, 48.6), y0 + 0.35, Z(s, 48.6), Math.atan2(CA, -SA) + (rnd() - 0.5) * 2, 0.92 + rnd() * 0.12, CLOTH[Math.floor(rnd() * 8)], SKIN[Math.floor(rnd() * 3)]); }
+  for (let i = 0; i < (low ? 8 : 26); i++) { const s = -58 + rnd() * 128; espera(X(s, 48.6), y0 + 0.35, Z(s, 48.6), Math.atan2(CA, -SA) + (rnd() - 0.5) * 2); }
 
   // =====================================================================================================
   // faroles y árboles de la plaza
