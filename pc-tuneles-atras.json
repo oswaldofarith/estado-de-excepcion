@@ -1,0 +1,179 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n4",
+  "atras"
+ ],
+ "pruebas": [
+  {
+   "n": "BUS 4 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":746,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":5.17,\"giro\":121.63,\"vmax\":57.68,\"dmin\":13,\"fueC\":[[58,\"bus_urbano\"],[55,\"bus_urbano\"],[54,\"bus_urbano\"],[59,\"bus_urbano\"],[59,\"bus_urbano\"],[64,\"bus_urbano\"],[56,\"bus_urbano\"],[68,\"bus_urbano\"],[70,\"bus_urbano\"],[68,\"bus_urbano\"],[70,\"bus_urbano\"],[67,\"bus_urbano\"],[64,\"bus_urbano\"]],\"fueG\":[],\"atras\":746,\"ej\":[],\"nCarros\":17,\"vistosC\":0,\"cerca100\":0,\"vistosG\":0,\"hondo\":552,\"agachada\":528,\"d\":7.98}"
+  },
+  {
+   "n": "BUS 4 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.98}"
+  },
+  {
+   "n": "BUS 4 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":686,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":54.34,\"vmax\":57.77,\"dmin\":6.37,\"fueC\":[[47,\"bus_urbano\"],[48,\"bus_urbano\"],[49,\"bus_urbano\"],[51,\"bus_urbano\"],[52,\"bus_urbano\"],[48,\"bus_urbano\"],[59,\"bus_urbano\"],[59,\"bus_urbano\"],[65,\"bus_urbano\"],[62,\"bus_urbano\"]],\"fueG\":[],\"atras\":686,\"ej\":[],\"nCarros\":19,\"vistosC\":1,\"cerca100\":0,\"vistosG\":0,\"hondo\":541,\"agachada\":490,\"d\":7.95}"
+  },
+  {
+   "n": "BUS 4 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.95}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "BUS 4 ida (bus_urbano)": {
+   "n": 746,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 5.17,
+   "giro": 121.63,
+   "vmax": 57.68,
+   "dmin": 13,
+   "fueC": [
+    [
+     58,
+     "bus_urbano"
+    ],
+    [
+     55,
+     "bus_urbano"
+    ],
+    [
+     54,
+     "bus_urbano"
+    ],
+    [
+     59,
+     "bus_urbano"
+    ],
+    [
+     59,
+     "bus_urbano"
+    ],
+    [
+     64,
+     "bus_urbano"
+    ],
+    [
+     56,
+     "bus_urbano"
+    ],
+    [
+     68,
+     "bus_urbano"
+    ],
+    [
+     70,
+     "bus_urbano"
+    ],
+    [
+     68,
+     "bus_urbano"
+    ],
+    [
+     70,
+     "bus_urbano"
+    ],
+    [
+     67,
+     "bus_urbano"
+    ],
+    [
+     64,
+     "bus_urbano"
+    ]
+   ],
+   "fueG": [],
+   "atras": 746,
+   "ej": [],
+   "nCarros": 17,
+   "vistosC": 0,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 552,
+   "agachada": 528,
+   "d": 7.98
+  },
+  "BUS 4 vuelta (moto_)": {
+   "n": 686,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 54.34,
+   "vmax": 57.77,
+   "dmin": 6.37,
+   "fueC": [
+    [
+     47,
+     "bus_urbano"
+    ],
+    [
+     48,
+     "bus_urbano"
+    ],
+    [
+     49,
+     "bus_urbano"
+    ],
+    [
+     51,
+     "bus_urbano"
+    ],
+    [
+     52,
+     "bus_urbano"
+    ],
+    [
+     48,
+     "bus_urbano"
+    ],
+    [
+     59,
+     "bus_urbano"
+    ],
+    [
+     59,
+     "bus_urbano"
+    ],
+    [
+     65,
+     "bus_urbano"
+    ],
+    [
+     62,
+     "bus_urbano"
+    ]
+   ],
+   "fueG": [],
+   "atras": 686,
+   "ej": [],
+   "nCarros": 19,
+   "vistosC": 1,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 541,
+   "agachada": 490,
+   "d": 7.95
+  }
+ },
+ "fallas": 0
+}
