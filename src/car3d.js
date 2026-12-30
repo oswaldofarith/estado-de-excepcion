@@ -46,6 +46,7 @@ export function hasDetail(id) { return index instanceof Map && index.has(baseDe(
 const VARIANTES = {
   'm_kia_pregio-expreso': { de: 'm_kia_pregio', tinta: '#dedede' },
   'm_chevrolet_aveo-taxi': { de: 'm_chevrolet_aveo', tinta: '#dedede', rueda: 'ruedaTaxi', copete: 'copete' },
+  'm_renault_logan-taxi': { de: 'm_renault_logan', tinta: '#dedede', rueda: 'ruedaTaxi', copete: 'copete' },
 };
 export const baseDe = (id) => (VARIANTES[id] ? VARIANTES[id].de : id);
 export const dibujoTaxi = (id) => (VARIANTES[id + '-taxi'] ? id + '-taxi' : null);

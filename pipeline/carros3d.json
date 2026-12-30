@@ -107,22 +107,6 @@
    ]
   },
   {
-   "id": "m_renault_logan",
-   "file": "/mnt/project-files/carros3d/originales/taxi2.glb",
-   "L": 4.4,
-   "tris": 9000,
-   "title": "Taxi 2",
-   "author": "solid3DDD",
-   "url": "https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf",
-   "license": "CC-BY-4.0",
-   "roles": {
-    "^body \\|": "paint",
-    "lgnGascap": "paint",
-    "taxiSign": "drop"
-   },
-   "noAutoPaint": true
-  },
-  {
    "id": "m_renault_duster",
    "file": "/mnt/project-files/carros3d/originales/duster2011.glb",
    "L": 4.32,
