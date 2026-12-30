@@ -87,6 +87,8 @@ jobs:
           - { n: misiones-pc, c: missions, m: 1, a: pc }
           - { n: misiones-tel, c: missions, m: 1, a: tel }
           - { n: guardar, c: save, m: 1 }
+          - { n: ropero-pc, c: "ropa pc" }
+          - { n: ropero-tel, c: "ropa tel" }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes
       - id: va
