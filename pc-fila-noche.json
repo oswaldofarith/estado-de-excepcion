@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_renault_logan#c3c7ca\",\"tris\":[24389,21419,1574],\"luces\":false,\"ruedas\":[0.56,0.56,0,0],\"abre\":3,\"lejos\":[1,true,4648]}"
+  },
+  {
+   "n": "liviano como los demás",
+   "ok": true,
+   "extra": "[24389,21419,1574]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_renault_logan#c3c7ca\",\"tris\":[24389,21419,1574],\"luces\":false,\"ruedas\":[0.56,0.56,0,0],\"abre\":3,\"lejos\":[1,true,4648]}"
+  },
+  {
+   "n": "de lejos, el liviano con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4648]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
