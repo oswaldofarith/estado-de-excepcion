@@ -1,0 +1,4 @@
+medida [tel]  autos: {"ids":{"taxi":"hombre-mayor-guayabera","auto":"mujer-curvilinea","pasajero":["senora-vestido","mujer-curvilinea","mujer-trenzas"],"herido":["hincha-emelec","hincha-barcelona","senora-vestido"]},"taxi":"taxi"}
+ok    [tel] el taxista, de guayabera hombre-mayor-guayabera
+ok    [tel] el otro conductor, no mujer-curvilinea
+ok    [tel] sin errores 
