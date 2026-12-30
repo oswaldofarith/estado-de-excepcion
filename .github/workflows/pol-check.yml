@@ -1,20 +1,19 @@
-name: Diálogo de la primera misión (prueba)
+name: Policía en 3D, por partes (prueba)
 on: { push: { branches: [probar-mision] } }
 permissions: { contents: read }
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { parte: [detalle, pc-dia, pc-noche, tel-dia, tel-noche, patrulla-dia, patrulla-noche, manejar-pc, manejar-tel, panel] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: |
+      - env: { PARTE: "${{ matrix.parte }}" }
+        run: |
           npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
-          sleep 3
-          mkdir -p capturas
-          (timeout 420 node pipeline/shots-missions.mjs capturas tel || true) | tee todo.txt
-          grep "habla el protagonista a la izquierda" todo.txt | grep -q "^ok"
+          sleep 3; mkdir -p capturas
+          node pipeline/shots-policia3d.mjs capturas
