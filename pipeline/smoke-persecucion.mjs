@@ -8,7 +8,7 @@ const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(
   { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document = globalThis.document || { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 const { World } = await import('../src/world.js');
-const { Vehicle } = await import('../src/actors.js');
+const { Vehicle, CAR_TYPES } = await import('../src/actors.js');
 const { Police } = await import('../src/police.js');
 const { Persecucion } = await import('../src/persecucion.js');
 const { addRoads, edgesNear, distToEdge } = await import('../src/graph.js');
@@ -37,7 +37,8 @@ function ciudad(x, z, r) {
 }
 const malla = () => ({ position: { x: 0, y: 0, z: 0, set: nada }, rotation: { x: 0, y: 0, z: 0, set: nada }, userData: { body: { rotation: {}, position: {}, children: [] } }, children: [], traverse: nada, add: nada, visible: true });
 Vehicle.prototype.sync = nada;
-const tipo = (k, m) => ({ L: m ? 2.1 : 4.5, W: m ? 0.85 : 1.85, max: m ? 35 : 32, acc: m ? 13.5 : 12.5, grip: m ? 6.8 : 9, turn: m ? 2 : 2.3, mass: m ? 0.7 : 1.1, ...(m ? { circles: [-0.6, 0, 0.6] } : {}), H: 1.4, make: malla });
+for (const m of [false, true]) CAR_TYPES[m ? 'prueba_moto' : 'prueba_carro'] = { L: m ? 2.1 : 4.5, W: m ? 0.85 : 1.85, max: m ? 35 : 32, acc: m ? 13.5 : 12.5, grip: m ? 6.8 : 9, turn: m ? 2 : 2.3, mass: m ? 0.7 : 1.1, ...(m ? { circles: [-0.6, 0, 0.6] } : {}), H: 1.4, make: malla };
+const tipo = (m) => (m ? 'prueba_moto' : 'prueba_carro');
 
 let fails = 0; const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
 const T = { n: 0, llegan: 0, t5: 0, peor: 0, peorDonde: '', ms: 0, cuadros: 0, pico: 0 };
@@ -50,7 +51,7 @@ for (const [lugar, [X, Z]] of Object.entries(LUGARES)) {
     for (const [k, s] of sal.entries()) {
       if (w.blocked(s.x, s.z, 1)) continue;
       Math.random = azar(k * 977 + 5);
-      const c = new Vehicle(w, tipo(k, moto), s.x, s.z, s.h);
+      const c = new Vehicle(w, tipo(moto), s.x, s.z, s.h);
       Object.assign(c, { driver: 'police', mode: 'chase', nav: { from: null, to: null, edge: null, stuck: 0, back: 0 } });
       const P = Object.create(Police.prototype); Object.assign(P, { world: w, traffic: { vehicles: [c] }, cars: [c], seen: true, lastSeen: { ...p }, level: 3, lowSpec: true });
       P.caza = new Persecucion(P);
@@ -73,7 +74,7 @@ check('casi nada de trabajo por cuadro', T.ms / T.cuadros < 0.6, `${(T.ms / T.cu
 {
   const [X, Z] = LUGARES.suburbio, w = ciudad(X, Z, 700), yo = enCalle(X, Z), s = salidas(yo.x, yo.z, 4)[1];
   Math.random = azar(9);
-  const c = new Vehicle(w, tipo(0, false), s.x, s.z, s.h); Object.assign(c, { driver: 'police', mode: 'chase', nav: { from: null, to: null, edge: null, stuck: 0, back: 0 } });
+  const c = new Vehicle(w, tipo(false), s.x, s.z, s.h); Object.assign(c, { driver: 'police', mode: 'chase', nav: { from: null, to: null, edge: null, stuck: 0, back: 0 } });
   const P = Object.create(Police.prototype); Object.assign(P, { world: w, traffic: { vehicles: [c] }, cars: [c], seen: false, lastSeen: { x: yo.x, z: yo.z }, level: 2, lowSpec: false }); P.caza = new Persecucion(P);
   let lejos = 0, dist = 0, llego = false; const lados = new Set();
   for (let t = 0; t < 80; t += 1 / 30) {

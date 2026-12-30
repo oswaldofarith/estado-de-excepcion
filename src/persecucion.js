@@ -20,6 +20,7 @@ function corta(ax, az, bx, bz, cx, cz, dx, dz) {
   const t = ((cx - ax) * sz - (cz - az) * sx) / k, u = ((cx - ax) * rz - (cz - az) * rx) / k;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1;
 }
+const conCasas = (w) => w.waterSegs instanceof Map && w.chunks instanceof Map; // (algunas pruebas usan un mundo vacío)
 // ¿hay una pared, una reja o la orilla entre los dos puntos? (null: esa cuadra todavía no está armada)
 export function pared(world, ax, az, bx, bz) {
   const C = world.C, n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5)); let celda = NaN, falta = false;
@@ -55,7 +56,7 @@ export class Persecucion {
     const el = this.world.elev;
     if (el && el.viasDe && el.viasDe(e).size) return (e.tapa = false); // por el puente o el túnel no estorban las paredes de abajo
     this.gasto += e.len / 25;
-    const p = this.world.waterSegs ? pared(this.world, e.a.x, e.a.z, e.b.x, e.b.z) : false;
+    const p = conCasas(this.world) ? pared(this.world, e.a.x, e.a.z, e.b.x, e.b.z) : false;
     if (p !== null) e.tapa = p;
     return !!p;
   }
@@ -104,7 +105,7 @@ export class Persecucion {
         if (q.d > r || this.tapada(e)) continue;
         let g = Math.max(0, q.d - e.w / 2) * 0.35 + (e.t === 'service' ? 1 : 0);
         if (el && el.viasDe) { const V = el.viasDe(e); if (via ? !V.has(via) : V.size && Math.min(...el.alturas(e, e.a)) > 1.5 && Math.min(...el.alturas(e, e.b)) > 1.5) g += 25; }
-        if (q.d > e.w / 2 + 1 && this.world.waterSegs && pared(this.world, q.px, q.pz, x, z)) g += 8;
+        if (q.d > e.w / 2 + 1 && conCasas(this.world) && pared(this.world, q.px, q.pz, x, z)) g += 8;
         this.va.fines.set(e, { t: q.t, g });
         const c = demora(e); this.mete(g + c * q.t, e, 0); this.mete(g + c * (1 - q.t) + (e.oneway ? c * 0.8 * (1 - q.t) : 0), e, 1);
       }
@@ -170,7 +171,7 @@ export class Persecucion {
         if (s >= bs) continue;
         if (this.tapada(e)) s += 30;
         if (el && el.viasDe && (c.el ? !el.viasDe(e).has(c.el) : el.viasDe(e).size && Math.min(...el.alturas(e, e.a), ...el.alturas(e, e.b)) > 1.5)) s += 30;
-        if (s < bs && q.d > 3 && this.world.waterSegs && pared(this.world, x, z, q.px, q.pz)) s += 18;
+        if (s < bs && q.d > 3 && conCasas(this.world) && pared(this.world, x, z, q.px, q.pz)) s += 18;
         if (s < bs) { bs = s; best = [e, cs >= 0]; }
       }
       if (best) break;
@@ -233,7 +234,7 @@ export class Persecucion {
   }
   // ¿se va derecho de aquí a allá sin toparse con nada?, con el ancho de la patrulla
   libre(c, x, z) {
-    const w = this.world; if (!w.waterSegs) return true;
+    const w = this.world; if (!conCasas(w)) return true;
     const dx = x - c.pos.x, dz = z - c.pos.z, l = Math.hypot(dx, dz) || 1, m = c.t.W / 2 + 0.15, nx = (-dz / l) * m, nz = (dx / l) * m, k = Math.max(0, l - 2.5) / l; // (hasta un poco antes: contra una pared también te alcanza)
     if (c.lift > 1.2 || c.lift < -1.2) return true;
     for (const s of [0, 1, -1]) if (pared(w, c.pos.x + nx * s, c.pos.z + nz * s, c.pos.x + nx * s + dx * k, c.pos.z + nz * s + dz * k)) return false;
