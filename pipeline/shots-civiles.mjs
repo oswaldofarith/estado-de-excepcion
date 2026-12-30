@@ -4,7 +4,7 @@
 //  moto    la moto con quien la lleva: parada, andando, en curva, de lejos, abollada y quemada, y tu personaje en ella
 //  calle   el juego solo: se espera a que salgan en el tráfico y se las ve andando (PARTE = x,z del sitio)
 //  maneja  tú en cada una, con las dos cámaras · tunel  la moto adentro de un túnel
-//  rend    cuánto cuesta dibujarlas, contra una Hilux y una moto de la calle · panel  sus fichas en Admin
+//  rend    cuánto cuesta dibujarlas, contra un Haval H6 y una moto de la calle · panel  sus fichas en Admin
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -252,7 +252,7 @@ if (parte === 'fila') {
     const r = await E(async ([baja, ID]) => {
       const g = window.__gye, H = window.__H, P = g.player, h = 1.8, x = 53, z = -565, R = {}, i = g.renderer.info, gl = g.renderer.getContext(), px = new Uint8Array(4), med = (l) => l.sort((a, b) => a - b)[l.length >> 1], co = Math.cos(h), si = Math.sin(h);
       H.sinPatrullas(); H.pon(g.ownCar, x, z, h); H.sube(g.ownCar); g.setView(baja); Object.assign(H.p, { t: 0, s: 0, b: true }); if (!window.__V) H.solo();
-      if (!window.__V) { window.__V = { 'una Hilux': H.pinta('m_toyota_hilux', '#d9dad6', x + 5, z, h), 'la D-Max de civil': H.pinta('m_chevrolet_d_max', '#a81c22', x + 5, z, h), 'la Z9 de civil': H.pinta('m_dongfeng_z9', '#17181a', x + 5, z, h), 'la moto con su gente': H.pinta(ID, '#1f4a9c', x + 5, z, h) }; for (const v of Object.values(window.__V)) v.driver = 'gente'; await H.listo(); window.__puestos = await H.puestos(Object.values(window.__V)); }
+      if (!window.__V) { window.__V = { 'un Haval H6': H.pinta('m_haval_h6', '#d9dad6', x + 5, z, h), 'la D-Max de civil': H.pinta('m_chevrolet_d_max', '#a81c22', x + 5, z, h), 'la Z9 de civil': H.pinta('m_dongfeng_z9', '#17181a', x + 5, z, h), 'la moto con su gente': H.pinta(ID, '#1f4a9c', x + 5, z, h) }; for (const v of Object.values(window.__V)) v.driver = 'gente'; await H.listo(); window.__puestos = await H.puestos(Object.values(window.__V)); }
       const V = window.__V, lejos = (v) => H.pon(v, x + 4000, z, h), mide = async (nom) => {
         const q = (R[nom] ||= { T: [], calls: 0, tris: 0 }); await H.corre(0.8); i.autoReset = false;
         for (let k = 0; k < 14; k++) { window.__ver = false; window.__tick(); window.__ver = true; i.reset(); const t = window.__reloj(); window.__tick(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 1) q.T.push(window.__reloj() - t); q.calls = Math.max(q.calls, i.render.calls); q.tris = Math.max(q.tris, i.render.triangles); }
@@ -263,8 +263,8 @@ if (parte === 'fila') {
       return Object.fromEntries(Object.entries(R).map(([k, q]) => [k, { calls: q.calls, tris: q.tris, ms: Math.round(med(q.T)) }]));
     }, [baja, ID]);
     for (const [k, q] of Object.entries(r)) nota(`${n}, ${k}`, q);
-    const de = (k) => r[k].tris - r.nada.tris, techo = Math.max(de('una Hilux'), 1) * 1.6 + 6000; check(`${n}: se mide con cada una a la vista`, Object.keys(r).every((k) => k === 'nada' || de(k) > 2000));
-    check(`${n}: no cuestan más que las demás`, ['la D-Max de civil', 'la Z9 de civil', 'la moto con su gente'].every((k) => de(k) < techo && r[k].calls - r.nada.calls < 34), { hilux: de('una Hilux'), dmax: de('la D-Max de civil'), z9: de('la Z9 de civil'), moto: de('la moto con su gente') });
+    const de = (k) => r[k].tris - r.nada.tris, techo = Math.max(de('un Haval H6'), 1) * 1.25 + 1500; check(`${n}: se mide con cada una a la vista`, Object.keys(r).every((k) => k === 'nada' || de(k) > 2000));
+    check(`${n}: no cuestan más que las demás`, ['la D-Max de civil', 'la Z9 de civil', 'la moto con su gente'].every((k) => de(k) < techo && r[k].calls - r.nada.calls < 34), { haval: de('un Haval H6'), dmax: de('la D-Max de civil'), z9: de('la Z9 de civil'), moto: de('la moto con su gente') });
   }
 } else if (parte === 'panel') {
   await E(async () => { window.__virt = false; window.__ver = true; });
