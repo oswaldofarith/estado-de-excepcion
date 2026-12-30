@@ -1,0 +1,4 @@
+medida [pc]  autos: {"ids":{"taxi":"calvo-guayabera","auto":"hincha-barcelona","pasajero":["senora-vestido","hombre-mayor-guayabera","mujer-trenzas"],"herido":["mujer-trenzas","calvo-guayabera","senora-vestido"]},"taxi":"taxi"}
+ok    [pc] el taxista, de guayabera calvo-guayabera
+ok    [pc] el otro conductor, no hincha-barcelona
+ok    [pc] sin errores 
