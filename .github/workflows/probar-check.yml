@@ -4,6 +4,8 @@ name: Probar vehículos (prueba)
 # teléfono de pie y acostado. Las capturas quedan en la rama «capturas-probar».
 on:
   workflow_dispatch:
+    inputs:
+      base: { description: 'Probar una página ya publicada (su dirección); vacío: esta rama', default: '' }
   push:
     branches: [probar-vehiculos]
     paths-ignore: ['pipeline/raw/**']
@@ -15,7 +17,60 @@ concurrency:
   group: probar-check
   cancel-in-progress: true
 
+# con «[solo: probar]» en el mensaje del commit corre solo la prueba propia, sin comparar lo demás con main
 jobs:
+  node: # las pruebas rápidas del juego, repartidas en cuatro máquinas, comparadas con main
+    if: "!inputs.base && !contains(github.event.head_commit.message, '[solo: probar]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { touch /tmp/rota; echo "falla y es nueva: $f"; continue; }
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  igual: # lo que ya había sigue igual: si algo falla, se corre lo mismo con main
+    if: "!inputs.base && !contains(github.event.head_commit.message, '[solo: probar]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ c: admin }, { c: opciones }, { c: save }, { c: policia3d }, { c: motopolicia }, { c: missions, a: pc }, { c: missions, a: tel }]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.c }} ${{ matrix.a }})
+        run: |
+          npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
+          sleep 3
+          node pipeline/shots-${{ matrix.c }}.mjs capturas ${{ matrix.a }} && exit 0
+          echo "=========== lo mismo con main"
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+          python3 -m http.server 4174 --directory /tmp/main/dist > /dev/null 2>&1 &
+          sleep 2
+          BASE=http://localhost:4174/ node pipeline/shots-${{ matrix.c }}.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          exit 1
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -37,6 +92,7 @@ jobs:
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Probar vehículos en el navegador
+        env: { BASE: "${{ inputs.base || 'http://localhost:4173/' }}" }
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
