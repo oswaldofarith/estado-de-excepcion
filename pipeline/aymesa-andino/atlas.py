@@ -173,10 +173,16 @@ for _ in range(24):
     s=np.zeros_like(BUF);n=np.zeros(ok.shape,np.float32)
     for dy,dx in((0,1),(0,-1),(1,0),(-1,0)): o=np.roll(ok,(dy,dx),(0,1));s+=np.roll(BUF,(dy,dx),(0,1))*o[...,None];n+=o
     nw=~ok&(n>0);BUF[nw]=s[nw]/n[nw][:,None];ok|=nw
-# la máscara va a la mitad: donde se mezcla (el filo de franjas y letras) el dibujo se corrige para que con el color de fábrica no salga un borde claro
-q=np.round(np.clip(BUF[...,4].reshape(TEX//2,2,TEX//2,2).mean((1,3)),0,1)*15)/15;q=np.asarray(Image.fromarray(q.astype(np.float32)).resize((TEX,TEX),Image.BILINEAR))[...,None];fa=np.power(np.array(PI.FABRICA)/255,2.2)/(222/255)**2.2
-k=(q>.01)&(q<.99) if not CRUDO else q>9;BUF[...,:3]=np.where(k,np.clip(BUF[...,:3]*(1-BUF[...,4:]+BUF[...,4:]*fa)/(1-q+q*fa),0,1),BUF[...,:3])
-c1=np.clip(np.power(np.clip(BUF[...,:3],0,1),1/2.2)*255+.5,0,255).astype(np.uint8);gl=BUF[...,3].reshape(TEX//2,2,TEX//2,2).mean((1,3));m1=np.zeros((TEX//2,TEX//2,3),np.uint8);q=BUF[...,4].reshape(TEX//2,2,TEX//2,2).mean((1,3));m1[...,0]=np.round(np.clip(q,0,1)*15)*17;m1[...,1]=np.round(np.clip(gl,0,1)*15)*17
+# la máscara va a la mitad y con el borde suave: donde se mezcla (el filo de franjas y letras) el dibujo se corrige para que con el color de fábrica no salga ni un borde claro ni dientes
+from scipy.ndimage import gaussian_filter as _gf
+def _mitad(a): return a.reshape(TEX//2,2,TEX//2,2).mean((1,3))
+m0=np.clip(BUF[...,4],0,1);fa=np.power(np.array(PI.FABRICA)/255,2.2)/(222/255)**2.2;q2=np.round(np.clip(_mitad(_gf(m0,1.) if not CRUDO else m0),0,1)*51)/51
+q=np.asarray(Image.fromarray(q2.astype(np.float32)).resize((TEX,TEX),Image.BILINEAR))[...,None]
+if not CRUDO:
+    pl=(m0>.98).astype(np.float32);pe=_gf(pl,2.)[...,None];G=np.stack([_gf(BUF[...,j]*pl,2.) for j in range(3)],-1)/np.maximum(pe,1e-4);G=np.where(pe>.01,G,(222/255)**2.2)  # la pintura de al lado
+    T=np.clip(BUF[...,:3]-G*m0[...,None]*(1-fa),0,1);T=np.where(m0[...,None]>.98,BUF[...,:3]*fa,T)  # lo que se tiene que ver
+    BUF[...,:3]=np.where((q>.01)&(q<.995),np.clip(T/(1-q+q*fa),0,1),BUF[...,:3])
+c1=np.clip(np.power(np.clip(BUF[...,:3],0,1),1/2.2)*255+.5,0,255).astype(np.uint8);gl=_mitad(BUF[...,3]);m1=np.zeros((TEX//2,TEX//2,3),np.uint8);m1[...,0]=np.round(q2*255);m1[...,1]=np.round(np.clip(gl,0,1)*15)*17
 Image.fromarray(c1).save(OUT+'/'+ID+'.png');Image.fromarray(c1).save(OUT+'/'+ID+'.webp',quality=86,method=6);Image.fromarray(m1).save(OUT+'/'+ID+'-m.webp',lossless=True,quality=100,method=6)
 # ---- lo agregado a mano, con su tono; y las tapas que alumbran
 def suma(k,ts,tono=None,uv=None):
