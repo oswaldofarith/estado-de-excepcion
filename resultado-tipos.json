@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_chevrolet_vitara_4x4 (m_chevrolet_vitara_4x4)",
+   "ok": true,
+   "extra": "{\"id\":\"m_chevrolet_vitara_4x4\",\"y\":0.1,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.07,\"vm\":39.87,\"giro\":0.37,\"y1\":0.1,\"s\":1.13,\"resto\":0.07,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_chevrolet_vitara_4x4": {
+   "id": "m_chevrolet_vitara_4x4",
+   "y": 0.10400384664535522,
+   "quieto": 0.0006986235349052513,
+   "d0": 0,
+   "con": true,
+   "a": 1.0666666666666667,
+   "vm": 39.868636250360815,
+   "giro": 0.3671865475114304,
+   "y1": 0.09814897179603577,
+   "s": 1.1333333333333333,
+   "resto": 0.06761269844474563,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}
