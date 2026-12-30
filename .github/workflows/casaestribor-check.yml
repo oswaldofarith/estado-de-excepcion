@@ -5,6 +5,10 @@ name: Casa de Estribor con interiores (prueba)
 # Las capturas quedan en las ramas «capturas-casaestribor-pc», «-pc-recorrido», «-tel» y «-tel-recorrido».
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Dirección del juego ya publicado para probar ahí; vacío: se arma aquí'
+        default: ''
   push:
     branches: [casa-estribor]
     paths-ignore: ['pipeline/raw/**']
@@ -45,9 +49,9 @@ jobs:
         env:
           SIZES: ${{ matrix.size }}
           PARTE: ${{ matrix.parte }}
+          BASE: ${{ inputs.base }}
         run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 3
+          [ -n "$BASE" ] || { npx vite preview --port 4173 --strictPort & sleep 3; }
           node pipeline/shots-casaestribor.mjs capturas
       - name: Guardar capturas en su rama
         if: always()
@@ -65,6 +69,7 @@ jobs:
 
   # todas las pruebas de Node, en esta rama y en main: solo falla si aquí falla una que en main pasa
   todas:
+    if: ${{ !inputs.base }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -96,6 +101,7 @@ jobs:
 
   # la Perimetral no cabe en los 4 minutos por prueba de «todas»: aquí corre completa, en esta rama y en main
   perimetral:
+    if: ${{ !inputs.base }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
