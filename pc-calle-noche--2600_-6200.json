@@ -1,0 +1,27 @@
+{
+ "parte": "calle",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_ford_f_150#16181b\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 51,
+   "vistas": 0,
+   "parqueadas": 0,
+   "anda": []
+  }
+ },
+ "fallas": 0
+}
