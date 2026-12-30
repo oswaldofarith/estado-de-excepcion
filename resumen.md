@@ -1,0 +1,7 @@
+- ✓ [pc] ?en=casagyq2 empieza frente a la casa en 218.5,9572.0 · a 15.1 m
+- ✓ [pc] se arma la casa, con el modelo de cerca y el de lejos [true,["0:19090","45:9567"],0] en 0 s
+- ✓ [pc] la pared detiene: frente queda en s 36.5, t 5.4
+- ✓ [pc] la pared detiene: izquierda queda en s 33.1, t 14.0
+- ✓ [pc] la pared detiene: derecha (adelante) queda en s 41.9, t 11.0
+- ✓ [pc] la pared detiene: frente derecha queda en s 40.0, t 5.4
+- ✓ [pc] sin errores en la consola 
