@@ -36,7 +36,8 @@ await page.addInitScript(() => {
   window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
   window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = reloj(); };
 });
-const LUGAR = parte === 'barrios' ? '-2623,4826' : par && parte === 'persigue' ? '-2200,8200' : ['poses', 'patrulla', 'panel'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
+const CAZA = ['53,-565', '-6000,3300', '-2623,4826', '-12754,-8509'];
+const LUGAR = parte === 'caza' ? CAZA[+process.env.PARTE || 0] : parte === 'barrios' ? '-2623,4826' : par && parte === 'persigue' ? '-2200,8200' : ['poses', 'patrulla', 'panel'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
 const calidad = parte === 'rend' ? (tel ? '&calidad=baja' : '&calidad=alta') : '';
 await page.goto(`${base}?en=${LUGAR}&hora=${hora}&lluvia=no${calidad}`, { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null);
@@ -222,6 +223,34 @@ if (parte === 'poses') {
   check('se suma a la persecución y te alcanza', caza.motos > 0 && caza.cerca < 30 && caza.luces, caza);
   await foto(`${pre}-detras`); await E(async () => { window.__gye.setView(false); await window.__H.corre(1); }); await foto(`${pre}-arriba`);
   const u = await E((CAM) => (window.__c ? { r: { ...window.__H.ve(window.__c), par: !!window.__c.par }, u: window.__H.hoja(window.__c, CAM, 620, 520, 'En la persecución') } : null), CAM); if (u) { guarda(`${pre}-moto`, u.u); check(par ? 'con los dos policías encima' : 'con su policía encima', u.r.policia && u.r.par === par, u.r); }
+} else if (parte === 'caza') { // la moto contra el patrullero: salen de la misma calle, uno por vez, y se mide si te alcanzan en 40 s
+  const [X, Z] = LUGAR.split(',').map(Number), T = [];
+  for (let k = 0; k < 14; k++) {
+    const r = await E(async ([k, X, Z]) => {
+      const g = window.__gye, H = window.__H, P = g.player, Q = g.police, azar = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      if (!window.__caza) { window.__caza = Q.spawnPatrol.bind(Q); H.sinPatrullas(); H.pon(g.ownCar, X, Z, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); H.solo(); await H.listo(); }
+      const nace = window.__caza, R = {}; let ini = null; const suyo = Math.random;
+      for (const kind of ['moto', 'pol']) {
+        for (const c of [...Q.cars]) if (c.driver === 'police') Q.dropCar(c);
+        H.pon(g.ownCar, X, Z, 1.8); let c = null; for (let n = 0; n < 300 && !c; n++) { c = nace(P.pos.x, P.pos.z, 'chase', kind); if (!c && n % 20 === 19) await H.corre(0.1); }
+        if (!c) return null;
+        if (!ini) ini = { x: c.pos.x, z: c.pos.z, h: c.heading, from: c.nav.from, to: c.nav.to, edge: c.nav.edge }; else { H.pon(c, ini.x, ini.z, ini.h); c.nav = { from: ini.from, to: ini.to, edge: ini.edge, stuck: 0, back: 0 }; }
+        Math.random = azar(k * 977 + 5); const S = { min: 1e9, t: 0, quieta: 0, atras: 0, dist: 0, traza: [] }; let x = c.pos.x, z = c.pos.z;
+        for (let n = 0; n < 240 && Q.cars.includes(c); n++) {
+          Q.level = 3; Q.hidden = 0; Q.seen = true; Q.lastSeen.x = P.pos.x; Q.lastSeen.z = P.pos.z; await H.corre(1 / 6); const d = Math.hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z);
+          S.dist += Math.hypot(c.pos.x - x, c.pos.z - z); x = c.pos.x; z = c.pos.z; if (c.absSpeed < 1) S.quieta += 1 / 6; if (c.nav.back > 0) S.atras += 1 / 6;
+          if (n % 3 === 0) S.traza.push([+(x - X).toFixed(1), +(z - Z).toFixed(1), +c.heading.toFixed(2), +c.speed.toFixed(1), +c.nav.to.x.toFixed(0) - X, +c.nav.to.z.toFixed(0) - Z, +(c.nav.back || 0).toFixed(1), +(c.lift || 0).toFixed(1), +(c.damage || 0).toFixed(2)]);
+          if (d < S.min) { S.min = d; S.t = n / 6; } if (d < 14) break;
+        }
+        S.sigue = Q.cars.includes(c); Math.random = suyo; R[kind] = S;
+      }
+      return R;
+    }, [k, X, Z]);
+    if (!r) { console.log('sin patrulla', k); continue; }
+    T.push(r); const u = (s) => `${Math.round(s.min)} m en ${Math.round(s.t)} s (quieta ${s.quieta.toFixed(0)} s, atrás ${s.atras.toFixed(0)} s, anduvo ${Math.round(s.dist)} m${s.sigue ? '' : ', la quitaron'})`; console.log(k, 'moto', u(r.moto), '| pol', u(r.pol));
+  }
+  const ll = (k) => T.filter((r) => r[k].min < 14).length; fs.writeFileSync(`${out}/caza.json`, JSON.stringify(T));
+  check('la moto te alcanza tantas veces como el patrullero', ll('moto') >= ll('pol') - 2, { moto: ll('moto'), pol: ll('pol'), de: T.length });
 } else if (parte === 'barrios') { // el juego solo, con su tráfico y su gente
   const Z0 = [['Las Malvinas', -2623, 4826], ['El Guasmo', -2200, 8200], ['Isla Trinitaria', -4600, 5200], ['Suburbio', -6000, 3300], ['Monte Sinaí', -12754, -8509], ['Flor de Bastión', -9845, -10305]];
   const lista = tel ? [Z0[1], Z0[3], Z0[4]] : Z0, max = tel ? 1 : 2;
