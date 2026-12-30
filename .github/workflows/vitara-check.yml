@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: node pipeline/prueba-rapier.mjs
       - run: node pipeline/vuelca-manejo.mjs m_chevrolet_vitara m_chevrolet_vitara_4x4
+      - run: node pipeline/golpes-manejo.mjs m_chevrolet_vitara m_chevrolet_vitara_4x4
       - name: Los tipos de siempre, iguales que en main
         run: |
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules

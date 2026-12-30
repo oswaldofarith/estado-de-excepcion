@@ -75,11 +75,12 @@ const LIST = [
   // El Chevrolet Vitara de tres puertas, hecho con las dos láminas de Oswaldo (pipeline/chevrolet-vitara). El de calle es corto y
   // alto: cierra mucho la curva y se ladea. El 4x4 extremo va levantado, con llantas de lodo de 37 pulgadas: lento de volante,
   // blando de suspensión, agarra menos en el asfalto y frena más largo, pero pasa por encima de todo. Los dos con prueba en
-  // pipeline/prueba-rapier.mjs (que no se vuelquen solos): si se cambia algo de man, se cambia también allá.
+  // pipeline/prueba-rapier.mjs (que no se vuelquen solos) y pipeline/golpes-manejo.mjs (ni contra una baranda: con bajo más alto
+  // que el centro de masa se montan en ella): si se cambia algo de man, se cambia también en la primera.
   ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { p: 1.12, rough: 0.12, brillo: 1.1 }, cols: ['#24503a', '#24503a', '#e9eae6', '#8f1d22', '#1f3a68', '#b4b8bb', '#1b1c1f'],
-    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.34 } }],
+    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.32 } }],
   ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, cols: ['#24503a'], note: 'versión extrema, con llantas de 37 pulgadas',
-    man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.6 } }],
+    man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.4 } }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.

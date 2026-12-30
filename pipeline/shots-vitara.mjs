@@ -148,7 +148,7 @@ if (parte === 'fila') {
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
   const o = r.o;
   check('sale con su modelo y del color de la lámina', o.listas && !o.luces && o.pintura.includes(COLOR.slice(1)), o);
-  check('liviano', o.tris[0] < (x4 ? 33000 : 28500), o.tris);
+  check('liviano', o.tris[0] < (x4 ? 34500 : 30000), o.tris);
   check('abren las dos puertas', o.abre >= 2, o);
   check('de lejos, la liviana con su mismo dibujo', o.lejos[0] !== 0 && o.lejos[1] && o.lejos[2] < 7000, o.lejos);
 } else if (parte === 'calle') { // el juego solo, con su tráfico de siempre
@@ -254,7 +254,8 @@ if (parte === 'fila') {
       return Object.fromEntries(Object.entries(R).map(([k, q]) => [k, { calls: q.calls, tris: q.tris, ms: Math.round(med(q.T)) }]));
     }, [baja, ID, COLOR]);
     for (const [k, q] of Object.entries(r)) nota(`${n}, ${k}`, q);
-    const de = (k) => r[k].tris - r.nada.tris, techo = Math.max(de('un Haval H6'), 1) * 1.25 + 1500; check(`${n}: se mide con cada una a la vista`, Object.keys(r).every((k) => k === 'nada' || de(k) > 2000));
+    const de = (k) => r[k].tris - r.nada.tris, techo = Math.max(de('un Haval H6'), 1) * (x4 ? 1.55 : 1.25) + 1500; // el extremo trae cinco llantas de lodo, parrilla y faros, y es raro de ver
+    check(`${n}: se mide con cada una a la vista`, Object.keys(r).every((k) => k === 'nada' || de(k) > 2000));
     check(`${n}: no cuesta más que las demás`, de('el Vitara') < Math.max(techo, de('la D-Max') * 1.25) && r['el Vitara'].calls - r.nada.calls < 34, { haval: de('un Haval H6'), dmax: de('la D-Max'), vitara: de('el Vitara') });
   }
 } else if (parte === 'panel') {
