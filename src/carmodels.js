@@ -36,7 +36,7 @@ const LIST = [
   ['Omoda E5', 'u', 4.42, 1.83, 1.59, 0.5, { e: 1, max: 41, acc: 12 }],
   // ---- combustión e híbridos ----
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
-  ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
+  ['Chery Tiggo 2', 'u', 4.20, 1.76, 1.57, 3.0, { lejos: 1, id: 'm_chery_tiggo_2_pro' }], // su modelo, hecho de la lámina de Oswaldo (pipeline/chery-tiggo-2); conserva la clave que ya tenía, para las partidas y lo escogido en el panel
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
   ['Chery Tiggo 7 Pro', 'u', 4.50, 1.84, 1.70, 1.2, {}],
   ['Chevrolet Aveo', 's', 4.31, 1.73, 1.49, 4.0, { tx: 1 }],
@@ -128,7 +128,7 @@ const BASE = {
 
 export const MODELS = [];
 for (const [name, sil, L, W, H, w, o] of LIST) {
-  const id = 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+  const id = o.id || 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
   const b = BASE[sil];
   const m = {
     id, name, sil, L, W, H, w, o,
