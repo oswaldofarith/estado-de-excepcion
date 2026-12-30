@@ -90,6 +90,8 @@ jobs:
           - { n: calle, c: "pregio calle", parte: "-1865,-2130" }
           - { n: calle-tel, c: "pregio calle tel" }
           - { n: andino-fila, c: "andino fila" }
+          - { n: f150-fila, c: "f150 fila" }
+          - { n: f150-panel, c: "f150 panel" }
           - { n: andino-panel, c: "andino panel" }
           - { n: civiles-maneja, c: "civiles maneja" }
           - { n: manejo, c: "manejo juego" }
