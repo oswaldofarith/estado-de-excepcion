@@ -1,0 +1,108 @@
+{
+ "parte": "barrios",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "Las Malvinas: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1158.93,\"fuera\":0,\"n\":720,\"trabada\":0,\"dos\":0,\"parejas\":2,\"sector\":\"Las Malvinas\"}"
+  },
+  {
+   "n": "Las Malvinas: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1158.93,\"fuera\":0,\"n\":720,\"trabada\":0,\"dos\":0,\"parejas\":2,\"sector\":\"Las Malvinas\"}"
+  },
+  {
+   "n": "Las Malvinas: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0.06,\"vel\":10.8,\"y\":0.1}"
+  },
+  {
+   "n": "El Guasmo: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1066.84,\"fuera\":0,\"n\":705,\"trabada\":0,\"dos\":0,\"parejas\":7,\"sector\":\"Guasmo Oeste\"}"
+  },
+  {
+   "n": "El Guasmo: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1066.84,\"fuera\":0,\"n\":705,\"trabada\":0,\"dos\":0,\"parejas\":7,\"sector\":\"Guasmo Oeste\"}"
+  },
+  {
+   "n": "El Guasmo: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":8.7,\"y\":0.1}"
+  },
+  {
+   "n": "Isla Trinitaria: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1382.47,\"fuera\":0,\"n\":718,\"trabada\":0,\"dos\":0,\"parejas\":4,\"sector\":\"Isla Trinitaria\"}"
+  },
+  {
+   "n": "Isla Trinitaria: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1382.47,\"fuera\":0,\"n\":718,\"trabada\":0,\"dos\":0,\"parejas\":4,\"sector\":\"Isla Trinitaria\"}"
+  },
+  {
+   "n": "Isla Trinitaria: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":13.2,\"y\":0.1}"
+  },
+  {
+   "n": "Suburbio: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1375.35,\"fuera\":0,\"n\":719,\"trabada\":0,\"dos\":0,\"parejas\":3,\"sector\":\"Estero Mogollón\"}"
+  },
+  {
+   "n": "Suburbio: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1375.35,\"fuera\":0,\"n\":719,\"trabada\":0,\"dos\":0,\"parejas\":3,\"sector\":\"Estero Mogollón\"}"
+  },
+  {
+   "n": "Suburbio: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0.01,\"giro\":-0.08,\"vel\":10.7,\"y\":0.1}"
+  },
+  {
+   "n": "Monte Sinaí: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1293.75,\"fuera\":0,\"n\":719,\"trabada\":0,\"dos\":0,\"parejas\":4,\"sector\":\"Cooperativa Monte Sinai\"}"
+  },
+  {
+   "n": "Monte Sinaí: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1293.75,\"fuera\":0,\"n\":719,\"trabada\":0,\"dos\":0,\"parejas\":4,\"sector\":\"Cooperativa Monte Sinai\"}"
+  },
+  {
+   "n": "Monte Sinaí: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":10.7,\"y\":0.1}"
+  },
+  {
+   "n": "Flor de Bastión: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1189.23,\"fuera\":0,\"n\":716,\"trabada\":0,\"dos\":0,\"parejas\":5,\"sector\":\"Flor de Bastión\"}"
+  },
+  {
+   "n": "Flor de Bastión: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":2,\"todas\":3,\"dist\":1189.23,\"fuera\":0,\"n\":716,\"trabada\":0,\"dos\":0,\"parejas\":5,\"sector\":\"Flor de Bastión\"}"
+  },
+  {
+   "n": "Flor de Bastión: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":-0.03,\"vel\":10.9,\"y\":0.1}"
+  },
+  {
+   "n": "en el centro no hay parejas, solo la moto de siempre",
+   "ok": true,
+   "extra": "{\"t\":null,\"max\":0,\"todas\":1,\"dist\":0,\"fuera\":0,\"n\":0,\"trabada\":0,\"dos\":0,\"parejas\":0,\"sector\":\"Centro\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
