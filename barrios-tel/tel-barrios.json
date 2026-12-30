@@ -1,0 +1,65 @@
+{
+ "parte": "barrios",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "El Guasmo: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":1,\"todas\":2,\"dist\":184.42,\"fuera\":0,\"n\":357,\"trabada\":0,\"dos\":0,\"parejas\":2,\"sector\":\"Guasmo Oeste\"}"
+  },
+  {
+   "n": "El Guasmo: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":1,\"todas\":2,\"dist\":184.42,\"fuera\":0,\"n\":357,\"trabada\":0,\"dos\":0,\"parejas\":2,\"sector\":\"Guasmo Oeste\"}"
+  },
+  {
+   "n": "El Guasmo: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1}"
+  },
+  {
+   "n": "Suburbio: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":1,\"todas\":1,\"dist\":779.9,\"fuera\":0,\"n\":358,\"trabada\":0,\"dos\":0,\"parejas\":4,\"sector\":\"Estero Mogollón\"}"
+  },
+  {
+   "n": "Suburbio: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":1,\"todas\":1,\"dist\":779.9,\"fuera\":0,\"n\":358,\"trabada\":0,\"dos\":0,\"parejas\":4,\"sector\":\"Estero Mogollón\"}"
+  },
+  {
+   "n": "Suburbio: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":-0.02,\"vel\":10.4,\"y\":0.1}"
+  },
+  {
+   "n": "Monte Sinaí: salen parejas en moto",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":1,\"todas\":2,\"dist\":644.35,\"fuera\":0,\"n\":360,\"trabada\":0,\"dos\":0,\"parejas\":1,\"sector\":\"Cooperativa Monte Sinai\"}"
+  },
+  {
+   "n": "Monte Sinaí: se quedan en su barrio",
+   "ok": true,
+   "extra": "{\"t\":0,\"max\":1,\"todas\":2,\"dist\":644.35,\"fuera\":0,\"n\":360,\"trabada\":0,\"dos\":0,\"parejas\":1,\"sector\":\"Cooperativa Monte Sinai\"}"
+  },
+  {
+   "n": "Monte Sinaí: van dos",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0.04,\"vel\":11,\"y\":0.1}"
+  },
+  {
+   "n": "en el centro no hay parejas, solo la moto de siempre",
+   "ok": true,
+   "extra": "{\"t\":null,\"max\":0,\"todas\":1,\"dist\":0,\"fuera\":0,\"n\":0,\"trabada\":0,\"dos\":0,\"parejas\":0,\"sector\":\"Centro\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

@@ -1,0 +1,5 @@
+huida 0 (a 16 m/s): los pierdes en 116.2 s | te ven 86.3 s, pegados 72.7 s, 2 de 8 te alcanzan, manejaste 839 m (faltó 192), trabadas 32,19.2,9.8,9.2,7.3
+huida 1 (a 16 m/s): te detienen a los 90.7 s | te ven 83.8 s, pegados 74.8 s, 5 de 5 te alcanzan, manejaste 893 m (faltó 254), trabadas 10.2,9.2,1.5,1.3,0.8
+huida 2 (a 28 m/s): te detienen a los 95.2 s | te ven 90.7 s, pegados 77.3 s, 4 de 5 te alcanzan, manejaste 1482 m (faltó 420), trabadas 29.8,17.7,2.3,1.7,1
+huida 3 (a 28 m/s): te detienen a los 48.3 s | te ven 45.0 s, pegados 32.3 s, 2 de 4 te alcanzan, manejaste 876 m (faltó 688), trabadas 10,6,3.2,1.2
+RESUMEN huye-centro-pc-trafico: te detienen 3/4, los pierdes 1, te ven 305.8 de 350.3 s, pegados 257.2 s, te alcanzan 13 de 22, trabadas ≥5 s 12, ≥15 s 4

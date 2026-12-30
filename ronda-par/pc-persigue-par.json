@@ -1,0 +1,30 @@
+{
+ "parte": "persigue",
+ "op": [
+  "par"
+ ],
+ "pruebas": [
+  {
+   "n": "da vueltas por la ciudad sin trabarse",
+   "ok": true,
+   "extra": "{\"nac\":3,\"dist\":455.61,\"max\":11.3,\"trabada\":0,\"seg\":45.17}"
+  },
+  {
+   "n": "se suma a la persecución y te alcanza",
+   "ok": true,
+   "extra": "{\"en\":[-2486,8281],\"cerca\":1.96,\"max\":35.08,\"motos\":1,\"t\":7.67,\"luces\":true,\"todas\":[\"moto (dos): de 192 a 2 m en 8 s\",\"pol: de 133 a 4 m en 7 s\",\"pol: de 124 a 4 m en 6 s\",\"moto (dos): de 129 a 4 m en 6 s\",\"pol: de 188 a 5 m en 8 s\",\"pol: de 188 a 8 m en 11 s\",\"moto (dos): de 193 a 11 m en 8 s\"]}"
+  },
+  {
+   "n": "con los dos policías encima",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":-0.11,\"giro\":0.52,\"vel\":14.1,\"y\":0.04}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

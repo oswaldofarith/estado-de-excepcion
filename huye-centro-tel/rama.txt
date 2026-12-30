@@ -1,0 +1,5 @@
+huida 0 (a 16 m/s): te detienen a los 109.2 s | te ven 104.5 s, pegados 89.5 s, 4 de 4 te alcanzan, manejaste 1574 m (faltó 3), trabadas 30,11.5,1.5,1.2
+huida 1 (a 16 m/s): te detienen a los 62.3 s | te ven 56.0 s, pegados 52.8 s, 4 de 4 te alcanzan, manejaste 757 m (faltó 92), trabadas 7.3,6.8,2.7,1.5
+huida 2 (a 28 m/s): los pierdes en 103.7 s | te ven 83.0 s, pegados 44.0 s, 3 de 4 te alcanzan, manejaste 2053 m (faltó 53), trabadas 8.2,7.2,4.7,4.2
+huida 3 (a 28 m/s): siguen detrás a los 120.0 s | te ven 92.7 s, pegados 43.7 s, 6 de 7 te alcanzan, manejaste 2181 m (faltó 3), trabadas 12.5,9.8,9.5,7.8,7.3
+RESUMEN huye-centro-tel: te detienen 2/4, los pierdes 1, te ven 336.2 de 395.2 s, pegados 230.0 s, te alcanzan 17 de 19, trabadas ≥5 s 11, ≥15 s 1

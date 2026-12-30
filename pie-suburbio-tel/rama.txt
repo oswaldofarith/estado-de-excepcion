@@ -1,0 +1,22 @@
+0 pol  llega en 11.8 s anduvo 246 m, trabada 1.3 s
+0 moto llega en 12.0 s anduvo 247 m, trabada 1.3 s
+1 pol  llega en 11.0 s anduvo 241 m, trabada 1.3 s
+1 moto llega en 10.8 s anduvo 241 m, trabada 1.3 s
+2 pol  llega en 10.2 s anduvo 239 m, trabada 1.3 s
+2 moto llega en 10.3 s anduvo 244 m, trabada 1.3 s
+3 pol  llega en 8.5 s anduvo 170 m, trabada 1.3 s
+3 moto llega en 8.7 s anduvo 169 m, trabada 1.3 s
+4 pol  llega en 5.2 s anduvo 104 m, trabada 1.3 s
+4 moto llega en 5.0 s anduvo 106 m, trabada 1.3 s
+5 pol  llega en 11.2 s anduvo 231 m, trabada 1.3 s
+5 moto llega en 11.0 s anduvo 230 m, trabada 1.3 s
+6 pol  llega en 11.8 s anduvo 257 m, trabada 1.3 s
+6 moto llega en 11.0 s anduvo 259 m, trabada 1.3 s
+7 pol  llega en 8.0 s anduvo 184 m, trabada 1.3 s
+7 moto llega en 7.7 s anduvo 185 m, trabada 1.3 s
+8 pol  llega en 9.3 s anduvo 198 m, trabada 1.3 s
+8 moto llega en 9.5 s anduvo 201 m, trabada 1.3 s
+9 pol  llega en 10.3 s anduvo 222 m, trabada 1.3 s
+9 moto llega en 10.0 s anduvo 224 m, trabada 1.3 s
+RESUMEN pie-suburbio-tel pol: llegan 10/10, en 10.3 s (la mitad), trabada ≥5 s 0, ≥15 s 0, peor 1.3 s
+RESUMEN pie-suburbio-tel moto: llegan 10/10, en 10.3 s (la mitad), trabada ≥5 s 0, ≥15 s 0, peor 1.3 s
