@@ -1,0 +1,74 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":39518,\"dmax\":31846,\"andino\":41870}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":51086,\"dmax\":43390,\"andino\":51520}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 140,
+   "tris": 420798,
+   "ms": 1294
+  },
+  "arriba, un Haval H6": {
+   "calls": 150,
+   "tris": 460316,
+   "ms": 1304
+  },
+  "arriba, la D-Max": {
+   "calls": 149,
+   "tris": 452644,
+   "ms": 1319
+  },
+  "arriba, la Andino": {
+   "calls": 151,
+   "tris": 462668,
+   "ms": 1315
+  },
+  "detras, nada": {
+   "calls": 266,
+   "tris": 637831,
+   "ms": 2273
+  },
+  "detras, un Haval H6": {
+   "calls": 280,
+   "tris": 688917,
+   "ms": 2308
+  },
+  "detras, la D-Max": {
+   "calls": 279,
+   "tris": 681221,
+   "ms": 2357
+  },
+  "detras, la Andino": {
+   "calls": 281,
+   "tris": 689351,
+   "ms": 2346
+  }
+ },
+ "fallas": 0
+}
