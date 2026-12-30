@@ -1,0 +1,32 @@
+{
+ "parte": "calle",
+ "op": [
+  "tun"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_suzuki_forsa_1_tuneado#2f6fb0\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 85,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     26,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
