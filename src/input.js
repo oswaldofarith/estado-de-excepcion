@@ -14,7 +14,9 @@ export const input = {
   radioDir: 0, // R: emisora siguiente (+1), Q: la anterior (-1)
   viewPressed: false, // V (o el botón «Vista»): cámara de arriba o baja detrás del hombro
   lookDX: 0, lookDY: 0, // arrastre en la pantalla (pixeles) para girar la cámara baja
-  punchPressed: false, kickPressed: false, // U o Z: puñete; I o X: patada (fight.js los encadena en combos)
+  // manejando con la vista baja, X apretada (o el botón «Mirar atrás»): la cámara mira hacia atrás (main.js). mirando lo pone main.js
+  atras: false, atrasPressed: false, mirando: false,
+  punchPressed: false, kickPressed: false, // U o Z: puñete; I o X: patada (fight.js los encadena en combos); manejando, X mira atrás
   // dos toques seguidos hacia el mismo lado (flechas, WASD o joystick) o un tirón con el botón derecho del ratón:
   // { x derecha, y arriba } en la pantalla. fight.js lo vuelve evasión; sin un oponente delante no hace nada
   dash: null,
@@ -52,19 +54,20 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') input.radioDir = 1;
   if (e.code === 'KeyQ') input.radioDir = -1;
   if (e.code === 'KeyU' || e.code === 'KeyZ') input.punchPressed = true;
+  if (e.code === 'KeyX' && input.inVehicle) { input.atrasPressed = true; return; } // sin soltar el joystick de quien maneja con él
   if (e.code === 'KeyI' || e.code === 'KeyX') input.kickPressed = true;
   // que Espacio o Enter no vuelvan a apretar un botón que quedó enfocado ni muevan la página
   if (['Space', 'Enter', 'NumpadEnter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   input.touchMode = false;
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => { keys.clear(); raton.on = false; });
+addEventListener('blur', () => { keys.clear(); raton.on = false; atrasHeld = false; });
 
 let stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 // el botón derecho del ratón, apretado y arrastrando, es un joystick (solo peleando)
 const raton = { on: false, ox: 0, oy: 0, x: 0, y: 0, t: 0 };
 let empujado = false; // el joystick ya pasó del medio (para contar un toque, tiene que volver y salir otra vez)
-let bHeld = false, hornHeld = false, guardHeld = false;
+let bHeld = false, hornHeld = false, guardHeld = false, atrasHeld = false;
 export function initTouch() {
   const zone = document.getElementById('stick-zone');
   const base = document.getElementById('stick-base');
@@ -115,6 +118,10 @@ export function initTouch() {
   btn('btn-cam', () => (input.camPressed = true));
   btn('btn-view', () => (input.viewPressed = true));
   btn('btn-horn', () => (hornHeld = true), () => (hornHeld = false));
+  // «Mirar atrás» no cambia el modo táctil: con el ratón se lo aprieta mientras se maneja con las teclas
+  const atras = document.getElementById('btn-atras'), suelta = () => { atrasHeld = false; };
+  atras.addEventListener('pointerdown', (e) => { e.preventDefault(); atras.setPointerCapture(e.pointerId); atrasHeld = input.atrasPressed = true; });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) atras.addEventListener(t, suelta);
   // pelea a pie: cada toque es un golpe; «Cubrir» vale mientras se aprieta
   btn('btn-punch', () => (input.punchPressed = true));
   btn('btn-kick', () => (input.kickPressed = true));
@@ -138,6 +145,7 @@ export function pollInput() {
   if (input.cojo && input.runToggle) { input.runToggle = false; input.quiereCorrer = true; }
   input.run = !input.cojo && (input.runToggle || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92));
   input.brake = k('Space') || (bHeld && input.inVehicle);
+  input.atras = input.inVehicle && (k('KeyX') || atrasHeld);
   input.guard = !input.inVehicle && (k('KeyY') || guardHeld);
 }
 export function consumeEnter() { const v = input.enterPressed; input.enterPressed = false; return v; }
@@ -148,6 +156,7 @@ export function consumeSound() { const v = input.soundPressed; input.soundPresse
 export function consumeRadio() { const v = input.radioDir; input.radioDir = 0; return v; }
 export function consumeKeys() { const v = input.keysPressed; input.keysPressed = false; return v; }
 export function consumeCam() { const v = input.camPressed; input.camPressed = false; return v; }
+export function consumeAtras() { const v = input.atrasPressed; input.atrasPressed = false; return v; }
 export function consumeView() { const v = input.viewPressed; input.viewPressed = false; return v; }
 // cuánto se arrastró desde la última vez (para girar la cámara baja)
 export function consumeLook(out) { out.x = input.lookDX; out.y = input.lookDY; input.lookDX = input.lookDY = 0; return out; }
@@ -195,5 +204,6 @@ export function consumeTime() { const v = input.timePressed; input.timePressed =
 export function clearPresses() {
   input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = input.viewPressed = false;
   input.punchPressed = input.kickPressed = false; input.dash = null;
+  input.atrasPressed = atrasHeld = false;
   input.radioDir = 0; input.lookDX = input.lookDY = 0;
 }

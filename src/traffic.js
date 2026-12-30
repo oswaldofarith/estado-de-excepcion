@@ -18,6 +18,7 @@ import { metroCircles } from './metrobus.js';
 import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, cupoMototaxis } from './mototaxi.js';
 import { updateMotosPolicia } from './motopolicia.js';
+import { ID as MOTO_CIVIL, updateMotosCiviles } from './motocivil.js';
 import { updateRecolectores } from './recolector.js';
 import { updateCnel, ID as CNEL } from './cnelpoer.js';
 import { trailerShare, trailerPlan, trailerNext } from './traileres.js';
@@ -175,6 +176,8 @@ export class Traffic {
       if (plan) { from = plan.from; to = plan.to; type = plan.type; }
     }
     if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
+    // una de cada diez es una moto (motocivil.js), hasta motoCerca a la vez
+    if (!type && Math.random() < 0.1 && this.vehicles.filter((o) => o.type === MOTO_CIVIL && o.driver === 'ai').length < this.motoCerca) type = MOTO_CIVIL;
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
@@ -705,6 +708,7 @@ export class Traffic {
       updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
       updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
       updateMotosPolicia(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
+      updateMotosCiviles(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
       updateRecolectores(this.vehicles, px, pz, this.busCerca);
       updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
       this.p3d.revisa(this.peds, px, pz, 0.35);

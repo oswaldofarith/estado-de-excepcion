@@ -90,6 +90,7 @@ const D = {
   'Toyota Hilux': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', step: 1, rollbar: 1, fog: 1 },
   'Toyota Raize': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'five', clad: 1, roof: 1, rr: 1.1 },
   'Toyota Yaris': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'steel' },
+  'Aymesa Andino': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', rollbar: 1, step: 1, fog: 1 },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },

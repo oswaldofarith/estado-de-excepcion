@@ -9,6 +9,7 @@ import { heightAt } from './terrain.js';
 import { pisoEn } from './suelo.js';
 import { Vehicle, CAR_TYPES, makePerson, animatePerson, matActor } from './actors.js';
 import { nearestEdge, randomEdgeAround } from './graph.js';
+import { Persecucion } from './persecucion.js';
 import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
 import { embarca, visteSegura } from './seguraep.js';
@@ -268,7 +269,7 @@ export class Police {
     for (const p of this.posts) if (p.obj && Math.hypot(p.b.x - x, p.b.z - z) < r) return true;
     return false;
   }
-  sightRange() { return 75 + this.level * 18; }
+  sightRange() { return 50 + this.level * 14; }
 
   // ---------- puestos y retenes (se arman al acercarse) ----------
   buildPost(p) {
@@ -404,8 +405,10 @@ export class Police {
   // par: la moto con dos policías; de ronda aparece dentro de un barrio peligroso
   spawnPatrol(px, pz, mode, kind = 'pol', home = null, par = false) {
     const cx = home ? home.x : px, cz = home ? home.z : pz;
+    // la que sale a perseguirte, desde donde de verdad se llega a ti (si no hay de dónde, a la cuarta sale de cualquier calle)
+    const llega = mode === 'chase' && this.caza && (this.lejos = (this.lejos || 0) + 1) % 4 !== 0;
     const e = home ? randomEdgeAround(cx, cz, 20, 130, (e) => e.drive && !e.steps && e.t !== 'service' && e.len > 14)
-      : randomEdgeAround(px, pz, mode === 'chase' ? 120 : 150, mode === 'chase' ? 220 : 260, (e) => e.drive && !e.steps && e.t !== 'service' && e.len > 14 && (!par || this.enPeligro(e)));
+      : randomEdgeAround(px, pz, mode === 'chase' ? 120 : 150, mode === 'chase' ? 220 : 260, (e) => e.drive && !e.steps && e.t !== 'service' && e.len > 14 && (!par || this.enPeligro(e)) && (!llega || this.caza.cerca(e)));
     if (!e) return null;
     const t = 0.5, x = e.a.x + (e.b.x - e.a.x) * t, z = e.a.z + (e.b.z - e.a.z) * t;
     if (this.elev && this.elev.near(x, z)) return null;
@@ -420,6 +423,7 @@ export class Police {
     car.par = kind === 'moto' && (par || (mode === 'chase' && this.enPeligro(e)));
     if (kind === 'muni') embarca(car); // los militares van en el balde; la estacionada en la EAS está vacía
     car.nav = { from, to, edge: e, stuck: 0, back: 0 };
+    if (mode === 'chase') this.lejos = 0;
     this.traffic.addVehicle(car);
     this.cars.push(car);
     return car;
@@ -428,11 +432,11 @@ export class Police {
   // ¿la calle queda en un barrio peligroso?
   enPeligro(e) { return (e.peligro ??= !!zonaPeligrosa(this.world.sectors, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2)); }
 
-  // elige la siguiente calle en el cruce: hacia el objetivo (persecución) o casi siempre derecho (ronda)
-  nextEdge(c, tx, tz) {
-    const n = c.nav, chase = c.mode === 'chase';
+  // elige la siguiente calle de la ronda en el cruce: casi siempre derecho (cómo te persiguen, en persecucion.js)
+  nextEdge(c) {
+    const n = c.nav;
     const din = Math.atan2(n.to.z - n.from.z, n.to.x - n.from.x);
-    const opts = n.to.edges.filter((e) => e !== n.edge && e.drive && !e.steps && (chase || !e.oneway || e.a === n.to));
+    const opts = n.to.edges.filter((e) => e !== n.edge && e.drive && !e.steps && (!e.oneway || e.a === n.to));
     if (!opts.length) { // fin de la calle: vuelta en U
       const back = n.edge.a === n.to ? n.edge.b : n.edge.a;
       n.from = n.to; n.to = back; return;
@@ -440,25 +444,19 @@ export class Police {
     let best = opts[0], bs = Infinity;
     for (const e of opts) {
       const o = e.a === n.to ? e.b : e.a;
-      let sc;
-      if (chase) sc = Math.hypot(o.x - tx, o.z - tz) + Math.random() * 10 + (e.t === 'service' ? 40 : 0);
-      else {
-        const d = Math.abs(angDiff(din, Math.atan2(o.z - n.to.z, o.x - n.to.x)));
-        sc = (d < 0.5 ? 0 : d < 1.9 ? 1.5 : 4) + Math.random() * 2.2 - (e.major ? 0.6 : 0) + (e.t === 'service' ? 3 : 0);
-        // la municipal vuelve hacia su EAS cuando se aleja
-        if (c.home) { const h = Math.hypot(o.x - c.home.x, o.z - c.home.z); if (h > 160) sc += (h - 160) * 0.08; }
-        if (c.par && !this.enPeligro(e)) sc += 6; // la pareja se queda en su barrio
-      }
+      const d = Math.abs(angDiff(din, Math.atan2(o.z - n.to.z, o.x - n.to.x)));
+      let sc = (d < 0.5 ? 0 : d < 1.9 ? 1.5 : 4) + Math.random() * 2.2 - (e.major ? 0.6 : 0) + (e.t === 'service' ? 3 : 0);
+      // la municipal vuelve hacia su EAS cuando se aleja
+      if (c.home) { const h = Math.hypot(o.x - c.home.x, o.z - c.home.z); if (h > 160) sc += (h - 160) * 0.08; }
+      if (c.par && !this.enPeligro(e)) sc += 6; // la pareja se queda en su barrio
       if (sc < bs) { bs = sc; best = e; }
     }
     n.from = n.to; n.edge = best; n.to = best.a === n.to ? best.b : best.a;
   }
 
   drivePatrol(c, dt, player) {
-    const n = c.nav;
-    const px = player.pos.x, pz = player.pos.z;
-    const chase = c.mode === 'chase';
-    const tx0 = this.seen ? px : this.lastSeen.x, tz0 = this.seen ? pz : this.lastSeen.z;
+    if (c.mode === 'chase') { this.caza ??= new Persecucion(this); this.caza.maneja(c, dt, player); return; }
+    const n = c.nav, px = player.pos.x, pz = player.pos.z;
     // el nodo pudo desaparecer al descargarse su chunk: vuelve a engancharse a la calle más cercana
     if (!n.to || !n.to.edges.length) {
       const e = nearestEdge(c.pos.x, c.pos.z, 40, (e) => e.drive && !e.steps);
@@ -467,42 +465,29 @@ export class Police {
         n.edge = e; n.from = fwd ? e.a : e.b; n.to = fwd ? e.b : e.a;
       }
     }
-    let tx, tz, direct = false;
-    const dPlayer = Math.hypot(px - c.pos.x, pz - c.pos.z);
-    if (chase && this.seen && dPlayer < 45) {
-      // cerca: directo al jugador, un poco adelante de hacia donde va
-      const pv = player.vehicle;
-      tx = px + (pv ? pv.vel.x * 0.5 : 0); tz = pz + (pv ? pv.vel.z * 0.5 : 0); direct = true;
-    } else if (n.to && n.to.edges.length) {
+    let tx, tz;
+    if (n.to && n.to.edges.length) {
       const dn = Math.hypot(n.to.x - c.pos.x, n.to.z - c.pos.z);
       const fwd = (n.to.x - c.pos.x) * Math.cos(c.heading) + (n.to.z - c.pos.z) * Math.sin(c.heading);
-      if (dn < (chase ? 7 : 4) || (dn < 12 && fwd < 0)) this.nextEdge(c, tx0, tz0);
-      tx = n.to.x; tz = n.to.z;
-      if (!chase) {
-        // en ronda va por su carril
-        const a = Math.atan2(n.to.z - n.from.z, n.to.x - n.from.x), lane = n.edge.oneway ? 0 : Math.max(1.6, n.edge.w * 0.25);
-        tx += -Math.sin(a) * lane; tz += Math.cos(a) * lane;
-      }
-    } else { tx = tx0; tz = tz0; direct = true; }
+      if (dn < 4 || (dn < 12 && fwd < 0)) this.nextEdge(c);
+      // en ronda va por su carril
+      const a = Math.atan2(n.to.z - n.from.z, n.to.x - n.from.x), lane = n.edge.oneway ? 0 : Math.max(1.6, n.edge.w * 0.25);
+      tx = n.to.x - Math.sin(a) * lane; tz = n.to.z + Math.cos(a) * lane;
+    } else { tx = this.lastSeen.x; tz = this.lastSeen.z; }
     const want = Math.atan2(tz - c.pos.z, tx - c.pos.x);
     const diff = angDiff(c.heading, want);
     const sp = c.speed;
     let throttle, steer = clamp(diff * 2.6, -1, 1), brake = false;
-    // nunca más de lo que da su motor (t.max): un Cerato o una Sportage no le ganan en recta a un carro rápido
-    let target = chase ? Math.min(c.t.max - 1, this.level >= 3 ? 33 : 28) : (n.edge && n.edge.major ? 12 : 9);
-    if (Math.abs(diff) > 0.7) target = Math.min(target, chase ? 11 : 6);
-    // te alcanzó: se cuadra al lado y para
-    if (chase && direct && dPlayer < 16 && (!player.vehicle || player.vehicle.absSpeed < 3)) target = dPlayer < 9 ? 0 : 3;
-    if (!chase) {
-      // en ronda frena detrás de otros carros
-      const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
-      for (const o of this.traffic.vehicles) {
-        if (o === c) continue;
-        const ox = o.pos.x - c.pos.x, oz = o.pos.z - c.pos.z, ah = ox * fx + oz * fz;
-        if (ah > 0 && ah < 12 && Math.abs(ox * -fz + oz * fx) < 2.3) target = Math.min(target, Math.max(0, ah - 6));
-      }
-      if (!player.vehicle) { const ox = px - c.pos.x, oz = pz - c.pos.z, ah = ox * fx + oz * fz; if (ah > 0 && ah < 10 && Math.abs(ox * -fz + oz * fx) < 2) target = 0; }
+    let target = n.edge && n.edge.major ? 12 : 9;
+    if (Math.abs(diff) > 0.7) target = Math.min(target, 6);
+    // frena detrás de otros carros
+    const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
+    for (const o of this.traffic.vehicles) {
+      if (o === c) continue;
+      const ox = o.pos.x - c.pos.x, oz = o.pos.z - c.pos.z, ah = ox * fx + oz * fz;
+      if (ah > 0 && ah < 12 && Math.abs(ox * -fz + oz * fx) < 2.3) target = Math.min(target, Math.max(0, ah - 6));
     }
+    if (!player.vehicle) { const ox = px - c.pos.x, oz = pz - c.pos.z, ah = ox * fx + oz * fz; if (ah > 0 && ah < 10 && Math.abs(ox * -fz + oz * fx) < 2) target = 0; }
     throttle = sp < target - 0.5 ? 1 : sp > target + 2 ? -0.7 : 0.05;
     if (target === 0) { throttle = 0; brake = true; }
     // atascado contra algo: retrocede girando al revés
@@ -583,7 +568,8 @@ export class Police {
     if (pv && pv.impact > 5) {
       for (const c of this.cars) if (c !== pv && Math.hypot(c.pos.x - pv.pos.x, c.pos.z - pv.pos.z) < pv.t.L / 2 + c.t.L / 2 + 0.8) { this.crime(1, 'Chocaste ' + (KIND_NAME[c.kind] || KIND_NAME.pol), px, pz, true); break; }
     }
-    // patrulleros
+    // patrulleros: por dónde llegan hasta ti, y cada uno al volante
+    if (this.level > 0) { this.caza ??= new Persecucion(this); this.caza.update(dt, player); }
     let nearestChase = Infinity;
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i];
@@ -591,7 +577,7 @@ export class Police {
       const d = Math.hypot(c.pos.x - px, c.pos.z - pz);
       if (c.mode === 'chase' && this.level === 0) { c.mode = 'cruise'; c.lights = false; }
       if (c.mode !== 'parked') {
-        if (d > (c.mode === 'chase' ? 420 : 330) || (c.nav.stucks > 4 && d > 70)) { this.dropCar(c); continue; }
+        if (d > (c.mode === 'chase' ? 420 : 330) || ((c.nav.stucks > 4 || (this.caza && c.nav.seva > this.caza.t)) && d > 70)) { this.dropCar(c); continue; }
         if (c.home && c.mode === 'cruise' && Math.hypot(c.pos.x - c.home.x, c.pos.z - c.home.z) > 420) { this.dropCar(c); continue; }
         this.drivePatrol(c, dt, player);
         if (c.mode === 'chase') nearestChase = Math.min(nearestChase, d);

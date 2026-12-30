@@ -49,6 +49,7 @@ const PC = [
     [k('Espacio'), 'freno de mano; con el carro parado, te bajas'],
     [k('E') + o + k('F') + o + k('Enter'), 'bajarte'],
     [k('V'), 'vista detrás del vehículo o desde arriba; con la de atrás, arrastra el ratón para mirar'],
+    [k('X'), 'en la vista detrás del vehículo, mirar atrás mientras la aprietas; con un toque, un momento'],
     [k('H'), 'pito'],
     [k('L'), 'sirena y luces (bomberos y ambulancia)'],
     [k('R') + ' ' + k('Q'), 'emisora siguiente · anterior'],
@@ -110,6 +111,7 @@ const TOUCH = [
   ['🚗', 'Manejando', [
     ['🕹️ Joystick', 'el carro va hacia donde apuntes; en la vista de atrás, arriba acelera, a los lados gira y abajo retrocede'],
     [t('Vista'), 'cámara detrás del vehículo o desde arriba'],
+    [t('Mirar atrás'), 'en la vista detrás del vehículo, ver quién te sigue mientras lo aprietas; con un toque, un momento'],
     [t('Freno'), 'frena mientras lo aprietas'],
     [t('Bajar'), 'bajarte del carro'],
     [t('Pito'), 'tocar el pito'],

@@ -34,6 +34,7 @@ export class Player {
     // con la cámara baja detrás del hombro, main.js pone aquí hacia dónde mira (si no, null: vista de arriba)
     this.camYaw = null;
     this.vistaCarro = false; // manejando con la cámara detrás del vehículo
+    this.mirandoAtras = false; // y mirando hacia atrás un momento (main.js)
     this.sync();
   }
 

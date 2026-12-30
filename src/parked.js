@@ -351,7 +351,8 @@ export class Parked {
         mid++; st.mid++;
       } else {
         _m.compose(_p.set(sx, y, sz), _q, _s.set(PL / 4.3, Math.min(t.big ? 2.4 : 1.15, t.H / 1.45), t.W / 1.8));
-        (t.lejos ? this.busBoxes : this.boxes).push(_m, _c.set(t.lejos || t.paint));
+        const bus = typeof t.lejos === 'string'; // los buses dicen ahí el color de su caja
+        (bus ? this.busBoxes : this.boxes).push(_m, _c.set(bus ? t.lejos : t.paint));
         st.box++;
       }
     }
