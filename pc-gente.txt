@@ -1,0 +1,15 @@
+medida [pc]  cangrejal: {"hay":60,"yo":[-1840,-7597],"sitios":[],"espera":60,"cuerpos3d":34,"multitud":183}
+ok    [pc] cangrejal: sale gente con cuerpo 3D 
+ok    [pc] cangrejal: sin errores 
+medida [pc]  circo: {"hay":16,"yo":[-432,-3919],"sitios":["circo"],"espera":16,"cuerpos3d":10,"multitud":70}
+ok    [pc] circo: sale gente con cuerpo 3D 
+ok    [pc] circo: sin errores 
+medida [pc]  consulado: {"hay":10,"yo":[-6272,-67],"sitios":["embajada"],"espera":10,"cuerpos3d":10,"multitud":46}
+ok    [pc] consulado: sale gente con cuerpo 3D 
+ok    [pc] consulado: sin errores 
+medida [pc]  registro: {"hay":33,"yo":[-1367,5714],"sitios":["judicial","registro"],"espera":33,"cuerpos3d":33,"multitud":88}
+ok    [pc] registro: sale gente con cuerpo 3D 
+ok    [pc] registro: sin errores 
+medida [pc]  terminal: {"hay":67,"yo":[523,-5455],"sitios":["terminal"],"espera":67,"cuerpos3d":25,"multitud":139}
+ok    [pc] terminal: sale gente con cuerpo 3D 
+ok    [pc] terminal: sin errores 
