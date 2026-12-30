@@ -1,0 +1,74 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":44410,\"sonata\":42806,\"ioniq\":42172}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":46748,\"sonata\":46480,\"ioniq\":41834}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 148,
+   "tris": 421214,
+   "ms": 757
+  },
+  "arriba, un Haval H6": {
+   "calls": 162,
+   "tris": 465624,
+   "ms": 764
+  },
+  "arriba, el Sonata": {
+   "calls": 162,
+   "tris": 464020,
+   "ms": 763
+  },
+  "arriba, el Ioniq": {
+   "calls": 162,
+   "tris": 463386,
+   "ms": 765
+  },
+  "detras, nada": {
+   "calls": 278,
+   "tris": 645831,
+   "ms": 1343
+  },
+  "detras, un Haval H6": {
+   "calls": 291,
+   "tris": 692579,
+   "ms": 1357
+  },
+  "detras, el Sonata": {
+   "calls": 292,
+   "tris": 692311,
+   "ms": 1359
+  },
+  "detras, el Ioniq": {
+   "calls": 290,
+   "tris": 687665,
+   "ms": 1365
+  }
+ },
+ "fallas": 0
+}
