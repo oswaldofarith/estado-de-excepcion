@@ -208,7 +208,7 @@ if (parte === 'poses') {
     const g = window.__gye, H = window.__H, P = g.player, Q = g.police; const [x, z] = window.__aqui || [53, -565]; H.pon(g.ownCar, x, z, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); for (const c of [...Q.cars]) Q.dropCar(c); await H.listo(); await H.corre(1);
     // de tres a ocho veces 40 s, porque según la calle donde aparece se queda trabada, igual que un patrullero (la parte caza lo mide):
     // de cada patrulla que persigue, lo más cerca que llegó
-    const S = { cerca: 1e9, max: 0, motos: 0, t: 0, luces: false, todas: [] }; Q.level = 3; Q.seen = true;
+    const S = { en: [Math.round(P.pos.x), Math.round(P.pos.z)], cerca: 1e9, max: 0, motos: 0, t: 0, luces: false, todas: [] }; Q.level = 3; Q.seen = true;
     for (let vez = 0; vez < 8 && (vez < 3 || S.cerca >= 13); vez++) {
       const de = new Map(); for (const c of [...Q.cars]) Q.dropCar(c); Q.lastSeen.x = P.pos.x; Q.lastSeen.z = P.pos.z;
       for (let k = 0; k < 40 * 6; k++) {
