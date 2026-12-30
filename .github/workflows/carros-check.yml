@@ -128,6 +128,7 @@ jobs:
           - { n: misiones-pc-2, c: "missions pc", m: 1 }
           - { n: misiones-tel, c: "missions tel", m: 1 }
           - { n: misiones-tel-2, c: "missions tel", m: 1 }
+          - { n: garitas, c: "garitas vivo", m: 1 }
           - { n: guardar, c: "save", m: 1 }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes
