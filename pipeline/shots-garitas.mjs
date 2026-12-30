@@ -51,6 +51,13 @@ await E((fotos) => {
   H.corre = async (seg) => { const n = Math.max(1, Math.round(seg * 60)); for (let i = 0; i < n; i++) window.__tick(); await espera(0); };
   H.pon = (v, x, z, h) => { v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = v.vel.z = 0; v.el = null; v.elQ = null; v.lift = 0; v.sync(); };
   H.sube = (v) => { v.driver = 'player'; v.keep = true; v.fuel = 1; P.vehicle = v; P.mesh.visible = false; P.pos.x = v.pos.x; P.pos.z = v.pos.z; };
+  // qué tiene alrededor un carro que se quedó: los otros carros y las paredes, en metros desde la portada (a lo ancho, hacia afuera)
+  H.entorno = (c, G) => {
+    const uv = (x, z) => [+((x - G.x) * -G.oz + (z - G.z) * G.ox).toFixed(1), +((x - G.x) * G.ox + (z - G.z) * G.oz).toFixed(1)], W = g.world, M = [['fijo', W.waterSegs], ['carro', W.carSegs], ['casa', W.casaSegs]], pared = new Set();
+    for (const ch of W.chunks.values()) if (ch.segs) M.push(['cuadra', ch.segs]);
+    for (const [k, m] of M) if (m) for (const l of m.values()) for (let i = 0; i < l.length; i += 4) { const dx = l[i + 2] - l[i], dz = l[i + 3] - l[i + 1], t = Math.max(0, Math.min(1, ((c.pos.x - l[i]) * dx + (c.pos.z - l[i + 1]) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(l[i] + dx * t - c.pos.x, l[i + 1] + dz * t - c.pos.z); if (d < 5) pared.add(`${k} ${d.toFixed(1)}m ${uv(l[i], l[i + 1])}>${uv(l[i + 2], l[i + 3])}`); }
+    return { es: uv(c.pos.x, c.pos.z), rumbo: +(((c.heading - Math.atan2(G.oz, G.ox)) * 180) / Math.PI).toFixed(0), carros: T.vehicles.filter((o) => o !== c && Math.hypot(o.pos.x - c.pos.x, o.pos.z - c.pos.z) < 9).map((o) => `${o.driver} ${o.kind || o.t?.name || ''} ${uv(o.pos.x, o.pos.z)} ${(((o.heading - Math.atan2(G.oz, G.ox)) * 180) / Math.PI).toFixed(0)}° ${o.absSpeed.toFixed(1)}m/s`), pared: [...pared].slice(0, 12) };
+  };
   H.baja = () => { if (P.vehicle) { P.vehicle.driver = null; P.vehicle = null; P.mesh.visible = true; } };
   H.listo = async () => { for (let k = 0; k < 80 && (k < 6 || g.world.pending); k++) { await H.corre(0.1); await espera(30); } };
   H.nace = Q.spawnPatrol.bind(Q); Q.spawnPatrol = () => null; Q.level = 0; H.max = T.maxCars; H.vida = T.life.spawnAny; H.mota = T.sitioMototaxis; H.faltan = T.faltanMototaxis;
@@ -132,7 +139,7 @@ if (modo === 'pasan') {
           const G_ = H.golpes(c); let t = 0, pasa = false, atr = 0, quieto = 0, peor = 0, como = null;
           for (; t < 45 && !pasa; t += 0.1) {
             if (caso === 'caza') { Q.level = 3; Q.hidden = 0; Q.seen = true; Q.lastSeen.x = donde[0]; Q.lastSeen.z = donde[1]; } else Q.level = 0; fijo(); G_.reloj = t; await H.corre(0.1);
-            if (caso === 'caza' && quieto > 6 && !como) { const n = c.nav, o = Q.cars.filter((k) => k !== c && Math.hypot(k.pos.x - c.pos.x, k.pos.z - c.pos.z) < 9).length; como = { modo: c.mode, conductor: c.driver, vuelta: +c.heading.toFixed(2), recto: !!n.recto, atras: n.back, trabado: n.stuck, veces: n.stucks, fin: n.fin && [n.fin.t, n.fin.aparte], calle: n.edge && [n.edge.a.x, n.edge.a.z, n.edge.b.x, n.edge.b.z], cerca: o, agente: !!c.agente }; }
+            if (caso === 'caza' && quieto > 6 && !como) { const n = c.nav, o = Q.cars.filter((k) => k !== c && Math.hypot(k.pos.x - c.pos.x, k.pos.z - c.pos.z) < 9).length; como = { modo: c.mode, conductor: c.driver, vuelta: +c.heading.toFixed(2), recto: !!n.recto, atras: n.back, trabado: n.stuck, veces: n.stucks, fin: n.fin && [n.fin.t, n.fin.aparte], calle: n.edge && [n.edge.a.x, n.edge.a.z, n.edge.b.x, n.edge.b.z], cerca: o, agente: !!c.agente, ...H.entorno(c, G) }; }
             if (!T.vehicles.includes(c)) break; if (kind === 'carro' && Math.hypot(c.pos.x - G.x, c.pos.z - G.z) < 34 && H.dentro(c)) atr += 0.1;
             quieto = c.absSpeed < 0.6 ? quieto + 0.1 : 0; peor = Math.max(peor, quieto); pasa = caso === 'caza' ? Math.hypot(c.pos.x - donde[0], c.pos.z - donde[1]) < 13 : H.meta(c, C);
           }
@@ -141,12 +148,12 @@ if (modo === 'pasan') {
       }
       // el tráfico de verdad: un par de minutos parado cerca, contando los que cruzan la portada
       H.vacia(); H.baja(); Object.assign(P.pos, { x: G.x + tx * 3 - G.ox * 45, z: G.z + tz * 3 - G.oz * 45 }); H.pon(g.ownCar, G.x + 700, G.z + 700, 0); T.maxCars = 26; const suyo = Math.random; Math.random = H.azar(5); const S = new Map(), n = { cruzan: 0, atraviesan: 0, trabados: 0, golpes: 0 };
-      const cuenta = (n0) => { for (const v of T.vehicles) { if (v.driver !== 'ai' && v.driver !== 'police') continue; const dx = v.pos.x - G.x, dz = v.pos.z - G.z, u = dx * tx + dz * tz, w = dx * G.ox + dz * G.oz; let s = S.get(v); if (Math.abs(u) > G.w / 2 + 16 || Math.abs(w) > 14) { if (s && !s.f) { s.f = 1; if (Math.sign(w) !== s.lado) n.cruzan++; } continue; } if (!s) { S.set(v, (s = { lado: Math.sign(w), q: 0, G: v.driver === 'police' ? H.golpes(v) : { n: 0 } })); } s.q = v.absSpeed < 0.5 ? s.q + n0 : 0; if (s.q > 8 && !s.tr) { s.tr = 1; n.trabados++; } if (v.driver === 'ai' && !s.at && H.dentro(v)) { s.at = 1; n.atraviesan++; } if (s.G.n && !s.go) { s.go = 1; n.golpes++; } } };
+      const cuenta = (n0) => { for (const v of T.vehicles) { if (v.driver !== 'ai' && v.driver !== 'police') continue; const dx = v.pos.x - G.x, dz = v.pos.z - G.z, u = dx * tx + dz * tz, w = dx * G.ox + dz * G.oz; let s = S.get(v); if (Math.abs(u) > G.w / 2 + 16 || Math.abs(w) > 14) { if (s && !s.f) { s.f = 1; if (Math.sign(w) !== s.lado) n.cruzan++; } continue; } if (!s) { S.set(v, (s = { lado: Math.sign(w), q: 0, G: v.driver === 'police' ? H.golpes(v) : { n: 0 } })); } s.q = v.absSpeed < 0.5 ? s.q + n0 : 0; if (s.q > 8 && !s.tr) { s.tr = 1; n.trabados++; (n.donde ??= []).push({ quien: v.driver, ...H.entorno(v, G) }); } if (v.driver === 'ai' && !s.at && H.dentro(v)) { s.at = 1; n.atraviesan++; } if (s.G.n && !s.go) { s.go = 1; n.golpes++; } } };
       Q.spawnPatrol = H.nace; const px = P.pos.x, pz = P.pos.z; for (let t = 0; t < 120; t += 0.2) { P.pos.x = px; P.pos.z = pz; Q.level = 0; P.health = 100; await H.corre(0.2); cuenta(0.2); } Q.spawnPatrol = () => null; Math.random = suyo; n.vistos = S.size; L.push({ trafico: n });
       return L;
     }, [t.R, t.G]);
     todo.entradas.push({ id: t.id, r });
-    for (const q of r) { if (q.no) continue; if (q.trafico) { console.log(t.id, 'tráfico', JSON.stringify(q.trafico)); const s = (suma.trafico ??= {}); for (const k in q.trafico) s[k] = (s[k] || 0) + q.trafico[k]; continue; } const s = (suma[q.caso + ' ' + q.kind] ??= { n: 0, pasa: 0, golpes: 0, atraviesa: 0 }); s.n++; if (q.pasa) s.pasa++; if (q.golpes) s.golpes++; if (q.atr) s.atraviesa++; if (!q.pasa || q.golpes || q.atr) console.log(t.id, q.i, q.caso, q.kind, q.pasa ? `pasa en ${q.t} s` : `NO pasa, queda en ${q.fin}`, `golpes ${q.golpes}, atraviesa ${q.atr} s, quieto ${q.peor} s`, q.como ? JSON.stringify(q.como) : ''); }
+    for (const q of r) { if (q.no) continue; if (q.trafico) { console.log(t.id, 'tráfico', JSON.stringify(q.trafico)); const s = (suma.trafico ??= {}); for (const k in q.trafico) if (k !== 'donde') s[k] = (s[k] || 0) + q.trafico[k]; continue; } const s = (suma[q.caso + ' ' + q.kind] ??= { n: 0, pasa: 0, golpes: 0, atraviesa: 0 }); s.n++; if (q.pasa) s.pasa++; if (q.golpes) s.golpes++; if (q.atr) s.atraviesa++; if (!q.pasa || q.golpes || q.atr) console.log(t.id, q.i, q.caso, q.kind, q.pasa ? `pasa en ${q.t} s` : `NO pasa, queda en ${q.fin}`, `golpes ${q.golpes}, atraviesa ${q.atr} s, quieto ${q.peor} s`, q.como ? JSON.stringify(q.como) : ''); }
   }
   for (const [k, s] of Object.entries(suma)) console.log('RESUMEN', k, JSON.stringify(s));
 } else if (modo === 'fotos') {
