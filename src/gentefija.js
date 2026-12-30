@@ -40,6 +40,7 @@ export class GenteFija {
     this.cap = lowSpec ? 34 : 84; this.R = lowSpec ? 85 : 135;
     this.on = []; this.t = 0; this.n = 0; this.reloj = 0;
   }
+  stats(x, z) { let cerca = 0, vivas = 0; TODOS.cerca(x, z, 200, (s) => { cerca++; if (viva(s.vida)) vivas++; }); return { todas: TODOS.n, cerca, vivas, on: this.on.length, cupo: this.cap, lleno: !!this.T.crowd.full, escala: this.T.scale }; }
   quita(s) { if (s.h) { this.T.crowd.remove(s.h); s.h = null; } s.p = null; }
   escoge(px, pz) {
     const R = this.R, l = [], muertas = [];

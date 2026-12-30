@@ -75,13 +75,13 @@ if (parte === 'parques') for (const [n, q] of [['barrio', '-2190,-6368'], ['semi
   nota(n, r); check(`${n}: hay bancas y gente sentada`, r.antes.bancas > 0 && r.ocupadas > 0); check(`${n}: sin errores`, !page.errores.length, page.errores.slice(0, 2).join(' | '));
   await page.context().close();
 }
-if (parte === 'gente') for (const [n, q] of [['cangrejal', 'cangrejales&hora=21'], ['circo', 'circo&hora=17'], ['consulado', 'embajada&hora=10'], ['registro', 'registrocivil&hora=10'], ['terminal', 'terminal&hora=11']]) {
+if (parte === 'gente') for (const [n, q] of [['cangrejal', 'cangrejales&hora=21'], ['circo', 'circo&hora=17'], ['consulado', '-6225,-140&hora=10'], ['registro', 'registrocivil&hora=10'], ['terminal', 'terminal&hora=11']]) {
   const page = await abre(`en=${q}`);
   const r = await page.evaluate(async (n) => {
     const g = window.__gye, H = window.__H, T = g.traffic, P = g.player, C = g.cangrejales, out = { fotos: {} };
     g.setView(true); await H.corre(8);
     const l = () => (n === 'cangrejal' ? [...C.vivos.values()].map((v) => v.h || v).filter((h) => h.lp && h.seatY != null).map((h) => ({ x: h.lp[0], y: h.lp[1], z: h.lp[2], h })) : T.fija.on.filter((s) => s.h).map((s) => ({ x: s.x, y: s.y, z: s.z, h: s.h })));
-    let L = l(); out.hay = L.length; out.yo = [Math.round(P.pos.x), Math.round(P.pos.z)]; out.sitios = g.landmarks.north.sites.filter((q) => q.obj && Math.hypot(q.x - P.pos.x, q.z - P.pos.z) < q.r + 60).map((q) => q.key); if (!L.length) return out;
+    let L = l(); out.hay = L.length; out.yo = [Math.round(P.pos.x), Math.round(P.pos.z)]; out.sitios = g.landmarks.north.sites.filter((q) => q.obj && Math.hypot(q.x - P.pos.x, q.z - P.pos.z) < q.r + 60).map((q) => q.key); for (let i = 0; i < 6 && !L.length; i++) { await H.corre(2); L = l(); } out.espera = L.length; if (!L.length) { out.fija = T.fija.stats(P.pos.x, P.pos.z); return out; }
     // el grupo más nutrido de cerca
     const v = (a) => L.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 6).length, c = L.map((a) => [v(a) - Math.hypot(a.x - P.pos.x, a.z - P.pos.z) * 0.05, a]).sort((a, b) => b[0] - a[0])[0][1];
     for (let i = 0; i < 12; i++) { const t = i * 0.52; if (!g.world.blocked(c.x + Math.cos(t) * 9, c.z + Math.sin(t) * 9)) { if (!P.vehicle) { P.pos.x = c.x + Math.cos(t) * 9; P.pos.z = c.z + Math.sin(t) * 9; } break; } }
