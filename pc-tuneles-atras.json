@@ -1,0 +1,115 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n2",
+  "atras"
+ ],
+ "pruebas": [
+  {
+   "n": "Túnel San Eduardo 2 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4908,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.54,\"giro\":21.46,\"vmax\":57.75,\"dmin\":6.37,\"fueC\":[[337,\"muni_dmax\"],[337,\"moto_policia\"],[336,\"mil_poer\"],[336,\"muni_dmax\"]],\"fueG\":[],\"atras\":4908,\"ej\":[],\"nCarros\":11,\"vistosC\":3,\"cerca100\":0,\"vistosG\":0,\"hondo\":4781,\"agachada\":4839,\"d\":7.92}"
+  },
+  {
+   "n": "Túnel San Eduardo 2 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.92}"
+  },
+  {
+   "n": "Túnel San Eduardo 2 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4899,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":10.4,\"vmax\":57.82,\"dmin\":7.71,\"fueC\":[[337,\"muni_dmax\"],[337,\"mil_poer\"],[337,\"moto_policia\"]],\"fueG\":[],\"atras\":4899,\"ej\":[],\"nCarros\":10,\"vistosC\":2,\"cerca100\":0,\"vistosG\":0,\"hondo\":4761,\"agachada\":4844,\"d\":7.92}"
+  },
+  {
+   "n": "Túnel San Eduardo 2 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.92}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Túnel San Eduardo 2 ida (moto_)": {
+   "n": 4908,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.54,
+   "giro": 21.46,
+   "vmax": 57.75,
+   "dmin": 6.37,
+   "fueC": [
+    [
+     337,
+     "muni_dmax"
+    ],
+    [
+     337,
+     "moto_policia"
+    ],
+    [
+     336,
+     "mil_poer"
+    ],
+    [
+     336,
+     "muni_dmax"
+    ]
+   ],
+   "fueG": [],
+   "atras": 4908,
+   "ej": [],
+   "nCarros": 11,
+   "vistosC": 3,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 4781,
+   "agachada": 4839,
+   "d": 7.92
+  },
+  "Túnel San Eduardo 2 vuelta (propio)": {
+   "n": 4899,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 10.4,
+   "vmax": 57.82,
+   "dmin": 7.71,
+   "fueC": [
+    [
+     337,
+     "muni_dmax"
+    ],
+    [
+     337,
+     "mil_poer"
+    ],
+    [
+     337,
+     "moto_policia"
+    ]
+   ],
+   "fueG": [],
+   "atras": 4899,
+   "ej": [],
+   "nCarros": 10,
+   "vistosC": 2,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 4761,
+   "agachada": 4844,
+   "d": 7.92
+  }
+ },
+ "fallas": 0
+}
