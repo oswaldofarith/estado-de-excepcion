@@ -18,6 +18,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const dentro = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; };
 const ALTO = 0.46; // las nuevas
+const PASEO = /malec[oó]n|promenade|paseo|bulevar|boulevard|mirador|jard[ií]n/i; // senderos con nombre de paseo: también llevan bancas a la orilla
 
 // una banca del decorado b, centrada en (x, y, z): y es su piso; a, hacia dónde va su largo (cos, sin en x, z);
 // alto: el del asiento; mira: hacia dónde queda su frente, si tiene respaldo
@@ -247,7 +248,7 @@ export class Bancas {
         if (r.area > 260 && Math.hypot(dx, dz) < R) ve.set(a, r);
       }
     }
-    for (const e of edgesNear(px, pz, 130)) if (e.t === 'pedestrian' && e.w >= 5 && e.len > 16 && !/puente/i.test(e.name)) {
+    for (const e of edgesNear(px, pz, 130)) if (((e.t === 'pedestrian' && e.w >= 5 && e.len > 16) || (!e.drive && !e.steps && e.t !== 'cycleway' && e.len > 12 && PASEO.test(e.name || ''))) && !/puente/i.test(e.name)) {
       const r = e._bb || (e._bb = caja([e.a.x - 4, e.a.z - 4, e.b.x + 4, e.b.z + 4])); if (Math.hypot((e.a.x + e.b.x) / 2 - px, (e.a.z + e.b.z) / 2 - pz) < R) ve.set(e, r);
     }
     for (const [a, o] of this.areas) if (!ve.has(a)) { const r = o.r; if (Math.hypot(Math.max(r.x0 - px, 0, px - r.x1), Math.max(r.z0 - pz, 0, pz - r.z1)) > 260 || !W.chunks.has(o.ch)) { this.quitaTodas(o); this.areas.delete(a); } }
@@ -268,14 +269,14 @@ export class Bancas {
   // dónde irían, sin mirar todavía lo que hay dibujado
   candidatas(a, r) {
     const out = [], R = azar(huella(r.x0 + r.x1, r.z0 + r.z1)), area = r.area;
-    const max = a.p ? Math.min(this.low ? 8 : 14, Math.max(2, Math.round(area / 420))) : Math.max(1, Math.round(a.len / 26));
+    const max = a.p ? Math.min(this.low ? 8 : 14, Math.max(2, Math.round(area / 420))) : Math.max(1, Math.round(a.len / 26)), ancha = a.t === 'pedestrian' && a.w >= 5;
     const mete = (x, z, dir, mira) => {
       if (out.length >= max * 2 || out.some((o) => Math.hypot(o.x - x, o.z - z) < 9)) return;
       if (this.sirve(a, x, z, dir, mira)) out.push({ x, z, a: dir, mira, malo: false, y: heightAt(x, z), tapa: Infinity, dentro: false });
     };
     if (!a.p) { // calle peatonal: a los lados, de cara al centro
       const ux = (a.b.x - a.a.x) / a.len, uz = (a.b.z - a.a.z) / a.len;
-      for (let s = 9, k = R() < 0.5 ? 1 : -1; s < a.len - 6; s += 24, k = -k) { const o = (a.w / 2 - 0.55) * k; mete(a.a.x + ux * s - uz * o, a.a.z + uz * s + ux * o, Math.atan2(uz, ux), Math.atan2(-ux * k, uz * k)); }
+      for (let s = Math.min(9, a.len / 2), k = R() < 0.5 ? 1 : -1; s < a.len - 5; s += 24, k = -k) { const o = (a.w / 2 + (ancha ? -0.55 : 0.85)) * k, m = out.length; mete(a.a.x + ux * s - uz * o, a.a.z + uz * s + ux * o, Math.atan2(uz, ux), Math.atan2(-ux * k, uz * k)); if (out.length === m) { const q = -o; mete(a.a.x + ux * s - uz * q, a.a.z + uz * s + ux * q, Math.atan2(uz, ux), Math.atan2(ux * k, -uz * k)); } }
     } else {
       // junto a los senderos de adentro
       for (const e of edgesNear((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, Math.max(r.x1 - r.x0, r.z1 - r.z0) / 2 + 5)) {

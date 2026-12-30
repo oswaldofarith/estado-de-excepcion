@@ -633,7 +633,7 @@ export class Traffic {
     if (quite) { mx = quite.x; mz = quite.z; speed = quite.v; p.flee = 0.6; }
     if (p.flee > 0) { if (p.ge) this.poses.corta(p); } else if (huia && Math.random() < 0.3) p.susto = true; // se le acaba de cruzar un carro
     if (!p.nino && this.hitBy(p)) { this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1); return; }
-    if (!(p.flee > 0) && !(p.scare > 0) && !p.ba && this.bancas.toca(p, dt)) return;
+    if (!(p.flee > 0) && !(p.scare > 0) && !p.ba && this.bancas && this.bancas.toca(p, dt)) return;
     if (!(p.flee > 0) && (p.scare > 0 ? this.poses.aterra(p, dt) : this.poses.pasea(p, dt))) {
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
       if (p.nino) this.p3d.ponNino(p, this.crowd, this.world);
@@ -789,8 +789,8 @@ export class Traffic {
     this.perros.end();
     this.life.update(dt, player, dens.ped, this.scale);
     if (this.daynight) { const hr = this.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
-    this.fija.update(dt, px, pz);
-    this.bancas.update(dt, px, pz, dens.ped);
+    if (this.fija) this.fija.update(dt, px, pz);
+    if (this.bancas) this.bancas.update(dt, px, pz, dens.ped);
     this.p3d.emite(this.camara);
     this.crowd.flush(dt); // después: las gorras y carteras de quienes tienen cuerpo 3D salen de los huesos que acaba de armar emite
     this.updateIguanas(dt, player);
