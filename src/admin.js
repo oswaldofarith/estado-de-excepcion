@@ -25,7 +25,7 @@ import { adminPrefs } from './adminprefs.js';
 import { RadioPanel } from './adminradio.js';
 import { radioPrefs } from './radioprefs.js';
 import { STATIONS } from './radio.js';
-import { MODELS, DETAILED, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
+import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
@@ -96,8 +96,6 @@ const PEOPLE = {
 };
 // el color de fábrica de los modelos del tráfico en el visor
 const DEFAULT_PAINT = '#b9bec3';
-// los colores con que sale un carro en la calle: los escogidos en el panel o los de siempre
-const carColors = (id) => adminPrefs.colors(id) || PAINT_LIST;
 // la paleta de la ficha: la del carro del personaje es de donde se escoge su color
 const colsOf = (it) => (it.own ? ownColors() : carColors(it.m.id));
 const freqLabel = (v) => (v <= 0 ? 'Nunca' : '×' + String(v).replace('.', ','));
