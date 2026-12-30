@@ -1,0 +1,122 @@
+[
+ {
+  "size": "pc",
+  "name": "se arma la casa",
+  "ok": true,
+  "extra": "en 4 s"
+ },
+ {
+  "size": "pc",
+  "name": "?en=casaoasis empieza cerca, afuera de la casa",
+  "ok": true,
+  "extra": "-24.4,12.3"
+ },
+ {
+  "size": "pc",
+  "name": "de cerca entra el modelo con interiores",
+  "ok": true,
+  "extra": "{\"tri\":189913,\"lejos\":17148,\"puertas\":13}"
+ },
+ {
+  "size": "pc",
+  "name": "entra caminando por la puerta principal",
+  "ok": true,
+  "extra": "{\"x\":6.76,\"z\":-6.8,\"h\":0.6,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":0.6,\"libre\":true,\"cam\":[7.17,2.68,-3.79],\"tapada\":false,\"visto\":true} en 82 s"
+ },
+ {
+  "size": "pc",
+  "name": "recién entrado, la cámara lo encuadra",
+  "ok": true,
+  "extra": "[7.17,2.67,-3.86]"
+ },
+ {
+  "size": "pc",
+  "name": "sigue hasta la sala",
+  "ok": true,
+  "extra": "{\"x\":5.85,\"z\":-18.01,\"h\":0.63,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":0.63,\"libre\":true,\"cam\":[5.56,2.71,-14.99],\"tapada\":false,\"visto\":true} en 109 s"
+ },
+ {
+  "size": "pc",
+  "name": "en la sala: bajo techo, en su piso y a tamaño real",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "la cámara queda adentro, sin meterse en una pared, y se ve al protagonista",
+  "ok": true,
+  "extra": "[5.58,2.69,-15.14]"
+ },
+ {
+  "size": "pc",
+  "name": "la pared o los muebles lo detienen",
+  "ok": true,
+  "extra": "[6.38,-18.09]"
+ },
+ {
+  "size": "pc",
+  "name": "llega al pie de la escalera",
+  "ok": true,
+  "extra": "{\"x\":6.07,\"z\":-15.61,\"h\":0.6,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":0.6,\"libre\":true,\"cam\":[4.51,2.68,-18.21],\"tapada\":false,\"visto\":true} en 33 s"
+ },
+ {
+  "size": "pc",
+  "name": "en el caracol se lo ve subir",
+  "ok": true,
+  "extra": "{\"x\":7.6,\"z\":-14.18,\"h\":1.93,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":1.91,\"libre\":true,\"cam\":[6,3.86,-14.8],\"tapada\":false,\"visto\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "sube por el caracol solo con «adelante»",
+  "ok": true,
+  "extra": "{\"x\":5.97,\"z\":-16.17,\"h\":3.86,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":3.8,\"libre\":true,\"cam\":[8.65,5.87,-14.86],\"tapada\":false,\"visto\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "llega al dormitorio principal",
+  "ok": true,
+  "extra": "{\"x\":5.87,\"z\":-18.41,\"h\":3.86,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":3.86,\"libre\":true,\"cam\":[5.96,6.34,-17.8],\"tapada\":false,\"visto\":false} en 26 s"
+ },
+ {
+  "size": "pc",
+  "name": "sale al balcón de atrás",
+  "ok": true,
+  "extra": "{\"x\":6.7,\"z\":-22.71,\"h\":3.86,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":3.87,\"libre\":true,\"cam\":[6.35,5.94,-19.7],\"tapada\":false,\"visto\":true} en 42 s"
+ },
+ {
+  "size": "pc",
+  "name": "desde arriba se ve el dormitorio (se corta el techo)",
+  "ok": true,
+  "extra": "{\"corte\":6.07,\"alto\":25.9}"
+ },
+ {
+  "size": "pc",
+  "name": "desde arriba se ve la sala",
+  "ok": true,
+  "extra": "2.94"
+ },
+ {
+  "size": "pc",
+  "name": "sale al patio",
+  "ok": true,
+  "extra": "{\"x\":4.42,\"z\":-26.39,\"h\":0.3,\"adentro\":true,\"techo\":true,\"k\":0.6411250477574759,\"y\":0.31,\"libre\":true,\"cam\":[4.73,2.36,-23.58],\"tapada\":false,\"visto\":true} en 62 s"
+ },
+ {
+  "size": "pc",
+  "name": "vuelve a la calle",
+  "ok": true,
+  "extra": "{\"x\":7.91,\"z\":2.9,\"h\":0.06,\"adentro\":false,\"techo\":false,\"k\":0.6411250477574759,\"y\":0.06,\"libre\":true,\"cam\":[8.37,2.49,8.42],\"tapada\":false,\"visto\":true} en 105 s"
+ },
+ {
+  "size": "pc",
+  "name": "afuera, todo vuelve a su sitio y las puertas se cierran",
+  "ok": true,
+  "extra": "{\"adentro\":false,\"corte\":100000,\"abiertas\":0}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]

@@ -1,0 +1,20 @@
+- ✓ [pc] se arma la casa en 4 s
+- ✓ [pc] ?en=casaoasis empieza cerca, afuera de la casa -24.4,12.3
+- ✓ [pc] de cerca entra el modelo con interiores {"tri":189913,"lejos":17148,"puertas":13}
+- ✓ [pc] entra caminando por la puerta principal {"x":6.76,"z":-6.8,"h":0.6,"adentro":true,"techo":true,"k":0.6411250477574759,"y":0.6,"libre":true,"cam":[7.17,2.68,-3.79],"tapada":false,"visto":true} en 82 s
+- ✓ [pc] recién entrado, la cámara lo encuadra [7.17,2.67,-3.86]
+- ✓ [pc] sigue hasta la sala {"x":5.85,"z":-18.01,"h":0.63,"adentro":true,"techo":true,"k":0.6411250477574759,"y":0.63,"libre":true,"cam":[5.56,2.71,-14.99],"tapada":false,"visto":true} en 109 s
+- ✓ [pc] en la sala: bajo techo, en su piso y a tamaño real 
+- ✓ [pc] la cámara queda adentro, sin meterse en una pared, y se ve al protagonista [5.58,2.69,-15.14]
+- ✓ [pc] la pared o los muebles lo detienen [6.38,-18.09]
+- ✓ [pc] llega al pie de la escalera {"x":6.07,"z":-15.61,"h":0.6,"adentro":true,"techo":true,"k":0.6411250477574759,"y":0.6,"libre":true,"cam":[4.51,2.68,-18.21],"tapada":false,"visto":true} en 33 s
+- ✓ [pc] en el caracol se lo ve subir {"x":7.6,"z":-14.18,"h":1.93,"adentro":true,"techo":true,"k":0.6411250477574759,"y":1.91,"libre":true,"cam":[6,3.86,-14.8],"tapada":false,"visto":true}
+- ✓ [pc] sube por el caracol solo con «adelante» {"x":5.97,"z":-16.17,"h":3.86,"adentro":true,"techo":true,"k":0.6411250477574759,"y":3.8,"libre":true,"cam":[8.65,5.87,-14.86],"tapada":false,"visto":true}
+- ✓ [pc] llega al dormitorio principal {"x":5.87,"z":-18.41,"h":3.86,"adentro":true,"techo":true,"k":0.6411250477574759,"y":3.86,"libre":true,"cam":[5.96,6.34,-17.8],"tapada":false,"visto":false} en 26 s
+- ✓ [pc] sale al balcón de atrás {"x":6.7,"z":-22.71,"h":3.86,"adentro":true,"techo":true,"k":0.6411250477574759,"y":3.87,"libre":true,"cam":[6.35,5.94,-19.7],"tapada":false,"visto":true} en 42 s
+- ✓ [pc] desde arriba se ve el dormitorio (se corta el techo) {"corte":6.07,"alto":25.9}
+- ✓ [pc] desde arriba se ve la sala 2.94
+- ✓ [pc] sale al patio {"x":4.42,"z":-26.39,"h":0.3,"adentro":true,"techo":true,"k":0.6411250477574759,"y":0.31,"libre":true,"cam":[4.73,2.36,-23.58],"tapada":false,"visto":true} en 62 s
+- ✓ [pc] vuelve a la calle {"x":7.91,"z":2.9,"h":0.06,"adentro":false,"techo":false,"k":0.6411250477574759,"y":0.06,"libre":true,"cam":[8.37,2.49,8.42],"tapada":false,"visto":true} en 105 s
+- ✓ [pc] afuera, todo vuelve a su sitio y las puertas se cierran {"adentro":false,"corte":100000,"abiertas":0}
+- ✓ [pc] sin errores en la consola 
