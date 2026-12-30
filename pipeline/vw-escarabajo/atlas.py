@@ -107,8 +107,21 @@ tubo((-1.49,.80,-.13),(-1.49,.865,-.13),.060,.060,HIERRO,12,tapa=HIERRO);tubo((-
 from collections import Counter
 for k in('body','doorR','doorL','hood','gate'):
     V_=np.unique(np.round(T0[k].reshape(-1,3),6),axis=0,return_inverse=True);F_=V_[1].reshape(-1,3);V_=V_[0];e=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);cu=Counter(map(tuple,e.tolist()));n0=len(EX)
+    if k=='hood':  # solo el contorno: los huequitos sueltos de adentro no llevan canto, y lo que mira hacia abajo no se ve pintado
+        ady={}
+        for a,b in cu:
+            if (b,a) not in cu: ady.setdefault(a,[]).append(b);ady.setdefault(b,[]).append(a)
+        orilla=set()
+        for s0 in ady:
+            if s0 in orilla: continue
+            vis,pila={s0},[s0]
+            while pila:
+                for z_ in ady[pila.pop()]:
+                    if z_ not in vis: vis.add(z_);pila.append(z_)
+            if len(vis)>len(orilla): orilla=vis
+        n_=np.cross(T0[k][:,1]-T0[k][:,0],T0[k][:,2]-T0[k][:,0]);T0[k]=T0[k][n_@[.4,.92,0]>-.1*np.linalg.norm(n_,axis=1)]
     for a,b in cu:
-        if (b,a) in cu: continue
+        if (b,a) in cu or (k=='hood' and a not in orilla): continue
         q=V_[[a,b]];m=q.mean(0);en=lambda c,L_:(np.abs(dist(q[:,c]*[1,1] if c==[0,1] else np.abs(q[:,c]),L_))<.012).all()
         if k in('body','doorR','doorL') and abs(m[2])>.42 and en([0,1],LIN): d=np.array([0,0,-np.sign(m[2])*(.06 if k=='body' else .034)])
         elif k=='hood': d=np.array([-.012 if m[0]>1.6 else 0,-.022,0])

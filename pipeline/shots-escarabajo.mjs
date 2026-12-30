@@ -138,7 +138,7 @@ if (parte === 'fila') {
     S.frente = H.hoja(base, [F], w, w * 0.5625); S.atras = H.hoja(base, [[-11.5, -7, 3.8, 0.7, 40]], w, w * 0.5625);
     for (const v of V.slice(1)) H.pon(v, X + 4000, Z, h); await H.corre(0.4);
     S.una = H.hoja(a, [[6.4, -4.4, 2.1, 1.0, 34], [-6.4, 4.4, 2.9, 1.0, 34]], w / 2, w * 0.4); S.lado = H.hoja(a, [[0.01, -11, 1.3, 1.0, 31], [11, 0.01, 1.2, 1.0, 16]], w / 2, w * 0.35);
-    S.lamina = H.hoja(a, [[7.4, -5.6, 1.7, 0.75, 27], [-7.4, 5.6, 1.9, 0.75, 27], [11, 0.01, 0.9, 0.75, 13], [-11, 0.01, 0.9, 0.75, 13]], 640, 500);
+    P.pos.x -= si * 9; P.pos.z += co * 9; await H.corre(0.2); S.lamina = H.hoja(a, [[7.4, -5.6, 1.7, 0.75, 27], [-7.4, 5.6, 1.9, 0.75, 27], [11, 0.01, 0.9, 0.75, 13], [-11, 0.01, 0.9, 0.75, 13]], 640, 500);
     // el timón: las de adelante giran
     H.sube(a); Object.assign(H.p, { t: 0, s: 1, b: true }); await H.corre(0.8); S.timon = H.hoja(a, [[6.2, -4.2, 1.5, 0.9, 34]], w, w * 0.5625); o.ruedas = (a.mesh.userData.body.userData.wheels || []).map((q) => { q.updateWorldMatrix(true, false); const e = q.matrixWorld.elements; return +H.ang(h, Math.atan2(e[2], e[0])).toFixed(2); }); H.p.s = 0; P.vehicle = null; a.driver = null; P.mesh.visible = true;
     for (let i = 0; i < 20; i++) { for (const k of [1, -1]) g.swingDoor(a, k, 900); await H.corre(0.1); } S.puertas = H.hoja(a, [[4.6, -5.4, 2.0, 1.0, 36], [0.2, 6.6, 1.9, 1.0, 36]], w / 2, w * 0.4); o.abre = Object.keys(a.mesh.userData.body.userData.doors || {}).length;
@@ -159,7 +159,7 @@ if (parte === 'fila') {
     for (const [n, lx, cam] of [['baul', 1, [[3.4, -1.7, 2.3, 0.8, 34], [4.6, 0.01, 2.2, 0.8, 26]]], ['motor', -1, [[-3.4, 1.7, 1.7, 0.7, 34], [-4.4, 0.01, 1.3, 0.7, 26]]]]) {
       const d = (a.t.L / 2 + 0.7) * lx; P.pos.x = X + co * d; P.pos.z = Z + si * d; await H.corre(0.6);
       const q = (o[n] = { cerca: P.nearPanel, aviso: document.getElementById('hint').textContent }); q.hizo = P.toggleCar(); await H.corre(2.5); q.otro = document.getElementById('hint').textContent; q.subio = !!(P.vehicle || P.entering);
-      const m = a.mesh.userData.body.userData.doors[lx > 0 ? 'hood' : 'gate']; q.giro = m.rotation[m.userData.axis] / m.userData.open; S[n] = H.hoja(a, cam, w, w * 0.8);
+      const m = a.mesh.userData.body.userData.doors[lx > 0 ? 'hood' : 'gate']; q.giro = m.rotation[m.userData.axis] / m.userData.open; P.pos.x += si * 5; P.pos.z -= co * 5; await H.corre(0.1); S[n] = H.hoja(a, cam, w, w * 0.8);
       if (lx > 0) { window.__ver = true; await H.corre(0.05); window.__ver = false; }
     }
     return { o, S };
@@ -201,7 +201,7 @@ if (parte === 'fila') {
   }
 } else if (parte === 'maneja') {
   const H0 = Math.atan2(-450 + 565, 24 - 53);
-  const ok = await E(async ([t, h]) => { const g = window.__gye, H = window.__H; H.sinPatrullas(); const v = (window.__m = H.nuevo(t, 53, -565, h)); H.sube(v); H.solo(); H.p = { t: 0, s: 0, b: true }; await H.listo(); return H.puestos([v]); }, [ID, H0]);
+  const ok = await E(async ([t, h]) => { const g = window.__gye, H = window.__H; H.sinPatrullas(); const v = (window.__m = H.pinta(t, '#86b4c9', 53, -565, h)); H.sube(v); H.solo(); for (const p of [...(g.traffic.peds || [])]) if (Math.hypot(p.pos.x - 53, p.pos.z + 565) < 60) p.pos.x += 400; H.p = { t: 0, s: 0, b: true }; await H.listo(); return H.puestos([v]); }, [ID, H0]);
   check('con su modelo', ok);
   for (const [vista, baja] of [['arriba', false], ['detras', true]]) {
     const r = await E(async ([baja, h]) => {
