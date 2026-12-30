@@ -1,0 +1,84 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":40984,\"dmax\":32000,\"vacia\":41526,\"platanos\":59390}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":45358,\"dmax\":37674,\"vacia\":48642,\"platanos\":65088}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 148,
+   "tris": 421272,
+   "ms": 1314
+  },
+  "arriba, un Haval H6": {
+   "calls": 161,
+   "tris": 462256,
+   "ms": 1215
+  },
+  "arriba, la D-Max": {
+   "calls": 160,
+   "tris": 453272,
+   "ms": 1284
+  },
+  "arriba, la Hilux vacía": {
+   "calls": 158,
+   "tris": 462798,
+   "ms": 1309
+  },
+  "arriba, la Hilux con plátanos": {
+   "calls": 162,
+   "tris": 480662,
+   "ms": 1329
+  },
+  "detras, nada": {
+   "calls": 272,
+   "tris": 632065,
+   "ms": 2249
+  },
+  "detras, un Haval H6": {
+   "calls": 284,
+   "tris": 677423,
+   "ms": 2232
+  },
+  "detras, la D-Max": {
+   "calls": 284,
+   "tris": 669739,
+   "ms": 2281
+  },
+  "detras, la Hilux vacía": {
+   "calls": 283,
+   "tris": 680707,
+   "ms": 2252
+  },
+  "detras, la Hilux con plátanos": {
+   "calls": 286,
+   "tris": 697153,
+   "ms": 2307
+  }
+ },
+ "fallas": 0
+}
