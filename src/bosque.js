@@ -257,6 +257,7 @@ export class Bosque {
       const h = hash2(cx * 0.71, cz * 1.31), h2 = hash2(cz * 0.37 + 5.1, cx * 0.53);
       const x = cx + (h - 0.5) * 6.5, z = cz + (h2 - 0.5) * 6.5;
       if (ex.some((e) => Math.hypot(x - e.x, z - e.z) < e.r && (!e.p || world.isExcluded(x, z))) || clear.some((e) => Math.hypot(x - e.x, z - e.z) < e.r)) continue;
+      if (world.elev && world.elev.estorba(x, z, 4)) continue; // atravesaría la losa de un paso o taparía la boca de un túnel
       // especie: más ceibos arriba en la loma, más higuerones en las quebradas
       const y = heightAt(x, z), hs = hash2(x * 1.9 + 0.7, z * 2.3);
       const sp = hs < 0.36 ? 0 : hs < 0.36 + Math.min(0.3, 0.12 + y / 600) ? 1 : hs < 0.8 ? 2 : 3;

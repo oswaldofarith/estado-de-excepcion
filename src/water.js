@@ -196,9 +196,9 @@ function makeShoreMaterial() {
 // arma la franja de orilla de un tramo [x1,z1]-[x2,z2] hacia adentro del agua (normales por vértice nA, nB)
 export class ShoreBuilder {
   constructor() { this.pos = []; this.attr = []; this.idx = []; }
-  add(x1, z1, x2, z2, nA, nB, width, mud, foam) {
+  add(x1, z1, x2, z2, nA, nB, width, mud, foam, base = 0) {
     const b = this.pos.length / 3;
-    const y = 0.03;
+    const y = base + 0.03;
     this.pos.push(x1, y, z1, x2, y, z2, x1 + nA[0] * width, y, z1 + nA[1] * width, x2 + nB[0] * width, y, z2 + nB[1] * width);
     this.attr.push(0, mud, foam, 0, mud, foam, 1, mud, foam, 1, mud, foam);
     this.idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
@@ -505,6 +505,7 @@ export class Drift {
       const poly = this.polyAt(x, z);
       if (!poly) continue;
       it.x = x; it.z = z; it.poly = poly; it.on = true; it.gen = (it.gen || 0) + 1;
+      it.puente = !!this.world.bajoPuente?.(x, z, 1.5 + it.sc); it.hunde = it.puente ? 1 : 0;
       if (this.flow(it) < 8) { it.on = false; continue; }
       return true;
     }
@@ -534,12 +535,15 @@ export class Drift {
           const far = Math.hypot(it.x - px, it.z - pz) > R * 1.15;
           if (!far && !this.inside(it.poly, it.x, it.z)) it.poly = this.polyAt(it.x, it.z); // del Daule pasa al Guayas
           if (far || !it.poly || this.flow(it) < 2) it.on = false;
+          // el tablero de los puentes va a ras del agua: el lechuguín se hunde, pasa por debajo y sale del otro lado
+          it.puente = it.on && this.world.bajoPuente?.(it.x, it.z, 1.5 + it.sc);
         }
+        it.hunde = Math.max(0, Math.min(1, (it.hunde || 0) + (it.puente ? dt : -dt) * 1.6));
       }
       // las nuevas aparecen lejos (fuera de cuadro); al empezar, en todo el círculo
       if (!it.on && spawned < 6) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.5); }
       if (it.on) {
-        const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph);
+        const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph) - (it.hunde || 0) * 1.6 * it.sc;
         this.mesh.setMatrixAt(i, M(it.x, y, it.z, it.sc * it.sx, it.sc, it.sc, it.yaw, 0.03 * Math.sin(t * 0.9 + it.ph), 0.03 * Math.cos(t * 0.8 + it.ph)));
       } else this.mesh.setMatrixAt(i, M(0, -50, 0, 0, 0, 0));
     }

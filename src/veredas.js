@@ -70,6 +70,43 @@ export function vecinasDeRegion(reg, i, j) {
   if (d.rv) for (const v of d.rv) out.push(leerVecina(v));
   return out;
 }
+// tramos de calle de otros cuadros del mismo archivo que pasan por encima del suelo de este (aunque aquí no haya
+// ninguna calle cerca), para hundir el suelo debajo de su calzada (hundirSuelo)
+export function callesEncima(reg, i, j, C) {
+  const caja = [[i * C, j * C, (i + 1) * C, (j + 1) * C]], out = [];
+  for (const k in reg) {
+    if (k === i + '_' + j) continue;
+    for (const r of reg[k].roads) if (DRIVE.has(r.t) && !r.u && !r.e) for (const q of trozosCerca(r.p, r.w, caja)) out.push({ p: q.p, hw: r.w / 2 });
+  }
+  return out;
+}
+// Cuánto bajar cada punto de la malla del suelo de un cerro (n+1 por lado, cada `paso` m) que cae bajo una calzada: la
+// malla y la calzada se apoyan en el relieve en puntos distintos y sin esto la tierra asomaba sobre el asfalto. Solo se
+// baja lo que se dibuja; la altura por donde ruedan los carros no cambia.
+export const HUNDE = 0.22;
+export function hundirSuelo(listas, x0, z0, paso, n, H = null) {
+  const out = new Float32Array((n + 1) * (n + 1)), R = 2.4;
+  // junto a un talud la malla une el punto que cae bajo la calzada con los de afuera, y ese pliegue tapaba el borde y la
+  // vereda: ahí el punto de adentro (que no se ve) baja más, según cuánto quiebra el suelo
+  const quiebre = (x, z) => { const h = H(x, z) * 2; let q = 0; for (const [a, b] of [[paso, 0], [0, paso], [paso, -paso], [paso, paso]]) q = Math.max(q, Math.abs(H(x + a, z + b) + H(x - a, z - b) - h)); return q; };
+  for (const calles of listas) for (const c of calles || []) {
+    const p = c.p, hw = c.hw;
+    for (let k = 0; k < p.length - 2; k += 2) {
+      const ax = p[k], az = p[k + 1], dx = p[k + 2] - ax, dz = p[k + 3] - az, L2 = dx * dx + dz * dz || 1;
+      const i0 = Math.max(0, Math.ceil((Math.min(ax, ax + dx) - hw - R - x0) / paso)), i1 = Math.min(n, Math.floor((Math.max(ax, ax + dx) + hw + R - x0) / paso));
+      const j0 = Math.max(0, Math.ceil((Math.min(az, az + dz) - hw - R - z0) / paso)), j1 = Math.min(n, Math.floor((Math.max(az, az + dz) + hw + R - z0) / paso));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const x = x0 + i * paso, z = z0 + j * paso, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+        const d = hw - Math.hypot(x - ax - dx * t, z - az - dz * t); // metros desde el borde hacia adentro
+        if (d <= (H ? -R : 0)) continue;
+        const q = H ? quiebre(x, z) : 0, o = j * (n + 1) + i; // d < 0: bajo la vereda
+        out[o] = Math.max(out[o], d > 0 ? Math.min(HUNDE, 0.08 + d * 0.1) + Math.min(0.5, q * 0.3) : q > 0.1 ? Math.min(0.2, 0.05 + q * 0.2) : 0);
+      }
+    }
+  }
+  return out;
+}
+
 // d.rv: [marcas, ancho, x, z, x, z…]; marcas: 1 antes, 2 ini, 4 fin, 8 acera izquierda, 16 acera derecha
 export const anotarVecina = (q, w, lados, antes) => [(antes ? 1 : 0) | (q.ini ? 2 : 0) | (q.fin ? 4 : 0) | (lados << 3), w, ...q.p];
 const leerVecina = (v) => ({ antes: !!(v[0] & 1), ini: !!(v[0] & 2), fin: !!(v[0] & 4), lados: v[0] >> 3, w: v[1], p: v.slice(2) });
@@ -308,10 +345,11 @@ function pintarPoly(b, p, y, col, hfn, uv) {
 // col: { base, major, asphalt } (THREE.Color)
 export function dibujarCalzadas(pl, flat, roads, col) {
   const { hfn, paso, P } = pl;
-  const cinta = (b, L, o0, o1, y, c) => { // sin recortar, con los vértices compartidos
-    const base = b.count;
-    for (const p of L) for (const o of [o1, o0]) { const x = p[0] + p[2] * o, z = p[1] + p[3] * o; b.vert(x, (hfn ? hfn(x, z) : 0) + y, z, 0, 1, 0, c); }
-    for (let i = 0; i < L.length - 1; i++) { const a = base + i * 2; b.idx.push(a, a + 3, a + 1, a, a + 2, a + 3); }
+  // sin recortar, con los vértices compartidos; en los cerros lleva también puntos a lo ancho, cada 2,5 m
+  const cinta = (b, L, o0, o1, y, c) => {
+    const base = b.count, n = hfn ? Math.max(1, Math.ceil((o1 - o0) / 2.5)) : 1, w = n + 1;
+    for (const p of L) for (let q = 0; q <= n; q++) { const o = o1 + ((o0 - o1) * q) / n, x = p[0] + p[2] * o, z = p[1] + p[3] * o; b.vert(x, (hfn ? hfn(x, z) : 0) + y, z, 0, 1, 0, c); }
+    for (let i = 0; i < L.length - 1; i++) for (let q = 0; q < n; q++) { const a = base + i * w + q; b.idx.push(a, a + w + 1, a + 1, a, a + w, a + w + 1); }
   };
   const abanico = (b, m, e, y, c) => {
     const o = b.vert(m.x, (hfn ? hfn(m.x, m.z) : 0) + y, m.z, 0, 1, 0, c);

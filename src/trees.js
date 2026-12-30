@@ -642,6 +642,8 @@ export class Forest {
     const wild = (kind) => kind === 'hill' || kind === 'osm';
     const add = (x, z, kind, maxD, rule) => {
       if (!clear(x, z)) return;
+      // ni atravesando la losa de un paso elevado ni en la boca de un túnel (elevated.js)
+      if (world.elev && world.elev.estorba(x, z, kind === 'mata' ? 0.5 : 3)) return;
       if (wild(kind) && world.bosque && world.bosque.has(x, z)) return;
       const st = rule || (maxD ? streetAt(x, z, maxD) : null);
       const sp = kind === 'mata' ? IDX.ixora : this.pick(x, z, kind, st, cache);
@@ -659,7 +661,7 @@ export class Forest {
     const pal = d.palms || [];
     for (let i = 0; i < pal.length; i += 2) add(pal[i], pal[i + 1], 'palm', 10);
     const tr = d.trees || [];
-    for (let i = 0; i < tr.length; i += 2) add(tr[i], tr[i + 1], d.bare ? 'hill' : 'osm', 9);
+    for (let i = 0; i < tr.length; i += 2) add(tr[i], tr[i + 1], d.bare || d.monte ? 'hill' : 'osm', 9);
     // árboles y matas de las áreas verdes que el mapa traía peladas (pipeline/reverdecer.mjs): fuera de los lugares
     // hechos a mano, que traen su propia jardinería, y del agua
     for (const [l, kind] of [[d.verdes, 'osm'], [d.matas, 'mata']]) {

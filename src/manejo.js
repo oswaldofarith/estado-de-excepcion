@@ -124,7 +124,7 @@ export class Manejo {
       for (const q of elevated.samples(p, p.sA, p.sB, 3)) {
         const alto = p.prof(q.s), y = elevated.yAt(p, q.s, q.x, q.z);
         // la calzada se dibuja un poco encima de su altura: las llantas van sobre lo dibujado
-        S.push({ x: q.x, z: q.z, tx: q.tx, tz: q.tz, y: y + Math.min(tunel ? 0.1 : 0.14, Math.abs(alto) * 0.3), alto });
+        S.push({ x: q.x, z: q.z, tx: q.tx, tz: q.tz, y: y + Math.min(tunel ? 0.1 : 0.14, Math.abs(alto) * 0.3), alto, abre: tunel ? null : [elevated.abierta(p, q, -1), elevated.abierta(p, q, 1)] });
       }
       if (tunel) for (const [q, d] of [[S[0], -4], [S[S.length - 1], 4]]) { // un poco más allá de cada boca
         const x = q.x + q.tx * d, z = q.z + q.tz * d, n = { ...q, x, z, y: heightAt(x, z) };

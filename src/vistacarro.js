@@ -78,15 +78,25 @@ export class VistaCarro {
       const el = this.world.elev;
       if (el) for (const p of el.paths) {
         if (p.kind !== 'o') continue;
+        const pon = (x, z, tx, tz, hw, y) => {
+          const k = Math.floor(x / 30) * 100003 + Math.floor(z / 30);
+          let l = this.cols.get(k);
+          if (!l) this.cols.set(k, (l = []));
+          l.push({ x, z, h: Math.atan2(tz, tx), hw, y });
+        };
+        if (p.col) { // dos: una a cada lado de la calle de abajo; si no, una sola
+          for (const [s, dos, a, b] of p.col) {
+            const q = el.punto(p, s), y = el.yAt(p, s, q.x, q.z);
+            for (const [o, w] of dos ? [[a, 1.3], [b, 1.3]] : [[a, b]]) pon(q.x - q.tz * o, q.z + q.tx * o, q.tx, q.tz, w / 2, y);
+          }
+          continue;
+        }
         let last = -99;
         for (const q of el.samples(p, p.sA, p.sB, 3)) {
           const h = el.yAt(p, q.s, q.x, q.z);
           if (h - heightAt(q.x, q.z) <= 3 || q.s - last <= 16) continue;
           last = q.s;
-          const k = Math.floor(q.x / 30) * 100003 + Math.floor(q.z / 30);
-          let l = this.cols.get(k);
-          if (!l) this.cols.set(k, (l = []));
-          l.push({ x: q.x, z: q.z, h: Math.atan2(q.tz, q.tx), hw: p.w * 0.275, y: h });
+          pon(q.x, q.z, q.tx, q.tz, p.w * 0.275, h);
         }
       }
     }

@@ -640,7 +640,7 @@ export class Noche {
         let x = 0, y = 0, z = 0;
         for (let k = 0; k < BOXV; k++) { x += P[(v + k) * 3]; y += P[(v + k) * 3 + 1]; z += P[(v + k) * 3 + 2]; }
         x /= BOXV; y /= BOXV; z /= BOXV;
-        if (w.inWater(x, z)) refl.push(x, z, y, 0);
+        if (w.inWater(x, z) && !w.waterY(x, z)) refl.push(x, z, y, 0);
       }
       if (r.pb) return; // pasarelas peatonales: las arma santay.js con su propia medida
       const off = r.w / 2 + 1.75;
@@ -661,13 +661,13 @@ export class Noche {
           if (noRail & (sd < 0 ? 1 : 2)) sd = -sd;
           const px = ax + ux * q + nx * sd * (off - 0.1), pz = az + uz * q + nz * sd * (off - 0.1);
           if (!w.inWater(px, pz)) continue;
-          const H = 9;
-          flat.addGeometry(PRIM.cyl6, M(px, H / 2, pz, 0.26, H, 0.26), '#5e6670');
+          const H = 9, Y = w.waterY(px, pz); // en un lago de cerro el puente va a la altura del agua
+          flat.addGeometry(PRIM.cyl6, M(px, Y + H / 2, pz, 0.26, H, 0.26), '#5e6670');
           const lx = px - nx * sd * 1.8, lz = pz - nz * sd * 1.8;
-          flat.addGeometry(PRIM.box, M((px + lx) / 2, H, (pz + lz) / 2, 0.12, 0.12, 1.9, ry + Math.PI / 2), '#5e6670');
-          bulbs.addGeometry(PRIM.box, M(lx, H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
-          pools.addGeometry(POOL_Q, M(lx, 0.3, lz, 13, 1, 13), '#ffffff', true);
-          refl.push(lx, lz, H - 0.15, 0);
+          flat.addGeometry(PRIM.box, M((px + lx) / 2, Y + H, (pz + lz) / 2, 0.12, 0.12, 1.9, ry + Math.PI / 2), '#5e6670');
+          bulbs.addGeometry(PRIM.box, M(lx, Y + H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
+          pools.addGeometry(POOL_Q, M(lx, Y + 0.3, lz, 13, 1, 13), '#ffffff', true);
+          if (!Y) refl.push(lx, lz, H - 0.15, 0);
         }
         // focos pequeños sobre las dos barandas, cada 6 m
         while (nextLed < s1) {
@@ -677,8 +677,9 @@ export class Noche {
             if (noRail & (sd < 0 ? 1 : 2)) continue;
             const px = ax + ux * q + nx * sd * off, pz = az + uz * q + nz * sd * off;
             if (!w.inWater(px, pz)) continue;
-            bulbs.addGeometry(PRIM.box, M(px, 1.22, pz, 0.22, 0.16, 0.22), '#fff0d0');
-            if (this.tier >= 1 || nextLed % 12 < 6) refl.push(px + nx * sd * 0.4, pz + nz * sd * 0.4, 1.22, 1);
+            const Y = w.waterY(px, pz);
+            bulbs.addGeometry(PRIM.box, M(px, Y + 1.22, pz, 0.22, 0.16, 0.22), '#fff0d0');
+            if (!Y && (this.tier >= 1 || nextLed % 12 < 6)) refl.push(px + nx * sd * 0.4, pz + nz * sd * 0.4, 1.22, 1);
           }
         }
         s = s1;
