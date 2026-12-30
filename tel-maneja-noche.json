@@ -1,0 +1,31 @@
+{
+ "parte": "maneja",
+ "op": [
+  "tel",
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":22.77,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford F-150\",\"kind\":\"Motor V8\"}}"
+  },
+  {
+   "n": "detras: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":22.77,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford F-150\",\"kind\":\"Motor V8\"}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
