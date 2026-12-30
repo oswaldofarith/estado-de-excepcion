@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_renault_duster#d46a1f\",\"tris\":[24286,24601,24456],\"luces\":false,\"ruedas\":[0.57,0.57,0,0],\"abre\":3,\"lejos\":[1,true,4612]}"
+  },
+  {
+   "n": "liviano como los demás",
+   "ok": true,
+   "extra": "[24286,24601,24456]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_renault_duster#d46a1f\",\"tris\":[24286,24601,24456],\"luces\":false,\"ruedas\":[0.57,0.57,0,0],\"abre\":3,\"lejos\":[1,true,4612]}"
+  },
+  {
+   "n": "de lejos, el liviano con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4612]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
