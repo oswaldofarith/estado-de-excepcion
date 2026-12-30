@@ -1,0 +1,100 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, manejar la moto de la calle": {
+   "calls": 106,
+   "tris": 259676,
+   "ms": 235,
+   "js": 2.2
+  },
+  "arriba, manejar la moto de la Policía": {
+   "calls": 97,
+   "tris": 236358,
+   "ms": 232,
+   "js": 2.3
+  },
+  "arriba, manejar un Soluto": {
+   "calls": 94,
+   "tris": 215568,
+   "ms": 232,
+   "js": 2.3
+  },
+  "arriba, al lado, nada": {
+   "calls": 95,
+   "tris": 215568,
+   "ms": 230,
+   "js": 2.2
+  },
+  "arriba, al lado, la patrulla en moto": {
+   "calls": 111,
+   "tris": 242248,
+   "ms": 237,
+   "js": 2.3
+  },
+  "arriba, al lado, la pareja en moto": {
+   "calls": 111,
+   "tris": 250655,
+   "ms": 237,
+   "js": 2.3
+  },
+  "arriba, al lado, un patrullero": {
+   "calls": 101,
+   "tris": 217364,
+   "ms": 236,
+   "js": 2.2
+  },
+  "detras, manejar la moto de la calle": {
+   "calls": 197,
+   "tris": 386742,
+   "ms": 349,
+   "js": 2.4
+  },
+  "detras, manejar la moto de la Policía": {
+   "calls": 193,
+   "tris": 378879,
+   "ms": 339,
+   "js": 2.3
+  },
+  "detras, manejar un Soluto": {
+   "calls": 193,
+   "tris": 382979,
+   "ms": 341,
+   "js": 2.5
+  },
+  "detras, al lado, nada": {
+   "calls": 193,
+   "tris": 382979,
+   "ms": 342,
+   "js": 2.5
+  },
+  "detras, al lado, la patrulla en moto": {
+   "calls": 208,
+   "tris": 409635,
+   "ms": 357,
+   "js": 2.7
+  },
+  "detras, al lado, la pareja en moto": {
+   "calls": 208,
+   "tris": 418042,
+   "ms": 357,
+   "js": 2.7
+  },
+  "detras, al lado, un patrullero": {
+   "calls": 199,
+   "tris": 384763,
+   "ms": 345,
+   "js": 2.7
+  }
+ },
+ "fallas": 0
+}
