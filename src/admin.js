@@ -170,7 +170,7 @@ export class Admin {
     for (const m of MODELS) {
       const kind = m.ev ? 'eléctrico' : m.hybrid ? 'híbrido' : m.v8 ? 'V8' : m.diesel ? 'diésel' : null;
       items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, name0: m.name, m, type: m.id,
-        sub: [m.o.van ? 'Furgoneta' : SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
+        sub: [m.o.van ? 'Furgoneta' : m.o.big ? 'Camión' : SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
     }
     for (const [k0, label, donde] of OTHER_CARS) {
       const k = k0[0] === '@' ? Object.keys(CAR_TYPES).find((q) => CAR_TYPES[q].group === k0.slice(1)) : k0;
