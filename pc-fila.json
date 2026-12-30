@@ -1,0 +1,38 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "m_chevrolet_d_max: sale con su modelo al lado de la oficial",
+   "ok": true,
+   "extra": "{\"listas\":true,\"tris\":[20895,20895,20895],\"oficial\":26196,\"luces\":false,\"nombre\":{\"name\":\"Chevrolet D-Max\",\"kind\":\"Diésel\"},\"abre\":true,\"lejos\":[[1,true,5016],[1,true,5016],[1,true,5016]]}"
+  },
+  {
+   "n": "m_chevrolet_d_max: de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[[1,true,5016],[1,true,5016],[1,true,5016]]"
+  },
+  {
+   "n": "m_dongfeng_z9: sale con su modelo al lado de la oficial",
+   "ok": true,
+   "extra": "{\"listas\":true,\"tris\":[21990,21990,21990],\"oficial\":28511,\"luces\":false,\"nombre\":{\"name\":\"Dongfeng Z9\",\"kind\":\"Diésel\"},\"abre\":true,\"lejos\":[[1,true,5206],[1,true,5206],[1,true,5206]]}"
+  },
+  {
+   "n": "m_dongfeng_z9: de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[[1,true,5206],[1,true,5206],[1,true,5206]]"
+  },
+  {
+   "n": "moto_civil: sale con su modelo al lado de la oficial",
+   "ok": true,
+   "extra": "{\"listas\":true,\"tris\":[21328,21328,21328],\"oficial\":26523,\"luces\":false,\"nombre\":null}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
