@@ -77,7 +77,7 @@ function arma() {
 let modelo = null; // null | 'pedido' | { piezas, geo: [cerca, lejos], dir, glass, luz }
 const vidrio = new THREE.MeshPhongMaterial({ color: '#cfdde2', transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide, specular: '#ffffff', shininess: 90 });
 const nada = new THREE.MeshBasicMaterial({ visible: false }); // apagada, la luz es la que trae el dibujo del modelo
-const lisa = (p) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3)); g.setIndex(new THREE.BufferAttribute(p.idx, 1)); g.computeBoundingSphere(); return g; };
+export const lisa = (p) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3)); g.setIndex(new THREE.BufferAttribute(p.idx, 1)); g.computeBoundingSphere(); return g; };
 // arma lo que hace falta a partir del archivo del modelo (también en las pruebas de Node, sin texturas)
 export function preparaModelo(j, tex, brillo) {
   const d = decode(j), suelta = (k) => detailedBody({ ...d, parts: { body: d.parts[k] } }, null), dir = suelta('dir');
@@ -155,7 +155,7 @@ export function posaPolicia(d, detenido, atras = false) {
   }
   return E;
 }
-function hornea(mt, A) {
+export function hornea(mt, A) {
   const n = A.position.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i), a = A.normal.getX(i), b = A.normal.getY(i), c = A.normal.getZ(i);
@@ -173,7 +173,7 @@ function hornea(mt, A) {
   }
   return { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(N, 3), uv: A.uv, color: A.color };
 }
-const malla = (A, idx) => { const g = new THREE.BufferGeometry(); for (const k in A) if (A[k]) g.setAttribute(k, A[k]); g.setIndex(idx); g.computeBoundingSphere(); return g; };
+export const malla = (A, idx) => { const g = new THREE.BufferGeometry(); for (const k in A) if (A[k]) g.setAttribute(k, A[k]); g.setIndex(idx); g.computeBoundingSphere(); return g; };
 // sin el escudo ni el tolete: en la moto no los lleva
 const sinCarga = (p) => {
   const I = p.idx.array, u = [], H = p.attrs.aHu;

@@ -40,7 +40,7 @@ const LIST = [
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
   ['Chery Tiggo 7 Pro', 'u', 4.50, 1.84, 1.70, 1.2, {}],
   ['Chevrolet Aveo', 's', 4.31, 1.73, 1.49, 4.0, { tx: 1 }],
-  ['Chevrolet D-Max', 'p', 5.27, 1.87, 1.79, 3.2, { d: 1 }],
+  ['Chevrolet D-Max', 'p', 5.35, 1.89, 1.79, 3.2, { d: 1, lejos: 1 }], // su modelo, el de Segura EP sin emblemas ni luces (pipeline/civiles)
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
   ['Chevrolet Sail', 's', 4.30, 1.73, 1.50, 3.5, { tx: 1 }],
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
@@ -73,6 +73,7 @@ const LIST = [
   ['Toyota Hilux', 'p', 5.33, 1.86, 1.82, 3.0, { d: 1 }],
   ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
+  ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 1.4, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
   // ---- diseño propio del juego ----
   // Ceibo Chongón: una camioneta grande de tres filas, de marca inventada.
   // No copia a ningún carro real. Su modelo detallado (pipeline/ceibo-chongon.mjs) abre las cuatro puertas, el capó
@@ -130,6 +131,7 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     ev: m.ev, model: m,
     snd: sound(m),
     make: makeModelMesh,
+    ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
   };
   if (o.tx) {
     // el mismo carro pintado de taxi amarillo, con letrero en el techo
@@ -211,7 +213,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata'];
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
