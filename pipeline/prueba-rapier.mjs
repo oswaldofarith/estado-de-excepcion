@@ -5,6 +5,7 @@ const mod = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href :
 const R = mod.default || mod;
 await R.init();
 const { FisicaCarro, specDe, KG } = await import('../src/rapierfisica.js');
+const { mide, dilo } = await import('./mide-manejo.mjs');
 let mal = 0;
 const ok = (n, b, t) => { console.log((b ? 'bien  ' : 'MAL   ') + n + ': ' + t); if (!b) mal++; };
 const DT = 1 / 60, M = { max: 42, acc: 12 };
@@ -95,6 +96,20 @@ for (const [n, t] of Object.entries(TIPOS)) {
   for (const [yo, el] of [['sedan', 'bus'], ['bus', 'sedan'], ['moto', 'sedan']]) { const t = TIPOS[yo], u = TIPOS[el], o = { id: 1, x: 22, y: 0, z: 0, h: 0, vx: 0, vz: 0, L: u.L, W: u.W, H: u.H, masa: u.mass }; const f = new FisicaCarro(R, plano(), specDe(t, manejo(t))); f.poner(0, 0, 0, 0, 14, 0); let e = 0, g = 0;
     corre(f, 1.6, () => { f.ponerOtros([o]); return { gas: 0.3, dir: 0, freno: false, max: t.max, acc: t.acc }; }, () => { const c = f.otros.get(1); e = Math.max(e, c.dv); const p = c.b.translation(); if (c.suelto || c.toque) { o.x = p.x; o.z = p.z; } for (const q of f.golpes) g = Math.max(g, q.dv); });
     const rv = (e * (t.mass + u.mass)) / t.mass / 1.15; ok(`${yo} contra ${el}`, rv > 8 && rv < 17 && f.up > 0.9, `yo pierdo ${(g * 3.6).toFixed(0)} km/h, el otro gana ${(e * 3.6).toFixed(0)}, choque de ${(rv * 3.6).toFixed(0)} km/h`); } }
+// ---------- manejo propio de un modelo (`man` en su fila de carmodels.js; lo explica specDe) ----------
+{
+  const T = { L: 3.6, W: 1.6, H: 1.4, max: 32, acc: 12.5, grip: 10, turn: 2.6, mass: 0.8 };
+  const con = (man) => { const t = { ...T, man, grip: T.grip * (man?.agarre ?? 1) }, h = manejo({ ...t, tall: 1 }); h.brakeK *= man?.freno ?? 1; return [t, specDe(t, h)]; };
+  const base = mide(R, ...con()), igual = mide(R, ...con({}));
+  ok('sin valores propios maneja igual', Object.keys(base).every((k) => base[k] === igual[k]) && JSON.stringify(con()[1]) === JSON.stringify(con({})[1]), dilo(base));
+  const mas = (n, man, f) => { const m = mide(R, ...con(man)); ok(`propio: ${n}`, m.quieto && m.up > 0.9 && f(m), dilo(m)); };
+  mas('agarre', { agarre: 0.75 }, (m) => m.g < base.g * 0.9);
+  mas('giro', { giro: 1.3 }, (m) => m.uz < base.uz * 0.9);
+  mas('freno', { freno: 0.7 }, (m) => m.frena > base.frena * 1.15);
+  mas('rolido', { rolido: 2 }, (m) => m.lad > base.lad * 1.15);
+  mas('de cola', { atras: 0.85, delante: 1.05, estab: 0.3, peso: -0.15, traccion: 0 }, (m) => m.cru > base.cru + 2);
+  mas('alto y blando', { r: 0.45, bajo: 0.55, resorte: 0.6, subida: 0.28, cg: 0.5, rolido: 1.5, agarre: 0.6 }, (m) => m.lad > base.lad * 1.3);
+}
 { // tiempo: 300 paredes, 12 carros
   const mu = []; for (let i = 0; i < 300; i++) { const a = i * 2.4, d = 12 + (i % 60); mu.push([Math.cos(a) * d, Math.sin(a) * d, Math.cos(a) * d + 6, Math.sin(a) * d + 2]); }
   const f = nuevo(plano({ muros: (x, z, r, g) => mu.forEach((m) => g(m[0], m[1], m[2], m[3])) })); const os = Array.from({ length: 12 }, (_, i) => ({ id: i, x: 100 + i * 6, y: 0, z: 0, h: 0, vx: 3, vz: 0, L: 4.4, W: 1.8, H: 1.5, masa: 1 }));

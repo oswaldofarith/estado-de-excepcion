@@ -25,13 +25,26 @@ for (const lejos of [false, true]) {
 }
 const l = buildCarLights(m), x = (g, f) => { g.computeBoundingBox(); return f(g.boundingBox); };
 check('los faros van adelante y las luces rojas atrás', x(l.f, (q) => q.min.x) > 1.5 && x(l.b, (q) => q.max.x) < -1.6);
-check('motor atrás y enfriado por aire', T.atras === true && T.snd.aire === 1 && MODELS.filter((q) => CAR_TYPES[q.id].atras).length === 1);
+check('motor atrás y enfriado por aire', T.motorAtras === true && T.snd.boxer === 1 && MODELS.filter((q) => CAR_TYPES[q.id].motorAtras).length === 1);
 check('es lento', T.max <= 28 && T.max <= Math.min(...MODELS.filter((q) => q.id !== ID && !CAR_TYPES[q.id].ev).map((q) => CAR_TYPES[q.id].max)) + 4, String(T.max));
 // el humo de un carro dañado sale por donde va el motor
 {
   const { Damage } = await import('../src/damage.js');
   const de = (id) => { let x = null; const f = { emit: (a) => { x ??= a; } }; Damage.prototype.smokeFrom.call({ smoke: f, sparks: f }, { damage: 0.8, _smk: 1, heading: 0, pos: { x: 0, z: 0 }, vel: { x: 0, z: 0 }, y: 0, t: CAR_TYPES[id] }, 0.1); return x; };
   check('el humo sale por la cola, y en los demás por el capó', de(ID) < -0.9 && de('m_chevrolet_aveo') > 0.9, [de(ID), de('m_chevrolet_aveo')]);
+}
+// el manejo: lento, se mece y se le va la cola, pero ni a volantazos se vuelca
+{
+  const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod; await R.init();
+  const { FisicaCarro, specDe } = await import('../src/rapierfisica.js'), { handling } = await import('../src/actors.js'), { mide, dilo } = await import('./mide-manejo.mjs');
+  const A = CAR_TYPES.m_chevrolet_aveo, s = specDe(T, handling(T)), e = mide(R, T, s), a = mide(R, A, specDe(A, handling(A)));
+  check('más lento que un Aveo, se ladea más y se le va más la cola', e.a60 > a.a60 * 2 && e.max < a.max && e.lad > a.lad * 1.25 && e.mano > a.mano * 1.3, dilo(e));
+  let peor = 0;
+  for (const w of [2, 3, 4, 5, 6, 8]) for (const v of [0.5, 0.95]) for (const bache of [0, 0.06]) {
+    const f = new FisicaCarro(R, { heightAt: (x, z) => bache * Math.sin(x * 0.8) * Math.cos(z * 0.5), muros: () => {}, vias: () => [] }, s); f.poner(0, 0.1, 0, 0, T.max * v, 0);
+    for (let q = 0; q < 6; q += 1 / 60) { f.paso(1 / 60, { gas: 0.8, dir: Math.sin(q * w) > 0 ? 1 : -1, freno: false, max: T.max, acc: T.acc }); peor = Math.max(peor, Math.acos(Math.max(-1, Math.min(1, f.up))) * 57.3); }
+  }
+  check('a volantazos, en liso y con baches, no se vuelca', peor < 25, `${peor.toFixed(0)}°`);
 }
 let n = 0; for (let i = 0; i < 20000; i++) if (randomModelType(0.25) === ID) n++;
 check('de cada cien carros salen unas pocas', n > 200 && n < 1200, `${n / 200} %`);

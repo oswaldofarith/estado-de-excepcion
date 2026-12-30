@@ -82,8 +82,10 @@ const LIST = [
   ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1, cols: ['#708598', '#e9eae6', '#1b1c1f', '#606368', '#b4b8bb', '#a81c22'] }],
   // ---- el pichirilo ----
   // El VW Escarabajo de los sesenta, hecho con la lámina de Oswaldo (pipeline/vw-escarabajo). Motor atrás, enfriado por aire, y baúl adelante:
-  // lento, blando y con su propio ruido. atras: el humo y el fuego salen de la cola (damage.js); aire: su motor (audio.js).
-  ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 8.5, mass: 0.62, atras: 1, aire: 1, cols: ['#86b4c9', '#86b4c9', '#ece7d6', '#c9bc9c', '#a8382c', '#5f8f7b', '#3c5f8a', '#d9b13b', '#1b1c1f'], note: 'el «pichirilo»: motor atrás y baúl adelante' }],
+  // lento, blando, con el peso y el empuje en la cola y su propio ruido. Con el cg más alto se vuelca a volantazos (smoke-escarabajo.mjs).
+  ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
+    man: { peso: -0.2, cg: 0.32, traccion: 0, atras: 1.05, agarre: 0.78, freno: 0.75, estab: 0.8, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
+    cols: ['#86b4c9', '#86b4c9', '#ece7d6', '#c9bc9c', '#a8382c', '#5f8f7b', '#3c5f8a', '#d9b13b', '#1b1c1f'], note: 'el «pichirilo»: motor atrás y baúl adelante' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -144,12 +146,13 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     L, W, H,
     max: o.max || b.max * (o.tiny ? 0.985 : 1),
     acc: o.acc || b.acc * tiny,
-    grip: b.grip, turn: b.turn * (L < 4 ? 1.06 : L > 5.2 ? 0.92 : 1),
+    grip: b.grip * (o.man?.agarre ?? 1), turn: b.turn * (L < 4 ? 1.06 : L > 5.2 ? 0.92 : 1) * (o.man?.giro ?? 1),
     mass: o.mass || b.mass * (o.e ? 1.1 : 1),
     ev: m.ev, model: m,
     snd: sound(m),
     make: makeModelMesh,
-    ...(o.atras ? { atras: true } : {}), // el motor va atrás
+    ...(o.motorAtras ? { motorAtras: true } : {}), // el humo y el fuego salen por la cola (damage.js)
+    ...(o.man ? { man: o.man } : {}), // manejo propio (specDe en rapierfisica.js dice qué lleva)
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
   };
   if (o.tx) {
@@ -214,7 +217,10 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
   if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };
 }
 
-// sonido del motor: tono y aspereza según el carro
+// sonido del motor: tono y aspereza según el carro. Un modelo puede traer el suyo en su fila, `snd: { … }`, y lo que no ponga
+// queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
+// brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
+// (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
   let p = 1, rough = 0;
@@ -222,10 +228,9 @@ function sound(m) {
   else if (m.sil === 'u') p = m.L > 4.55 ? 0.92 : 1.05;
   else if (m.sil === 'x') p = 0.8;
   else if (m.sil === 'p') p = 0.74;
-  if (m.o.aire) return { p: 0.86, rough: 0.12, aire: 1 }; // cuatro cilindros planos enfriados por aire
   if (m.diesel) rough = 0.8;
   if (m.v8) { p = 0.62; rough = 0.35; }
-  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0 };
+  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0, ...m.o.snd };
 }
 
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos

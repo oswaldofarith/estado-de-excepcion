@@ -256,6 +256,12 @@ export class CityAudio {
   track(src) { this.live++; src.onended = () => { this.live--; }; }
 
   // un sonido corto con envolvente
+  petardos(k) {
+    for (let i = 0, n = 2 + Math.floor(Math.random() * 3 * k), at = 0.03; i < n; i++, at += 0.05 + Math.random() * 0.09) {
+      this.blip({ type: 'square', f0: 210 + Math.random() * 90, f1: 55, dur: 0.05, vol: 0.075 * k, at, filter: 1500 });
+      this.blip({ type: 'sawtooth', f0: 1500 + Math.random() * 900, f1: 300, dur: 0.025, vol: 0.03 * k, at, filter: 3200 });
+    }
+  }
   blip({ type = 'sine', f0, f1, dur, vol, at = 0, filter, bus, pan, out }) {
     const ctx = this.ctx, t = ctx.currentTime + at;
     const o = ctx.createOscillator(); o.type = type;
@@ -413,37 +419,43 @@ export class CityAudio {
       const sp = vehicle.absSpeed, max = vehicle.t.max;
       // seis cambios: con el pie suave pasa de cambio temprano (motor tranquilo, como un carro
       // moderno); pisando a fondo estira cada cambio
-      const r = clamp(sp / max, 0, 1) * 6;
-      const gear = Math.min(5, Math.floor(r));
+      const snd = vehicle.t.snd || { p: vehicle.type === 'pickup' ? 0.7 : 1, rough: 0 }, marchas = snd.marchas || 6; // (carmodels.js, sound)
+      const r = clamp(sp / max, 0, 1) * marchas;
+      const gear = Math.min(marchas - 1, Math.floor(r));
       const inGear = r - gear;
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
       const rpm = clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
-      const snd = vehicle.t.snd || { p: vehicle.type === 'pickup' ? 0.7 : 1, rough: 0 };
       const f = (26 + rpm * 150) * (snd.p || 1);
       // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
       const electric = snd.ev || (snd.hybrid && sp < 7 && load < 0.7);
       S(this.o1.frequency, f, 0.06);
       S(this.o2.frequency, f / 2, 0.06);
-      S(this.engF.frequency, (170 + rpm * 520 + load * 380) * (snd.v8 ? 0.8 : 1), 0.1);
+      S(this.engF.frequency, (170 + rpm * 520 + load * 380) * (snd.v8 ? 0.8 : 1) * (snd.brillo || 1), 0.1);
       // destrozado: el motor está apagado; al pisar, el arranque gira y no prende
       const dead = !!vehicle.dead, dmg = vehicle.damage || 0;
       const sput = !dead && dmg > 0.72 && vehicle.mis ? 0.25 : 1; // falla: el motor se corta a ratos
       this.crankT = (this.crankT || 0) - dt;
       if (dead && (vehicle.wantThrottle || 0) > 0.2 && this.crankT <= 0) { this.crank(snd.ev); this.crankT = snd.ev ? 1.6 : 1.4; }
+      // el escape del tuneado truena al soltar el acelerador después de pisarlo, y al pasar de cambio
+      if (snd.petardeo && !dead) {
+        const antes = this.pisa || 0;
+        if (rpm > 0.4 && ((load < 0.15 && antes > 0.5) || (load > 0.5 && gear > (this.cambio || 0)))) this.petardos(snd.petardeo * (load < 0.15 ? 1 : 0.6));
+        this.pisa = load < 0.15 ? 0 : Math.max(load, antes - dt * 2); this.cambio = gear;
+      }
       // golpeteo y ruido metálico de un motor muy golpeado
       this.knockT = (this.knockT || 0) - dt;
       if (!dead && !electric && dmg > 0.72 && this.knockT <= 0) {
         this.knockT = 0.08 + (1 - load) * 0.25 + Math.random() * 0.12;
         this.blip({ type: 'square', f0: 140 + rpm * 120, f1: 70, dur: 0.05, vol: 0.018 + load * 0.02, filter: 900 });
       }
-      S(this.eng.gain, electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.v8 ? 1.35 : snd.aire ? 0.45 : snd.rough ? 1.1 : 1) * sput, electric ? 0.25 : 0.05);
-      const aire = snd.aire && !dead ? sput : 0;
-      S(this.boxer.gain, aire * (0.035 + load * 0.05 + rpm * 0.02), 0.05);
+      S(this.eng.gain, electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.v8 ? 1.35 : snd.boxer ? 0.45 : snd.rough ? 1.1 : 1) * (snd.vol || 1) * sput, electric ? 0.25 : 0.05);
+      const plano = snd.boxer && !dead ? sput : 0;
+      S(this.boxer.gain, plano * (0.035 + load * 0.05 + rpm * 0.02), 0.05);
       S(this.o3.frequency, f / 4, 0.06);
       S(this.boxerF.frequency, 420 + rpm * 900 + load * 700, 0.1);
-      S(this.soplador.g.gain, aire * (0.004 + rpm * 0.02 + load * 0.004), 0.12);
+      S(this.soplador.g.gain, plano * (0.004 + rpm * 0.02 + load * 0.004), 0.12);
       S(this.soplador.f.frequency, 800 + rpm * 2100, 0.1);
-      S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * sput, 0.12);
+      S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * (snd.aire || 1) * sput, 0.12);
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = clamp(sp / 30, 0, 1.3);
       S(this.road.g.gain, v * 0.045, 0.2);
@@ -506,11 +518,11 @@ export class CityAudio {
       const k = clamp(1 - near.d / 45, 0, 1) ** 2 * clamp(near.sp / 10, 0.3, 1) * (vehicle ? 0.5 : 1);
       const ns = near.snd || { p: near.big ? 0.6 : 1 };
       const ev = !!ns.ev || (ns.hybrid && near.sp < 7);
-      S(this.pass.gain, ev ? 0 : k * 0.032 * (ns.v8 || near.big ? 1.5 : 1), 0.15);
-      const plano = ns.aire ? 1 : 0; // el Escarabajo se reconoce al pasar
+      S(this.pass.gain, ev ? 0 : k * 0.032 * (ns.v8 || near.big ? 1.5 : 1) * (ns.vol || 1), 0.15);
+      const plano = ns.boxer ? 1 : 0; // el Escarabajo se reconoce al pasar
       if (plano !== (this.passOnda || 0)) { this.passOnda = plano; this.p1.setPeriodicWave(this.ondas[plano]); }
       S(this.p1.frequency, ((38 + near.sp * 3) * (ns.p || 1)) / (plano ? 4 : 1), plano ? 0.02 : 0.1);
-      S(this.passF.frequency, (220 + near.sp * 14) * (plano ? 2.6 : 1), 0.1);
+      S(this.passF.frequency, (220 + near.sp * 14) * (plano ? 2.6 : ns.brillo || 1), 0.1);
       S(this.passTire.g.gain, k * clamp(near.sp / 14, 0, 1) * (0.06 + wet * 0.05), 0.15);
       S(this.passTire.f.frequency, 520 + wet * 900, 0.3);
       S(this.passWhine.gain, ev ? k * 0.012 : 0, 0.15);
