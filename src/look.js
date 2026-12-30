@@ -12,11 +12,11 @@ import { updateCarPaint } from './carpaint.js';
 const TIERS = { baja: 0, media: 1, alta: 2 };
 const NAMES = ['baja', 'media', 'alta'];
 
-export function chooseTier(isTouch) {
+export function chooseTier(esMovil) {
   const q = new URLSearchParams(location.search).get('calidad');
   if (q && q in TIERS) return { tier: TIERS[q], fixed: true };
   const cores = navigator.hardwareConcurrency || 4;
-  if (isTouch) return { tier: 1, fixed: false };
+  if (esMovil) return { tier: 1, fixed: false };
   return { tier: cores <= 4 ? 1 : 2, fixed: false };
 }
 
@@ -69,11 +69,10 @@ export function patchTree(obj) {
 }
 
 export class Look {
-  constructor({ renderer, scene, camera, sun, world, isTouch }) {
+  constructor({ renderer, scene, camera, sun, world, esMovil }) {
     this.renderer = renderer; this.scene = scene; this.camera = camera; this.sun = sun; this.world = world;
-    const { tier, fixed } = chooseTier(isTouch);
+    const { tier, fixed } = chooseTier(esMovil);
     this.tier = tier; this.fixed = fixed;
-    this.isTouch = isTouch;
     // tono: el modo neutral de Khronos respeta los colores y suaviza los blancos quemados del mediodía
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;

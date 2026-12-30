@@ -12,6 +12,7 @@
 // (mismo material), y el reparto entre niveles se rehace cada vez que el jugador se mueve unos metros.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
+import { esMovil } from './equipo.js';
 import { heightAt } from './terrain.js';
 
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
@@ -143,7 +144,7 @@ export class Bosque {
   // shared: { mat, depth } de trees.js (mismo viento y copas transparentes)
   constructor(scene, { lowSpec, shared } = {}) {
     this.scene = scene;
-    if (lowSpec === undefined) lowSpec = matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4;
+    if (lowSpec === undefined) lowSpec = esMovil || navigator.hardwareConcurrency <= 4;
     this.lowSpec = lowSpec;
     this.near = lowSpec ? 50 : 85;
     this.mid = lowSpec ? 140 : 220;
