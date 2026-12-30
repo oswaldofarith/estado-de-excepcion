@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Suzuki Forsa 1\",\"sub\":\"Hatchback · clásico de 1983 a 1988, liviano y ágil\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":7,\"calle\":[\"#f3f3f0\",\"#a51f24\",\"#2f6fb0\",\"#c9a227\",\"#e6dcc0\",\"#b9bec3\",\"#6d7378\"],\"sale\":123}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Suzuki Forsa 1\",\"sub\":\"Hatchback · clásico de 1983 a 1988, liviano y ágil\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":7,\"calle\":[\"#f3f3f0\",\"#a51f24\",\"#2f6fb0\",\"#c9a227\",\"#e6dcc0\",\"#b9bec3\",\"#6d7378\"],\"sale\":123}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#2f6fb0\",\"#6d7378\",\"#a51f24\",\"#b9bec3\",\"#c9a227\",\"#e6dcc0\",\"#e8e4d8\",\"#f3f3f0\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
