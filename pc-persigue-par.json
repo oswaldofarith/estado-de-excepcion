@@ -1,0 +1,30 @@
+{
+ "parte": "persigue",
+ "op": [
+  "par"
+ ],
+ "pruebas": [
+  {
+   "n": "da vueltas por la ciudad sin trabarse",
+   "ok": true,
+   "extra": "{\"nac\":2,\"dist\":465.44,\"max\":11.23,\"trabada\":0,\"seg\":45.17}"
+  },
+  {
+   "n": "se suma a la persecución y te alcanza",
+   "ok": false,
+   "extra": "{\"cerca\":104.41,\"max\":33.79,\"motos\":1,\"t\":11.33,\"luces\":true,\"todas\":[\"moto (dos): de 208 a 137 m en 34 s\",\"pol: de 216 a 133 m en 13 s\",\"moto (dos): de 219 a 165 m en 13 s\",\"pol: de 208 a 176 m en 7 s\",\"moto (dos): de 164 a 104 m en 11 s\",\"pol: de 219 a 138 m en 39 s\",\"moto (dos): de 216 a 140 m en 12 s\",\"pol: de 164 a 139 m en 8 s\",\"moto (dos): de 216 a 140 m en 12 s\",\"moto (dos): de 164 a 105 m en 11 s\",\"pol: de 208 a 175 m en 7 s\",\"moto (dos): de 164 a 137 m en 9 s\",\"pol: de 195 a 124 m en 32 s\",\"moto (dos): de 164 a 104 m en 11 s\",\"pol: de 208 a 111 m en 39 s\",\"pol: de 215 a 129 m en 12 s\"]}"
+  },
+  {
+   "n": "con los dos policías encima",
+   "ok": true,
+   "extra": "{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.04}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 1
+}
