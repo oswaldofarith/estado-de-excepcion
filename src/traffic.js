@@ -28,6 +28,7 @@ import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
+import { taxista, cualquiera } from './personaje.js';
 import { Esquiva, largoAtras, otroPiso, caja, cajasDe, tocan } from './esquiva.js';
 import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado, costado } from './bocacalle.js';
 
@@ -642,10 +643,10 @@ export class Traffic {
   }
 
   // el conductor que se baja cuando el jugador toma su carro
-  spawnDriverOut(x, z) {
-    const h = this.crowd.add(randomLook());
+  spawnDriverOut(x, z, v = null) { // el de un taxi, de guayabera; en los demás, cualquier otra persona (personaje.js)
+    const h = v && v.t.taxi ? taxista(this, x, z) : cualquiera(this, x, z, { guayabera: false });
     if (!h) return;
-    if (!this.adoptPed({ h, pos: { x, z }, speed: 1.6 })) this.crowd.remove(h);
+    if (!this.adoptPed({ h, pos: { x, z }, speed: h.paso3 || 1.6 })) this.crowd.remove(h);
   }
 
   // iguanas del Parque Seminario
@@ -743,7 +744,7 @@ export class Traffic {
       if (v.driver === 'ai' && v.dead && !v.metro && !v.route) {
         v.driver = null; v.ai = null;
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-        this.spawnDriverOut(v.pos.x + fz * (v.t.W / 2 + 1.2), v.pos.z - fx * (v.t.W / 2 + 1.2));
+        this.spawnDriverOut(v.pos.x + fz * (v.t.W / 2 + 1.2), v.pos.z - fx * (v.t.W / 2 + 1.2), v);
       }
       if (v.driver === 'ai') {
         const alive = v.pilot ? v.pilot(v, dt, player, this) // los buses de los andenes del Terminal Terrestre (terminalbuses.js)

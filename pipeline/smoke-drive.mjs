@@ -19,6 +19,7 @@ const { Damage } = await import('../src/damage.js');
 await import('../src/busurbano.js');
 const { headMat } = await import('../src/fx.js');
 const { Carjack } = await import('../src/carjack.js');
+const { Crowd } = await import('../src/crowd.js');
 
 let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
@@ -266,7 +267,8 @@ function runCarjack(withPolice, seed) {
   const crimes = [];
   const police = { level: 0, posts: withPolice ? [{ obj: {}, b: { x: 60, z: 0 } }] : [], cars: [], crime(n, msg) { crimes.push(msg); this.level += n; } };
   const sc = new THREE.Scene();
-  const cj = new Carjack(sc, world, { vehicles: [] }, police);
+  const crowd = new Crowd(sc, 8);
+  const cj = new Carjack(sc, world, { vehicles: [], peds: [], crowd }, police);
   const v = car(sedan, 0); v.driver = 'ai';
   const player = { vehicle: null, pos: { x: 0, z: 3 } };
   const p = cj.eject(v, player);
@@ -276,7 +278,8 @@ function runCarjack(withPolice, seed) {
   for (let t = 0; t < 45; t += dt) {
     // el jugador se va despacio hacia el oeste
     if (t > 2) v.drive(dt, 0.25, 0, false);
-    cj.update(dt, player, { position: { y: 90 } });
+    cj.update(dt, player, { position: { y: 90 } }); crowd.flush(dt);
+    if (crowd.n !== cj.list.length) { fail('el conductor y su figura no coinciden: ' + crowd.n + ' / ' + cj.list.length); return null; }
     for (const q of cj.list) {
       seen.add(q.st);
       if (![q.pos.x, q.pos.z, q.heading].every(Number.isFinite)) { fail('conductor con NaN'); return null; }

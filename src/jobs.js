@@ -6,14 +6,13 @@
 //  · Paciente: recógelo en la vereda y llévalo a la emergencia del hospital más cercano, sin golpes.
 //  · Taxi: recoge al pasajero que hace señas y llévalo a su destino; cobras la carrera y la propina.
 // Los puntos salen de jobspots.json (veredas de toda la ciudad, armado por build-services.mjs).
-import { makePerson, animatePerson } from './actors.js';
+import { cualquiera, viste3d } from './personaje.js';
 import { heightAt } from './terrain.js';
 import { pisoEn } from './suelo.js';
 import { pickSpot, firePay, ambPay, taxiFare, money$ } from './economy.js';
 import { AMB_SPOTS } from './ambulance.js';
 import { JobMarks } from './jobmarks.js';
 
-const HAIL_SHIRTS = ['#ff6b1a', '#ff2e88', '#19c3ff', '#b6ff1a'];
 const KIND = {
   fire: { icon: '🚒', title: 'Bombero', veh: 'el camión de bomberos' },
   amb: { icon: '🚑', title: 'Ambulancia', veh: 'la ambulancia' },
@@ -159,23 +158,26 @@ export class Jobs {
   }
 
   // ---------- personas en la vereda ----------
+  // gente de la multitud con su cuerpo 3D (personaje.js): el herido, tendido; quien lo acompaña, llamando y haciendo señas;
+  // el pasajero, parando el taxi con el brazo
   addPerson(x, z, h, lying = false, hail = false) {
-    // el pasajero va con camiseta llamativa y el brazo en alto, haciéndole señas al taxi
-    const g = makePerson(Math.random, lying ? { shirt: '#f4f1e8' } : hail ? { shirt: HAIL_SHIRTS[Math.floor(Math.random() * HAIL_SHIRTS.length)], hail: true, scale: 1.08 } : {});
-    g.position.set(x, heightAt(x, z) + (lying ? 0.32 : 0), z);
-    g.rotation.y = -h;
-    if (lying) { g.rotation.order = 'YXZ'; g.rotation.x = Math.PI / 2; }
-    this.scene.add(g);
-    const p = { g, x, z, lying, hail, t: Math.random() * 6 };
+    const p = { h: cualquiera(this.traffic, x, z), x, z, a: h, lying, hail, t: 0, viste: 0 };
+    if (p.h && hail) p.h.gesto = 'taxi';
     this.people.push(p);
+    this.posaPersona(p, 0);
     return p;
   }
+  posaPersona(p, dt) {
+    const h = p.h, T = this.traffic, pl = this.player;
+    if (!h || h.i < 0) return;
+    if (!p.lying && !p.hail) h.act = pl && Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z) < 70 ? 'avisa' : 'call';
+    T.crowd.pose(h, p.x, pisoEn(p.x, p.z), p.z, p.a, 0, 0, p.lying ? 1 : 0);
+    // de lejos, su figura de siempre; de cerca, su modelo (peatones3d.reparte se lo quita al alejarse y no se lo pone a los caídos)
+    if (!h.m3 && (p.viste -= dt) <= 0) { p.viste = 0.4; if (!pl || Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z) < 55) viste3d(T, h, p.x, p.z); }
+  }
   removePerson(p) {
-    if (!p || !p.g) return;
-    this.scene.remove(p.g);
-    p.g.userData.body.geometry.dispose();
-    if (p.g.userData.arm) p.g.userData.arm.geometry.dispose();
-    p.g = null;
+    if (!p) return;
+    if (p.h) { p.h.gesto = null; this.traffic.crowd.remove(p.h); p.h = null; }
     this.people = this.people.filter((q) => q !== p);
   }
   // en la vereda, mirando hacia la calle
@@ -198,14 +200,7 @@ export class Jobs {
     if (this.hud) this.hud.jobState = this.shift ? 'on' : k ? 'can' : '';
     if (k && k !== this.lastK && !this.shift && this.hud) this.hud.flash(this.touch() ? 'Toca «Trabajo» para trabajar de ' + KIND[k].title.toLowerCase() : 'J para trabajar de ' + KIND[k].title.toLowerCase(), 4);
     this.lastK = k;
-    for (const p of this.people) if (p.g) {
-      p.g.position.y = pisoEn(p.x, p.z) + (p.lying ? 0.32 : 0); // sobre la vereda dibujada
-      if (p.lying) continue;
-      p.t += dt; animatePerson(p.g, 0, dt);
-      p.g.children[0].position.y = Math.max(0, Math.sin(p.t * (p.hail ? 7 : 5))) * (p.hail ? 0.09 : 0.05);
-      const arm = p.g.userData.arm;
-      if (arm) arm.rotation.x = Math.sin(p.t * 7) * 0.45; // saluda de lado a lado
-    }
+    for (const p of this.people) this.posaPersona(p, dt);
     if (this.job) this.marks.update(dt, this.camera, player.pos);
     if (!this.shift) { this.paintPanel(); return; }
     if (!this.job) {
