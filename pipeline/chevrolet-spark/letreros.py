@@ -1,9 +1,9 @@
 # El corbatín dorado y el nombre: Tripo saca deformes las cosas chicas. El corbatín se recorta de la vista limpia de frente que se le dio
-# a Tripo (hecha de la lámina) y SPARK, que en esa vista no salió, se escribe. Se guardan en letreros/ sin fondo, para que debajo quede la
+# a Tripo (hecha de la lámina) y SPARK, que en esa vista no salió, se escribe. Se guardan en $W/letreros/, fuera del repositorio, sin fondo, para que debajo quede la
 # pintura del color que toque.   uso: python3 letreros.py <vista de frente grande>
 import sys,os,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-AQUI=os.path.dirname(os.path.abspath(__file__))+'/letreros/'
+AQUI=os.environ['W']+'/letreros/'
 def recorta(f):
     os.makedirs(AQUI,exist_ok=True);q=Image.open(f).convert('RGB').crop((2070,1830,2472,1975))
     pol=np.array([(131,234),(161,168),(261,168),(261,141),(381,141),(381,168),(511,168),(478,234),(384,234),(384,265),(262,265),(262,234)])-[120,130]

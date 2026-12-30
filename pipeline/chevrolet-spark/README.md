@@ -13,7 +13,8 @@ La lámina y el original de Tripo no van en el repositorio. Con numpy, scipy, nu
    la lámina: 3,635 de largo, 1,485 de alto y 2,385 entre ejes. Tripo lo hizo 14 cm más alto y con los ejes 4 cm más juntos.
    `medidas.py` tiene lo que se midió sobre él (llantas, puertas, ventanas, faros, parrilla y luces de atrás).
 2. `gcc -O3 ../policia-3d/aligera.c -o aligera -lm` y `W=<trabajo> python3 partes.py ./aligera <p.npz>` separa llantas y puertas y lo aligera.
-3. `letreros/` tiene el corbatín y SPARK; `letreros.py` dice dónde van. Tripo no escribió SPARK.
+3. `W=<trabajo> python3 letreros.py <vista de frente>` saca el corbatín y escribe SPARK en `<trabajo>/letreros`, y dice dónde van. El
+   corbatín sale de la lámina, así que tampoco va en el repositorio. Tripo no escribió SPARK.
 4. `W=<trabajo> python3 atlas.py <p.npz> <salida>` reparte todo en un solo dibujo. `pintura.py` separa el azul de lo demás (vidrios,
    cromos, faros). También agrega lo que Tripo no hizo: la antena, lo que se ve al abrir una puerta y el fondo de las llantas. Con
    `KP=420` no busca cuántos puntos por metro caben y termina antes.
