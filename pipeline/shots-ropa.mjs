@@ -102,10 +102,10 @@ if (!ropero) {
   }
   check('una sola bajada por cambio', bajadas.length <= 5, bajadas.join());
   // sin conexión: avisa y se queda con el terno
-  await alRopero(); await page.waitForTimeout(500); await abre(); await page.route('**/ropa/futbol.json', (r) => r.abort());
+  await alRopero(); await page.waitForTimeout(500); await abre(); await page.evaluate(() => { const f = window.fetch; window.__fetch = f; window.fetch = (u, o) => (/ropa\/futbol/.test(String(u.url || u)) ? Promise.reject(new TypeError('sin conexión')) : f(u, o)); }); // con page.route el navegador puede sacarla de su memoria y no falla
   if (tel) await page.tap('#ropa [data-id="futbol"]'); else await page.keyboard.press('Digit2');
   check('sin conexión avisa y sigue con la que llevaba', (await waitFor(() => !!document.querySelector('#ropa .r-aviso'), 15000)) && (await st()).id === 'terno'); await shot('4-sin-conexion');
-  if (tel) await page.tap('#ropa [data-close]'); else await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.unroute('**/ropa/futbol.json');
+  if (tel) await page.tap('#ropa [data-close]'); else await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.evaluate(() => { window.fetch = window.__fetch; });
   // subir y bajar del carro con el terno
   await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar; c.vel.x = c.vel.z = 0; P.pos.x = c.pos.x - Math.sin(c.heading) * -2.2; P.pos.z = c.pos.z + Math.cos(c.heading) * -2.2; P.gy = null; }); await page.waitForTimeout(800);
   await page.evaluate(() => window.__gye.player.toggleCar()); check('sube al carro', await waitFor(() => !!window.__gye.player.vehicle, 40000)); await page.waitForTimeout(800); await shot('5-carro');
