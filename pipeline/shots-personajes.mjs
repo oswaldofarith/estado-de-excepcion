@@ -24,6 +24,8 @@ async function abre(q) {
     window.__tick = (ms = 1000 / 30) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
     window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = reloj(); };
   });
+  // la máquina de pruebas tiene 4 núcleos y el juego la tomaría por un equipo modesto
+  if (!tel) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8 }));
   await page.goto(`${base}?${q}${tel ? '&calidad=media' : ''}`, { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null);
   if (tel) await page.tap('#play'); else await page.click('#play');
@@ -81,7 +83,7 @@ if (parte === 'gente') for (const [n, q] of [['cangrejal', 'cangrejales&hora=21'
     const g = window.__gye, H = window.__H, T = g.traffic, P = g.player, C = g.cangrejales, out = { fotos: {} };
     g.setView(true); await H.corre(8);
     const l = () => (n === 'cangrejal' ? [...C.vivos.values()].map((v) => v.h || v).filter((h) => h.lp && h.seatY != null).map((h) => ({ x: h.lp[0], y: h.lp[1], z: h.lp[2], h })) : T.fija.on.filter((s) => s.h).map((s) => ({ x: s.x, y: s.y, z: s.z, h: s.h })));
-    let L = l(); out.hay = L.length; out.yo = [Math.round(P.pos.x), Math.round(P.pos.z)]; out.sitios = g.landmarks.north.sites.filter((q) => q.obj && Math.hypot(q.x - P.pos.x, q.z - P.pos.z) < q.r + 60).map((q) => q.key); for (let i = 0; i < 6 && !L.length; i++) { await H.corre(2); L = l(); } out.espera = L.length; if (!L.length) { out.fija = T.fija.stats(P.pos.x, P.pos.z); return out; }
+    let L = l(); out.hay = L.length; out.yo = [Math.round(P.pos.x), Math.round(P.pos.z)]; out.sitios = g.landmarks.north.sites.filter((q) => q.obj && Math.hypot(q.x - P.pos.x, q.z - P.pos.z) < q.r + 60).map((q) => q.key); if (n === 'consulado' && !P.vehicle) { P.pos.x = -6212; P.pos.z = -140; } for (let i = 0; i < 6 && !L.length; i++) { await H.corre(2); L = l(); } out.espera = L.length; if (!L.length) { out.fija = T.fija.stats(P.pos.x, P.pos.z); return out; }
     // el grupo más nutrido de cerca
     const v = (a) => L.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 6).length, c = L.map((a) => [v(a) - Math.hypot(a.x - P.pos.x, a.z - P.pos.z) * 0.05, a]).sort((a, b) => b[0] - a[0])[0][1];
     for (let i = 0; i < 12; i++) { const t = i * 0.52; if (!g.world.blocked(c.x + Math.cos(t) * 9, c.z + Math.sin(t) * 9)) { if (!P.vehicle) { P.pos.x = c.x + Math.cos(t) * 9; P.pos.z = c.z + Math.sin(t) * 9; } break; } }
