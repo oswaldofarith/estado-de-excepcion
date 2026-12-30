@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_vitara#24503a\",\"tris\":[28640,33285,18672],\"luces\":false,\"ruedas\":[0.54,0.54,0,0],\"abre\":3,\"lejos\":[1,true,4538]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[28640,33285,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_vitara#24503a\",\"tris\":[28640,33285,18672],\"luces\":false,\"ruedas\":[0.54,0.54,0,0],\"abre\":3,\"lejos\":[1,true,4538]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4538]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
