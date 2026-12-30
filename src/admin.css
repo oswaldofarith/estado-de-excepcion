@@ -345,11 +345,11 @@ details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-of
   /* sin las cuentas, las pestañas caben en dos filas y el modelo gana ese alto */
   #admin.en-autos .adm-tabs button small { display: none; }
   #admin.en-autos .adm-loading { top: 48px; }
-  .en-autos .adm-motor { left: 6px; top: 6px; gap: 5px; max-width: 232px; }
-  .adm-motor button { min-height: 36px; padding: 5px 10px; }
+  .en-autos .adm-motor { left: 6px; right: 6px; top: 6px; gap: 5px; max-width: none; pointer-events: none; }
+  .adm-motor button { min-height: 36px; padding: 5px 10px; pointer-events: auto; }
+  .adm-motor span { position: absolute; right: 0; top: 41px; font-size: 11px; }
   .en-autos .adm-help { top: 12px; }
-  .en-autos .adm-chip { top: 47px; }
-  .en-autos:not(.ver-opts) .adm-motor span { display: none; } /* ahí va el nombre */
+  .en-autos .adm-chip { top: 47px; max-width: calc(100% - 180px); }
   .adm-edit.auto .fq { min-height: 38px; }
   .adm-edit.auto .fq input { height: 34px; }
 }
