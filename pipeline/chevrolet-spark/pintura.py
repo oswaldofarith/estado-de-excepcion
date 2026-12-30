@@ -28,7 +28,7 @@ def zonas(p,s,pi):  # 0 lo negro y los bajos, 1 pintura, 3 vidrio, 4 luces, 5 cr
     k=den((NY>.10)&(X>.22)&(X<1.17)&(Y>.95)&(A<.70),XZ,PARAB);z[k]=3;k=np.nonzero((X>.90)&(X<1.17)&(Y>.99)&(Y<1.10)&(A<.68)&~azul&(v<85)&(z==1))[0];z[k]=6
     ca=np.abs(A-np.where(Z>0,0,.013)-np.interp(X,CANAL[:,0],CANAL[:,1]));z[(Y>1.33)&(NY>.4)&(X>-1.445)&(X<.255)&(ca<.0135)]=8
     # el costado
-    k=np.nonzero((Y>.92)&(Y<1.385)&(X>-1.30)&(X<.85)&(A>.50)&(A<piel_z(Y)+np.where(X>.40,.030,.055)))[0];d=dist(XY[k],VENT);k=k[(d>.010)|(d>-.010)&~azul[k]];z[k]=7
+    k=np.nonzero((Y>.92)&(Y<1.385)&(X>-1.30)&(X<.85)&(A>.50)&(A<piel_z(Y)+np.where((X>.40)&~((X>.60)&(Y>1.065)),.030,.055)))[0];d=dist(XY[k],VENT);k=k[(d>.010)|(d>-.010)&~azul[k]];z[k]=7
     k=np.nonzero((X>.42)&(X<.67)&(A>.70)&(Y>.94)&(Y<1.14)&(A>piel_z(Y)+.030))[0];z[k]=np.where(azul[k]|(az[k]>.27),1,np.where((NX[k]<-.55)&(Y[k]>.99),3,6))
     z[pi==2]=0
     # los bordes, parejos: cada punto se queda con lo que son la mayoría de sus vecinos
