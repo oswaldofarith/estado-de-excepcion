@@ -369,7 +369,10 @@ export function dibujarCalzadas(pl, flat, roads, col) {
     if (!hfn) abanico(flat, m, WALK, Y_BASE, col.base);
     else if (!m.acera) anilloRemate(pl, flat, m, 0, WALK, Y_BASE, col.base, pl.calz, null);
   }
-  for (const c of pl.calles) if (c.prop) cinta(roads, c.H, -c.hw, c.hw, calzadaY(c.r), MARKED.has(c.r.t) ? col.major : col.asphalt);
+  // en los cerros cada calzada entra un poco en la que sigue: se apoyan en el relieve en puntos distintos y entre las dos
+  // quedaba una rendija por donde se veía la tierra, como una raya clara
+  const largo = (H) => { if (!hfn || H.length < 2) return H; const a = H[0], b = H[H.length - 1], e = 0.35; return [[a[0] - a[3] * e, a[1] + a[2] * e, a[2], a[3]], ...H, [b[0] + b[3] * e, b[1] - b[2] * e, b[2], b[3]]]; };
+  for (const c of pl.calles) if (c.prop) cinta(roads, largo(c.H), -c.hw, c.hw, calzadaY(c.r), MARKED.has(c.r.t) ? col.major : col.asphalt);
   for (const m of pl.remates) if (m.c.prop) abanico(roads, m, 0, calzadaY(m.c.r), MARKED.has(m.c.r.t) ? col.major : col.asphalt);
 }
 
