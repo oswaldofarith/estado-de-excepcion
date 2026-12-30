@@ -67,6 +67,8 @@ const D = {
   'Hyundai Sonata': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', chrome: 1, rr: 1.7, fr: 1.2, hood: 'vee', sun: 1, hero: 'sonata',
     // medido en su modelo detallado, para que de lejos tenga la misma silueta: cabina larga y ruedas en su lugar
     forma: { belt: 1.0, hoodFront: 0.86, noseTop: 0.78, deckY: 1.09, xf: 1.2, roofF: 0.42, roofR: -1.05, xr: -1.93, fxw: 1.464, rxw: -1.347, r: 0.334 } },
+  'Hyundai Ioniq Hybrid': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', chrome: 1, hood: 'vee',
+    forma: { belt: 0.97, hoodFront: 0.87, noseTop: 0.76, deckY: 1.13, xf: 1.05, roofF: 0.25, roofR: -0.95, xr: -1.84, fxw: 1.34, rxw: -1.334, r: 0.327 } },
   'Hyundai Creta': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', clad: 1, rails: 2, rr: 0.6, hood: 'flat' },
   'Hyundai Grand i10': { hl: 'classic', gr: 'cascade', tl: 'L', wh: 'steel', hood: 'vee', hm: 1.08 },
   'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8, rails: 2, sun: 2, hood: 'clam' },
