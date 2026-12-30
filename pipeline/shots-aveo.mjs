@@ -224,7 +224,8 @@ J.toggle(); await H.corre(1); const j = J.job; S.turno = J.shift; S.pide = j && 
   await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/${pre}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
   const mapa = () => E(() => { const m = window.__gye.admin.model, b = m.children[0].userData.body || m.children[0]; return { u: b.material.map && b.material.map.uuid, n: b.geometry.attributes.position.count }; });
   const a = await mapa(); await page.locator('#admin [data-paint="taxi"]').first().dispatchEvent('click'); await page.waitForTimeout(9000); const b = await mapa();
-  check('el botón de taxi muestra el suyo, con otro dibujo y copete', a.u && b.u && a.u !== b.u && b.n > a.n, { a, b });
+  // el normal lleva antena y el taxi copete: la carrocería cambia de tamaño
+  check('el botón de taxi muestra el suyo, con otro dibujo y copete', a.u && b.u && a.u !== b.u && b.n !== a.n, { a, b });
   await page.screenshot({ path: `${out}/${pre}-taxi.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
   await page.locator('#admin [data-paint]:not([data-paint="taxi"])').first().dispatchEvent('click'); await page.waitForTimeout(3000); const c = await mapa(); check('y con otro color vuelve el normal', c.u === a.u && c.n === a.n, c);
 }
