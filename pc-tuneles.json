@@ -1,0 +1,84 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n3"
+ ],
+ "pruebas": [
+  {
+   "n": "Túnel San Eduardo 3 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4892,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":11.23,\"vmax\":57.83,\"dmin\":7.71,\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nCarros\":10,\"vistosC\":3,\"cerca100\":0,\"vistosG\":0,\"hondo\":4754,\"agachada\":4871,\"d\":7.91}"
+  },
+  {
+   "n": "Túnel San Eduardo 3 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.91}"
+  },
+  {
+   "n": "Túnel San Eduardo 3 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":5542,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.48,\"giro\":19.88,\"vmax\":57.62,\"dmin\":13.85,\"fueC\":[],\"fueG\":[],\"atras\":0,\"ej\":[],\"nCarros\":9,\"vistosC\":3,\"cerca100\":0,\"vistosG\":0,\"hondo\":5359,\"agachada\":5542,\"d\":7.8}"
+  },
+  {
+   "n": "Túnel San Eduardo 3 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.8}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Túnel San Eduardo 3 ida (propio)": {
+   "n": 4892,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 11.23,
+   "vmax": 57.83,
+   "dmin": 7.71,
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nCarros": 10,
+   "vistosC": 3,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 4754,
+   "agachada": 4871,
+   "d": 7.91
+  },
+  "Túnel San Eduardo 3 vuelta (bus_urbano)": {
+   "n": 5542,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.48,
+   "giro": 19.88,
+   "vmax": 57.62,
+   "dmin": 13.85,
+   "fueC": [],
+   "fueG": [],
+   "atras": 0,
+   "ej": [],
+   "nCarros": 9,
+   "vistosC": 3,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 5359,
+   "agachada": 5542,
+   "d": 7.8
+  }
+ },
+ "fallas": 0
+}
