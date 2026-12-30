@@ -55,7 +55,8 @@ const J = { antes: [], ahora: [] }, B = { antes: [], ahora: [] };
 for (let v = 0; v < 3; v++) for (const [k, u] of (v % 2 ? LADOS : [...LADOS].reverse())) {
   const { ctx, page, g } = await abre(false), t = Date.now();
   await page.goto(u + '?hora=10&lluvia=no', { waitUntil: 'commit' });
-  await page.waitForFunction(() => { const b = document.getElementById('play'); return b && !b.disabled; }, null, { polling: 100 });
+  await page.waitForFunction(() => window.__gye?.player && !document.getElementById('play').disabled, null, { polling: 100 });
+  if (g.b < 1e6) throw new Error('el juego no llegó a cargar');
   J[k].push(Date.now() - t); B[k].push(g.b);
   await ctx.close();
 }
