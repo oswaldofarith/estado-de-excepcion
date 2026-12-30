@@ -1,0 +1,33 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "salen las cuatro, con su modelo, su carga y su color",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pinturas\":[\"m_toyota_hilux#e9eae6\",\"m_toyota_hilux#e9eae6\",\"m_toyota_hilux#a81c22\",\"m_toyota_hilux#e9eae6\"],\"tris\":[26460,32156,32660,34683],\"cada\":[true,true,true,true],\"abre\":3,\"lejos\":[[1,true,4878,true],[1,true,5690,true],[1,true,5900,true],[1,true,6284,true]]}"
+  },
+  {
+   "n": "livianas como los demás",
+   "ok": true,
+   "extra": "[26460,32156,32660,34683]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "n": "de lejos, las livianas con su mismo dibujo",
+   "ok": true,
+   "extra": "[[1,true,4878,true],[1,true,5690,true],[1,true,5900,true],[1,true,6284,true]]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
