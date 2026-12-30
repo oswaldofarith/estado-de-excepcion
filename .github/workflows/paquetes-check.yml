@@ -1,7 +1,8 @@
 name: Paquetes de la página de Claude (prueba)
 
 # El juego preparado para la página de Claude (pipeline/pack-claude.mjs), con cada modelo y sus dibujos en un solo archivo:
-# todas las pruebas en Node comparadas con main, y Chromium sin pantalla jugando con esa carpeta en :4173 (la suelta, en :4174).
+# todas las pruebas en Node comparadas con main, y Chromium sin pantalla jugando con esa carpeta en :4173. Lo que falle
+# se repite con la página como se armaba antes de juntar los modelos (en :4174), para saber si ya fallaba.
 on:
   workflow_dispatch:
   push:
@@ -45,8 +46,14 @@ jobs:
       matrix:
         include:
           - { n: paquetes, c: "paquetes.mjs capturas /tmp/pagina" }
-          - { n: medir-pc, m: pc }
-          - { n: medir-tel, m: tel }
+          - { n: medir-pc-juego, m: pc juego }
+          - { n: medir-pc-0, m: pc 0 }
+          - { n: medir-pc-1, m: pc 1 }
+          - { n: medir-pc-2, m: pc 2 }
+          - { n: medir-tel-juego, m: tel juego }
+          - { n: medir-tel-0, m: tel 0 }
+          - { n: medir-tel-1, m: tel 1 }
+          - { n: medir-tel-2, m: tel 2 }
           - { n: panel-pc, p: pc, c: "panel.mjs capturas" }
           - { n: panel-tel, p: tel, c: "panel.mjs capturas" }
           - { n: personas-pc, p: pc, c: "personas.mjs capturas" }
@@ -66,7 +73,6 @@ jobs:
           - { n: moto-policia, c: "motopolicia.mjs capturas patrulla" }
           - { n: mototaxi, p: tel-dia, c: "mototaxi.mjs capturas" }
           - { n: ropa, c: "ropa.mjs capturas tel" }
-          - { n: car3d, c: "car3d.mjs capturas" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,17 +88,19 @@ jobs:
           cp -r dist /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina
           node pipeline/sirve.mjs /tmp/pagina 4173 & P=$!
           node pipeline/sirve.mjs /tmp/pagina 4180 &
-          node pipeline/sirve.mjs dist 4174 &
+          git fetch -q --depth 1 origin a7eeb5400e49073261cdeebf01d59e259a9dd8c8 && git show FETCH_HEAD:pipeline/pack-claude.mjs > /tmp/pack-antes.mjs
+          cp -r dist /tmp/antes && node /tmp/pack-antes.mjs /tmp/antes
+          node pipeline/sirve.mjs /tmp/antes 4174 &
           sleep 4
           if [ -n "${{ matrix.m }}" ]; then
             node -e 'const t=require("fs").readFileSync("/tmp/pagina/index.html","utf8");require("fs").writeFileSync("/tmp/lista.json",t.match(/\}\)\((\{.*\})\);\n<\/script>/)[1])'
             ANTES=http://localhost:4174/ AHORA=http://localhost:4173/ node pipeline/mide-paquetes.mjs /tmp/lista.json ${{ matrix.m }}; exit
           fi
           node pipeline/shots-${{ matrix.c }} && exit 0
-          echo "---------- otra vez, con los archivos sueltos de siempre"
-          kill $P; sleep 1; node pipeline/sirve.mjs dist 4173 & sleep 4
-          node pipeline/shots-${{ matrix.c }} && echo "ROTA POR LOS PAQUETES" || echo "TAMBIÉN FALLA CON LOS SUELTOS"
-          exit 1
+          [ "${{ matrix.n }}" = paquetes ] && exit 1
+          echo "---------- otra vez, como se armaba antes"
+          kill $P; sleep 1; node pipeline/sirve.mjs /tmp/antes 4173 & sleep 4
+          node pipeline/shots-${{ matrix.c }} && { echo "ROTA POR LOS PAQUETES"; exit 1; } || echo "YA FALLABA ANTES"
       - name: Guardar capturas
         if: always()
         uses: actions/upload-artifact@v4

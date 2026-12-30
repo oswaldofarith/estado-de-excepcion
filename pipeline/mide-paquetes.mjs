@@ -1,11 +1,12 @@
 // Cuánto tarda en cargar el juego y cada modelo, y cuánto se baja, con los modelos en archivos sueltos (ANTES) y juntos (AHORA),
 // en Chromium sin pantalla y con la red de un celular o de una casa simulada. Se alternan las dos para que la máquina no las sesgue.
-// Uso (con las dos carpetas servidas por sirve.mjs): ANTES=http://localhost:4174/ AHORA=http://localhost:4173/ node pipeline/mide-paquetes.mjs <lista.json> <pc|tel>
+// Uso (con las dos carpetas servidas por sirve.mjs): ANTES=http://localhost:4174/ AHORA=http://localhost:4173/ node pipeline/mide-paquetes.mjs <lista.json> <pc|tel> <juego|0|1|2>
+//   juego: de abrir la página a poder jugar; 0, 1, 2: un tercio de los modelos cada uno (así corren a la vez en máquinas aparte)
 //   lista.json: { "carros3d/x.json": [".webp", "-m.webp"], … } (lo que pack-claude.mjs junta: sale de index.html)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const [lista, equipo = 'pc'] = process.argv.slice(2), tel = equipo === 'tel', M = JSON.parse(fs.readFileSync(lista, 'utf8'));
+const [lista, equipo = 'pc', parte = 'juego'] = process.argv.slice(2), tel = equipo === 'tel', M = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(lista, 'utf8'))).filter((_, i) => i % 3 === +parte));
 const LADOS = [['antes', process.env.ANTES], ['ahora', process.env.AHORA]];
 const RED = tel ? { latency: 80, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 } : { latency: 20, downloadThroughput: 50e6 / 8, uploadThroughput: 20e6 / 8 };
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -22,6 +23,7 @@ const abre = async (solo) => {
 };
 const mediana = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], suma = (a) => a.reduce((x, y) => x + y, 0);
 
+if (parte !== 'juego') {
 // ---------- cada modelo: como lo pide el juego, su .json y sus dibujos a la vez ----------
 const R = { antes: {}, ahora: {} }, peso = { antes: 0, ahora: 0 }, pedidos = { antes: 0, ahora: 0 };
 const P = {}; for (const [k, u] of LADOS) { P[k] = await abre(true); await P[k].page.goto(u, { waitUntil: 'load' }); await P[k].page.waitForTimeout(500); P[k].g.b = P[k].g.n = 0; }
@@ -42,6 +44,12 @@ const ids = Object.keys(M), dif = ids.map((j) => [T.ahora[j] - T.antes[j], j]).s
 for (const [k] of LADOS) console.log(`${equipo} modelos ${k}: ${ids.length} en ${(suma(Object.values(T[k])) / 1000).toFixed(2)} s, cada uno ${mediana(Object.values(T[k])).toFixed(0)} ms (el más lento ${Math.max(...Object.values(T[k])).toFixed(0)}), ${(peso[k] / 1e6).toFixed(2)} MB en ${pedidos[k]} bajadas`);
 console.log('los que más empeoran:', dif.slice(0, 3).map(([d, j]) => `${j} ${d.toFixed(0)} ms`).join(', '), '· los que más mejoran:', dif.slice(-3).map(([d, j]) => `${j} ${d.toFixed(0)} ms`).join(', '));
 
+const lento = suma(Object.values(T.ahora)) / suma(Object.values(T.antes)), pesa = peso.ahora / peso.antes;
+console.log(`modelos: tiempo ×${lento.toFixed(3)}, descarga ×${pesa.toFixed(3)}`);
+await browser.close();
+process.exit(lento > 1.05 || pesa > 1.02 ? 1 : 0);
+}
+
 // ---------- el juego: de abrir la página a poder jugar ----------
 const J = { antes: [], ahora: [] }, B = { antes: [], ahora: [] };
 for (let v = 0; v < 3; v++) for (const [k, u] of (v % 2 ? LADOS : [...LADOS].reverse())) {
@@ -53,6 +61,6 @@ for (let v = 0; v < 3; v++) for (const [k, u] of (v % 2 ? LADOS : [...LADOS].rev
 }
 for (const [k] of LADOS) console.log(`${equipo} juego ${k}: listo en ${(mediana(J[k]) / 1000).toFixed(2)} s (${J[k].map((x) => (x / 1000).toFixed(1)).join(', ')}), ${(mediana(B[k]) / 1e6).toFixed(2)} MB`);
 await browser.close();
-const lento = suma(Object.values(T.ahora)) / suma(Object.values(T.antes)), pesa = peso.ahora / peso.antes;
-console.log(`modelos: tiempo ×${lento.toFixed(3)}, descarga ×${pesa.toFixed(3)} · juego: ×${(mediana(J.ahora) / mediana(J.antes)).toFixed(3)}`);
-process.exit(lento > 1.05 || pesa > 1.02 || mediana(J.ahora) > mediana(J.antes) * 1.1 ? 1 : 0);
+const lento = mediana(J.ahora) / mediana(J.antes);
+console.log(`juego: ×${lento.toFixed(3)}`);
+process.exit(lento > 1.1 ? 1 : 0);
