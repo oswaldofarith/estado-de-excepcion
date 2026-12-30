@@ -1,8 +1,8 @@
 name: Casa de Guayas y Quil 2 (prueba)
 
 # Prueba de la casa de Guayas y Quil 2 (src/casagyq2.js): las pruebas en Node, el build y Chromium sin pantalla con
-# ?en=casagyq2 (computadora y teléfono, de día y de noche). Las capturas quedan en las ramas «capturas-casagyq2-pc» y
-# «capturas-casagyq2-tel».
+# ?en=casagyq2 (computadora y teléfono, de día y de noche). Las capturas quedan en las ramas «capturas-casagyq2-pc-dia»,
+# «capturas-casagyq2-pc-noche» y «capturas-casagyq2-tel».
 on:
   workflow_dispatch:
   push:
@@ -23,7 +23,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        size: [pc, tel]
+        include:
+          - { rama: pc-dia, size: pc, parte: dia }
+          - { rama: pc-noche, size: pc, parte: noche }
+          - { rama: tel, size: tel, parte: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +42,7 @@ jobs:
       - name: La casa en el navegador
         env:
           SIZES: ${{ matrix.size }}
+          PARTE: ${{ matrix.parte }}
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
@@ -46,7 +50,7 @@ jobs:
       - name: Guardar capturas en su rama
         if: always()
         env:
-          RAMA: capturas-casagyq2-${{ matrix.size }}
+          RAMA: capturas-casagyq2-${{ matrix.rama }}
         run: |
           [ -d capturas ] || exit 0
           cd capturas

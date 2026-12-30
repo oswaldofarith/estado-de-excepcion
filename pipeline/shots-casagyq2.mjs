@@ -12,6 +12,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const results = [];
 let fails = 0;
 const check = (size, name, ok, extra = '') => { results.push({ size, name, ok, extra }); if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`); };
+const PARTE = process.env.PARTE || '';
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
 // el marco: s por la Rumiñahui (a la derecha de quien mira la fachada), t alejándose de la calle (src/casagyq2.js)
@@ -85,15 +86,20 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   }
   await page.screenshot({ path: `${out}/${size}-juego.png` });
   const tomar = async (suf, cuales) => { for (const V of views) if (!cuales || cuales.includes(V.name)) fs.writeFileSync(`${out}/${size}-${V.name}${suf}.png`, await shot(page, V)); };
-  await tomar('', tel ? ['frente', 'izquierda', 'porton', 'arriba'] : null);
-  // en la tarde el sol le da de frente
-  await page.evaluate(() => window.__gye.daynight.skip(5.5));
-  await page.waitForTimeout(1500);
-  await tomar('-tarde', tel ? ['izquierda'] : ['frente', 'arriba']);
-  await page.evaluate(() => window.__gye.daynight.skip(4.5));
-  await page.waitForTimeout(1500);
-  await tomar('-noche', tel ? ['izquierda'] : ['frente', 'izquierda', 'porton']);
-  await page.screenshot({ path: `${out}/${size}-juego-noche.png` });
+  // PARTE=dia|noche reparte las capturas en dos corridas (en computadora, sin tarjeta de video, cada una tarda)
+  if (PARTE !== 'noche') {
+    await tomar('', tel ? ['frente', 'izquierda', 'porton', 'arriba'] : null);
+  }
+  if (PARTE !== 'dia') {
+    // en la tarde el sol le da de frente
+    await page.evaluate(() => window.__gye.daynight.skip(5.5));
+    await page.waitForTimeout(1500);
+    await tomar('-tarde', tel ? ['izquierda'] : ['frente', 'arriba']);
+    await page.evaluate(() => window.__gye.daynight.skip(4.5));
+    await page.waitForTimeout(1500);
+    await tomar('-noche', tel ? ['izquierda'] : ['frente', 'izquierda', 'porton']);
+    await page.screenshot({ path: `${out}/${size}-juego-noche.png` });
+  }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }
