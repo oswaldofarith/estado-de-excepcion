@@ -1,0 +1,56 @@
+ok    [tel] hay carros que probar m_byd_yuan_plus,m_byd_yuan_pro,m_chery_tiggo_2_pro,m_chevrolet_aveo,m_chevrolet_aveo_tx,m_chevrolet_spark,m_renault_duster,m_renault_logan,m_renault_logan_tx,m_toyota_hilux,m_toyota_hilux_cajas,m_toyota_hilux_viveres,m_toyota_hilux_platanos,m_vw_escarabajo,m_chevrolet_vitara,m_chevrolet_vitara_4x4,m_suzuki_forsa_1,m_suzuki_forsa_1_tuneado
+medida [tel]  m_byd_yuan_plus: {"lado":0.9,"largo":0.36,"id":"hombre-afroecuatoriano","L":4.46,"taxi":false}
+ok    [tel] m_byd_yuan_plus: se baja al lado de su puerta 0.9 0.36
+ok    [tel] m_byd_yuan_plus: no es de guayabera hombre-afroecuatoriano
+medida [tel]  m_byd_yuan_pro: {"lado":0.9,"largo":0.17,"id":"hincha-barcelona","L":4.31,"taxi":false}
+ok    [tel] m_byd_yuan_pro: se baja al lado de su puerta 0.9 0.17
+ok    [tel] m_byd_yuan_pro: no es de guayabera hincha-barcelona
+medida [tel]  m_chery_tiggo_2_pro: {"lado":0.9,"largo":0.19,"id":"hincha-barcelona","L":4.2,"taxi":false}
+ok    [tel] m_chery_tiggo_2_pro: se baja al lado de su puerta 0.9 0.19
+ok    [tel] m_chery_tiggo_2_pro: no es de guayabera hincha-barcelona
+medida [tel]  m_chevrolet_aveo: {"lado":0.97,"largo":0.32,"id":"hincha-barcelona","L":4.31,"taxi":false}
+ok    [tel] m_chevrolet_aveo: se baja al lado de su puerta 0.97 0.32
+ok    [tel] m_chevrolet_aveo: no es de guayabera hincha-barcelona
+medida [tel]  m_chevrolet_aveo_tx: {"lado":0.97,"largo":0.32,"id":"calvo-guayabera","L":4.31,"taxi":true}
+ok    [tel] m_chevrolet_aveo_tx: se baja al lado de su puerta 0.97 0.32
+ok    [tel] m_chevrolet_aveo_tx: taxista de guayabera calvo-guayabera
+medida [tel]  m_chevrolet_spark: {"lado":0.97,"largo":0.17,"id":"hincha-barcelona","L":3.64,"taxi":false}
+ok    [tel] m_chevrolet_spark: se baja al lado de su puerta 0.97 0.17
+ok    [tel] m_chevrolet_spark: no es de guayabera hincha-barcelona
+medida [tel]  m_renault_duster: {"lado":0.97,"largo":0.33,"id":"mujer-atletica","L":4.34,"taxi":false}
+ok    [tel] m_renault_duster: se baja al lado de su puerta 0.97 0.33
+ok    [tel] m_renault_duster: no es de guayabera mujer-atletica
+medida [tel]  m_renault_logan: {"lado":0.97,"largo":0.37,"id":"mujer-curvilinea","L":4.35,"taxi":false}
+ok    [tel] m_renault_logan: se baja al lado de su puerta 0.97 0.37
+ok    [tel] m_renault_logan: no es de guayabera mujer-curvilinea
+medida [tel]  m_renault_logan_tx: {"lado":0.9,"largo":0.28,"id":"calvo-guayabera","L":4.35,"taxi":true}
+ok    [tel] m_renault_logan_tx: se baja al lado de su puerta 0.9 0.28
+ok    [tel] m_renault_logan_tx: taxista de guayabera calvo-guayabera
+medida [tel]  m_toyota_hilux: {"lado":0.9,"largo":0.51,"id":"hombre-afroecuatoriano","L":5.325,"taxi":false}
+ok    [tel] m_toyota_hilux: se baja al lado de su puerta 0.9 0.51
+ok    [tel] m_toyota_hilux: no es de guayabera hombre-afroecuatoriano
+medida [tel]  m_toyota_hilux_cajas: {"lado":0.9,"largo":0.51,"id":"senora-vestido","L":5.325,"taxi":false}
+ok    [tel] m_toyota_hilux_cajas: se baja al lado de su puerta 0.9 0.51
+ok    [tel] m_toyota_hilux_cajas: no es de guayabera senora-vestido
+medida [tel]  m_toyota_hilux_viveres: {"lado":0.9,"largo":0.51,"id":"senora-cartera","L":5.325,"taxi":false}
+ok    [tel] m_toyota_hilux_viveres: se baja al lado de su puerta 0.9 0.51
+ok    [tel] m_toyota_hilux_viveres: no es de guayabera senora-cartera
+medida [tel]  m_toyota_hilux_platanos: {"lado":0.9,"largo":0.51,"id":"hincha-barcelona","L":5.325,"taxi":false}
+ok    [tel] m_toyota_hilux_platanos: se baja al lado de su puerta 0.9 0.51
+ok    [tel] m_toyota_hilux_platanos: no es de guayabera hincha-barcelona
+medida [tel]  m_vw_escarabajo: {"lado":0.9,"largo":0.13,"id":"mujer-curvilinea","L":4.07,"taxi":false}
+ok    [tel] m_vw_escarabajo: se baja al lado de su puerta 0.9 0.13
+ok    [tel] m_vw_escarabajo: no es de guayabera mujer-curvilinea
+medida [tel]  m_chevrolet_vitara: {"lado":0.9,"largo":-0.1,"id":"mujer-curvilinea","L":3.62,"taxi":false}
+ok    [tel] m_chevrolet_vitara: se baja al lado de su puerta 0.9 -0.1
+ok    [tel] m_chevrolet_vitara: no es de guayabera mujer-curvilinea
+medida [tel]  m_chevrolet_vitara_4x4: {"lado":0.9,"largo":-0.05,"id":"mujer-curvilinea","L":3.9,"taxi":false}
+ok    [tel] m_chevrolet_vitara_4x4: se baja al lado de su puerta 0.9 -0.05
+ok    [tel] m_chevrolet_vitara_4x4: no es de guayabera mujer-curvilinea
+medida [tel]  m_suzuki_forsa_1: {"lado":0.9,"largo":-0.03,"id":"hincha-emelec","L":3.585,"taxi":false}
+ok    [tel] m_suzuki_forsa_1: se baja al lado de su puerta 0.9 -0.03
+ok    [tel] m_suzuki_forsa_1: no es de guayabera hincha-emelec
+medida [tel]  m_suzuki_forsa_1_tuneado: {"lado":0.9,"largo":-0.04,"id":"hombre-afroecuatoriano","L":3.585,"taxi":false}
+ok    [tel] m_suzuki_forsa_1_tuneado: se baja al lado de su puerta 0.9 -0.04
+ok    [tel] m_suzuki_forsa_1_tuneado: no es de guayabera hombre-afroecuatoriano
+ok    [tel] sin errores 
