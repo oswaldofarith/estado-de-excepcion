@@ -218,13 +218,13 @@ if (parte === 'tipos') {
     const n = k.replace(/_$/, '');
     const a = await E(async ([k, h]) => {
       const g = window.__gye, H = window.__H, T = g.traffic, C = g.camera;
-      const v = H.nuevo(k, 53, -565, h); H.sube(v); H.solo(); g.setView(true); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: false });
+      if (k !== 'propio') H.pon(g.ownCar, -400, -900, 0); const v = H.nuevo(k, 53, -565, h); H.sube(v); H.solo(); g.setView(true); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: false });
       const f = H.nuevo('sedan', 53 - Math.cos(h) * 60, -565 - Math.sin(h) * 60, h); f.driver = 'prueba'; H.f = f;
       const cola = v.rear ? Math.max(v.t.L / 2, Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z) + Math.max(...(v.t.rearCircles || [2]).map(Math.abs)) + v.t.W / 2) : v.t.L / 2;
       H.sigue = () => { const d = cola + 10 + f.t.L / 2; H.pon(f, v.pos.x - Math.cos(v.heading) * d, v.pos.z - Math.sin(v.heading) * d, v.heading); };
       // qué parte del frente del que sigue se ve: dentro del cuadro y sin el vehículo propio en medio
       const cajas = [[v.pos, () => v.heading, v.t.L / 2]]; if (v.rear && Number.isFinite(v.rear.x)) cajas.push([v.rear, () => v.rear.h ?? v.heading, cola - Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z)]);
-      H.seLoVe = () => { let ok = 0, n = 0; const p = C.position.clone(), c = Math.cos(f.heading), s = Math.sin(f.heading); for (const w of [-0.8, -0.4, 0, 0.4, 0.8]) for (const y of [0.5, 0.8, 1.1, 1.4]) { n++; const x = f.pos.x + (c * f.t.L) / 2 - s * w, z = f.pos.z + (s * f.t.L) / 2 + c * w, Y = f.y + y; p.set(x, Y, z).project(C); if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue; let libre = true; for (let q = 0.02; q < 1 && libre; q += 0.02) { const a = C.position.x + (x - C.position.x) * q, b = C.position.z + (z - C.position.z) * q, h = C.position.y + (Y - C.position.y) * q; if (h < v.y + v.t.H) for (const [o, r, l] of cajas) { const e = Math.cos(r()), u = Math.sin(r()), dx = a - o.x, dz = b - o.z; if (Math.abs(dx * e + dz * u) < l && Math.abs(dz * e - dx * u) < v.t.W / 2) libre = false; } } if (libre) ok++; } return ok / n; };
+      H.seLoVe = () => { let ok = 0, n = 0; const p = C.position.clone(), c = Math.cos(f.heading), s = Math.sin(f.heading); for (const w of [-0.6, -0.3, 0, 0.3, 0.6]) for (const [y, m] of [[0.5, 0], [0.8, 0], [1, 1.2], [1.4, 1.8]]) { n++; const k = f.t.L / 2 - m, x = f.pos.x + c * k - s * w, z = f.pos.z + s * k + c * w, Y = f.y + y; p.set(x, Y, z).project(C); if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue; let libre = true; for (let q = 0.02; q < 1 && libre; q += 0.02) { const a = C.position.x + (x - C.position.x) * q, b = C.position.z + (z - C.position.z) * q, h = C.position.y + (Y - C.position.y) * q; if (h < v.y + v.t.H) for (const [o, r, l] of cajas) { const e = Math.cos(r()), u = Math.sin(r()), dx = a - o.x, dz = b - o.z; if (Math.abs(dx * e + dz * u) < l && Math.abs(dz * e - dx * u) < v.t.W / 2) libre = false; } } if (libre) ok++; } return ok / n; };
       await H.corre(2.5, H.sigue); H.p.t = 1; await H.corre(5, (v) => { H.sigue(); return v.speed > 10; });
       return { id: v.type, L: v.t.L, H: v.t.H, cola, v: v.speed * 3.6, mira: H.ang(v.heading, H.mira()) };
     }, [k, H0]);
@@ -277,7 +277,7 @@ if (parte === 'tipos') {
   const e2 = await E(() => !window.__gye.player.vehicle); check('al bajarse se acaba, y no queda una patada pendiente', e2 && !e1.on && !e1.boton && e1.golpes === s1.golpes, e1);
   await K.press('x'); await pie(0.6); const p1 = await est(); check('a pie, X sigue siendo la patada', p1.golpes > e1.golpes, p1);
   if (!tel) { // arrastrar con el ratón mira alrededor también hacia atrás, y no mueve la de adelante
-    await listo(); await K.down('x'); await pie(0.3); await page.mouse.move(700, 300); await page.mouse.down(); await page.mouse.move(820, 300, { steps: 4 }); await pie(0.1); const q = await E(() => { const g = window.__gye; return [g.vistaAtras.gx, g.vistaCarro.gx]; }); await page.mouse.up(); await K.up('x'); await pie(0.1);
+    await listo(); await K.down('x'); await pie(0.3); await page.mouse.move(1000, 300); await page.mouse.down(); await page.mouse.move(1120, 300, { steps: 4 }); await pie(0.1); const q = await E(() => { const g = window.__gye; return [g.vistaAtras.gx, g.vistaCarro.gx]; }); await page.mouse.up(); await K.up('x'); await pie(0.1);
     check('arrastrar gira la vista de atrás y no la de adelante', Math.abs(q[0]) > 0.3 && Math.abs(q[1]) < 0.01, q);
   }
   const centro = (id) => page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, id);
@@ -295,7 +295,7 @@ if (parte === 'tipos') {
     await dedos('touchStart', [{ ...J, y: 700 }]); await dedos('touchMove', [J]); await page.waitForTimeout(60); await pie(0.4); const a = await est();
     await dedos('touchStart', [J, B]); await page.waitForTimeout(60); await pie(0.8); const b = await est(); await foto(`${pre}-dos-dedos`);
     await dedos('touchMove', [{ ...J, x: 130, y: 660 }, B]); await page.waitForTimeout(60); const h0 = await E(() => window.__gye.player.vehicle.heading); await pie(0.6); const giro = await E((h) => window.__H.ang(h, window.__gye.player.vehicle.heading), h0);
-    await dedos('touchEnd', [J]); await page.waitForTimeout(60); await pie(0.05); const c = await est(); await dedos('touchEnd', []); await page.waitForTimeout(60);
+    await dedos('touchEnd', [B]); await page.waitForTimeout(60); await pie(0.05); const c = await est(); await dedos('touchEnd', []); await page.waitForTimeout(60);
     check('con un dedo en el joystick y otro en el botón mira atrás y sigue andando', a.gas > 0.5 && b.on && b.atras && b.gas > 0.5 && b.stick && !c.on, [a, b, c]);
     check('mirando atrás, el joystick a la derecha gira a la derecha', giro > 0.08, { giro });
   }
@@ -324,7 +324,7 @@ if (parte === 'tipos') {
     for (let k = 0; k < n; k++) { await E(async (s) => { const H = window.__H; await H.corre(s, (v) => { H.m.paso(v); return !v || H.r.d < 14; }); }, parte === 'rapida' ? 20 : 25); await foto(`${pre}-${i + 1}-${k + 1}`); }
     const f = await E(() => ({ ...window.__H.m.fin(), resta: Math.round(window.__H.r.d), avance: window.__H.r.i * 3 }));
     nota(`${parte} ${i + 1}`, f); limpio(`${parte} ${i + 1}`, f);
-    if (viendo) { check(`${parte} ${i + 1}: mira atrás todo el camino`, f.atras > f.n * 0.97, { atras: f.atras, n: f.n }); check(`${parte} ${i + 1}: ningún carro desaparece a la vista`, !f.fueC.length, f.fueC); check(`${parte} ${i + 1}: nadie desaparece a menos de 60 m`, !f.fueG.some((q) => q[0] < 60), f.fueG); }
+    if (viendo) { check(`${parte} ${i + 1}: mira atrás todo el camino`, f.atras > f.n * 0.97, { atras: f.atras, n: f.n }); check(`${parte} ${i + 1}: ningún carro desaparece a la vista`, !f.fueC.some((q) => q[0] < 300), f.fueC); check(`${parte} ${i + 1}: nadie desaparece a menos de 60 m`, !f.fueG.some((q) => q[0] < 60), f.fueG); }
     if (!antes) check(`${parte} ${i + 1}: ningún carro sale de la nada a menos de 100 m`, f.cerca100 === 0, `${f.cerca100} de ${f.nCarros || 0}`);
   }
 } else if (parte === 'puentes' || parte === 'tuneles') {

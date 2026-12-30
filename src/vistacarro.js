@@ -196,8 +196,8 @@ export class VistaCarro {
     const D = this.D, cp = Math.cos(this.pitch), alza = Math.sin(this.pitch) * D;
     let h0 = H + 0.95 + D * 0.04;
     if (this.atras) { // a la altura desde la que un carro que va 10 m detrás de la cola asoma por encima del techo
-      const r = 1 + 10 / (D + l.atras);
-      h0 = Math.max(h0, Math.min(H + 5, (H * r - 1.3) / (r - 1)));
+      const r = 1 + 11.5 / (D + l.atras);
+      h0 = Math.max(h0, Math.min(H + 8, (H * r - 1) / (r - 1)));
     }
 
     // edificios y vehículos altos entre la cámara y el vehículo. Arriba de un puente o en un túnel, los edificios no cuentan
@@ -216,7 +216,7 @@ export class VistaCarro {
     let px = v.pos.x - fx * cp * cd, pz = v.pos.z - fz * cp * cd;
 
     // por debajo de un puente se hace a un lado de las columnas, y vuelve despacio para no culebrear entre una y otra
-    const col = libre0 ? 0 : this.columna(px, pz, this.y + h0, fx, fz, sp);
+    const col = libre0 ? 0 : this.columna(px, pz, this.y + (this.atras ? Math.min(h0, H + 1.5) : h0), fx, fz, sp);
     this.lado += (col - this.lado) * Math.min(1, dt * (Math.abs(col) > Math.abs(this.lado) ? 11 : 1.3));
     if (Math.abs(this.lado) > 0.01 && (libre0 || !world.blocked(px - fz * this.lado, pz + fx * this.lado, 0.35))) { px -= fz * this.lado; pz += fx * this.lado; }
 

@@ -91,6 +91,9 @@ jobs:
           - { n: tipos-tel, c: "vistacarro tipos tel" }
           - { n: joystick, c: "vistacarro joystick tel" }
           - { n: puentes-antes, c: "vistacarro puentes" }
+          - { n: puentes-main, c: "vistacarro puentes", s: servir-main }
+          - { n: tipos-main, c: "vistacarro tipos", s: servir-main }
+          - { n: tipos-main-tel, c: "vistacarro tipos tel", s: servir-main }
           - { n: apie, c: vista, m: 1 }
           - { n: bajar-pc, c: bajar, a: pc, m: 1 }
           - { n: bajar-tel, c: bajar, a: tel, m: 1 }
@@ -111,14 +114,14 @@ jobs:
         if: steps.va.outputs.si
         with: { name: dist, path: servir }
       - uses: actions/download-artifact@v4
-        if: matrix.m && steps.va.outputs.si
+        if: (matrix.m || matrix.s) && steps.va.outputs.si
         with: { name: dist-main, path: servir-main }
       - if: steps.va.outputs.si
         run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
       - name: En el navegador (${{ matrix.n }})
         if: steps.va.outputs.si
         run: |
-          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          python3 -m http.server 4173 --directory ${{ matrix.s || 'servir' }} > /dev/null 2>&1 &
           sleep 2
           set -- ${{ matrix.c }}
           p=$1; shift
