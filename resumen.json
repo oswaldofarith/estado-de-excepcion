@@ -1,0 +1,44 @@
+[
+ {
+  "size": "pc",
+  "name": "se arma la casa",
+  "ok": true,
+  "extra": "en 15 s"
+ },
+ {
+  "size": "pc",
+  "name": "?en=casaoasis empieza cerca, afuera de la casa",
+  "ok": true,
+  "extra": "-24.4,12.3"
+ },
+ {
+  "size": "pc",
+  "name": "de cerca entra el modelo con interiores",
+  "ok": true,
+  "extra": "{\"tri\":189913,\"lejos\":17148,\"puertas\":13}"
+ },
+ {
+  "size": "pc",
+  "name": "dibujo a 110 m",
+  "ok": true,
+  "extra": "{\"llamadas\":5,\"triangulos\":33924,\"escena\":[219,841281]}"
+ },
+ {
+  "size": "pc",
+  "name": "dibujo en la vereda",
+  "ok": true,
+  "extra": "{\"llamadas\":46,\"triangulos\":281732,\"escena\":[179,930558]}"
+ },
+ {
+  "size": "pc",
+  "name": "de lejos la casa pesa poco",
+  "ok": true,
+  "extra": "33924 triángulos, 5 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]

@@ -1,0 +1,7 @@
+- ✓ [pc] se arma la casa en 15 s
+- ✓ [pc] ?en=casaoasis empieza cerca, afuera de la casa -24.4,12.3
+- ✓ [pc] de cerca entra el modelo con interiores {"tri":189913,"lejos":17148,"puertas":13}
+- ✓ [pc] dibujo a 110 m {"llamadas":5,"triangulos":33924,"escena":[219,841281]}
+- ✓ [pc] dibujo en la vereda {"llamadas":46,"triangulos":281732,"escena":[179,930558]}
+- ✓ [pc] de lejos la casa pesa poco 33924 triángulos, 5 llamadas
+- ✓ [pc] sin errores en la consola 
