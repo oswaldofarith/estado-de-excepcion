@@ -13,7 +13,8 @@ La lámina y el original de Tripo no van en el repositorio. Con numpy, scipy, nu
    que se midió sobre él (llantas, puertas, ventanas, faros, parachoques y letreros).
 2. `gcc -O3 ../policia-3d/aligera.c -o aligera -lm` y `W=<trabajo> python3 partes.py ./aligera <p.npz>` separa llantas y puertas y lo aligera.
 3. `W=<trabajo> python3 acomoda.py <vistas limpias>` acomoda las vistas limpias de frente y de atrás sobre el modelo, para que faros, parrilla y
-   emblemas salgan más nítidos. `python3 letreros.py <vistas limpias>` recorta los óvalos y dibuja «TIGGO 2» (ya están en `letreros/`).
+   emblemas salgan más nítidos. `W=<trabajo> python3 letreros.py <vistas limpias>` recorta los óvalos en la
+   carpeta de trabajo (no van en el repositorio) y dibuja «TIGGO 2» (`letreros/`).
 4. `W=<trabajo> python3 atlas.py <p.npz> <salida>` reparte todo en un solo dibujo (`pintura.py` empareja la pintura y limpia vidrios,
    cromos y llantas) y agrega a mano lo que Tripo no hizo: lo que se ve al abrir una puerta, y los discos de freno.
 5. `node empaca.mjs <salida> ../../public/carros3d ../jj/codec.mjs` arma los archivos finales.
