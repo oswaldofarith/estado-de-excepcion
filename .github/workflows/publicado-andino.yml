@@ -15,7 +15,7 @@ jobs:
   jugar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { p: [fila, 'fila tel', maneja, 'maneja tel 20.5', panel, 'panel tel', calle] } }
+    strategy: { fail-fast: false, matrix: { p: [calle, 'calle tel', 'calle 20.5'] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
