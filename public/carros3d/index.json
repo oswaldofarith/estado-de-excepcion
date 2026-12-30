@@ -173,8 +173,8 @@
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""
-  },
-  {
+ },
+ {
   "id": "m_suzuki_forsa_1",
   "title": "Suzuki Forsa 1 (hecho para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
@@ -184,6 +184,13 @@
  {
   "id": "m_suzuki_forsa_1_tuneado",
   "title": "Suzuki Forsa 1 tuneado (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_vw_escarabajo",
+  "title": "VW Escarabajo de los años sesenta (hecho para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""
