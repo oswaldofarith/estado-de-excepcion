@@ -84,6 +84,10 @@ let va = 0; await page.route('**/' + uno, (r) => (++va < 3 ? r.abort() : r.conti
 let r = await pide(uno, lista[uno]);
 check('dos cortes de red seguidos y el modelo llega', va === 3 && !!r.json && r.img.every(Boolean), va + ' intentos');
 await page.unroute('**/' + uno); await page.waitForTimeout(16000);
+va = 0; await page.route('**/' + uno, (q) => (++va < 2 ? q.fulfill({ path: new URL(uno, pub).pathname, contentType: 'application/json' }) : q.continue()));
+r = await pide(uno, lista[uno]);
+check('si el navegador guardó el modelo de antes, baja el nuevo', va === 2 && !!r.json && r.img.every(Boolean), va + ' intentos');
+await page.unroute('**/' + uno); await page.waitForTimeout(16000);
 await page.route('**/' + uno, (q) => q.abort());
 const [x, y] = await Promise.all([pide(uno, lista[uno]), pide(otro, lista[otro])]);
 check('si un modelo no llega, los demás sí', !x.json && !x.img.some(Boolean) && !!y.json && y.img.every(Boolean));

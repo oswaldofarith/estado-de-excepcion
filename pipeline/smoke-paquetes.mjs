@@ -25,7 +25,7 @@ const porTrozos = (b) => { let i = 0, n = 0; return new ReadableStream({ pull(q)
 const abre = (corta = () => 0) => {
   const pedidos = [], base = 'https://x.test/pagina/';
   class HTMLImageElement { get src() { return this._s; } set src(u) { this._s = u; const f = u.startsWith('data:') ? null : new URL(u, base).href.slice(base.length); setTimeout(() => (f === null || hay.has(f) ? this.onload : this.onerror)?.()); } removeAttribute() {} }
-  const fetch = async (u) => { const f = new URL(u, base).href.slice(base.length); pedidos.push(f); const c = corta(f, pedidos.filter((x) => x === f).length); const todo = hay.has(f) && fs.readFileSync(path.join(dir, f)); if (c === 'mitad') { let k = 0; return new Response(new ReadableStream({ pull(q) { if (!k++) q.enqueue(todo.subarray(0, todo.length * 0.9)); else q.error(new TypeError('network error')); } })); } if (c === 'red') throw new TypeError('Failed to fetch'); if (c) return new Response('', { status: c }); return hay.has(f) ? new Response(porTrozos(todo)) : new Response('', { status: 404 }); };
+  const fetch = async (u, o) => { const f = new URL(u, base).href.slice(base.length); pedidos.push(f); const c = corta(f, pedidos.filter((x) => x === f).length); const todo = hay.has(f) && fs.readFileSync(path.join(dir, f)); if (c === 'mitad') { let k = 0; return new Response(new ReadableStream({ pull(q) { if (!k++) q.enqueue(todo.subarray(0, todo.length * 0.9)); else q.error(new TypeError('network error')); } })); } if (c === 'viejo' && o?.cache !== 'reload') return new Response(porTrozos(fs.readFileSync(path.join(pub, f)))); if (c === 'viejo') return new Response(porTrozos(todo)); if (c === 'red') throw new TypeError('Failed to fetch'); if (c) return new Response('', { status: c }); return hay.has(f) ? new Response(porTrozos(todo)) : new Response('', { status: 404 }); };
   const w = { fetch }, reloj = (fn, ms) => { const t = setTimeout(fn, ms > 5000 ? ms : ms / 50); if (ms > 5000) t.unref(); return t; };
   vm.runInNewContext(g[1], { window: w, document: { baseURI: base + '?hora=10#a' }, HTMLImageElement, URL, Response, TextDecoder, setTimeout: reloj });
   const img = (u) => new Promise((si, no) => { const i = new HTMLImageElement(); i.onload = () => si(i.src); i.onerror = () => no(new Error('sin dibujo')); i.src = u; });
@@ -53,6 +53,8 @@ let p = abre((f, n) => (f === M + '.json' && n < 3 ? (n === 1 ? 'red' : 503) : 0
 check('dos cortes seguidos y el modelo llega', (await pide(p, M)).every(Boolean) && p.pedidos.length === 3, p.pedidos.length + ' intentos');
 p = abre((f, n) => (f === M + '.json' && n < 2 ? 'mitad' : 0));
 check('un corte a media bajada y el modelo llega', (await pide(p, M)).every(Boolean) && p.pedidos.length === 2, p.pedidos.length + ' intentos');
+p = abre((f) => (f === M + '.json' ? 'viejo' : 0));
+check('si el navegador guardó el modelo de antes, baja el nuevo', (await pide(p, M)).every(Boolean) && p.pedidos.length === 2, p.pedidos.length + ' intentos');
 p = abre((f, n) => (f === M + '.json' && n < 4 ? 'red' : 0));
 const [a, b] = await Promise.all([pide(p, M), pide(p, 'carros3d/m_swm_g01')]);
 check('si no llega, falta solo ese modelo', !a.some(Boolean) && b.every(Boolean), JSON.stringify([a, b]));
