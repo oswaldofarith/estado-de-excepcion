@@ -131,7 +131,7 @@ if (parte === 'fila') {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas();
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
     const en = (k) => [X - si * 3.4 * k, Z + co * 3.4 * k]; P.pos.x = X - co * 8; P.pos.z = Z - si * 8;
-    const a = H.nuevo(ID, ...en(0), h); a.keep = true; a.driver = null; const V = [a, H.nuevo(ID === 'expreso' ? 'm_kia_pregio' : 'expreso', ...en(1), h), H.pinta('m_chevrolet_d_max', '#a81c22', ...en(-1), h)];
+    const blanca = (k) => H.pinta('m_kia_pregio', '#f3f3f0', ...en(k), h), a = ID === 'expreso' ? H.nuevo(ID, ...en(0), h) : blanca(0); a.keep = true; a.driver = null; const V = [a, ID === 'expreso' ? blanca(1) : H.nuevo('expreso', ...en(1), h), H.pinta('m_chevrolet_d_max', '#a81c22', ...en(-1), h)];
     o.listas = await H.puestos(V); await H.corre(1);
     o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
     const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } }, w = tel ? 390 : 1280, F = [11.5, -7, 3.4, 0.7, 40];

@@ -7,7 +7,7 @@ import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
-import { puestosDeExpreso, enPuesto } from './expreso.js';
+import { anotaEscuela, puestosDeExpreso, enPuesto } from './expreso.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, tierOf, addFacadeBuilding } from './facades.js';
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
@@ -825,6 +825,17 @@ export class World {
     return false;
   }
 
+  // un plantel con su cerco y su portada (civic.js), que no modela otro módulo
+  conCerco(a) { return a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n))); }
+  // ¿ya bajaron todos los cuadros a menos de r de (x, z)?
+  conDatos(x, z, r) {
+    const C = this.C;
+    for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
+      const c = this.chunks.get(`${i}_${j}`);
+      if (!c ? `${i}_${j}` in this.manifest.chunks : !c.data) return false;
+    }
+    return true;
+  }
   // los contornos de los edificios y de los cercos de los planteles que pasan a menos de r de (x, z)
   contornos(x, z, r) {
     const out = [], n = Math.ceil(r / this.C), ci = Math.floor(x / this.C), cj = Math.floor(z / this.C);
@@ -842,6 +853,8 @@ export class World {
     const d = ch.data;
     const C = this.C;
     const x0 = ch.i * C, z0 = ch.j * C, x1 = x0 + C, z1 = z0 + C;
+    // los puestos de los expresos escolares se escogen antes de poner postes, basureros y árboles
+    for (const a of d.areas) if (a.gt && this.conCerco(a) && this.conDatos(a.gt[0], a.gt[1], 45)) anotaEscuela(a, (x, z) => this.contornos(x, z, 45));
     const group = new THREE.Group();
     const hilly = hillsNear(x0, z0, x1, z1);
     const hfn = hilly ? heightAt : null;
@@ -897,7 +910,7 @@ export class World {
       if (!a.m || hill) continue;
       if (!big) addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);
-      if (a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n)))) {
+      if (this.conCerco(a)) {
         addCampus(flat, group, a, hfn);
         puestosDeExpreso(flat, a, (x, z) => this.contornos(x, z, 45)); // los expresos que esperan a un lado de la puerta de la escuela
       }
@@ -1021,7 +1034,7 @@ export class World {
     const metroAqui = (this.metroStops || []).filter((s) => !s.nm && s.x > x0 - 45 && s.x < x1 + 45 && s.z > z0 - 45 && s.z < z1 + 45);
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, tapa: (x, z, h) => this.tapa(x, z, h), enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, tapa: (x, z, h) => this.tapa(x, z, h), enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) && !enPuesto(x, z) });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4) || this.tapa(x, z, 9.5) || enPuesto(x, z), plano);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();

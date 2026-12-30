@@ -84,10 +84,11 @@ export function buscaPuestos(gx, gz, muros = []) {
       let x = cx - uz * lado * off, z = cz + ux * lado * off;
       const choca = (px, pz) => muros.some((p) => pisa(p, px, pz, rumbo));
       const largo = Math.abs((cx - gx) * ux + (cz - gz) * uz); // cuánto se aparta de la puerta a lo largo de la calle
-      if (largo < 8.5 || largo > 30) continue;
+      if (largo < 8.5 || Math.hypot(x - gx, z - gz) > 34) continue;
       // ni sobre otra calle ni en una entrada de carros
       if (cerca.some((o) => o !== e && !(o.name === e.name && o.w === e.w && (o.a === e.a || o.a === e.b || o.b === e.a || o.b === e.b)) && distToEdge(o, x, z).d < o.w / 2 + 2.6)) continue;
-      if (choca(x, z)) { // si la vereda es angosta, un poco más adentro de la calle
+      // en una calle ancha queda entera sobre la calzada, donde no hay cerco; si la vereda es angosta, un poco más adentro
+      if (off > e.w / 2 - 1 && choca(x, z)) {
         x = cx - uz * lado * min; z = cz + ux * lado * min;
         if (choca(x, z)) continue;
       }
@@ -100,18 +101,24 @@ export function buscaPuestos(gx, gz, muros = []) {
   return out;
 }
 
-// un plantel recién armado: anota su puerta y pone los que esperan. duenio: el decorado del cuadro (parked.js)
-export function puestosDeExpreso(duenio, a, muros) {
-  if (!esEscuela(a)) return 0;
+// anota la puerta de un plantel y escoge sus puestos, siempre los mismos en cada escuela (world.js, antes de poner los
+// postes de ese cuadro)
+export function anotaEscuela(a, muros) {
+  if (!esEscuela(a)) return null;
   const [gx, gz] = a.gt, k = gx + ',' + gz;
   let p = puertas.get(k);
   if (!p) puertas.set(k, (p = { x: gx, z: gz, puestos: null }));
   if (!p.puestos || !p.puestos.length) {
     const h = Math.sin(gx * 7.13 + gz * 3.77) * 4375.85;
-    p.puestos = buscaPuestos(gx, gz, muros ? muros(gx, gz) : [a.p]).slice(0, h - Math.floor(h) < 0.45 ? 2 : 1); // siempre los mismos en cada escuela
+    p.puestos = buscaPuestos(gx, gz, muros ? muros(gx, gz) : [a.p]).slice(0, h - Math.floor(h) < 0.45 ? 2 : 1);
   }
+  return p;
+}
+// el plantel recién armado: pone los que esperan. duenio: el decorado del cuadro (parked.js)
+export function puestosDeExpreso(duenio, a, muros) {
+  const p = anotaEscuela(a, muros);
   let n = 0;
-  for (const [x, z, r] of p.puestos) if (parkSlot(x, z, r, { owner: duenio, type: ID })) n++;
+  if (p) for (const [x, z, r] of p.puestos) if (parkSlot(x, z, r, { owner: duenio, type: ID })) n++;
   return n;
 }
 // ¿ahí espera un expreso? Para no plantarle encima un poste, un basurero ni un árbol (world.js, trees.js)
@@ -143,8 +150,8 @@ export function calleDeExpreso(vehicles, px, pz, max) {
   const g = l[Math.floor(Math.random() * l.length)], op = [];
   for (const e of edgesNear(g.x, g.z, 60)) {
     if (!sirve(e) || e.len < 8) continue;
-    const d = Math.hypot((e.a.x + e.b.x) / 2 - px, (e.a.z + e.b.z) / 2 - pz);
-    if (d > 80 && d < 230) op.push(e);
+    const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2, d = Math.hypot(mx - px, mz - pz);
+    if (Math.hypot(mx - g.x, mz - g.z) < 70 && d > 80 && d < 230) op.push(e);
   }
   if (!op.length) return null;
   const e = op[Math.floor(Math.random() * op.length)], va = e.oneway || Math.random() < 0.5;

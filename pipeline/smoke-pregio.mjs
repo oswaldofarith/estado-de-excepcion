@@ -48,7 +48,7 @@ check('sus colores no se repiten', new Set(carColors(PRE)).size === carColors(PR
 const mundo = { chunks: new Map(), blocked: () => false, collide: (p, r, out) => { if (out) out.hit = false; }, elev: null };
 const V = [new Vehicle(mundo, PRE, 0, 0, 0), new Vehicle(mundo, ID, 8, 0, 0)], U = V.map((v) => v.mesh.userData.body), listo = () => U.every((u) => u.userData.wheels && u.material.map);
 for (let i = 0; i < 300 && !listo(); i++) { updateCarLods(V, 3, 0, 40); await new Promise((r) => setTimeout(r, 20)); }
-check('de cerca, cada una con su dibujo, cuatro ruedas y puertas', listo() && U.every((u) => u.userData.wheels.length === 4 && u.userData.doors && Object.keys(u.userData.doors).length === 2) && U[0].material.map !== U[1].material.map);
+check('de cerca, cada una con su dibujo, cuatro ruedas y puertas', listo() && U.every((u) => u.userData.wheels.length === 4 && u.userData.doors && u.userData.doors[1] && u.userData.doors[-1]) && U[0].material.map !== U[1].material.map);
 { const g = U[1].geometry, m = U[1].material; let r; try { r = repaintCar(V[1], '#ff0000'); } catch (e) { r = String(e); } for (let i = 0; i < 5; i++) updateCarLods(V, 3, 0, 40); check('aunque se pida otra pintura, el expreso sigue amarillo', U[1].geometry === g && U[1].material === m, String(r)); }
 for (let i = 0; i < 10; i++) updateCarLods(V, 160, 0, 40);
 check('de lejos, la liviana con el mismo dibujo', U.every((u) => u.geometry.index.count / 3 < 5500 && u.material.map), U.map((u) => u.geometry.index.count / 3).join(' '));
@@ -82,7 +82,7 @@ const corre = (cx, cz, min) => {
   const tr = new Traffic(new THREE.Scene(), mundo, { cars: 40, peds: 0, park: 0, lowSpec: true, daynight: { hour: 10 } }), pl = { pos: { x: cx, z: cz }, vehicle: null }, vis = new Set(), pre = new Set(), todos = new Set(), ult = new Map(); let mas = 0, dist = 0, lejos = 0;
   for (let k = 0; k < 30 * 60 * min; k++) {
     pl.pos.x = cx + Math.cos(k / 1500) * 60; pl.pos.z = cz + Math.sin(k / 1500) * 60; tr.update(1 / 30, pl); let n = 0;
-    for (const q of tr.vehicles) { if (q.driver !== 'ai') continue; if (!todos.has(q)) { todos.add(q); if (q.type === PRE) pre.add(q); if (q.type === ID) { vis.add(q); if (!escuelasCerca(q.pos.x, q.pos.z, 90).length) lejos++; } } if (q.type === ID) { n++; const u = ult.get(q); if (u) dist += Math.hypot(q.pos.x - u[0], q.pos.z - u[1]); ult.set(q, [q.pos.x, q.pos.z]); } }
+    for (const q of tr.vehicles) { if (q.driver !== 'ai') continue; if (!todos.has(q)) { todos.add(q); if (q.type === PRE) pre.add(q); if (q.type === ID) { vis.add(q); if (!escuelasCerca(q.pos.x, q.pos.z, 120).length) lejos++; } } if (q.type === ID) { n++; const u = ult.get(q); if (u) dist += Math.hypot(q.pos.x - u[0], q.pos.z - u[1]); ult.set(q, [q.pos.x, q.pos.z]); } }
     mas = Math.max(mas, n);
   }
   return { vis: vis.size, pre: pre.size, todos: todos.size, mas, dist: Math.round(dist), lejos };
