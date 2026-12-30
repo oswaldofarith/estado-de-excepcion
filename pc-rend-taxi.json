@@ -1,0 +1,76 @@
+{
+ "parte": "rend",
+ "op": [
+  "taxi"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":38970,\"sonata\":40286,\"logan\":28752}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":43916,\"sonata\":43600,\"logan\":39586}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 151,
+   "tris": 427574,
+   "ms": 1554
+  },
+  "arriba, un Haval H6": {
+   "calls": 163,
+   "tris": 466544,
+   "ms": 1576
+  },
+  "arriba, el Sonata": {
+   "calls": 165,
+   "tris": 467860,
+   "ms": 1547
+  },
+  "arriba, el Logan": {
+   "calls": 159,
+   "tris": 456326,
+   "ms": 1481
+  },
+  "detras, nada": {
+   "calls": 274,
+   "tris": 636549,
+   "ms": 2657
+  },
+  "detras, un Haval H6": {
+   "calls": 286,
+   "tris": 680465,
+   "ms": 2735
+  },
+  "detras, el Sonata": {
+   "calls": 284,
+   "tris": 680149,
+   "ms": 2704
+  },
+  "detras, el Logan": {
+   "calls": 284,
+   "tris": 676135,
+   "ms": 2718
+  }
+ },
+ "fallas": 0
+}
