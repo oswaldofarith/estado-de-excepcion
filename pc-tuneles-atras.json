@@ -1,0 +1,131 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n3",
+  "atras"
+ ],
+ "pruebas": [
+  {
+   "n": "Túnel San Eduardo 3 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4892,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":11.41,\"vmax\":57.83,\"dmin\":7.7,\"fueC\":[[339,\"muni_dmax\"],[338,\"pol_cerato\"],[336,\"moto_policia\"],[337,\"muni_dmax\"],[337,\"mil_poer\"],[338,\"moto_policia\"]],\"fueG\":[],\"atras\":4892,\"ej\":[],\"nCarros\":14,\"vistosC\":2,\"cerca100\":0,\"vistosG\":0,\"hondo\":4754,\"agachada\":4871,\"d\":7.91}"
+  },
+  {
+   "n": "Túnel San Eduardo 3 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.91}"
+  },
+  {
+   "n": "Túnel San Eduardo 3 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":5542,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":5.14,\"giro\":18.02,\"vmax\":57.62,\"dmin\":14.28,\"fueC\":[[344,\"pol_sportage\"],[345,\"moto_policia\"],[342,\"moto_policia\"],[343,\"muni_dmax\"],[343,\"mil_poer\"]],\"fueG\":[],\"atras\":5542,\"ej\":[],\"nCarros\":12,\"vistosC\":4,\"cerca100\":0,\"vistosG\":0,\"hondo\":5359,\"agachada\":5542,\"d\":7.8}"
+  },
+  {
+   "n": "Túnel San Eduardo 3 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.8}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Túnel San Eduardo 3 ida (propio)": {
+   "n": 4892,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 11.41,
+   "vmax": 57.83,
+   "dmin": 7.7,
+   "fueC": [
+    [
+     339,
+     "muni_dmax"
+    ],
+    [
+     338,
+     "pol_cerato"
+    ],
+    [
+     336,
+     "moto_policia"
+    ],
+    [
+     337,
+     "muni_dmax"
+    ],
+    [
+     337,
+     "mil_poer"
+    ],
+    [
+     338,
+     "moto_policia"
+    ]
+   ],
+   "fueG": [],
+   "atras": 4892,
+   "ej": [],
+   "nCarros": 14,
+   "vistosC": 2,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 4754,
+   "agachada": 4871,
+   "d": 7.91
+  },
+  "Túnel San Eduardo 3 vuelta (bus_urbano)": {
+   "n": 5542,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 5.14,
+   "giro": 18.02,
+   "vmax": 57.62,
+   "dmin": 14.28,
+   "fueC": [
+    [
+     344,
+     "pol_sportage"
+    ],
+    [
+     345,
+     "moto_policia"
+    ],
+    [
+     342,
+     "moto_policia"
+    ],
+    [
+     343,
+     "muni_dmax"
+    ],
+    [
+     343,
+     "mil_poer"
+    ]
+   ],
+   "fueG": [],
+   "atras": 5542,
+   "ej": [],
+   "nCarros": 12,
+   "vistosC": 4,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 5359,
+   "agachada": 5542,
+   "d": 7.8
+  }
+ },
+ "fallas": 0
+}
