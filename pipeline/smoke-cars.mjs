@@ -84,7 +84,7 @@ if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular')
 }
 
 // colores
-const N = 3000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);
+const N = 12000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);
 let nn = 0, taxis = 0, evs = 0, chongon = 0;
 for (let i = 0; i < N; i++) {
   const t = randomModelType(0.25);
