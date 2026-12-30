@@ -77,9 +77,6 @@ jobs:
           - { n: barrios-noche, c: "motopolicia barrios 20.5" }
           - { n: barrios-tel, c: "motopolicia barrios tel" }
           - { n: persigue-par, c: "motopolicia persigue par" }
-          - { n: persigue-par2, c: "motopolicia persigue par" }
-          - { n: persigue-par3, c: "motopolicia persigue par" }
-          - { n: persigue-par4, c: "motopolicia persigue par" }
           - { n: vistas-pc, c: "motopolicia vistas" }
           - { n: vistas-noche, c: "motopolicia vistas 20.5" }
           - { n: vistas-tel, c: "motopolicia vistas tel" }
