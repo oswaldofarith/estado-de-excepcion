@@ -165,7 +165,8 @@ if (parte === 'fila') {
       await H.corre(0.3); S[n + '-chocada'] = vis(); o[n] = { ok, hundida: C.geometry !== sana, cuelga: C.parent === b };
       // volcada: gira la carrocería, como cuando salta, y la carga con ella
       const q = b.quaternion.clone(), y = b.position.y; b.rotation.x = 2.2; b.position.y = y + 1.5; b.updateMatrixWorld(true); S[n + '-volcada'] = vis(); b.quaternion.copy(q); b.position.y = y;
-      D.char(v); S[n + '-quemada'] = vis(); o[n].negra = C.material === b.material; D.repair(v); if (b.userData.liveMat) D.repair(v); await H.corre(0.3); o[n].arreglada = C.geometry === sana && !!C.material.map && C.material !== b.material; S[n + '-arreglada'] = vis();
+      D.repair(v); await H.corre(0.3); o[n].arreglada = C.geometry === sana && !!C.material.map; S[n + '-arreglada'] = vis(); // quemada ya no se arregla: va al final
+      D.char(v); S[n + '-quemada'] = vis(); o[n].negra = C.material === b.material;
       v.keep = false; g.traffic.removeVehicle(v); await H.corre(0.2);
     }
     return { o, S };
