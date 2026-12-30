@@ -1,0 +1,33 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Renault Logan\",\"sub\":\"Sedán · también taxi\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":14,\"taxi\":true,\"calle\":[\"#16181b\",\"#f3f3f0\",\"#1f3a68\",\"#2c5a3a\",\"#b9bec3\",\"#6d7378\",\"#d46a1f\",\"#c9bc9c\",\"#a51f24\",\"#3d4f5e\",\"#2f6fb0\",\"#5a1a2a\"],\"sale\":735}"
+  },
+  {
+   "n": "sale a la calle en los colores de siempre",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Renault Logan\",\"sub\":\"Sedán · también taxi\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":14,\"taxi\":true,\"calle\":[\"#16181b\",\"#f3f3f0\",\"#1f3a68\",\"#2c5a3a\",\"#b9bec3\",\"#6d7378\",\"#d46a1f\",\"#c9bc9c\",\"#a51f24\",\"#3d4f5e\",\"#2f6fb0\",\"#5a1a2a\"],\"sale\":735}"
+  },
+  {
+   "n": "el botón de taxi muestra el suyo, con otro dibujo y copete",
+   "ok": true,
+   "extra": "{\"a\":{\"u\":\"e1c9d6a0-6c4d-448c-b767-24fde67ff7e1\",\"n\":15571},\"b\":{\"u\":\"c15aea8d-077e-401d-8887-d2ee30a1aecc\",\"n\":15601}}"
+  },
+  {
+   "n": "y con otro color vuelve el normal",
+   "ok": true,
+   "extra": "{\"u\":\"e1c9d6a0-6c4d-448c-b767-24fde67ff7e1\",\"n\":15571}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
