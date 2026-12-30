@@ -1,0 +1,43 @@
+medida [pc] camara: {"pie":{"fov":42,"alto":60,"v":0},"quieto":{"fov":42,"alto":75.9,"v":0},"serie":[[1,{"fov":43.53,"alto":81.5,"v":12.9}],[2,{"fov":46.74,"alto":96,"v":24.1}],[3,{"fov":49.87,"alto":115.2,"v":31.9}],[4,{"fov":51.67,"alto":130.9,"v":36.2}],[5,{"fov":51.95,"alto":140.4,"v":38.3}],[6,{"fov":51.95,"alto":145.3,"v":39.2}]],"rapido":{"fov":51.95,"alto":147.6,"v":39.6}}
+ok    [pc] manejando quieto, la cámara está más alta que a pie 60→75.9 m
+ok    [pc] al ir rápido la cámara se aleja y abre el ángulo fov 42→51.95 · altura 75.9→147.6 m · 39.6 m/s
+medida [pc] tomar-0: {"r":"ok","v0":0,"estados":[[0,"exit/protest"],[0.58,"protest/protest"]],"hondo":0,"rodó":0,"salto":0.001,"subió":1.97,"T":3.216666666666667,"sale":"protest"}
+ok    [pc] tomar un carro parado: queda manejando y el conductor se bajó 1.97 s · protest
+ok    [pc] tomar un carro parado: el conductor no queda metido en el carro 0 m
+ok    [pc] tomar un carro parado: el carro no salta al subirse 0.001 m en un cuadro
+medida [pc] tomar-5: {"r":"ok","v0":5.1,"estados":[[0,"exit/protest"],[0.58,"protest/protest"]],"hondo":0,"rodó":0.32,"salto":0.001,"subió":1.97,"T":3.216666666666667,"sale":"protest"}
+ok    [pc] tomar un carro andando: queda manejando y el conductor se bajó 1.97 s · protest
+ok    [pc] tomar un carro andando: el conductor no queda metido en el carro 0 m
+ok    [pc] tomar un carro andando: el carro no salta al subirse 0.001 m en un cuadro
+medida [pc] bajar-propio-0: {"v0":0,"salto":0.002,"camS":1.12,"hondo":0,"corre":0,"r":"ok","bajó":0,"quieto":0,"rodó":0,"fuera":true,"dist":1.99}
+ok    [pc] bajar-propio-0: queda de pie al lado {"v0":0,"salto":0.002,"camS":1.12,"hondo":0,"corre":0,"r":"ok","bajó":0,"quieto":0,"rodó":0,"fuera":true,"dist":1.99}
+ok    [pc] bajar-propio-0: el carro no se le va mientras sale del asiento 0 m
+ok    [pc] bajar-propio-0: el carro no baja de golpe 0.002 m en un cuadro
+medida [pc] bajar-propio-3: {"v0":3.18,"salto":0.003,"camS":7.373,"hondo":0,"corre":0.003,"r":"ok","bajó":0.18,"quieto":0.2,"rodó":0.33,"fuera":true,"dist":1.99}
+ok    [pc] bajar-propio-3: queda de pie al lado {"v0":3.18,"salto":0.003,"camS":7.373,"hondo":0,"corre":0.003,"r":"ok","bajó":0.18,"quieto":0.2,"rodó":0.33,"fuera":true,"dist":1.99}
+ok    [pc] bajar-propio-3: el carro no se le va mientras sale del asiento 0.003 m
+ok    [pc] bajar-propio-3: el carro no baja de golpe 0.003 m en un cuadro
+medida [pc] bajar-propio-5.5: {"v0":5.59,"salto":0.005,"camS":6.694,"hondo":0,"corre":0.003,"r":"ok","bajó":0.32,"quieto":0.33,"rodó":0.99,"fuera":true,"dist":1.99}
+ok    [pc] bajar-propio-5.5: queda de pie al lado {"v0":5.59,"salto":0.005,"camS":6.694,"hondo":0,"corre":0.003,"r":"ok","bajó":0.32,"quieto":0.33,"rodó":0.99,"fuera":true,"dist":1.99}
+ok    [pc] bajar-propio-5.5: el carro no se le va mientras sale del asiento 0.003 m
+ok    [pc] bajar-propio-5.5: el carro no baja de golpe 0.005 m en un cuadro
+medida [pc] bajar-busurbano-5: {"v0":5.04,"salto":0.003,"camS":31.405,"hondo":0,"corre":0.008,"r":"ok","bajó":0.6,"quieto":0.63,"rodó":1.68,"fuera":true,"dist":5.6}
+ok    [pc] bajar-busurbano-5: queda de pie al lado {"v0":5.04,"salto":0.003,"camS":31.405,"hondo":0,"corre":0.008,"r":"ok","bajó":0.6,"quieto":0.63,"rodó":1.68,"fuera":true,"dist":5.6}
+ok    [pc] bajar-busurbano-5: el carro no se le va mientras sale del asiento 0.008 m
+ok    [pc] bajar-busurbano-5: el carro no baja de golpe 0.003 m en un cuadro
+medida [pc] bajar-moto-5: {"v0":5.22,"salto":0.005,"camS":1.27,"hondo":0,"corre":0.005,"r":"ok","bajó":0.28,"quieto":0.3,"rodó":0.84,"fuera":true,"dist":1.2}
+ok    [pc] bajar-moto-5: queda de pie al lado {"v0":5.22,"salto":0.005,"camS":1.27,"hondo":0,"corre":0.005,"r":"ok","bajó":0.28,"quieto":0.3,"rodó":0.84,"fuera":true,"dist":1.2}
+ok    [pc] bajar-moto-5: el carro no se le va mientras sale del asiento 0.005 m
+ok    [pc] bajar-moto-5: el carro no baja de golpe 0.005 m en un cuadro
+medida [pc] bajar-juego-arriba: {"v0":5.59,"salto":0.005,"camS":6.695,"hondo":0,"corre":0.003,"r":"ok","bajó":0.32,"quieto":0.33,"rodó":0.99,"fuera":true,"dist":1.99}
+medida [pc] bajar-juego-baja: {"v0":5.59,"salto":0.005,"camS":0.589,"hondo":0,"corre":0.003,"r":"ok","bajó":0.32,"quieto":0.33,"rodó":0.99,"fuera":true,"dist":1.99}
+medida [pc] vista-propio-0.8: {"r":"ok","serie":[[0,1,-43],[0.4,1,62],[0.8,1,104],[1.22,1,109],[1.6,1,109],[2,1,109],[2.4,1,109],[2.8,1,109],[3.2,1,109],[3.6,1,109]],"gira":265,"tapa":0}
+ok    [pc] vista-propio-0.8: la cámara baja no queda mirándolo de frente 109°
+ok    [pc] vista-propio-0.8: el vehículo no tapa al personaje 0 % del tiempo
+medida [pc] vista-propio-4: {"r":"ok","serie":[[0,1,-43],[0.4,1,62],[0.8,1,104],[1.22,1,109],[1.6,1,109],[2,1,109],[2.4,1,109],[2.8,1,109],[3.2,1,109],[3.6,1,109]],"gira":265,"tapa":0}
+ok    [pc] vista-propio-4: la cámara baja no queda mirándolo de frente 109°
+ok    [pc] vista-propio-4: el vehículo no tapa al personaje 0 % del tiempo
+medida [pc] vista-bus_urbano-4: {"r":"ok","serie":[[0,1,90],[0.4,1,107],[0.8,1,110],[1.22,1,110],[1.6,1,110],[2,1,110],[2.4,1,110],[2.8,1,110],[3.2,1,110],[3.6,1,110]],"gira":92,"tapa":0.05}
+ok    [pc] vista-bus_urbano-4: la cámara baja no queda mirándolo de frente 110°
+ok    [pc] vista-bus_urbano-4: el vehículo no tapa al personaje 5 % del tiempo
+ok    [pc] sin errores en la consola 
