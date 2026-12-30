@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [parques, gente, autos, medir]
+        parte: [parques, gente, autos, medir, carros]
         tam: [pc, tel]
     steps:
       - uses: actions/checkout@v4
