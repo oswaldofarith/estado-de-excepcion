@@ -38,32 +38,24 @@ const LIST = [
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
   ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
-  ['Chery Tiggo 7 Pro', 'u', 4.50, 1.84, 1.70, 1.2, {}],
   ['Chevrolet Aveo', 's', 4.31, 1.73, 1.49, 4.0, { tx: 1 }],
   ['Chevrolet D-Max', 'p', 5.35, 1.89, 1.79, 4.5, { d: 1, lejos: 1 }], // su modelo, el de Segura EP sin emblemas ni luces (pipeline/civiles)
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
-  ['Chevrolet Sail', 's', 4.30, 1.73, 1.50, 3.5, { tx: 1 }],
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
-  ['Chevrolet Tracker', 'u', 4.27, 1.79, 1.63, 2.0, {}],
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
   ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/ford-f150)
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
   ['Hyundai Sonata', 's', 4.86, 1.87, 1.48, 1.0, { max: 39, acc: 15, y: 1 }],
-  ['Hyundai Creta', 'u', 4.33, 1.79, 1.64, 2.2, {}],
-  ['Hyundai Grand i10', 's', 3.99, 1.68, 1.52, 2.8, { tiny: 1, tx: 1 }],
   ['Hyundai Tucson', 'u', 4.63, 1.87, 1.67, 2.0, {}],
-  ['Kia Picanto', 'h', 3.60, 1.60, 1.49, 3.4, { tiny: 1 }],
   ['Kia Rio', 's', 4.38, 1.73, 1.46, 2.6, { tx: 1 }],
   ['Kia Seltos', 'u', 4.37, 1.80, 1.62, 1.8, {}],
   ['Kia Soluto', 's', 4.30, 1.70, 1.46, 3.0, { tx: 1 }],
-  ['Kia Sonet', 'u', 4.12, 1.79, 1.64, 2.4, {}],
   ['Kia Sportage', 'u', 4.66, 1.87, 1.66, 2.4, {}],
   ['Mazda 3', 'f', 4.66, 1.80, 1.44, 1.4, { max: 37, acc: 14.5 }],
   ['Mazda CX-5', 'u', 4.57, 1.84, 1.68, 1.4, {}],
   ['Nissan Kicks', 'u', 4.30, 1.76, 1.59, 1.6, {}],
-  ['Nissan Versa', 'h', 4.29, 1.70, 1.53, 2.2, { tx: 1 }],
   ['Nissan X-Trail', 'u', 4.68, 1.84, 1.72, 1.0, {}],
   ['Renault Duster', 'u', 4.34, 1.80, 1.66, 1.6, { box: 1 }],
   ['Renault Logan', 's', 4.40, 1.73, 1.50, 1.8, { tx: 1 }],
@@ -97,11 +89,11 @@ const LIST = [
   // y se inclina en las curvas. El tuneado es bajo, duro y pegado al piso, corre mucho más y el escape truena; se ve bastante menos.
   ['Suzuki Forsa 1', 'h', 3.585, 1.545, 1.35, 2.0, { tiny: 1, lejos: 1, max: 28, acc: 10.5, mass: 0.52, note: 'clásico de 1983 a 1988, liviano y ágil',
     cols: ['#e6dcc0', '#e6dcc0', '#f3f3f0', '#a51f24', '#b9bec3', '#2f6fb0', '#c9a227', '#2c5a3a'],
-    man: { agarre: 0.75, giro: 1.25, volante: 1.3, inercia: 0.7, rolido: 3, resorte: 0.55, traccion: 1.4, peso: 0.1, cg: 0.3, r: 0.27 },
+    man: { agarre: 0.75, giro: 1.25, volante: 1.3, inercia: 0.7, rolido: 3, resorte: 0.55, traccion: 1.4, peso: 0.1, cg: 0.3, r: 0.28 },
     snd: { p: 1.45, rough: 0.3, vol: 0.85, aire: 0.6, marchas: 5 } }],
-  ['Suzuki Forsa 1 tuneado', 'h', 3.585, 1.6, 1.29, 0.5, { tiny: 1, raro: 1, lejos: 1, max: 41, acc: 17, mass: 0.55, note: 'el Forsa 1 bajo, con alerón y escape grande',
+  ['Suzuki Forsa 1 tuneado', 'h', 3.585, 1.6, 1.30, 0.5, { tiny: 1, raro: 1, lejos: 1, max: 41, acc: 17, mass: 0.55, note: 'el Forsa 1 bajo, con alerón y escape grande',
     cols: ['#b3151b', '#b3151b', '#f3f3f0', '#d46a1f', '#2f6fb0', '#c9a227'],
-    man: { agarre: 1.1, giro: 1.12, volante: 1.35, inercia: 0.7, freno: 1.15, rolido: 0.4, resorte: 1.8, comprime: 2, rebota: 2, subida: 0.09, traccion: 1.3, peso: 0.1, cg: 0.22, r: 0.285, bajo: 0.22 },
+    man: { agarre: 1.1, giro: 1.12, volante: 1.35, inercia: 0.7, freno: 1.15, rolido: 0.4, resorte: 1.8, comprime: 2, rebota: 2, subida: 0.09, traccion: 1.3, peso: 0.1, cg: 0.22, r: 0.288, bajo: 0.22 },
     snd: { p: 1.12, rough: 0.55, vol: 1.35, brillo: 1.25, aire: 1.8, marchas: 5, petardeo: 1 } }],
   // ---- diseño propio del juego ----
   // Ceibo Chongón: una camioneta grande de tres filas, de marca inventada.
@@ -247,9 +239,10 @@ function sound(m) {
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos
 // Por ahora el tráfico y los parqueos salen solo de los modelos que tienen versión detallada (car3d.js), en
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
-export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
-  'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01'];
+export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
+  'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01',
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

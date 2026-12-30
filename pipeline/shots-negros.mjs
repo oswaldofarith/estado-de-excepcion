@@ -17,7 +17,7 @@ const sizes = {
 };
 const report = [];
 const ROW = [['m_kia_sportage', '#16181b'], ['m_hyundai_sonata', '#16181b'], ['m_chevrolet_aveo', '#f3f3f0'], ['m_chery_tiggo_4_pro', '#16181b'],
-  ['m_toyota_hilux', '#16181b'], ['m_kia_picanto', '#6d7378'], ['m_suzuki_swift', '#16181b']];
+  ['m_toyota_hilux', '#16181b'], ['m_chevrolet_spark', '#6d7378'], ['m_suzuki_swift', '#16181b']];
 
 const SPOTS = (process.env.SPOTS || 'seminario,rotonda').split(',');
 for (const spot of SPOTS) for (const size of ['pc', 'tel']) {
