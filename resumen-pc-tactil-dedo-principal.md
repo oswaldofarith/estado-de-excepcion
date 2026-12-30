@@ -1,0 +1,25 @@
+- ✓ [pc-tactil-dedo-principal] abre con teclado y ratón 
+- ✓ [pc-tactil-dedo-principal] calidad de computadora alta, nitidez 1.25, radio 400
+- ✓ [pc-tactil-dedo-principal] jugando: sin botones y con la ayuda de teclas 
+- ✓ [pc-tactil-dedo-principal] la partida y los ajustes siguen 
+- ✓ [pc-tactil-dedo-principal] W mueve al protagonista 
+- ✓ [pc-tactil-dedo-principal] sigue sin botones 
+- ✓ [pc-tactil-dedo-principal] tocar la pantalla pone los botones 
+- ✓ [pc-tactil-dedo-principal] el joystick mueve 
+- ✓ [pc-tactil-dedo-principal] «Correr» responde 
+- ✓ [pc-tactil-dedo-principal] Opciones abre con el dedo 
+- ✓ [pc-tactil-dedo-principal] una tecla los quita 
+- ✓ [pc-tactil-dedo-principal] la pista vuelve a su sitio, abajo y de un renglón 
+- ✓ [pc-tactil-dedo-principal] mover el ratón también los quita 
+- ✓ [pc-tactil-dedo-principal] y W sigue moviendo 
+- ✓ [pc-tactil-dedo-principal] con el dedo en el joystick, el ratón no lo quita 
+- ✓ [pc-tactil-dedo-principal] «Subir» lo sube al carro 
+- ✓ [pc-tactil-dedo-principal] E lo baja 
+- ✓ [pc-tactil-dedo-principal] Espacio lo sube al carro 
+- ✓ [pc-tactil-dedo-principal] E lo baja del carro 
+- ✓ [pc-tactil-dedo-principal] sin errores 
+- ✓ [motor de Safari: iphone] abre con los botones de la pantalla coarse true fine false ontouchstart true
+- ✓ [motor de Safari: ipad-como-mac] abre con los botones de la pantalla coarse true fine false ontouchstart true
+- ✓ [motor de Safari: pc-sin-tactil] abre con teclado y ratón coarse false fine true ontouchstart false
+- ✓ [Firefox: pc-sin-tactil] abre con teclado y ratón coarse false fine true ontouchstart false
+- ✓ [Firefox: pc-tactil] abre con teclado y ratón coarse false fine true ontouchstart true
