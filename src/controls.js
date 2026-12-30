@@ -176,7 +176,6 @@ class Controls {
       if (b) return this.setTab(b.dataset.tab);
       if (e.target.closest('[data-close]') || e.target === this.el) this.close();
     });
-    for (const b of document.querySelectorAll('[data-open-controls]')) b.addEventListener('click', () => this.open());
     // fase de captura: con la pantalla abierta ninguna otra tecla del juego (M, J, Enter…) actúa
     addEventListener('keydown', (e) => this.key(e), true);
   }
