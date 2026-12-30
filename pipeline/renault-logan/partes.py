@@ -54,7 +54,7 @@ def aligera(k,g,n,w=None,quita=0):
         with open(t+'/a','wb') as f: f.write(struct.pack('<ii',len(v),len(g)));f.write(v.astype('<f8').tobytes());f.write(w.astype('<f8').tobytes());f.write(g.astype('<i4').tobytes())
         r=subprocess.run([AL,t+'/a',t+'/b',str(n)],capture_output=True,text=True,check=True).stdout;b=open(t+'/b','rb').read()
     a,c=struct.unpack('<ii',b[:8]);print(k,r.strip(),flush=True);return k,np.frombuffer(b,'<f8',a*3,8).reshape(-1,3),np.frombuffer(b,'<i4',c*3,8+a*24).reshape(-1,3)
-J=[('body',G[(rue==0)&(pz==0)],int(os.environ.get('TB',13000)),None,.0005),('doorR',G[pz==1],1000,1),('doorL',G[pz==2],1000,1),('wheel',G[rue==1],1700,1,.0004),('far',G[rue==0],3800,None,.004)]
+J=[('body',G[(rue==0)&(pz==0)],int(os.environ.get('TB',13000)),None,.0005),('doorR',G[pz==1],1000,1),('doorL',G[pz==2],1000,1),('wheel',G[rue==1],1350,1,.0004),('far',G[rue==0],3800,None,.004)]
 with ThreadPoolExecutor(4) as e: res=list(e.map(lambda j:aligera(*j),J))
 o={}
 for k,v,g in res:
