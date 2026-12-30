@@ -370,9 +370,12 @@ export class CasaEstribor {
     if (this.P.dentro0) this.P.dentro0.visible = cerca;
     if (this.P.dentro1) this.P.dentro1.visible = cerca && (!aqui || !yo.adentro || y > 1.2 || esc || !yo.techo);
     // la vista de arriba con algo encima: se corta a 2,2 m del piso donde está parado
-    const quiere = aqui && yo.arriba && yo.techo ? yo.piso + 2.2 : 1e5;
+    let quiere = aqui && yo.arriba && yo.techo ? yo.piso + 2.2 : 1e5;
+    const LOSA = [this.y + 3.05, this.y + 3.95]; // el corte nunca se queda a media losa: ahí se vería su relleno
+    if (quiere > LOSA[0] && quiere < LOSA[1]) quiere = LOSA[y < 1.3 ? 0 : 1];
     if (quiere < 1e4) this.corte = this.corte > 1e4 ? this.y + 9 : this.corte + (quiere - this.corte) * Math.min(1, dt * 7);
     else if (this.corte < 1e4) { this.corte += dt * 24; if (this.corte > this.y + 9) this.corte = 1e5; }
+    if (this.corte > LOSA[0] && this.corte < LOSA[1]) this.corte = LOSA[quiere <= LOSA[0] ? 0 : 1];
     const con = this.corte < 1e4, m = materiales();
     U.uCorte.value = this.corte;
     if (con !== this.con) {
