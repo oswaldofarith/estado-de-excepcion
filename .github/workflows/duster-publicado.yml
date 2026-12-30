@@ -1,0 +1,49 @@
+name: El Duster en lo publicado
+
+# Juega la versión que ya está en la página de GitHub y compara sus archivos con la rama dist. No publica nada.
+on:
+  push:
+    branches: [comprueba-duster]
+
+permissions:
+  contents: write
+
+env: { BASE: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: dist }
+      - run: |
+          for f in index.html $(ls assets/index-*) carros3d/index.json carros3d/m_renault_duster.json carros3d/m_renault_duster.webp carros3d/m_renault_duster-m.webp; do
+            curl -sf "$BASE$f" | cmp - "$f" && echo "igual $f" || { echo "DISTINTO $f"; touch /tmp/mal; }; done; [ ! -e /tmp/mal ]
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: fila, c: "fila" }
+          - { n: panel, c: "panel" }
+          - { n: calle, c: "calle", parte: "-1865,-2130" }
+          - { n: maneja-noche, c: "maneja 20.5" }
+          - { n: maneja-tel, c: "maneja tel" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - env: { PARTE: "${{ matrix.parte }}" }
+        run: node pipeline/shots-duster.mjs capturas ${{ matrix.c }}
+      - if: always()
+        env: { CAP: "capturas-duster-publicado-${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas; git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas de lo publicado"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
