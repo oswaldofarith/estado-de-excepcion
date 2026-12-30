@@ -1,0 +1,34 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel",
+  "20.5",
+  "chiva"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_chiva_fiestera#a683bb\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 82,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     130.62,
+     9.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
