@@ -1,0 +1,4 @@
+medida [pc]  autos: {"ids":{"taxi":"hombre-mayor-guayabera","auto":"mujer-curvilinea","pasajero":["senora-vestido","mujer-atletica","mujer-curvilinea"],"herido":["mujer-trenzas","hincha-emelec","hombre-afroecuatoriano"]},"taxi":"taxi"}
+ok    [pc] el taxista, de guayabera hombre-mayor-guayabera
+ok    [pc] el otro conductor, no mujer-curvilinea
+ok    [pc] sin errores 
