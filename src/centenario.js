@@ -664,7 +664,7 @@ export class Centenario {
       this.lamps.push([x, z]);
     };
     const bench = (u, v, a) => {
-      const [x, z] = P(u, v), ry = Math.atan2(-E[1], E[0]) - a;
+      const [x, z] = P(u, v), [ax, az] = D(Math.cos(a), Math.sin(a)), ry = Math.atan2(-az, ax); // a lo largo de la banca
       const [nx, nz] = D(Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2));
       asiento(b, x, 0, z, -ry, { alto: 0.49, mira: Math.atan2(nz, nx) });
       b.addGeometry(PRIM.box, M(x, 0.45, z, 1.9, 0.08, 0.5, ry), COL.madera);

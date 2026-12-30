@@ -118,5 +118,11 @@ for (const low of [false, true]) {
   if (meshes > 6) fail('demasiadas mallas:', meshes);
   for (const t of ['OLMEDO', 'VILLAMIL', 'ANTEPARA', 'FEBRES CORDERO', 'LOS AURIGAS', 'CRONOS', 'HERMES', 'ARTES APLICADAS']) if (!signs.includes(t)) fail('falta el letrero', t);
 }
+// en cada banca el espaldar queda detrás: el largo de la banca, a escuadra con el lado al que miran
+{
+  const BANCAS = (await import('../src/bancas.js')).bancas(); let n = 0, chuecas = 0;
+  BANCAS.cerca(C[0], C[1], 160, (s) => { if (s.mira == null) return; n++; if (Math.abs(Math.cos(s.mira - s.a)) > 0.02) chuecas++; });
+  if (n < 20 || chuecas) fail('bancas torcidas en el parque:', chuecas, 'de', n);
+}
 if (bad) { console.error(bad, 'fallas'); process.exit(1); }
 console.log('parque centenario: todo bien');
