@@ -42,7 +42,7 @@ const LIST = [
   ['Chevrolet Aveo', 's', 4.31, 1.71, 1.505, 4.0, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de sus láminas (pipeline/chevrolet-aveo)
   ['Chevrolet D-Max', 'p', 5.35, 1.89, 1.79, 4.5, { d: 1, lejos: 1 }], // su modelo, el de Segura EP sin emblemas ni luces (pipeline/civiles)
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
-  ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
+  ['Chevrolet Spark', 'h', 3.64, 1.60, 1.49, 3.2, { tiny: 1, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/chevrolet-spark)
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
   ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/ford-f150)
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],

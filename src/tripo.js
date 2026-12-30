@@ -13,6 +13,7 @@ export const TRIPO = {
   m_kia_pregio: ['car:m_kia_pregio', 'veh:expreso'], // la misma malla con dos pinturas (expreso.js)
   m_ford_f_150: ['car:m_ford_f_150'],
   m_hyundai_ioniq_hybrid: ['car:m_hyundai_ioniq_hybrid'],
+  m_chevrolet_spark: ['car:m_chevrolet_spark'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_chevrolet_aveo: ['car:m_chevrolet_aveo'], // y su taxi, la misma malla con otra pintura (car3d.js, VARIANTES)
   m_renault_logan: ['car:m_renault_logan'], // y su taxi
