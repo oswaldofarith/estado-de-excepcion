@@ -228,6 +228,46 @@ if (parte === 'hoy') {
     }, [a, b]);
     fs.writeFileSync(`${out}/${n}-arriba.jpg`, Buffer.from(url.split(',')[1], 'base64'));
   }
+} else if (parte.startsWith('parchesfotos')) {
+  // calles en loma donde la tierra asomaba sobre el asfalto: detrás del carro, en los dos sentidos (parchesfotos-<k>-<de>)
+  await E(() => window.__quieto());
+  await E(async () => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); window.__piloto(); });
+  const [, kf, nf] = parte.split('-').map(Number);
+  // nombre, un lado, el otro lado, el parche
+  const F = [
+    ['perrone-1', [-3473.3, -1252.0], [-3488.1, -1228.2], [-3480.7, -1240.1]],
+    ['perrone-2', [-3452.4, -1285.2], [-3467.3, -1261.5], [-3459.9, -1273.4]],
+    ['perrone-3', [-3432.2, -1318.6], [-3446.7, -1294.7], [-3440, -1307]],
+    ['paraiso-1', [-5170.4, -1856.1], [-5168.0, -1883.8], [-5169.9, -1870]],
+    ['paraiso-2', [-3507.2, -1701.5], [-3486.6, -1720.5], [-3496, -1710]],
+    ['paraiso-3', [-4330.9, -2189.1], [-4351.6, -2208.1], [-4339.7, -2200.3]],
+    ['paraiso-4', [-4823.7, -1656.1], [-4804.1, -1646.9], [-4810, -1653]],
+    ['paraiso-5', [-4605.7, -2401], [-4609.8, -2386.9], [-4608, -2401]],
+    ['cine', [-4866.6, -1421.9], [-4875.2, -1395.2], [-4869.8, -1408.2]],
+    ['cine-2', [-5218.9, -1049.5], [-5237.9, -1029.0], [-5229.2, -1040]],
+    ['resto-38a', [-4916.5, -4894.4], [-4933.7, -4916.3], [-4920.8, -4908.4]],
+    ['resto-18b', [-4803.2, -5037.7], [-4787.2, -5033.6], [-4800, -5040]],
+    ['resto-5602', [-5605.1, -4499.8], [-5594.3, -4510.2], [-5602, -4498]],
+    ['resto-12d', [-3763.5, -4009.0], [-3773, -4026.3], [-3767, -4023]],
+    ['otro-1', [265.3, -1310.9], [293.3, -1311.4], [279.3, -1310]],
+    ['otro-2', [-7144.8, -2815.7], [-7151.1, -2830.9], [-7150.2, -2828.6]],
+    ['otro-3', [-8164.0, -2839.4], [-8137.4, -2835.0], [-8150.1, -2840.2]],
+    ['otro-4', [-6844.1, -4053.3], [-6834.0, -4027.6], [-6839.9, -4040.4]],
+    ['otro-5', [-3114.0, -8160.1], [-3141.8, -8157.6], [-3128, -8160]],
+    ['otro-6', [-18836.7, -1754.3], [-18863.5, -1746.3], [-18850.1, -1750.3]],
+    ['otro-7', [-13483.8, -6291.4], [-13455.8, -6290.5], [-13469.8, -6289.8]],
+    ['otro-8', [-4490.9, -593.9], [-4492.0, -566.0], [-4490.1, -579.9]],
+    ['otro-9', [-6918.8, -4955.6], [-6918.4, -4983.6], [-6920.7, -4969.6]],
+    ['otro-10', [-8122.5, -381.9], [-8141.9, -361.6], [-8130.9, -370.5]],
+  ];
+  for (const [n, a1, a2, b] of F.filter((_, i) => !nf || i % nf === kf)) for (const [s, a] of [['ida', a1], ['vuelta', a2]]) {
+    await E(async ([a, h]) => {
+      const g = window.__gye, P = g.player, v = g.ownCar; window.__p.piloto = null; Object.assign(window.__p, { t: 0, s: 0, b: true });
+      for (let i = 0; i < 400; i++) { P.pos.x = v.pos.x = a[0]; P.pos.z = v.pos.z = a[1]; g.world.update(a[0], a[1]); window.__ver = false; window.__tick(); await new Promise((r) => setTimeout(r, 60)); if (i > 20 && g.world.pending === 0) break; }
+      g.lowView = true; window.__pon(v, a[0], a[1], h); await window.__corre(2.5); window.__ver = true;
+    }, [a, Math.atan2(b[1] - a[1], b[0] - a[0])]);
+    await foto(`${n}-${s}.jpg`);
+  }
 } else if (parte.startsWith('vias-')) {
   // todos los puentes y túneles, de punta a punta y sin tráfico: no se cae, no se traba y no choca con barandas
   await E(() => window.__quieto());
