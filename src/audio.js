@@ -9,6 +9,7 @@
 //   amb   → calle, lluvia, río, gente, animales (dentro del carro suena más apagado: `cabin`)
 //   radioBus → la radio del carro (radio.js)
 // Los volúmenes (0 a 100) se guardan en este navegador ('gye-volumen') y se cambian en Opciones.
+import { esMovil } from './equipo.js';
 import { Ambiente } from './ambiente.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -34,7 +35,7 @@ export class CityAudio {
     this.hornOn = false;
     this.hitCool = 0;
     this.live = 0; // sonidos cortos que están sonando ahora
-    this.maxLive = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 16 : 26; // el ambiente no pasa de aquí
+    this.maxLive = esMovil ? 16 : 26; // el ambiente no pasa de aquí
     this.ambiente = new Ambiente(this);
     this.lastVeh = undefined; this.stepAcc = 0; this.stepSide = 1; this.wiperT = 0; this.wasFast = false; this.nearWasFast = false;
   }
