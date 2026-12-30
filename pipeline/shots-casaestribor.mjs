@@ -175,7 +175,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await waitFor(page, () => window.__gye.lowView === 0, 90000); await page.waitForTimeout(tel ? 5000 : 9000);
     const v2 = await page.evaluate(() => { const c = window.__gye.interior.casas[0]; return { corte: +(c.corte - c.y).toFixed(2), alto: +(window.__gye.camera.position.y - c.y).toFixed(1) }; });
     check(size, 'desde arriba se ve el dormitorio (se corta el techo)', v2.corte > 5.5 && v2.corte < 6.8 && v2.alto < 45, JSON.stringify(v2)); await foto('arriba-principal');
-    await pon(5.9, -18.15, 0); await page.waitForTimeout(6000);
+    await pon(5.9, -18.15, 0); await waitFor(page, () => { const c = window.__gye.interior.casas[0]; return c.corte - c.y < 3.3; }, 90000); await page.waitForTimeout(3000);
     const v3 = await page.evaluate(() => { const c = window.__gye.interior.casas[0]; return +(c.corte - c.y).toFixed(2); });
     check(size, 'desde arriba se ve la sala', v3 > 2.4 && v3 < 3.4, String(v3)); await foto('arriba-sala');
     await page.evaluate(() => window.__gye.daynight.skip(10)); await page.waitForTimeout(1500); await foto('arriba-sala-noche');
