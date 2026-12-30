@@ -95,6 +95,7 @@ function foot(from, ...steps) {
 
 // ---------- medidas de cada vehículo ----------
 // v.t: { L, W, H }. real: la puerta suelta del modelo detallado (car3d.js), si la trae: { hx, len, y0, y1, d }.
+// t.cabina: { piso, x, y, d } para el camión cuya cabina no es como las demás (piso y asiento, en metros).
 // fila: lo que se sabe de la cabina (puerta.js la busca en la carrocería): { hx, len, y0, y1, d }.
 export function boardSpec(t, real = null, cab = null) {
   const { L, W, H = 1.5 } = t, id = t.group || '';
@@ -106,12 +107,12 @@ export function boardSpec(t, real = null, cab = null) {
   const van = !big && H > 2.15;
   const b = real || cab || {};
   const hx = b.hx ?? (big ? L / 2 - 0.6 : clamp(L * 0.21, 0.65, 1.25)), len = clamp(b.len ?? (big ? 0.95 : 1.05), 0.75, 1.25);
-  const floor = big ? 1.02 : van ? 0.62 : clamp(0.3 + (H - 1.45) * 0.45, 0.27, 0.52);
+  const cb = t.cabina || {}, floor = cb.piso ?? (big ? 1.02 : van ? 0.62 : clamp(0.3 + (H - 1.45) * 0.45, 0.27, 0.52));
   const y0 = b.y0 ?? (big ? 0.6 : 0.36), y1 = b.y1 ?? (big ? 2.5 : H * 0.93);
   const d = b.d ?? W / 2;
   const hip = big ? 0.56 : van ? 0.46 : clamp(0.25 + (H - 1.45) * 0.3, 0.23, 0.38); // cadera sobre el piso de la cabina
-  return { kind: big || van ? 'climb' : 'car', big, hx, len, y0, y1, d, W2: W / 2, floor, step: big ? 0.52 : 0.36,
-    seat: { x: hx - 0.78 * len, d: Math.max(0.3, d - (big ? 0.62 : 0.52)), y: floor + hip }, roof: H - 0.07, handle: real ? clamp((y0 + y1) / 2 + 0.06, 0.7, 1.15) : big ? 1.35 : clamp(H * 0.6, 0.75, 1.1) };
+  return { kind: big || van ? 'climb' : 'car', big, hx, len, y0, y1, d, W2: W / 2, floor, step: cb.piso ? cb.piso * 0.55 : big ? 0.52 : 0.36,
+    seat: { x: cb.x ?? hx - 0.78 * len, d: cb.d ?? Math.max(0.3, d - (big ? 0.62 : 0.52)), y: cb.y ?? floor + hip }, roof: H - 0.07, handle: real ? clamp((y0 + y1) / 2 + 0.06, 0.7, 1.15) : big ? 1.35 : clamp(H * 0.6, 0.75, 1.1) };
 }
 // dónde se para para abrir, en el carro: detrás de la manija, sin estorbar a la puerta. s: tamaño del cuerpo
 export function standPoint(S, s) {

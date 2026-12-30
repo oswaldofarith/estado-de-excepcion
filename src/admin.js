@@ -170,7 +170,7 @@ export class Admin {
     for (const m of MODELS) {
       const kind = m.ev ? 'eléctrico' : m.hybrid ? 'híbrido' : m.v8 ? 'V8' : m.diesel ? 'diésel' : null;
       items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, name0: m.name, m, type: m.id,
-        sub: [m.o.van ? 'Furgoneta' : SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
+        sub: [m.o.van ? 'Furgoneta' : m.o.big ? 'Camión' : SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
     }
     for (const [k0, label, donde] of OTHER_CARS) {
       const k = k0[0] === '@' ? Object.keys(CAR_TYPES).find((q) => CAR_TYPES[q].group === k0.slice(1)) : k0;
@@ -991,12 +991,12 @@ export class Admin {
         <div class="ttl"><span>Nombre</span>${volver(`data-textreset="nombre:${esc(id)}"`, 'Volver al del juego')}</div>
         <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre ${own ? 'de tu carro' : 'del carro'}" autocomplete="off" spellcheck="false" enterkeyhint="done">
       </section>
-      <section class="col">
+      ${it.m.o.sinPintar ? '<section><div class="ttl"><span>Color</span></div><p>Sale siempre con su propia pintura.</p></section>' : `<section class="col">
         <div class="ttl"><span>${own ? 'Color' : 'Colores en la calle'}</span>${volver('data-colreset', own ? 'Volver al plateado' : 'Volver a los de siempre')}</div>
         <p>${own ? 'Toca uno y tu carro queda de ese color en el juego.' : 'Toca uno para verlo. En la calle sale con uno de estos, al azar.'}</p>
         <div class="cols"><span class="chips">${this.chipsHtml(it)}</span>${it.m.o.tx && !own ? '<button class="taxi" data-paint="taxi" aria-label="Ver de taxi">TAXI</button>' : ''}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
         <button class="quitar" data-colrm=""><i></i><span>Quitar este color</span></button>
-      </section>
+      </section>`}
       ${own ? '' : `<section class="fre">
         <div class="ttl"><span>Cuánto sale en cada sector</span>${volver(`data-freqreset="${esc(id)}"`, 'Todo normal')}</div>
         ${this.freqRows(id, 4, 'Frecuencia', false)}
@@ -1019,11 +1019,12 @@ export class Admin {
       const on = b.dataset.paint === ver;
       (b.closest('.chip') || b).classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     }
+    q('[data-textreset]').hidden = !adminPrefs.text('nombre:' + id);
+    const f = q('[data-freqreset]'); if (f) f.hidden = !adminPrefs.hasFreq(id);
+    if (it.m.o.sinPintar) return;
     const x = q('.quitar'), cols = colsOf(it), hay = !V.taxi && cols.includes(V.paint) && cols.length > 1;
     x.disabled = !hay; x.dataset.colrm = hay ? V.paint : ''; x.firstElementChild.style.background = V.taxi ? TAXI : V.paint;
-    q('[data-textreset]').hidden = !adminPrefs.text('nombre:' + id);
     q('[data-colreset]').hidden = !adminPrefs.colors(id) && !(it.own && adminPrefs.pick(id));
-    const f = q('[data-freqreset]'); if (f) f.hidden = !adminPrefs.hasFreq(id);
   }
   // el selector de color abierto pinta el modelo sin guardar; al escoger (o al tocar otra cosa) vuelve lo que había
   verPrueba(c) {
@@ -1103,7 +1104,7 @@ export class Admin {
   }
   setColors(list) {
     const it = this.cur;
-    if (!it || !it.m) return;
+    if (!it || !it.m || it.m.o.sinPintar) return;
     this.dejaPrueba();
     adminPrefs.setColors(it.m.id, list);
     if (it.own) {
@@ -1121,7 +1122,7 @@ export class Admin {
   }
   addColor(c) {
     const it = this.cur;
-    if (!it || !it.m || !/^#[0-9a-f]{6}$/i.test(c)) return;
+    if (!it || !it.m || it.m.o.sinPintar || !/^#[0-9a-f]{6}$/i.test(c)) return;
     c = c.toLowerCase();
     // con el selector todavía abierto se puede cambiar de idea: el color de recién se cambia por este, no se amontonan
     const todos = colsOf(it), cols = todos.filter((q) => q !== this.nuevo);

@@ -77,7 +77,7 @@ export function detailFor(id, force) {
         const d = decode(j);
         if (j.tex) {
           const [tx, mk] = await Promise.all([carTex(id, true), carTex(id + '-m', false)]);
-          d.mask = mk; d.mat = texturedCarMat(tx, mk, !!j.negra);
+          d.mask = mk; d.mat = texturedCarMat(tx, mk, !!j.negra, !!j.luces);
         }
         state.set(id, d);
       })

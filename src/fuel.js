@@ -172,7 +172,7 @@ export class Fuel {
     const sw = opts.filter((o) => o.swatch);
     const paintOk = sw.some((o) => !o.off);
     const sws = sw.map((o) => `<button class="swatch" data-n="${o.n}" title="${escapeHTML(o.label + (o.note ? ' · ' + o.note : ''))}" aria-label="Pintar de ${escapeHTML(o.label)}"${o.off ? ' disabled' : ''}><i style="background:${o.swatch}"></i>${touch ? '' : `<kbd>${o.n}</kbd>`}</button>`).join('');
-    const paintNote = !canPaint(v) ? 'Este carro no se puede pintar (taxi, patrullero o emergencia).'
+    const paintNote = !canPaint(v) ? 'Este carro no se puede pintar (' + (v.t.sinPintar ? 'va con sus dibujos a mano' : 'taxi, patrullero o emergencia') + ').'
       : v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData.dentGeo ? 'Arréglalo primero para poder pintarlo.'
       : PRICE.paint > this.wallet.money ? `La pintura cuesta ${money$(PRICE.paint)}.` : `Pintura completa: ${money$(PRICE.paint)}.`;
     this.shopEl.innerHTML = `<div class="sheet"><button class="close" data-close aria-label="Cerrar">✕</button>

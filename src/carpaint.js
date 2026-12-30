@@ -11,6 +11,7 @@
 // - Brillo del sol (o de la luna) con Phong, que respeta las sombras de los edificios.
 // - De noche: el reflejo no baja de un resplandor de ciudad, y un filo azulado marca el contorno.
 import * as THREE from 'three';
+import { NIGHT } from './fx.js';
 
 // negros que de noche tienen que verse negros y no azulados por el reflejo del cielo (la Tahoe de «Las Cafivas»)
 export const MATE = new Set(['#0a0a0a']);
@@ -58,7 +59,7 @@ matCar.customProgramCacheKey = () => 'gye-carpaint-1';
 // no se usa la imagen, solo el color del vértice.
 const PINTURA = '0.7305'; // el gris 222 en luz lineal
 // negra: la carrocería es negra de verdad (la de Segura EP): lo oscuro refleja en gris, no en el azul del cielo y de la noche.
-export function texturedCarMat(map, mask, negra = false) {
+export function texturedCarMat(map, mask, negra = false, luces = false) {
   const m = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffffff', shininess: 24, map });
   m.onBeforeCompile = (sh) => {
     laca(sh);
@@ -79,8 +80,13 @@ if (vGloss > 0.4) {
   outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(0.3, 0.59, 0.11))), osc * 0.85);
 }
 #include <opaque_fragment>`);
+    if (luces) { // lo que alumbra solo (canal azul de la máscara): bombillos, guirnaldas y letreros, de noche mucho más que de día
+      sh.uniforms.uNoche = NIGHT;
+      sh.fragmentShader = 'uniform float uNoche;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
+if (vGloss > 0.4) totalEmissiveRadiance += texture2D(map, vMapUv).rgb * texture2D(uMask, vMapUv).b * (0.12 + 1.15 * uNoche);`);
+    }
   };
-  m.customProgramCacheKey = () => (negra ? 'gye-carpaint-tex-negra-1' : 'gye-carpaint-tex-1');
+  m.customProgramCacheKey = () => 'gye-carpaint-tex' + (negra ? '-negra' : '') + (luces ? '-luces' : '') + '-1';
   return m;
 }
 
