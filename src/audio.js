@@ -104,7 +104,7 @@ export class CityAudio {
 
     // eléctricos: un zumbido agudo y suave que sube con la velocidad (casi no se oye)
     this.whine = ctx.createGain(); this.whine.gain.value = 0;
-    const wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 6; wf.frequency.value = 900;
+    const wf = (this.whineF = ctx.createBiquadFilter()); wf.type = 'bandpass'; wf.Q.value = 6; wf.frequency.value = 900;
     this.w1 = ctx.createOscillator(); this.w1.type = 'sine';
     this.w2 = ctx.createOscillator(); this.w2.type = 'triangle';
     const wg = ctx.createGain(); wg.gain.value = 0.35;
@@ -458,13 +458,15 @@ export class CityAudio {
       S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * (snd.aire || 1) * sput, 0.12);
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = clamp(sp / 30, 0, 1.3);
-      S(this.road.g.gain, v * 0.045, 0.2);
+      const lodo = !electric && snd.barro ? 1 : 0; // llantas de lodo: rugen contra el asfalto y zumban según lo rápido que ruedan
+      S(this.road.g.gain, v * (lodo ? 0.085 : 0.045), 0.2);
       S(this.road.f.frequency, 260 + v * 260, 0.2);
       S(this.wind.g.gain, v * v * 0.018, 0.2);
-      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + (dead ? 0 : load * 0.012) : 0;
+      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + (dead ? 0 : load * 0.012) : lodo * clamp((sp - 4) / 18, 0, 1) * 0.03;
       S(this.whine.gain, wv, 0.12);
-      S(this.w1.frequency, (260 + sp * 34) * (snd.p || 1), 0.05);
-      S(this.w2.frequency, (520 + sp * 68) * (snd.p || 1), 0.05);
+      S(this.whineF.frequency, lodo ? 380 : 900, 0.2);
+      S(this.w1.frequency, lodo ? 60 + sp * 13 : (260 + sp * 34) * (snd.p || 1), 0.05);
+      S(this.w2.frequency, lodo ? 122 + sp * 26.5 : (520 + sp * 68) * (snd.p || 1), 0.05);
       S(this.rough.g.gain, electric || dead ? 0 : ((snd.rough || 0) + clamp((dmg - 0.55) * 3, 0, 1) * 0.9) * (0.022 + load * 0.035), 0.1);
       S(this.rough.f.frequency, 120 + rpm * 260, 0.08);
       // llantas

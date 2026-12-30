@@ -60,6 +60,10 @@ const D = {
   'Chevrolet Groove': { hl: 'split', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rails: 1, tone: 'black', hood: 'vee' },
   'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', fr: 0.9,
     forma: { belt: 1.0, hoodFront: 0.89, noseTop: 0.82, xf: 1.06, roofF: 0.2, roofR: -1.36, xr: -1.66, fxw: 1.092, rxw: -1.293, r: 0.29 } }, // medido en su modelo
+  'Chevrolet Vitara': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1,
+    forma: { belt: 1.05, hoodFront: 0.98, noseTop: 0.9, deckY: 1.05, xf: 0.78, roofF: 0.2, roofR: -1.42, xr: -1.56, fxw: 1.096, rxw: -1.095, r: 0.337 } },
+  'Chevrolet Vitara 4x4': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', clad: 1, flares: 1, rails: 1, fog: 1,
+    forma: { H: 1.86, cl: 0.5, faceLo: 0.66, belt: 1.32, hoodFront: 1.18, noseTop: 1.08, deckY: 1.32, xf: 0.82, roofF: 0.22, roofR: -1.45, xr: -1.6, fxw: 1.167, rxw: -1.05, r: 0.47 } },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
