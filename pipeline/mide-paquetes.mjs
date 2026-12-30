@@ -1,0 +1,58 @@
+// Cuánto tarda en cargar el juego y cada modelo, y cuánto se baja, con los modelos en archivos sueltos (ANTES) y juntos (AHORA),
+// en Chromium sin pantalla y con la red de un celular o de una casa simulada. Se alternan las dos para que la máquina no las sesgue.
+// Uso (con las dos carpetas servidas por sirve.mjs): ANTES=http://localhost:4174/ AHORA=http://localhost:4173/ node pipeline/mide-paquetes.mjs <lista.json> <pc|tel>
+//   lista.json: { "carros3d/x.json": [".webp", "-m.webp"], … } (lo que pack-claude.mjs junta: sale de index.html)
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const [lista, equipo = 'pc'] = process.argv.slice(2), tel = equipo === 'tel', M = JSON.parse(fs.readFileSync(lista, 'utf8'));
+const LADOS = [['antes', process.env.ANTES], ['ahora', process.env.AHORA]];
+const RED = tel ? { latency: 80, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 } : { latency: 20, downloadThroughput: 50e6 / 8, uploadThroughput: 20e6 / 8 };
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const abre = async (solo) => {
+  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage(), c = await ctx.newCDPSession(page), g = { b: 0, n: 0 };
+  page.setDefaultTimeout(240000);
+  await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await c.send('Network.emulateNetworkConditions', { offline: false, ...RED });
+  if (tel) await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  c.on('Network.loadingFinished', (e) => { g.b += e.encodedDataLength; g.n++; });
+  if (solo) await page.route(/\/assets\/.*\.js/, (r) => r.abort()); // sin el juego: solo la página y su guion
+  return { ctx, page, g };
+};
+const mediana = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], suma = (a) => a.reduce((x, y) => x + y, 0);
+
+// ---------- cada modelo: como lo pide el juego, su .json y sus dibujos a la vez ----------
+const R = { antes: {}, ahora: {} }, peso = { antes: 0, ahora: 0 }, pedidos = { antes: 0, ahora: 0 };
+const P = {}; for (const [k, u] of LADOS) { P[k] = await abre(true); await P[k].page.goto(u, { waitUntil: 'load' }); await P[k].page.waitForTimeout(500); P[k].g.b = P[k].g.n = 0; }
+let i = 0;
+for (const [j, s] of Object.entries(M)) for (let v = 0; v < 3; v++) for (const [k] of (i++ % 2 ? LADOS : [...LADOS].reverse())) {
+  const b0 = P[k].g.b, n0 = P[k].g.n;
+  const ms = await P[k].page.evaluate(async ([j, s]) => {
+    const t = performance.now(), id = './' + j.slice(0, -5);
+    await Promise.all([fetch('./' + j).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), ...s.map((x) => new Promise((si, no) => { const m = document.createElementNS('http://www.w3.org/1999/xhtml', 'img'); m.onload = () => m.decode().then(si, no); m.onerror = () => no(new Error('sin dibujo ' + id + x)); m.crossOrigin = 'anonymous'; m.src = id + x; }))]);
+    return performance.now() - t;
+  }, [j, s]);
+  (R[k][j] ||= []).push(ms);
+  if (!v) { await P[k].page.waitForTimeout(30); peso[k] += P[k].g.b - b0; pedidos[k] += P[k].g.n - n0; }
+  await P[k].page.reload({ waitUntil: 'load' }); // que nada quede en memoria de una vuelta a otra
+}
+const T = {}; for (const [k] of LADOS) { T[k] = Object.fromEntries(Object.entries(R[k]).map(([j, a]) => [j, mediana(a)])); await P[k].ctx.close(); }
+const ids = Object.keys(M), dif = ids.map((j) => [T.ahora[j] - T.antes[j], j]).sort((a, b) => b[0] - a[0]);
+for (const [k] of LADOS) console.log(`${equipo} modelos ${k}: ${ids.length} en ${(suma(Object.values(T[k])) / 1000).toFixed(2)} s, cada uno ${mediana(Object.values(T[k])).toFixed(0)} ms (el más lento ${Math.max(...Object.values(T[k])).toFixed(0)}), ${(peso[k] / 1e6).toFixed(2)} MB en ${pedidos[k]} bajadas`);
+console.log('los que más empeoran:', dif.slice(0, 3).map(([d, j]) => `${j} ${d.toFixed(0)} ms`).join(', '), '· los que más mejoran:', dif.slice(-3).map(([d, j]) => `${j} ${d.toFixed(0)} ms`).join(', '));
+
+// ---------- el juego: de abrir la página a poder jugar ----------
+const J = { antes: [], ahora: [] }, B = { antes: [], ahora: [] };
+for (let v = 0; v < 3; v++) for (const [k, u] of (v % 2 ? LADOS : [...LADOS].reverse())) {
+  const { ctx, page, g } = await abre(false), t = Date.now();
+  await page.goto(u + '?hora=10&lluvia=no', { waitUntil: 'commit' });
+  await page.waitForFunction(() => { const b = document.getElementById('play'); return b && !b.disabled; }, null, { polling: 100 });
+  J[k].push(Date.now() - t); B[k].push(g.b);
+  await ctx.close();
+}
+for (const [k] of LADOS) console.log(`${equipo} juego ${k}: listo en ${(mediana(J[k]) / 1000).toFixed(2)} s (${J[k].map((x) => (x / 1000).toFixed(1)).join(', ')}), ${(mediana(B[k]) / 1e6).toFixed(2)} MB`);
+await browser.close();
+const lento = suma(Object.values(T.ahora)) / suma(Object.values(T.antes)), pesa = peso.ahora / peso.antes;
+console.log(`modelos: tiempo ×${lento.toFixed(3)}, descarga ×${pesa.toFixed(3)} · juego: ×${(mediana(J.ahora) / mediana(J.antes)).toFixed(3)}`);
+process.exit(lento > 1.05 || pesa > 1.02 || mediana(J.ahora) > mediana(J.antes) * 1.1 ? 1 : 0);

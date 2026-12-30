@@ -1,0 +1,99 @@
+name: Paquetes de la página de Claude (prueba)
+
+# El juego preparado para la página de Claude (pipeline/pack-claude.mjs), con cada modelo y sus dibujos en un solo archivo:
+# todas las pruebas en Node comparadas con main, y Chromium sin pantalla jugando con esa carpeta en :4173 (la suelta, en :4174).
+on:
+  workflow_dispatch:
+  push:
+    branches: [paquetes-pagina]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paquetes-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { echo "FALLA (nueva en esta rama) $f"; touch /tmp/rota; continue; }
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || echo "ya fallaba en main: $f"
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: paquetes, c: "paquetes.mjs capturas /tmp/pagina" }
+          - { n: medir-pc, m: pc }
+          - { n: medir-tel, m: tel }
+          - { n: panel-pc, p: pc, c: "panel.mjs capturas" }
+          - { n: panel-tel, p: tel, c: "panel.mjs capturas" }
+          - { n: personas-pc, p: pc, c: "personas.mjs capturas" }
+          - { n: personas-tel, p: tel, c: "personas.mjs capturas" }
+          - { n: gente-pc, c: "personajes2.mjs capturas pc variantes" }
+          - { n: gente-tel, c: "personajes2.mjs capturas tel variantes" }
+          - { n: peatones-pc, c: "peatones.mjs capturas pc dia" }
+          - { n: peatones-tel, c: "peatones.mjs capturas tel dia" }
+          - { n: militar, c: "militar.mjs capturas pc malecon" }
+          - { n: umo, c: "umo.mjs capturas tel cordon" }
+          - { n: casagyq2-pc, s: pc, p: dia, c: "casagyq2.mjs capturas" }
+          - { n: casagyq2-tel, s: tel, c: "casagyq2.mjs capturas" }
+          - { n: goyo, c: "goyo.mjs capturas tel" }
+          - { n: trailer, c: "trailer3d.mjs capturas tel-calle" }
+          - { n: metrovia, c: "bus3d.mjs capturas pc-calle" }
+          - { n: bus-calles, p: calles, c: "busurbano.mjs capturas" }
+          - { n: moto-policia, c: "motopolicia.mjs capturas patrulla" }
+          - { n: mototaxi, p: tel-dia, c: "mototaxi.mjs capturas" }
+          - { n: ropa, c: "ropa.mjs capturas tel" }
+          - { n: car3d, c: "car3d.mjs capturas" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        env: { PARTE: "${{ matrix.p }}", SIZES: "${{ matrix.s || 'pc' }}" }
+        run: |
+          [ -n "$PARTE" ] || unset PARTE
+          cp -r dist /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina
+          node pipeline/sirve.mjs /tmp/pagina 4173 & P=$!
+          node pipeline/sirve.mjs /tmp/pagina 4180 &
+          node pipeline/sirve.mjs dist 4174 &
+          sleep 4
+          if [ -n "${{ matrix.m }}" ]; then
+            node -e 'const t=require("fs").readFileSync("/tmp/pagina/index.html","utf8");require("fs").writeFileSync("/tmp/lista.json",t.match(/\}\)\((\{.*\})\);\n<\/script>/)[1])'
+            ANTES=http://localhost:4174/ AHORA=http://localhost:4173/ node pipeline/mide-paquetes.mjs /tmp/lista.json ${{ matrix.m }}; exit
+          fi
+          node pipeline/shots-${{ matrix.c }} && exit 0
+          echo "---------- otra vez, con los archivos sueltos de siempre"
+          kill $P; sleep 1; node pipeline/sirve.mjs dist 4173 & sleep 4
+          node pipeline/shots-${{ matrix.c }} && echo "ROTA POR LOS PAQUETES" || echo "TAMBIÉN FALLA CON LOS SUELTOS"
+          exit 1
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'fotos-${{ matrix.n }}', path: capturas, if-no-files-found: ignore }
