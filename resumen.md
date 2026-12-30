@@ -1,0 +1,7 @@
+- ✓ [tel] se arma la casa en 8 s
+- ✓ [tel] ?en=casaoasis empieza cerca, afuera de la casa -24.4,12.3
+- ✓ [tel] de cerca entra el modelo con interiores {"tri":108386,"lejos":17148,"puertas":13}
+- ✓ [tel] dibujo a 110 m {"llamadas":3,"triangulos":17148,"escena":[112,419681]}
+- ✓ [tel] dibujo en la vereda {"llamadas":36,"triangulos":110039,"escena":[116,462068]}
+- ✓ [tel] de lejos la casa pesa poco 17148 triángulos, 3 llamadas
+- ✓ [tel] sin errores en la consola 
