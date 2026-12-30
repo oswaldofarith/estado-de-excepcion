@@ -1,0 +1,38 @@
+{
+ "parte": "loco",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "quieto un minuto, ni camina ni se ladea",
+   "ok": true,
+   "extra": "{\"up\":1,\"sube\":0,\"camina\":0,\"fisica\":true}"
+  },
+  {
+   "n": "dos minutos y medio a lo loco y no se vuelca",
+   "ok": true,
+   "extra": "{\"up\":0.92,\"vuelco\":0,\"max\":88.24,\"sano\":true,\"dentro\":true,\"fin\":[-11.48,-257.39]}"
+  },
+  {
+   "n": "te bajas junto a él y te vuelves a subir",
+   "ok": true,
+   "extra": "{\"abre\":1.15,\"baja\":true,\"lejos\":1.82,\"sube\":2.48,\"dentro\":true}"
+  },
+  {
+   "n": "acelera con su propio sonido",
+   "ok": true,
+   "extra": "{\"vel\":12.07,\"snd\":{\"p\":1.12,\"rough\":0.12,\"brillo\":1.1}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
