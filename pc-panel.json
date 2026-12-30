@@ -1,0 +1,48 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Toyota Hilux\",\"sub\":\"Camioneta · diésel · de una cabina: vacía o con cajas, víveres o plátanos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":13,\"calle\":[\"#6d7378\",\"#1f3a68\",\"#c9bc9c\",\"#16181b\",\"#f3f3f0\",\"#b9bec3\",\"#5a1a2a\",\"#2f6fb0\",\"#a51f24\",\"#d46a1f\",\"#2c5a3a\",\"#7a2f12\",\"#3d4f5e\"],\"sale\":200}"
+  },
+  {
+   "n": "sale a la calle en los colores de siempre",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Toyota Hilux\",\"sub\":\"Camioneta · diésel · de una cabina: vacía o con cajas, víveres o plátanos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":13,\"calle\":[\"#6d7378\",\"#1f3a68\",\"#c9bc9c\",\"#16181b\",\"#f3f3f0\",\"#b9bec3\",\"#5a1a2a\",\"#2f6fb0\",\"#a51f24\",\"#d46a1f\",\"#2c5a3a\",\"#7a2f12\",\"#3d4f5e\"],\"sale\":200}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#16181b\",\"#1f3a68\",\"#2c5a3a\",\"#2f6fb0\",\"#3d4f5e\",\"#5a1a2a\",\"#6d7378\",\"#7a2f12\",\"#a51f24\",\"#b9bec3\",\"#c9bc9c\",\"#d46a1f\",\"#e8e4d8\",\"#f3f3f0\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: cajas",
+   "ok": true,
+   "extra": "{\"carga\":\"cajas\",\"hay\":true,\"dibujo\":true,\"boton\":\"📦 Con cajas\"}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: viveres",
+   "ok": true,
+   "extra": "{\"carga\":\"viveres\",\"hay\":true,\"dibujo\":true,\"boton\":\"📦 Con víveres\"}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: platanos",
+   "ok": true,
+   "extra": "{\"carga\":\"platanos\",\"hay\":true,\"dibujo\":true,\"boton\":\"📦 Con plátanos verdes\"}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: vacia",
+   "ok": true,
+   "extra": "{\"carga\":\"\",\"hay\":false,\"dibujo\":false,\"boton\":\"📦 Vacía\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
