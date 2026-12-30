@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Spark\",\"sub\":\"Hatchback\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":13,\"calle\":[\"#d46a1f\",\"#b9bec3\",\"#6d7378\",\"#16181b\",\"#2f6fb0\",\"#1f3a68\",\"#f3f3f0\",\"#3d4f5e\",\"#c9bc9c\",\"#a51f24\",\"#7a2f12\",\"#5a1a2a\",\"#2c5a3a\"],\"sale\":176}"
+  },
+  {
+   "n": "sale a la calle en los colores de siempre",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Spark\",\"sub\":\"Hatchback\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":13,\"calle\":[\"#d46a1f\",\"#b9bec3\",\"#6d7378\",\"#16181b\",\"#2f6fb0\",\"#1f3a68\",\"#f3f3f0\",\"#3d4f5e\",\"#c9bc9c\",\"#a51f24\",\"#7a2f12\",\"#5a1a2a\",\"#2c5a3a\"],\"sale\":176}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#16181b\",\"#1f3a68\",\"#2c5a3a\",\"#2f6fb0\",\"#3d4f5e\",\"#5a1a2a\",\"#6d7378\",\"#7a2f12\",\"#a51f24\",\"#b9bec3\",\"#c9bc9c\",\"#d46a1f\",\"#e8e4d8\",\"#f3f3f0\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
