@@ -121,7 +121,7 @@ CAR_TYPES.cisterna = {
   circles: [-3, -1, 1, 3], snd: { p: 0.62, rough: 0.55 }, make: makeTankerMesh,
 };
 
-class FireTruck extends Vehicle {
+export class FireTruck extends Vehicle {
   constructor(world, x, z, heading) {
     super(world, 'cisterna', x, z, heading);
     const body = this.mesh.userData.body, G = glow();
@@ -352,6 +352,7 @@ export class Fire {
   }
 
   parkTrucks(s) {
+    if (this.traffic.vacio) return; // probando un vehículo «sin nada» (prueba.js)
     const { fx, fz, P } = s.f;
     const head = Math.atan2(fz, fx); // de trompa hacia la calle, listos para salir
     const front = BD / 2;
@@ -373,6 +374,8 @@ export class Fire {
     for (const t of s.slots) if (t && t.driver === 'fire') this.dropTruck(t);
     s.slots = [];
   }
+
+  rearma() { for (const s of this.stations) if (s.obj) this.unbuildStation(s); this.t = 0; } // con camiones o sin ellos (prueba.js)
 
   dropTruck(t) {
     const i = this.trucks.indexOf(t);

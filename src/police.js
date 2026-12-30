@@ -66,8 +66,8 @@ export function escuadra(m) {
 }
 
 export class PatrolCar extends Vehicle {
-  constructor(world, x, z, heading, kind = 'pol') {
-    super(world, KIND_TYPE[kind] || policeType(), x, z, heading);
+  constructor(world, x, z, heading, kind = 'pol', tipo = null) { // tipo: un modelo en particular (prueba.js)
+    super(world, tipo || KIND_TYPE[kind] || policeType(), x, z, heading);
     this.kind = kind;
     const body = this.mesh.userData.body, d = this.t.model && dims(this.t.model);
     if (kind === 'moto') ponLuces(this, { on: [lightOn.r, lightOn.b], off: [lightOff.r, lightOff.b], geo: glowGeo, mats: glowMats });
@@ -321,10 +321,11 @@ export class Police {
     const o1 = makeOfficer();
     const [ox, oz] = P(Wd / 2 + 0.6, D / 2 + 0.9);
     this.addOfficer(p, o1, ox, oz, fa);
-    if (p.r) this.buildReten(p);
+    if (p.r && !this.traffic.vacio) this.buildReten(p);
   }
 
   addOfficer(p, mesh, x, z, heading) {
+    if (this.traffic.vacio) return; // probando un vehículo «sin nada»: la garita sí, el policía no
     mesh.position.set(x, heightAt(x, z), z);
     mesh.rotation.y = -heading;
     this.scene.add(mesh);
@@ -392,6 +393,13 @@ export class Police {
     if (p.car && p.car.driver === 'police' && p.car.mode === 'parked') this.dropCar(p.car);
     if (p.muni && p.muni.driver === 'police' && p.muni.mode === 'parked') this.dropCar(p.muni);
     p.car = null; p.muni = null; p.passed = false; p.warned = false; p.knocked = false;
+  }
+
+  // se desarma todo para que se vuelva a armar con gente o sin ella (probar un vehículo, prueba.js)
+  rearma() {
+    for (const p of this.posts) if (p.obj) this.unbuildPost(p);
+    for (const c of [...this.cars]) if (c.driver === 'police') this.dropCar(c);
+    this.t = 0;
   }
 
   dropCar(c) {
@@ -515,6 +523,7 @@ export class Police {
         else if (p.obj && d > 470) this.unbuildPost(p);
       }
       if (next) this.buildPost(next);
+      if (this.traffic.vacio) return;
       // patrulleros de ronda y de persecución
       const want = this.level > 0 ? Math.min(this.lowSpec ? 3 : 5, this.level) : 0;
       const chasing = this.cars.filter((c) => c.driver === 'police' && c.mode === 'chase').length;
@@ -548,6 +557,7 @@ export class Police {
         if (!this.cars.some((c) => c.driver === 'police' && c.kind === 'muni' && c.home === p.b && c.mode !== 'parked')) this.spawnPatrol(px, pz, 'cruise', 'muni', p.b);
       }
     }
+    if (this.traffic.vacio) return;
     // cuál carro manejaba la IA hace un momento (para saber si el jugador se robó uno)
     if (pv !== this.prevVehicle) {
       if (pv && pv.police) {

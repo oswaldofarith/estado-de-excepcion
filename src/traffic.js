@@ -694,7 +694,49 @@ export class Traffic {
     }
   }
 
+  // cuánto detalle lleva cada vehículo según lo cerca que esté
+  detalles(px, pz) {
+    updateCarLods(this.vehicles, px, pz);
+    updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
+    updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
+    updateMotosPolicia(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
+    updateMotosCiviles(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
+    updateRecolectores(this.vehicles, px, pz, this.busCerca);
+    updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
+  }
+
+  // probar un vehículo «sin nada» (prueba.js): no hay carros de la calle ni gente, solo el que se está probando
+  updateVacio(dt, player) {
+    const px = player.pos.x, pz = player.pos.z;
+    this.lastPlayer = this.crowd.ojo = player.pos;
+    this.lastPlayerObj = player;
+    tickSueloGente(px, pz);
+    this.timer -= dt;
+    if (this.timer <= 0) { this.timer = 0.35; this.detalles(px, pz); }
+    for (const v of this.vehicles) {
+      if (v.driver === null && v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
+      if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);
+    }
+    this.resolveCarCollisions();
+  }
+  // saca de la calle todo lo que no sea el vehículo de la prueba; al volver con gente, la ciudad se llena de una vez
+  ponVacio(on, deja) {
+    this.vacio = on;
+    const ver = (m) => { if (m) m.visible = !on; };
+    for (const m of this.crowd.list) ver(m);
+    for (const m of this.perros.list) ver(m);
+    for (const g of this.p3d.grupos.values()) for (const m of g.mallas) ver(m.mesh);
+    if (on) {
+      if (this.crowd.manos) this.crowd.manos.mesh.visible = false;
+      for (const v of [...this.vehicles]) if (v !== deja) this.removeVehicle(v);
+      for (const p of this.peds) this.crowd.remove(p.h);
+      this.peds.length = 0;
+    } else this.started = false;
+    this.timer = 0;
+  }
+
   update(dt, player) {
+    if (this.vacio) return this.updateVacio(dt, player);
     const px = player.pos.x, pz = player.pos.z;
     this.lastPlayer = this.crowd.ojo = player.pos;
     this.lastPlayerObj = player;
@@ -718,13 +760,7 @@ export class Traffic {
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer = 0.35;
-      updateCarLods(this.vehicles, px, pz);
-      updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
-      updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
-      updateMotosPolicia(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
-      updateMotosCiviles(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
-      updateRecolectores(this.vehicles, px, pz, this.busCerca);
-      updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
+      this.detalles(px, pz);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);

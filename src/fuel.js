@@ -218,7 +218,8 @@ export class Fuel {
       if (v !== this.lastV) { this.lastV = v; this.lastPos = { x: v.pos.x, z: v.pos.z }; this.lowWarned = v.fuel < 0.15; this.emptyWarned = v.fuel <= 0; }
       const d = Math.hypot(v.pos.x - this.lastPos.x, v.pos.z - this.lastPos.z);
       this.lastPos.x = v.pos.x; this.lastPos.z = v.pos.z;
-      if (d > 0 && d < 8 && v.fuel > 0 && prefs.gasto) {
+      if (this.libre) v.fuel = 1; // probando un vehículo desde el panel (prueba.js): no gasta
+      else if (d > 0 && d < 8 && v.fuel > 0 && prefs.gasto) {
         const spec = fuelSpec(v);
         const th = Math.abs(v.wantThrottle || 0);
         v.fuel = Math.max(0, v.fuel - ((d / 1000) * spec.perKm * (0.6 + 0.4 * th)) / spec.cap);
@@ -243,7 +244,7 @@ export class Fuel {
         const d = Math.hypot(s.x - px, s.z - pz);
         if (!s.obj && d < 420) this.build(s);
         else if (s.obj && d > 620) this.unbuild(s);
-        if (v && d < AT && v.absSpeed < 1.5) at = s;
+        if (v && d < AT && v.absSpeed < 1.5 && !this.libre) at = s;
       }
       if (at && at !== this.at && this.hud) this.hud.flash(document.body.classList.contains('touch') ? 'Toca ⛽ para cargar, arreglar o pintar' : 'G para cargar, arreglar o pintar el carro', 4);
       this.at = at;

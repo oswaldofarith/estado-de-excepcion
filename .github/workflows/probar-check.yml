@@ -1,0 +1,69 @@
+name: Probar vehículos (prueba)
+
+# Prueba de «Probar» en cada vehículo del panel de administración (prueba.js) en Chromium sin pantalla, en computadora,
+# teléfono de pie y acostado. Las capturas quedan en la rama «capturas-probar».
+on:
+  workflow_dispatch:
+  push:
+    branches: [probar-vehiculos]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probar-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [pc, tel, acostado]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Todos los vehículos (sin navegador)
+        if: matrix.size == 'pc'
+        run: node pipeline/smoke-probar.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Probar vehículos en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          mkdir -p capturas
+          set -o pipefail
+          node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-${{ matrix.size }}
+          path: capturas
+  guarda:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: capturas
+          merge-multiple: true
+      - name: Guardar capturas en la rama capturas-probar
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-probar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-probar

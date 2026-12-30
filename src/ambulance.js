@@ -144,7 +144,7 @@ CAR_TYPES.ambulancia = {
   circles: [-1.7, 0, 1.7], snd: { p: 0.85, rough: 0.35 }, make: makeVanMesh,
 };
 
-class Ambulance extends Vehicle {
+export class Ambulance extends Vehicle {
   constructor(world, x, z, heading) {
     super(world, 'ambulancia', x, z, heading);
     const body = this.mesh.userData.body, G = glow();
@@ -286,7 +286,7 @@ export class Ambulances {
     // los puestos se revisan con el reloj de verdad: en un teléfono lento el juego avanza a pasos cortos
     const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     this.t -= dt;
-    if (this.t <= 0 || now - (this.lastCheck || 0) > 0.3) {
+    if (!this.traffic.vacio && (this.t <= 0 || now - (this.lastCheck || 0) > 0.3)) { // (vacio: probando un vehículo «sin nada», prueba.js)
       this.t = 0.3; this.lastCheck = now;
       // aparecen al acercarte (una por vuelta) y se van al alejarte, si nadie las movió. Un puesto que no
       // cabe o que está ocupado por otro carro no frena a los demás: se prueba el siguiente más cercano.

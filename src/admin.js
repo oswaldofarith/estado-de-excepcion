@@ -122,8 +122,8 @@ const anda = (V, camina, corre = 4.4) => (V.pose === 'corre' ? corre : V.walk ? 
 const ponPose = (h, V) => { h.gesto = V.pose; h.trote = V.pose === 'corre' ? 4.4 : 0; };
 
 export class Admin {
-  constructor({ world, getLandmarks, isTouch = false, clock, onOpen, onClose } = {}) {
-    this.clock = clock;
+  constructor({ world, getLandmarks, isTouch = false, clock, onOpen, onClose, onProbar } = {}) {
+    this.clock = clock; this.onProbar = onProbar; // «Probar»: pregunta dónde y te deja al volante (prueba.js)
     this.world = world; this.getLandmarks = getLandmarks; this.isTouch = isTouch;
     this.onOpen = onOpen; this.onClose = onClose;
     this.isOpen = false;
@@ -304,9 +304,11 @@ export class Admin {
       const it = list[Math.max(0, Math.min(list.length - 1, i + (e.code === 'ArrowDown' ? 1 : -1)))];
       if (it) { this.show(it); this.paintList(true); }
     } else if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.target && e.target.closest && e.target.closest('[data-probar]')) return; // ese botón hace lo suyo
       e.preventDefault();
       if (this.sel[this.tab]) this.toggle(this.sel[this.tab]);
     } else if (/^Digit[1-5]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
+    else if (e.code === 'KeyP' && this.tab === 'car') { e.preventDefault(); if (!e.repeat) this.probar(); }
     else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.giraSolo = this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
   }
 
@@ -408,6 +410,7 @@ export class Admin {
       const ver = e.target.closest('[data-ver]');
       if (ver) return this.verOpts(ver.dataset.ver === 'opts');
       if (e.target.closest('[data-cabsw]')) return this.toggle(this.cur);
+      if (e.target.closest('[data-probar]')) return this.probar();
       if (e.target.matches('input[data-coladd]')) { this.nuevo = null; return; } // se abre el selector: lo que se escoja ahora es un color nuevo
       const rule = e.target.closest('[data-rule]');
       if (rule) return this.toggleRule(rule.dataset.rule);
@@ -958,14 +961,28 @@ export class Admin {
     const on = this.isOn(it);
     return `<div class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</div>
       ${it.toggle ? `<label class="sale${on ? '' : ' no'}"><span>${on ? 'Sale en la calle' : 'Apagado: no sale'}</span><button class="sw${on ? ' on' : ''}" data-cabsw role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button></label>`
-        : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : '. Aquí solo se lo puede ver.'}</p>`}`;
+        : ''}
+      ${this.onProbar ? `<button class="probar" data-probar aria-label="Probar ${esc(it.name)}">Probar</button>` : ''}
+      ${it.toggle ? '' : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : '. Aquí se lo puede ver y probar.'}</p>`}`;
+  }
+  // el vehículo que se ve, con lo que tiene puesto en el visor (color, taxi, carga), para salir a manejarlo
+  paraProbar(it = this.cur) {
+    if (!it || it.tab !== 'car') return null;
+    const m = it.m, V = this.view, t = CAR_TYPES[it.type], libre = !!m && !it.lock;
+    const taxi = libre && V.taxi && !!m.o.tx, carga = libre && !taxi && V.carga && (m.o.cargas || []).includes(V.carga) ? V.carga : '';
+    const con = taxi ? m.id + '_tx' : carga ? m.id + '_' + carga : it.type;
+    return { id: it.id, name: it.name, tipo: CAR_TYPES[con] ? con : it.type, color: t && t.own ? V.paint || ownPaint() : libre && !taxi ? V.paint : null };
+  }
+  probar() {
+    const s = this.paraProbar();
+    if (s && this.onProbar) this.onProbar(s);
   }
   paintCab(it) {
     const c = this.$.optin.querySelector('.cab');
     if (!c || this.optsDe !== it) return;
     const foco = c.contains(document.activeElement);
     c.innerHTML = this.cabHtml(it);
-    if (foco) { const b = c.querySelector('button'); if (b) b.focus(); }
+    if (foco) { const b = c.querySelector('[data-cabsw]') || c.querySelector('button'); if (b) b.focus(); }
   }
   autoHtml(it) {
     const id = it.m.id, own = !!it.own, volver = (d, t) => `<button class="lnk" ${d}>${t}</button>`;
