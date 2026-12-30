@@ -1,0 +1,255 @@
+{
+ "parte": "ruta-m_chevrolet_vitara_4x4",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":75.75,\"len\":1007.64,\"d\":11.9,\"avance\":0.99,\"dentro\":true,\"dano\":0.14,\"muerto\":false,\"el\":null,\"x\":583.33,\"z\":-772.01,\"sano\":true,\"level\":0,\"choques\":18,\"fuerte\":2,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[14.9,12.6,0.06,\"m_chevrolet_aveo_tx:ai:0\",426,-625]],\"golpe\":0,\"ms\":1679.2,\"n\":4546,\"pico\":156.6}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3190.58,\"d\":151.78,\"avance\":0.94,\"dentro\":true,\"dano\":3.27,\"muerto\":false,\"el\":null,\"x\":462.46,\"z\":-1598.5,\"sano\":true,\"level\":5,\"choques\":159,\"fuerte\":81,\"atasco\":0,\"vuelco\":3.45,\"arreglos\":4,\"duros\":[[28.5,8.5,1,\"muni_dmax:police:12,moto_policia:police:15\",-228,-1388],[22.7,2.7,0.6,\"mil_poer:police:13\",354,-1658],[19.3,16.3,0.1,\"mil_poer:police:14,m_suzuki_forsa_1:ai:0\",-216,-895],[18.8,11.1,0.26,\"pol_cerato:police:17\",485,-782],[18.7,8,0.76,\"mil_poer:police:18\",385,-1641],[16.9,14.3,0.66,\"m_suzuki_forsa_1:ai:0\",-206,-894]],\"golpe\":3.17,\"ms\":5216.2,\"n\":16548,\"pico\":156.6}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2435.77,\"d\":1341.5,\"avance\":0.31,\"dentro\":true,\"dano\":3.32,\"muerto\":false,\"el\":null,\"x\":539.2,\"z\":-1559.14,\"sano\":true,\"level\":0,\"choques\":1233,\"fuerte\":82,\"atasco\":1,\"vuelco\":3.45,\"arreglos\":4,\"duros\":[[12.5,10.6,0.15,\"m_chevrolet_d_max:ai:0\",507,-1773]],\"golpe\":3.17,\"ms\":8157.4,\"n\":28548,\"pico\":156.6}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":123.37,\"len\":1957.26,\"d\":11.89,\"avance\":0.99,\"dentro\":true,\"dano\":4.46,\"muerto\":false,\"el\":null,\"x\":-306.92,\"z\":-275.15,\"sano\":true,\"level\":5,\"choques\":1266,\"fuerte\":98,\"atasco\":1,\"vuelco\":3.45,\"arreglos\":5,\"duros\":[[44.4,10.7,1,\"m_great_wall_ora_5:ai:3,pol_cerato:police:8\",-6,-326],[19.5,4.6,0.1,\"pol_tasman:police:6,pol_cerato:police:5\",-7,-327],[15.7,13.5,0.3,\"m_great_wall_ora_5:ai:0\",0,-351],[12.6,13.1,0.26,\"pol_tasman:police:19\",-326,-354],[11.9,10.5,0.19,\"m_chevrolet_d_max:ai:0\",538,-1498],[11.8,7.9,0.14,\"pol_tasman:police:13\",-11,-310]],\"golpe\":4.17,\"ms\":10392.9,\"n\":35953,\"pico\":156.6}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 75.75,
+   "len": 1007.6444702148438,
+   "d": 11.901265588472109,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.14,
+   "muerto": false,
+   "el": null,
+   "x": 583.3328857421875,
+   "z": -772.0140991210938,
+   "sano": true,
+   "level": 0,
+   "choques": 18,
+   "fuerte": 2,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     14.9,
+     12.6,
+     0.06,
+     "m_chevrolet_aveo_tx:ai:0",
+     426,
+     -625
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1679.200000003213,
+   "n": 4546,
+   "pico": 156.60000000009313
+  },
+  "2": {
+   "s": 200,
+   "len": 3190.576171875,
+   "d": 151.7765779304875,
+   "avance": 0.9380281690140845,
+   "dentro": true,
+   "dano": 3.27,
+   "muerto": false,
+   "el": null,
+   "x": 462.4562683105469,
+   "z": -1598.5015869140625,
+   "sano": true,
+   "level": 5,
+   "choques": 159,
+   "fuerte": 81,
+   "atasco": 0,
+   "vuelco": 3.4500000000002427,
+   "arreglos": 4,
+   "duros": [
+    [
+     28.5,
+     8.5,
+     1,
+     "muni_dmax:police:12,moto_policia:police:15",
+     -228,
+     -1388
+    ],
+    [
+     22.7,
+     2.7,
+     0.6,
+     "mil_poer:police:13",
+     354,
+     -1658
+    ],
+    [
+     19.3,
+     16.3,
+     0.1,
+     "mil_poer:police:14,m_suzuki_forsa_1:ai:0",
+     -216,
+     -895
+    ],
+    [
+     18.8,
+     11.1,
+     0.26,
+     "pol_cerato:police:17",
+     485,
+     -782
+    ],
+    [
+     18.7,
+     8,
+     0.76,
+     "mil_poer:police:18",
+     385,
+     -1641
+    ],
+    [
+     16.9,
+     14.3,
+     0.66,
+     "m_suzuki_forsa_1:ai:0",
+     -206,
+     -894
+    ]
+   ],
+   "golpe": 3.1738175500544115,
+   "ms": 5216.200000010198,
+   "n": 16548,
+   "pico": 156.60000000009313
+  },
+  "3": {
+   "s": 200,
+   "len": 2435.772216796875,
+   "d": 1341.499286857518,
+   "avance": 0.3075030750307503,
+   "dentro": true,
+   "dano": 3.32,
+   "muerto": false,
+   "el": null,
+   "x": 539.1978149414062,
+   "z": -1559.1370849609375,
+   "sano": true,
+   "level": 0,
+   "choques": 1233,
+   "fuerte": 82,
+   "atasco": 1,
+   "vuelco": 3.4500000000002427,
+   "arreglos": 4,
+   "duros": [
+    [
+     12.5,
+     10.6,
+     0.15,
+     "m_chevrolet_d_max:ai:0",
+     507,
+     -1773
+    ]
+   ],
+   "golpe": 3.1738175500544115,
+   "ms": 8157.400000004331,
+   "n": 28548,
+   "pico": 156.60000000009313
+  },
+  "4": {
+   "s": 123.36666666666666,
+   "len": 1957.255859375,
+   "d": 11.888761513545843,
+   "avance": 0.9923312883435583,
+   "dentro": true,
+   "dano": 4.46,
+   "muerto": false,
+   "el": null,
+   "x": -306.9195251464844,
+   "z": -275.1517028808594,
+   "sano": true,
+   "level": 5,
+   "choques": 1266,
+   "fuerte": 98,
+   "atasco": 1,
+   "vuelco": 3.4500000000002427,
+   "arreglos": 5,
+   "duros": [
+    [
+     44.4,
+     10.7,
+     1,
+     "m_great_wall_ora_5:ai:3,pol_cerato:police:8",
+     -6,
+     -326
+    ],
+    [
+     19.5,
+     4.6,
+     0.1,
+     "pol_tasman:police:6,pol_cerato:police:5",
+     -7,
+     -327
+    ],
+    [
+     15.7,
+     13.5,
+     0.3,
+     "m_great_wall_ora_5:ai:0",
+     0,
+     -351
+    ],
+    [
+     12.6,
+     13.1,
+     0.26,
+     "pol_tasman:police:19",
+     -326,
+     -354
+    ],
+    [
+     11.9,
+     10.5,
+     0.19,
+     "m_chevrolet_d_max:ai:0",
+     538,
+     -1498
+    ],
+    [
+     11.8,
+     7.9,
+     0.14,
+     "pol_tasman:police:13",
+     -11,
+     -310
+    ]
+   ],
+   "golpe": 4.1738175500544115,
+   "ms": 10392.90000000433,
+   "n": 35953,
+   "pico": 156.60000000009313
+  },
+  "total": {
+   "s": 599.1166666666667,
+   "m": 8591.248718261719,
+   "kmh": 51.623493563983956
+  }
+ }
+}
