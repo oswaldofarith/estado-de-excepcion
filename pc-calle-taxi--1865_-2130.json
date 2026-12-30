@@ -1,0 +1,52 @@
+{
+ "parte": "calle",
+ "op": [
+  "taxi"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_renault_logan_tx\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 24,
+   "vistas": 6,
+   "parqueadas": 0,
+   "anda": [
+    [
+     225.34,
+     12.5
+    ],
+    [
+     402.29,
+     12.5
+    ],
+    [
+     65.62,
+     12.5
+    ],
+    [
+     340.87,
+     12.5
+    ],
+    [
+     107.25,
+     12.5
+    ],
+    [
+     3.92,
+     9.3
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
