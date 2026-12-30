@@ -1,0 +1,30 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":11.3,\"cerca\":true,\"abollada\":false,\"key\":\"m_hyundai_ioniq_hybrid#f3f3f0\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 45,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     25.47,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
