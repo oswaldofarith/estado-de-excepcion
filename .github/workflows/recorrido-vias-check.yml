@@ -1,0 +1,124 @@
+name: Recorrido por puentes, cerros y vías elevadas (prueba)
+
+# Busca errores en las vías elevadas, los puentes y las lomas. No publica nada: las capturas quedan en ramas «capturas-motopolicia-v-…».
+# Con «[solo: a b]» en el mensaje del commit corren solo esas partes.
+on:
+  push:
+    branches: [prueba-moto-policia-vias]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: moto-vias-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: fotos-0, c: "recorrido-vias capturas fotos 0 5" }
+          - { n: fotos-1, c: "recorrido-vias capturas fotos 1 5" }
+          - { n: fotos-2, c: "recorrido-vias capturas fotos 2 5" }
+          - { n: fotos-3, c: "recorrido-vias capturas fotos 3 5" }
+          - { n: fotos-4, c: "recorrido-vias capturas fotos 4 5" }
+          - { n: lomas-0, c: "recorrido-vias capturas lomas 0 4" }
+          - { n: lomas-1, c: "recorrido-vias capturas lomas 1 4" }
+          - { n: lomas-2, c: "recorrido-vias capturas lomas 2 4" }
+          - { n: lomas-3, c: "recorrido-vias capturas lomas 3 4" }
+          - { n: puentes-0, c: "recorrido-vias capturas puentes 0 4" }
+          - { n: puentes-1, c: "recorrido-vias capturas puentes 1 4" }
+          - { n: puentes-2, c: "recorrido-vias capturas puentes 2 4" }
+          - { n: puentes-3, c: "recorrido-vias capturas puentes 3 4" }
+          - { n: trafico-0, c: "recorrido-vias capturas trafico 0 3" }
+          - { n: trafico-1, c: "recorrido-vias capturas trafico 1 3" }
+          - { n: trafico-2, c: "recorrido-vias capturas trafico 2 3" }
+          - { n: pie-0, c: "recorrido-vias capturas pie 0 2" }
+          - { n: pie-1, c: "recorrido-vias capturas pie 1 2" }
+          - { n: detalle-0, c: "recorrido-vias capturas detalle 0 2" }
+          - { n: detalle-1, c: "recorrido-vias capturas detalle 1 2" }
+          - { n: choque-0, c: "recorrido-vias capturas choque 0 2" }
+          - { n: choque-1, c: "recorrido-vias capturas choque 1 2" }
+          - { n: pesados-0, c: "recorrido-vias capturas pesados 0 3" }
+          - { n: pesados-1, c: "recorrido-vias capturas pesados 1 3" }
+          - { n: pesados-2, c: "recorrido-vias capturas pesados 2 3" }
+          - { n: vias-0, c: "manejo capturas vias-0" }
+          - { n: vias-1, c: "manejo capturas vias-1" }
+          - { n: vias-2, c: "manejo capturas vias-2" }
+          - { n: vias-3, c: "manejo capturas vias-3" }
+          - { n: vias-4, c: "manejo capturas vias-4" }
+          - { n: vias-5, c: "manejo capturas vias-5" }
+          - { n: vias-6, c: "manejo capturas vias-6" }
+          - { n: vias-7, c: "manejo capturas vias-7" }
+          - { n: uniones-0, c: "manejo capturas uniones-0" }
+          - { n: sola-96, c: "manejo capturas sola-96" }
+          - { n: uniones-1, c: "manejo capturas uniones-1" }
+          - { n: uniones-2, c: "manejo capturas uniones-2" }
+          - { n: publicada, c: "manejo capturas parchesfotos-0-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: empacada, c: "manejo capturas parchesfotos-0-6", empaca: 1 }
+          - { n: empacada-puente, c: "recorrido-vias capturas puentes 1 4", empaca: 1 }
+          - { n: parches-0, c: "manejo capturas parchesfotos-0-6" }
+          - { n: parchesantes-0, c: "manejo capturas parchesfotos-0-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-1, c: "manejo capturas parchesfotos-1-6" }
+          - { n: parchesantes-1, c: "manejo capturas parchesfotos-1-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-2, c: "manejo capturas parchesfotos-2-6" }
+          - { n: parchesantes-2, c: "manejo capturas parchesfotos-2-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-3, c: "manejo capturas parchesfotos-3-6" }
+          - { n: parchesantes-3, c: "manejo capturas parchesfotos-3-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-4, c: "manejo capturas parchesfotos-4-6" }
+          - { n: parchesantes-4, c: "manejo capturas parchesfotos-4-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-5, c: "manejo capturas parchesfotos-5-6" }
+          - { n: parchesantes-5, c: "manejo capturas parchesfotos-5-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+    steps:
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
+        run: |
+          s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.va.outputs.si
+      - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si
+        with: { name: dist, path: servir }
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
+        env: { BASE: "${{ matrix.base || 'http://localhost:4173/' }}" }
+        run: |
+          if [ -n "${{ matrix.empaca }}" ]; then node pipeline/pack-claude.mjs servir; fi
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          sleep 2
+          set -- ${{ matrix.c }}
+          p=$1; shift; mkdir -p capturas
+          node pipeline/shots-$p.mjs "$@" 2>&1 | tee capturas/salida.txt
+      - name: Guardar capturas en su rama
+        if: always() && steps.va.outputs.si
+        env: { CAP: "capturas-motopolicia-v-${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
