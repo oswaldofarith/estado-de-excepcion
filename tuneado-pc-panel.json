@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tun"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Suzuki Forsa 1 tuneado\",\"sub\":\"Hatchback · el Forsa 1 bajo, con alerón y escape grande\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b3151b\",\"chips\":6,\"calle\":[\"#b3151b\",\"#c9a227\",\"#16181b\",\"#f3f3f0\",\"#d46a1f\",\"#2f6fb0\"],\"sale\":15}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Suzuki Forsa 1 tuneado\",\"sub\":\"Hatchback · el Forsa 1 bajo, con alerón y escape grande\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b3151b\",\"chips\":6,\"calle\":[\"#b3151b\",\"#c9a227\",\"#16181b\",\"#f3f3f0\",\"#d46a1f\",\"#2f6fb0\"],\"sale\":15}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#16181b\",\"#2f6fb0\",\"#b3151b\",\"#c9a227\",\"#d46a1f\",\"#e8e4d8\",\"#f3f3f0\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
