@@ -15,6 +15,7 @@ import { Aurora } from './aurora.js';
 import { parkSlot } from './parked.js';
 import { Soldado3D } from './militares3d.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, flag, twoSided, parkedCar } from './oeste.js';
+import { solidosGarita } from './garitas.js';
 
 const STYLE = { cs: { wall: '#efe9de', cap: '#2f5d7c', band: '#1d3f5c', stone: '#e2dccd', fg: '#ffffff', urb: 'CIUDAD SANTIAGO' } };
 const A = Aurora.prototype;
@@ -103,9 +104,7 @@ export class ViaDaule {
       for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
       const gs = gatesOf.get(e.key) || [];
       for (const G of gs) {
-        const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-        for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
-        if (!G.via) this.post(G.x + tx * (half + 3.2) - G.ox * 4, G.z + tz * (half + 3.2) - G.oz * 4, 3.2);
+        for (const q of solidosGarita(G, 'comun')) north.solid(h.ccw(q.p)); // los pilares y la garita, fuera de los carriles
       }
       if (e.n !== 'Ciudad Santiago') {
         info(e.key, e.n, `${e.n}, etapa de Ciudad Santiago en la vía a Daule: calles cerradas con casas de uno y dos pisos, su muro perimetral y la garita en la entrada.` + AP, e.c[0], e.c[1], Math.min(e.r, 300), { short: e.n });
