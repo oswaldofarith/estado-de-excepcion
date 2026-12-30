@@ -102,7 +102,7 @@ export function acomoda(est, G0, casas) {
     const k = `${r1(q.u + c)},${r1(q.v + v)},${q.L},${q.W}`;
     let p = pisado.get(k);
     if (p == null) pisado.set(k, (p = pisa({ ...q, u: q.u + c, v: q.v + v }, C)));
-    return x + p * 1.2;
+    return x + p * 2;
   };
   const antes = Math.min(99, ...piezas(est, Q0).filter((q) => q.s).map((q) => H(q, 0, 0)));
   const hw0 = G.w / 2, combos = [];
@@ -132,7 +132,7 @@ export function acomoda(est, G0, casas) {
     if (ala) for (const [k, s] of [['al', -1], ['ar', 1]]) {
       const q = P[s < 0 ? 'x-' : 'x+'], d = ALA[est];
       let m = null;
-      for (let a = 4.5; a <= 17; a += 0.5) { const x = K({ ...q, u: s * (hw + a) }, c, v) + Math.abs(a - d) * 0.25; if (x < Infinity && (!m || x < m[0])) m = [x, a]; }
+      for (let a = 4.5; a <= 19; a += 0.5) { const x = K({ ...q, u: s * (hw + a) }, c, v) + Math.abs(a - d) * 0.25; if (x < Infinity && (!m || x < m[0])) m = [x, a]; }
       if (K(q, c, v) === 0) m = [0, d];
       if (!m || !suma(m[0])) { ok = false; break; }
       if (m[1] !== d) aj[k] = m[1];
@@ -232,8 +232,15 @@ export function acomodarTodas(places, casas, log = false) {
         for (const t of [0.15, 0.5, 0.85]) { const dx = x1 + (x2 - x1) * t - Q.x, dz = z1 + (z2 - z1) * t - Q.z; if (Math.abs(dx * tx + dz * tz) < Q.w / 2 + 1.5 && Math.abs(dx * Q.ox + dz * Q.oz) < 9) quita = true; }
       }
       if (!quita) {
-        const M = { x: mx, z: mz, ox: -(z2 - z1) / len, oz: (x2 - x1) / len };
-        quita = holgura({ u: 0, v: 0, L: len, W: 0.25 }, carriles(M, 12)) < 0.9;
+        // si se mete a la calzada, se recorta hasta que quede libre; lo que sobra de menos de un metro, no va
+        const M = { x: mx, z: mz, ox: -(z2 - z1) / len, oz: (x2 - x1) / len }, C = carriles(M, len / 2 + 5);
+        const h = holgura({ u: 0, v: 0, L: len, W: 0.25 }, C);
+        if (h < 2.3) {
+          const n = Math.ceil(len / 0.25), L = []; let a = null;
+          for (let i = 0; i <= n; i++) { const t = i / n, ok = holgura({ u: (0.5 - t) * len, v: 0, L: 0.1, W: 0.25 }, C) >= 2.4; if (ok && a == null) a = t; if (a != null && (!ok || i === n)) { const b = ok ? t : (i - 1) / n; if ((b - a) * len > 1) L.push([a, b]); a = null; } }
+          if (!L.length && h >= 1.9) continue; // va a lo largo de la calle, por la orilla
+          e.w.splice(q, 4, ...L.flatMap(([a, b]) => [a, b].flatMap((t) => [r1(x1 + (x2 - x1) * t), r1(z1 + (z2 - z1) * t)]))); tot.muros++;
+        }
       }
       if (quita) { e.w.splice(q, 4); tot.muros++; }
     }
