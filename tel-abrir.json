@@ -1,0 +1,25 @@
+{
+ "parte": "abrir",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "adelante se abre el baúl",
+   "ok": true,
+   "extra": "{\"cerca\":\"hood\",\"aviso\":\"Toca «Abrir»: baúl\",\"hizo\":\"open\",\"otro\":\"Toca «Cerrar»: baúl\",\"subio\":false,\"giro\":1}"
+  },
+  {
+   "n": "atrás se abre el motor",
+   "ok": true,
+   "extra": "{\"cerca\":\"gate\",\"aviso\":\"Toca «Abrir»: motor\",\"hizo\":\"open\",\"otro\":\"Toca «Cerrar»: motor\",\"subio\":false,\"giro\":1}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

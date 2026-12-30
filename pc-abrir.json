@@ -1,0 +1,23 @@
+{
+ "parte": "abrir",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "adelante se abre el baúl",
+   "ok": true,
+   "extra": "{\"cerca\":\"hood\",\"aviso\":\"E para abrir el baúl · Espacio para subir al carro\",\"hizo\":\"open\",\"otro\":\"E para cerrar el baúl · Espacio para subir al carro\",\"subio\":false,\"giro\":1}"
+  },
+  {
+   "n": "atrás se abre el motor",
+   "ok": true,
+   "extra": "{\"cerca\":\"gate\",\"aviso\":\"E para abrir la tapa del motor · Espacio para subir al carro\",\"hizo\":\"open\",\"otro\":\"E para cerrar la tapa del motor · Espacio para subir al carro\",\"subio\":false,\"giro\":1}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

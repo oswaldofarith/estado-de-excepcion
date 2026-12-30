@@ -1,0 +1,18 @@
+{
+ "parte": "colores",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "cada uno con sus aros del color de la carrocería",
+   "ok": true,
+   "extra": "[true,true,true,true]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
