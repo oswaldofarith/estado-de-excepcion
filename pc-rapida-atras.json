@@ -1,0 +1,544 @@
+{
+ "parte": "rapida",
+ "op": [
+  "atras"
+ ],
+ "pruebas": [
+  {
+   "n": "rapida 1: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4800,\"edificio\":0,\"losa\":0,\"vehiculo\":2,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":1.09,\"giro\":31.73,\"vmax\":136.97,\"dmin\":5.46,\"carros\":[\"161 mil_poer\",\"164 m_hyundai_sonata\",\"190 m_chevrolet_sail\",\"240 muni_dmax\"],\"gente\":[5,67,67,75,75,80,81,83,86,87,88,90,90,92],\"trozos\":[],\"fueC\":[[339,\"pol_sportage\"],[310,\"m_ceibo_chongon\"],[340,\"muni_dmax\"],[309,\"m_chevrolet_aveo_tx\"],[389,\"m_toyota_hilux\"],[389,\"m_ceibo_chongon\"],[340,\"muni_dmax\"],[309,\"m_chevrolet_sail\"],[302,\"m_hyundai_sonata\"],[310,\"m_kia_picanto\"],[309,\"m_deepal_s05\"],[339,\"mil_poer\"],[309,\"m_hyundai_sonata\"],[307,\"mototaxi\"],[301,\"mototaxi\"],[305,\"mototaxi\"],[308,\"m_hyundai_grand_i10_tx\"]],\"fueG\":[[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[200,\"gente\"],[199,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[200,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[200,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[196,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[197,\"gente\"],[196,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[196,\"gente\"],[196,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[196,\"gente\"],[196,\"gente\"],[196,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"]],\"atras\":4800,\"ej\":[[\"vehiculo\",-7155,2.9,-8764,-7155,-8772,0]],\"nGente\":186,\"nCarros\":71,\"vistosC\":4,\"cerca100\":0,\"vistosG\":47,\"resta\":8895,\"avance\":1455}"
+  },
+  {
+   "n": "rapida 1: mira atrás todo el camino",
+   "ok": true,
+   "extra": "{\"atras\":4800,\"n\":4800}"
+  },
+  {
+   "n": "rapida 1: ningún carro desaparece a la vista",
+   "ok": true,
+   "extra": "[[339,\"pol_sportage\"],[310,\"m_ceibo_chongon\"],[340,\"muni_dmax\"],[309,\"m_chevrolet_aveo_tx\"],[389,\"m_toyota_hilux\"],[389,\"m_ceibo_chongon\"],[340,\"muni_dmax\"],[309,\"m_chevrolet_sail\"],[302,\"m_hyundai_sonata\"],[310,\"m_kia_picanto\"],[309,\"m_deepal_s05\"],[339,\"mil_poer\"],[309,\"m_hyundai_sonata\"],[307,\"mototaxi\"],[301,\"mototaxi\"],[305,\"mototaxi\"],[308,\"m_hyundai_grand_i10_tx\"]]"
+  },
+  {
+   "n": "rapida 1: nadie desaparece a menos de 60 m",
+   "ok": true,
+   "extra": "[[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[200,\"gente\"],[199,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[200,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[200,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[200,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[196,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[197,\"gente\"],[196,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[196,\"gente\"],[196,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[199,\"gente\"],[196,\"gente\"],[196,\"gente\"],[196,\"gente\"],[198,\"gente\"],[198,\"gente\"],[198,\"gente\"],[199,\"gente\"]]"
+  },
+  {
+   "n": "rapida 1: ningún carro sale de la nada a menos de 100 m",
+   "ok": true,
+   "extra": "0 de 71"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "rapida 1": {
+   "n": 4800,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 2,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 1.09,
+   "giro": 31.73,
+   "vmax": 136.97,
+   "dmin": 5.46,
+   "carros": [
+    "161 mil_poer",
+    "164 m_hyundai_sonata",
+    "190 m_chevrolet_sail",
+    "240 muni_dmax"
+   ],
+   "gente": [
+    5,
+    67,
+    67,
+    75,
+    75,
+    80,
+    81,
+    83,
+    86,
+    87,
+    88,
+    90,
+    90,
+    92
+   ],
+   "trozos": [],
+   "fueC": [
+    [
+     339,
+     "pol_sportage"
+    ],
+    [
+     310,
+     "m_ceibo_chongon"
+    ],
+    [
+     340,
+     "muni_dmax"
+    ],
+    [
+     309,
+     "m_chevrolet_aveo_tx"
+    ],
+    [
+     389,
+     "m_toyota_hilux"
+    ],
+    [
+     389,
+     "m_ceibo_chongon"
+    ],
+    [
+     340,
+     "muni_dmax"
+    ],
+    [
+     309,
+     "m_chevrolet_sail"
+    ],
+    [
+     302,
+     "m_hyundai_sonata"
+    ],
+    [
+     310,
+     "m_kia_picanto"
+    ],
+    [
+     309,
+     "m_deepal_s05"
+    ],
+    [
+     339,
+     "mil_poer"
+    ],
+    [
+     309,
+     "m_hyundai_sonata"
+    ],
+    [
+     307,
+     "mototaxi"
+    ],
+    [
+     301,
+     "mototaxi"
+    ],
+    [
+     305,
+     "mototaxi"
+    ],
+    [
+     308,
+     "m_hyundai_grand_i10_tx"
+    ]
+   ],
+   "fueG": [
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     200,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     197,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     196,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     198,
+     "gente"
+    ],
+    [
+     199,
+     "gente"
+    ]
+   ],
+   "atras": 4800,
+   "ej": [
+    [
+     "vehiculo",
+     -7155,
+     2.9,
+     -8764,
+     -7155,
+     -8772,
+     0
+    ]
+   ],
+   "nGente": 186,
+   "nCarros": 71,
+   "vistosC": 4,
+   "cerca100": 0,
+   "vistosG": 47,
+   "resta": 8895,
+   "avance": 1455
+  }
+ },
+ "fallas": 0
+}
