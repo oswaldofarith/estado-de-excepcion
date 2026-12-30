@@ -25,7 +25,7 @@ import { adminPrefs } from './adminprefs.js';
 import { RadioPanel } from './adminradio.js';
 import { radioPrefs } from './radioprefs.js';
 import { STATIONS } from './radio.js';
-import { MODELS, DETAILED, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
+import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
@@ -75,6 +75,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
   ['cnel_poer', 'Camioneta de CNEL EP (Great Wall Poer)', 'La de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle'],
+  ['expreso', 'Expreso escolar (Kia Pregio)', 'Espera frente a las escuelas y los colegios, y anda por las calles de alrededor'],
   ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['moto_policia', 'Moto de la Policía', 'La de los L 911, con su agente encima: da vueltas por la ciudad, en los barrios peligrosos van dos y se suma a las persecuciones'], ['mil_poer', null], ['muni_dmax', null],
@@ -96,8 +97,6 @@ const PEOPLE = {
 };
 // el color de fábrica de los modelos del tráfico en el visor
 const DEFAULT_PAINT = '#b9bec3';
-// los colores con que sale un carro en la calle: los escogidos en el panel o los de siempre
-const carColors = (id) => adminPrefs.colors(id) || PAINT_LIST;
 // la paleta de la ficha: la del carro del personaje es de donde se escoge su color
 const colsOf = (it) => (it.own ? ownColors() : carColors(it.m.id));
 const freqLabel = (v) => (v <= 0 ? 'Nunca' : '×' + String(v).replace('.', ','));

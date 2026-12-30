@@ -7,6 +7,7 @@ import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
+import { puestosDeExpreso, enPuesto } from './expreso.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, tierOf, addFacadeBuilding } from './facades.js';
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
@@ -120,6 +121,7 @@ export class World {
     this.treeClear = []; // {x,z,r}: sin árboles de OSM (plazas y redondeles modelados)
     this.nameHooks = []; // {re, fn(building, group)} → puede devolver {noSolid} o {keep}
     this.areaHooks = []; // {re, fn(area, group)}
+    this.enPuesto = enPuesto; // donde espera un expreso escolar no se siembra (trees.js)
     this.noCampus = []; // [re]: campus de OSM cuyo cerco y portada ya los modela un módulo hecho a mano
     this.chunkHooks = []; // fn(datos, group, {x0,z0,x1,z1}): decorado que depende de las calles del chunk
     this.extraTiles = []; // fn(i, j) → true: cuadro sin calles que se arma igual, solo con el suelo (arrozal.js)
@@ -823,6 +825,19 @@ export class World {
     return false;
   }
 
+  // los contornos de los edificios y de los cercos de los planteles que pasan a menos de r de (x, z)
+  contornos(x, z, r) {
+    const out = [], n = Math.ceil(r / this.C), ci = Math.floor(x / this.C), cj = Math.floor(z / this.C);
+    const cerca = (p) => { for (let i = 0; i < p.length; i += 2) if (Math.abs(p[i] - x) < r * 2 && Math.abs(p[i + 1] - z) < r * 2) return true; return false; };
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+      const c = this.chunks.get(`${ci + i}_${cj + j}`), d = c && c.data;
+      if (!d) continue;
+      for (const b of d.buildings || []) if (b.p && cerca(b.p)) out.push(b.p);
+      for (const a of d.areas || []) if (a.k === 'campus' && !out.includes(a.p)) out.push(a.p);
+    }
+    return out;
+  }
+
   build(ch) {
     const d = ch.data;
     const C = this.C;
@@ -882,7 +897,10 @@ export class World {
       if (!a.m || hill) continue;
       if (!big) addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);
-      if (a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n)))) addCampus(flat, group, a, hfn);
+      if (a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n)))) {
+        addCampus(flat, group, a, hfn);
+        puestosDeExpreso(flat, a, (x, z) => this.contornos(x, z, 45)); // los expresos que esperan a un lado de la puerta de la escuela
+      }
       if (a.n) for (const h of this.areaHooks) if (h.re.test(a.n)) h.fn(a, group);
     }
     // --- franjas verdes de afuera de las urbanizaciones cerradas (franjas.js): fuera del piso de los lugares hechos a mano ---
@@ -1004,12 +1022,12 @@ export class World {
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
     for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, tapa: (x, z, h) => this.tapa(x, z, h), enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
-    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4) || this.tapa(x, z, 9.5), plano);
+    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4) || this.tapa(x, z, 9.5) || enPuesto(x, z), plano);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
     addStreetDetail(ground, {
       plano, flat, marks, sem, bulbs, pools, hfn, box: { x0, z0, x1, z1 }, tier: this.facadeQ,
-      metro: this.metroStops, isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4),
+      metro: this.metroStops, isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4) && !enPuesto(x, z),
     });
     if (!marks.empty) { const m = new THREE.Mesh(marks.build(), markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
     if (!sem.empty) { const m = semMesh(sem); m.castShadow = true; group.add(m); }

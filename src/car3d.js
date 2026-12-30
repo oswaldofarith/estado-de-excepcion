@@ -37,21 +37,36 @@ export function loadIndex() {
 // el modelo detallado que usa un carro: el suyo o, si lo dice, el de otro (el del personaje usa el del Deepal S05)
 export const detId = (m) => m.detail || m.id;
 export function carCredits() { return index instanceof Map ? [...index.values()] : []; }
-export function hasDetail(id) { return index instanceof Map && index.has(id); }
+export function hasDetail(id) { return index instanceof Map && index.has(baseDe(id)); }
+// Un modelo con otro dibujo encima: la misma malla y la misma máscara que otro, con su propia textura (<id>.webp), que ya trae
+// el color. tinta es el gris con que está pintada la zona de pintura: teñida de ese mismo gris, la textura sale tal cual.
+const VARIANTES = { 'm_kia_pregio-expreso': { de: 'm_kia_pregio', tinta: '#dedede' } };
+export const baseDe = (id) => (VARIANTES[id] ? VARIANTES[id].de : id);
 
 // pide el modelo si hace falta; devuelve los datos cuando ya están
 // force: aunque la opción esté apagada (el carro del personaje, que no es de los «reales»: carmodels.js)
 export function detailFor(id, force) {
-  if ((!enabled && !force) || !(index instanceof Map) || !index.has(id)) return null;
-  const s = state.get(id);
+  if ((!enabled && !force) || !(index instanceof Map) || !index.has(baseDe(id))) return null;
+  const s = state.get(id), V = VARIANTES[id];
   if (s && s !== 'loading' && s !== 'none') return s;
+  if (V && !s) {
+    const d = detailFor(V.de, true);
+    if (d) {
+      state.set(id, 'loading');
+      carTex(id, true).then((t) => state.set(id, { ...d, id, tinta: V.tinta, mat: texturedCarMat(t, d.mask) })).catch(() => state.set(id, 'none'));
+    }
+    return null;
+  }
   if (!s) {
     state.set(id, 'loading');
     Promise.all([fetch(BASE + id + '.json').then((r) => (r.ok ? r.json() : null)), MeshoptDecoder.ready])
       .then(async ([j]) => {
         if (!j) return state.set(id, 'none');
         const d = decode(j);
-        if (j.tex) d.mat = texturedCarMat(...await Promise.all([carTex(id, true), carTex(id + '-m', false)]), !!j.negra);
+        if (j.tex) {
+          const [tx, mk] = await Promise.all([carTex(id, true), carTex(id + '-m', false)]);
+          d.mask = mk; d.mat = texturedCarMat(tx, mk, !!j.negra);
+        }
         state.set(id, d);
       })
       .catch(() => state.set(id, 'none'));
@@ -144,7 +159,7 @@ function geo(part, paint) {
 
 // carrocería de cerca para un modelo y un color (la guarda carmodels.js junto a las otras)
 export function detailedBody(d, color, taxi) {
-  const g = geo(d.parts.body, color);
+  const g = geo(d.parts.body, d.tinta || color);
   if (!taxi) return g;
   // letrero del taxi en el techo, como el de carbody.js
   const sign = new THREE.BoxGeometry(0.42, 0.18, 0.85).toNonIndexed();
@@ -293,6 +308,7 @@ function leafGeo(part, color, hinge, outward) {
   return o;
 }
 export function detailedDoors(d, color) {
+  if (d.tinta) color = d.tinta;
   if (!d.doors || !d.parts.doorL || !d.parts.doorR) return null;
   const out = {};
   for (const h of d.doors) {

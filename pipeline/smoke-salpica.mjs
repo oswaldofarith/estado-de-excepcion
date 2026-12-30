@@ -17,7 +17,7 @@ const check = (n, ok, x = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 
 const { charcoEn, charcoHash } = await import('../src/charcos.js');
 const { Salpica, llantasDe, fuerzaDe } = await import('../src/salpica.js');
 const { CAR_TYPES, Vehicle } = await import('../src/actors.js');
-for (const m of ['carmodels', 'metrobus', 'busurbano', 'mototaxi', 'trailer', 'propcars', 'garbage', 'fire', 'ambulance', 'cnelpoer']) await import(`../src/${m}.js`);
+for (const m of ['carmodels', 'metrobus', 'busurbano', 'mototaxi', 'trailer', 'propcars', 'garbage', 'fire', 'ambulance', 'cnelpoer', 'expreso']) await import(`../src/${m}.js`);
 
 // ---------- los charcos ----------
 {
