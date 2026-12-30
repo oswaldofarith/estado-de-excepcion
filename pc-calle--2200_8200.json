@@ -1,0 +1,81 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "salen solas y andan",
+   "ok": true,
+   "extra": "{\"m_dongfeng_z9\":{\"n\":2,\"d\":204.75,\"max\":9.5},\"moto_civil\":{\"n\":3,\"d\":203.41,\"max\":9.5},\"m_chevrolet_d_max\":{\"n\":2,\"d\":545.9,\"max\":9.5}}"
+  },
+  {
+   "n": "no son de la policía ni se pasan de motos",
+   "ok": true,
+   "extra": "{\"n\":45,\"vistas\":{\"basura\":4,\"m_chevrolet_tracker\":1,\"m_kia_sonet\":3,\"m_chevrolet_aveo_tx\":4,\"m_dongfeng_z9\":2,\"m_ceibo_chongon\":1,\"m_chevrolet_sail\":2,\"moto_civil\":3,\"m_chevrolet_spark\":2,\"m_hyundai_sonata\":1,\"m_renault_logan\":2,\"m_great_wall_ora_5\":1,\"m_haval_h6\":2,\"m_renault_duster\":2,\"m_toyota_hilux\":1,\"m_deepal_s05\":2,\"m_chevrolet_d_max\":2,\"m_hyundai_grand_i10\":1,\"m_renault_logan_tx\":1,\"m_kia_picanto\":1,\"m_nissan_versa_tx\":4,\"m_chery_tiggo_7_pro\":1,\"cnel_poer\":1,\"m_chery_tiggo_2_pro\":1},\"motos\":0,\"max\":2,\"policia\":0,\"anda\":{\"m_dongfeng_z9\":{\"n\":2,\"d\":204.75,\"max\":9.5},\"moto_civil\":{\"n\":3,\"d\":203.41,\"max\":9.5},\"m_chevrolet_d_max\":{\"n\":2,\"d\":545.9,\"max\":9.5}},\"tope\":2}"
+  },
+  {
+   "n": "m_chevrolet_d_max: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":5,\"cerca\":true,\"color\":\"m_chevrolet_d_max#6d7378\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 45,
+   "vistas": {
+    "basura": 4,
+    "m_chevrolet_tracker": 1,
+    "m_kia_sonet": 3,
+    "m_chevrolet_aveo_tx": 4,
+    "m_dongfeng_z9": 2,
+    "m_ceibo_chongon": 1,
+    "m_chevrolet_sail": 2,
+    "moto_civil": 3,
+    "m_chevrolet_spark": 2,
+    "m_hyundai_sonata": 1,
+    "m_renault_logan": 2,
+    "m_great_wall_ora_5": 1,
+    "m_haval_h6": 2,
+    "m_renault_duster": 2,
+    "m_toyota_hilux": 1,
+    "m_deepal_s05": 2,
+    "m_chevrolet_d_max": 2,
+    "m_hyundai_grand_i10": 1,
+    "m_renault_logan_tx": 1,
+    "m_kia_picanto": 1,
+    "m_nissan_versa_tx": 4,
+    "m_chery_tiggo_7_pro": 1,
+    "cnel_poer": 1,
+    "m_chery_tiggo_2_pro": 1
+   },
+   "motos": 0,
+   "max": 2,
+   "policia": 0,
+   "anda": {
+    "m_dongfeng_z9": {
+     "n": 2,
+     "d": 204.75,
+     "max": 9.5
+    },
+    "moto_civil": {
+     "n": 3,
+     "d": 203.41,
+     "max": 9.5
+    },
+    "m_chevrolet_d_max": {
+     "n": 2,
+     "d": 545.9,
+     "max": 9.5
+    }
+   },
+   "tope": 2
+  },
+  "m_dongfeng_z9: ya se había ido": "arriba",
+  "moto_civil: ya se había ido": "arriba"
+ },
+ "fallas": 0
+}
