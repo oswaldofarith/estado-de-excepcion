@@ -1,0 +1,85 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n1",
+  "atras"
+ ],
+ "pruebas": [
+  {
+   "n": "Túnel Cerro del Carmen 1 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":3010,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":5.06,\"giro\":12.14,\"vmax\":57.67,\"dmin\":14.28,\"fueC\":[],\"fueG\":[],\"atras\":3010,\"ej\":[],\"nCarros\":10,\"vistosC\":0,\"cerca100\":0,\"vistosG\":0,\"hondo\":2844,\"agachada\":2855,\"d\":7.9}"
+  },
+  {
+   "n": "Túnel Cerro del Carmen 1 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.9}"
+  },
+  {
+   "n": "Túnel Cerro del Carmen 1 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":2787,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":11.24,\"vmax\":57.77,\"dmin\":6.37,\"fueC\":[],\"fueG\":[],\"atras\":2787,\"ej\":[],\"nCarros\":8,\"vistosC\":0,\"cerca100\":0,\"vistosG\":0,\"hondo\":2690,\"agachada\":2665,\"d\":7.82}"
+  },
+  {
+   "n": "Túnel Cerro del Carmen 1 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.82}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Túnel Cerro del Carmen 1 ida (bus_urbano)": {
+   "n": 3010,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 5.06,
+   "giro": 12.14,
+   "vmax": 57.67,
+   "dmin": 14.28,
+   "fueC": [],
+   "fueG": [],
+   "atras": 3010,
+   "ej": [],
+   "nCarros": 10,
+   "vistosC": 0,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 2844,
+   "agachada": 2855,
+   "d": 7.9
+  },
+  "Túnel Cerro del Carmen 1 vuelta (moto_)": {
+   "n": 2787,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 11.24,
+   "vmax": 57.77,
+   "dmin": 6.37,
+   "fueC": [],
+   "fueG": [],
+   "atras": 2787,
+   "ej": [],
+   "nCarros": 8,
+   "vistosC": 0,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 2690,
+   "agachada": 2665,
+   "d": 7.82
+  }
+ },
+ "fallas": 0
+}
