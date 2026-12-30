@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   node: # las pruebas rápidas, repartidas en cuatro máquinas
-    if: "!contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
+    if: "!contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, ' node')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
