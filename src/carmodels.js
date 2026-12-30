@@ -21,7 +21,7 @@ const LIST = [
   ['BYD Sealion', 'u', 4.83, 1.93, 1.62, 1.1, { e: 1, max: 46, acc: 14, coupe: 1 }],
   ['BYD Tang', 'x', 4.97, 1.95, 1.75, 0.7, { e: 1, max: 45, acc: 13, mass: 1.5 }],
   ['BYD Yuan Plus', 'u', 4.46, 1.88, 1.62, 1.4, { e: 1, max: 42, acc: 12 }],
-  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11, lejos: 1, cols: ['#2f79a4', '#e9eae6', '#1b1c1f', '#7d838a', '#b9bec3', '#56695f'] }], // su modelo, hecho de la lámina de Oswaldo (pipeline/byd-yuan-pro)
+  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11, lejos: 1, cols: ['#437d9d', '#e9eae6', '#1b1c1f', '#7d838a', '#b9bec3', '#56695f'] }], // su modelo, hecho de la lámina de Oswaldo (pipeline/byd-yuan-pro)
   ['Deepal S05', 'u', 4.62, 1.90, 1.60, 0.5, { e: 1, max: 42, acc: 12, coupe: 1 }],
   ['Dongfeng Nammi', 'h', 4.02, 1.81, 1.57, 0.6, { e: 1, max: 36, acc: 10.5 }],
   ['Dongfeng Vigo', 'u', 4.03, 1.81, 1.57, 0.5, { e: 1, max: 36, acc: 10.5 }],

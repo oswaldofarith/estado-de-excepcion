@@ -131,7 +131,7 @@ if (parte === 'fila') {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas();
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
     const en = (k) => [X - si * 3.4 * k, Z + co * 3.4 * k]; P.pos.x = X - co * 8; P.pos.z = Z - si * 8;
-    const a = H.pinta(ID, '#2f79a4', ...en(0), h); const V = [a, H.pinta('m_haval_h6', '#e9eae6', ...en(1), h), H.pinta('m_hyundai_sonata', '#b9bec3', ...en(-1), h)];
+    const a = H.pinta(ID, '#437d9d', ...en(0), h); const V = [a, H.pinta('m_haval_h6', '#e9eae6', ...en(1), h), H.pinta('m_hyundai_sonata', '#b9bec3', ...en(-1), h)];
     o.listas = await H.puestos(V); await H.corre(1); o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
     const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } }, w = tel ? 390 : 1280, F = [11.5, -7, 3.4, 0.7, 40];
     S.frente = H.hoja(base, [F], w, w * 0.5625); S.atras = H.hoja(base, [[-11.5, -7, 3.8, 0.7, 40]], w, w * 0.5625);
@@ -145,7 +145,7 @@ if (parte === 'fila') {
   }, [ID, X, Z, tel]);
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
   const o = r.o;
-  check('sale con su modelo y del color de la lámina', o.listas && !o.luces && /2f79a4/.test(o.pintura), o);
+  check('sale con su modelo y del color de la lámina', o.listas && !o.luces && /437d9d/.test(o.pintura), o);
   check('liviano como los demás', o.tris[0] < Math.max(o.tris[1], o.tris[2]) * 1.35 + 1500, o.tris);
   check('abren las dos puertas', o.abre >= 2, o);
   check('de lejos, el liviano con su mismo dibujo', o.lejos[0] !== 0 && o.lejos[1] && o.lejos[2] < 7000, o.lejos);
@@ -187,7 +187,7 @@ if (parte === 'fila') {
     const r = await E(async ([baja, ID]) => {
       const g = window.__gye, H = window.__H, P = g.player, h = 1.8, x = 53, z = -565, R = {}, i = g.renderer.info, gl = g.renderer.getContext(), px = new Uint8Array(4), med = (l) => l.sort((a, b) => a - b)[l.length >> 1], co = Math.cos(h), si = Math.sin(h);
       H.sinPatrullas(); H.pon(g.ownCar, x, z, h); H.sube(g.ownCar); g.setView(baja); Object.assign(H.p, { t: 0, s: 0, b: true }); if (!window.__V) H.solo();
-      if (!window.__V) { window.__V = { 'un Haval H6': H.pinta('m_haval_h6', '#d9dad6', x + 5, z, h), 'el Sonata': H.pinta('m_hyundai_sonata', '#b9bec3', x + 5, z, h), 'el Yuan': H.pinta(ID, '#2f79a4', x + 5, z, h) }; for (const v of Object.values(window.__V)) v.driver = 'gente'; await H.listo(); window.__puestos = await H.puestos(Object.values(window.__V)); }
+      if (!window.__V) { window.__V = { 'un Haval H6': H.pinta('m_haval_h6', '#d9dad6', x + 5, z, h), 'el Sonata': H.pinta('m_hyundai_sonata', '#b9bec3', x + 5, z, h), 'el Yuan': H.pinta(ID, '#437d9d', x + 5, z, h) }; for (const v of Object.values(window.__V)) v.driver = 'gente'; await H.listo(); window.__puestos = await H.puestos(Object.values(window.__V)); }
       const V = window.__V, lejos = (v) => H.pon(v, x + 4000, z, h), mide = async (nom) => {
         const q = (R[nom] ||= { T: [], calls: 0, tris: 0 }); await H.corre(0.8); i.autoReset = false;
         for (let k = 0; k < 14; k++) { window.__ver = false; window.__tick(); window.__ver = true; i.reset(); const t = window.__reloj(); window.__tick(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 1) q.T.push(window.__reloj() - t); q.calls = Math.max(q.calls, i.render.calls); q.tris = Math.max(q.tris, i.render.triangles); }
