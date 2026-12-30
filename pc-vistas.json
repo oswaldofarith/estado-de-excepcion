@@ -1,0 +1,78 @@
+{
+ "parte": "vistas",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "la mía y la patrulla, con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba detenido",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0,\"patrulla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1}}"
+  },
+  {
+   "n": "arriba detenido: el policía va en la suya",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1}"
+  },
+  {
+   "n": "arriba andando",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":21,\"patrulla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":19.9,\"y\":0.1}}"
+  },
+  {
+   "n": "arriba andando: el policía va en la suya",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":19.9,\"y\":0.1}"
+  },
+  {
+   "n": "arriba curva",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0.53,\"vel\":17.3,\"patrulla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":16.4,\"y\":0.1}}"
+  },
+  {
+   "n": "arriba curva: el policía va en la suya",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":16.4,\"y\":0.1}"
+  },
+  {
+   "n": "detras detenido",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0,\"patrulla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1}}"
+  },
+  {
+   "n": "detras detenido: el policía va en la suya",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1}"
+  },
+  {
+   "n": "detras andando",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":21,\"patrulla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":19.9,\"y\":0.1}}"
+  },
+  {
+   "n": "detras andando: el policía va en la suya",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":19.9,\"y\":0.1}"
+  },
+  {
+   "n": "detras curva",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0.53,\"vel\":17.3,\"patrulla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":16.4,\"y\":0.1}}"
+  },
+  {
+   "n": "detras curva: el policía va en la suya",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":16.4,\"y\":0.1}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
