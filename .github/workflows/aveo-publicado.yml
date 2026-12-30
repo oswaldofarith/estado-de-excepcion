@@ -1,0 +1,35 @@
+name: Chevrolet Aveo en la página publicada (prueba)
+on:
+  push:
+    branches: [aveo-publicado]
+permissions:
+  contents: write
+jobs:
+  publicado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: fila, c: "fila" }
+          - { n: fila-taxi, c: "fila taxi" }
+          - { n: fila-taxi-tel, c: "fila taxi tel" }
+          - { n: panel, c: "panel" }
+          - { n: calle-taxi, c: "calle taxi", parte: "-1865,-2130" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - run: node pipeline/shots-aveo.mjs capturas ${{ matrix.c }}
+        env: { PARTE: "${{ matrix.parte }}", BASE: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+      - if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "capturas-aveo-publicado-${{ matrix.n }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas de la página publicada"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "capturas-aveo-publicado-${{ matrix.n }}"
