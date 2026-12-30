@@ -50,7 +50,7 @@ if (parte === 'partida') {
     const boton = await p.evaluate(() => document.getElementById('play').textContent); await juega(p);
     const r = await p.evaluate(() => { const g = window.__gye, P = g.player; return { plata: g.wallet.money, x: P.pos.x, z: P.pos.z, pie: !P.vehicle, propio: !!g.ownCar && g.ownCar.type, modelo: g.ownCar && g.ownCar.t.model && g.ownCar.t.model.name }; });
     check(`${id}: la partida abre, con «Continuar», su plata y en el mismo sitio, a pie`, /continuar/i.test(boton) && r.plata === 77.25 && Math.hypot(r.x - d.player.x, r.z - d.player.z) < 8 && r.pie && r.propio, r);
-    const s = await p.evaluate(async () => { const g = window.__gye, c = g.ownCar, P = g.player; P.pos.x = c.pos.x + Math.sin(c.heading) * 2.2; P.pos.z = c.pos.z - Math.cos(c.heading) * 2.2; P.toggleCar(); await new Promise((r) => setTimeout(r, 1200)); return { sube: P.vehicle === c, guarda: g.saveGame.write() }; });
+    const s = await p.evaluate(async () => { const g = window.__gye, c = g.ownCar, P = g.player; P.pos.x = c.pos.x + Math.sin(c.heading) * 2.2; P.pos.z = c.pos.z - Math.cos(c.heading) * 2.2; const q = P.toggleCar(); for (let k = 0; k < 80 && P.vehicle !== c; k++) await new Promise((r) => setTimeout(r, 500)); /* camina a la puerta y se sienta */ return { q, sube: P.vehicle === c, guarda: g.saveGame.write() }; });
     check(`${id}: y se sigue jugando: te subes a tu carro y se vuelve a guardar`, s.sube && s.guarda, s); await foto(p, id.slice(2)); await p.context().close();
   }
 } else if (parte === 'calle') {
