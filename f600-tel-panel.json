@@ -1,0 +1,35 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford F-600 1977\",\"sub\":\"Camioneta · diésel · camión viejo de trompa, con el cajón de madera vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c4302a\",\"agrega\":true,\"calle\":[\"#c4302a\"],\"sale\":35}"
+  },
+  {
+   "n": "sale a la calle, poco y con su pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford F-600 1977\",\"sub\":\"Camioneta · diésel · camión viejo de trompa, con el cajón de madera vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c4302a\",\"agrega\":true,\"calle\":[\"#c4302a\"],\"sale\":35}"
+  },
+  {
+   "n": "deja cambiarle el color",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford F-600 1977\",\"sub\":\"Camioneta · diésel · camión viejo de trompa, con el cajón de madera vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c4302a\",\"agrega\":true,\"calle\":[\"#c4302a\"],\"sale\":35}"
+  },
+  {
+   "n": "con otro color en el panel, sale también en ese",
+   "ok": true,
+   "extra": "[\"#1f4fa3\",\"#c4302a\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
