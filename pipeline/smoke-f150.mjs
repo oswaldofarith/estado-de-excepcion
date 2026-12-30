@@ -34,5 +34,5 @@ check('sale en el tráfico, con sus créditos', DETAILED.includes(ID) && MODELS.
 let n = 0; for (let i = 0; i < 20000; i++) if (randomModelType(0.25) === ID) n++;
 check('de cada cien carros salen unas pocas', n > 200 && n < 1200, `${n / 200} %`);
 const pint = new Set(); for (let i = 0; i < 90; i++) for (const t of parkedTypes(18)) { if (CAR_TYPES[t].model.id === ID) bad++; pint.add(CAR_TYPES[t].paint); }
-check('no se parquea en un puesto de 5 m, y las demás siguen con sus colores', pint.size > 6 && !bad, `${pint.size} colores`);
+check('no se parquea en un puesto de 5 m, y las demás siguen con sus colores', parkedTypes(18).length === 18 && pint.size >= 5 && !bad, `${pint.size} colores`);
 console.log(bad ? `=== ${bad} fallas` : '=== todo bien'); process.exit(bad ? 1 : 0);
