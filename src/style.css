@@ -96,6 +96,8 @@ body.touch #map-help .tip-touch { display: inline; }
 #btn-horn, #btn-view { right: calc(30px + env(safe-area-inset-right)); bottom: calc(210px + env(safe-area-inset-bottom)); }
 
 #btn-view.carro { right: calc(118px + env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); } /* manejando, su sitio es del pito */
+#btn-atras.small { right: calc(118px + env(safe-area-inset-right)); bottom: calc(206px + env(safe-area-inset-bottom)); padding: 0; line-height: 1.15; }
+@media (max-height: 520px) { #btn-atras.small { right: calc(200px + env(safe-area-inset-right)); bottom: calc(49px + env(safe-area-inset-bottom)); } } /* acostado, arriba está el minimapa */
 
 #touch { position: fixed; inset: 0; pointer-events: none; }
 #stick-zone { position: absolute; left: 0; bottom: 0; width: 50%; height: 65%; pointer-events: auto; touch-action: none; }

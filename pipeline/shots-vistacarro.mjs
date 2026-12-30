@@ -6,6 +6,10 @@
 //  joystick el joystick del celular · rend  cuánto dibuja, contra la vista de arriba y la de a pie
 //  video-…  cuadros para un video (centro, rapida, puente, noche)
 //  bocas    las dos bocas de cada túnel, entrando y saliendo, con el bus y con el carro (también n0…n4)
+//  atras    la mirada hacia atrás (X) con cada clase de vehículo y un carro detrás · mandos  sus teclas y su botón
+//  video-atras  cuadros para un video de esa mirada
+//  atras, como opción de centro, rapida, puentes y tuneles: lo mismo, pero mirando siempre hacia atrás
+//  tactil: una computadora que el juego trata como celular (1536×714, con pantalla táctil, ratón y teclas)
 //  n0…n4: con «tuneles», solo ese (el de San Eduardo es largo)
 //  antes: sin el cuidado de lo que nace delante de la cámara, para comparar
 import { chromium } from 'playwright';
@@ -13,12 +17,13 @@ import fs from 'node:fs';
 
 const [out = 'capturas', parte = 'tipos', ...op] = process.argv.slice(2);
 const tel = op.includes('tel'), antes = op.includes('antes'), hora = +(op.find((x) => /^[\d.]+$/.test(x)) || 10);
+const viendo = op.includes('atras'), tactil = op.includes('tactil');
 const cual = op.find((x) => /^n\d$/.test(x)) ? +op.find((x) => /^n\d$/.test(x)).slice(1) : null; // n0…n4: solo ese túnel
 const video = parte.startsWith('video-') ? parte.slice(6) : null;
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: video ? { width: 960, height: 540 } : { width: 1280, height: 720 } });
+const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : tactil ? { viewport: { width: 1536, height: 714 }, hasTouch: true } : { viewport: video ? { width: 960, height: 540 } : { width: 1280, height: 720 } });
 const page = await ctx.newPage();
 page.setDefaultTimeout(300000);
 const errores = [], res = { parte, op, pruebas: [], medidas: {} };
@@ -48,7 +53,7 @@ await page.waitForFunction(() => window.__gye.manejo ? window.__gye.manejo.R : t
 await page.waitForTimeout(3500);
 await page.evaluate(() => { const h = document.getElementById('keys'); if (h) h.style.display = 'none'; });
 await E(() => window.__quieto());
-await E((antes) => {
+await E(([antes, viendo]) => {
   const g = window.__gye, P = g.player, T = g.traffic, W = g.world, V = g.ownCar.constructor, C = g.camera, D = 180 / Math.PI;
   const R = g.look.render.bind(g.look);
   window.__ver = false; g.look.render = (x) => { if (window.__ver) R(x); };
@@ -71,7 +76,8 @@ await E((antes) => {
   const ang = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   H.ang = ang;
   H.mira = () => { const e = C.matrixWorld.elements; return Math.atan2(-e[10], -e[8]); };
-  H.corre = async (seg, f) => { const n = Math.round(seg * 60); let i = 0; for (; i < n; i++) { window.__tick(); if (i % 30 === 29) await espera(4); if (f && f(P.vehicle, i / 60)) break; } return i / 60; };
+  H.corre = async (seg, f) => { const n = Math.round(seg * 60); let i = 0; for (; i < n; i++) { if (viendo && P.vehicle && P.vistaCarro && !P.mirandoAtras) H.tecla('keydown'); window.__tick(); if (i % 30 === 29) await espera(4); if (f && f(P.vehicle, i / 60)) break; } return i / 60; };
+  H.tecla = (t, code = 'KeyX') => dispatchEvent(new KeyboardEvent(t, { code }));
   H.tipo = (k) => { const K = Object.keys(g.CAR_TYPES); return K.includes(k) ? k : K.find((q) => q.startsWith(k)); };
   H.pon = (v, x, z, h) => { v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = v.vel.z = 0; v.el = null; v.elQ = null; v.lift = 0; v.sync(); };
   // un paso que empieza arriba, unido a otro: el carro se pone sobre la losa y no debajo
@@ -117,13 +123,15 @@ await E((antes) => {
     return todas.filter((q) => Math.abs(q.x - x) < 8 && Math.abs(q.z - z) < 8);
   };
   H.vigila = () => {
-    const m = { n: 0, edificio: 0, losa: 0, vehiculo: 0, suelo: 0, tapa: 0, columna: 0, salto: 0, giro: 0, vmax: 0, dmin: 99, carros: [], gente: [], trozos: [], ej: [] };
+    const m = { n: 0, edificio: 0, losa: 0, vehiculo: 0, suelo: 0, tapa: 0, columna: 0, salto: 0, giro: 0, vmax: 0, dmin: 99, carros: [], gente: [], trozos: [], fueC: [], fueG: [], atras: 0, ej: [] };
     const V0 = new Set(T.vehicles), G0 = new Set(T.peds), K0 = new Set([...W.chunks].filter(([, c]) => c.state === 'built').map(([k]) => k));
     let px = null, py, pz, pm;
     m.paso = (v) => {
       if (!v) return; m.n++;
       const c = C.position, el = g.elevated, apunta = (q) => { m[q]++; if (m.ej.length < 12 && (m[q] % 30) === 1) m.ej.push([q, Math.round(c.x), +c.y.toFixed(1), Math.round(c.z), Math.round(v.pos.x), Math.round(v.pos.z), +v.lift.toFixed(1)]); };
-      m.vmax = Math.max(m.vmax, v.absSpeed);
+      m.vmax = Math.max(m.vmax, v.absSpeed); if (P.mirandoAtras) m.atras++;
+      // lo que se quitó estando a la vista
+      for (const [S, L, q] of [[V0, T.vehicles, m.fueC], [G0, T.peds, m.fueG]]) if (S.size) { const A = new Set(L); for (const o of S) if (!A.has(o)) { S.delete(o); const d = H.seVe(o.pos.x, o.pos.z); if (d) q.push([Math.round(d), o.type || 'gente']); } }
       const cerca = el.near(c.x, c.z); let sobre = false;
       if (cerca) for (const [p, idx] of cerca) { const q = el.project(p, c.x, c.z, idx); if (!q || q.s < p.sA || q.s > p.sB || Math.abs(q.lat) > p.w / 2 + 0.6) continue; const y = el.yAt(p, q.s, c.x, c.z); if (p.kind === 'o' && c.y > y - 1.15 && c.y < y + 0.12) apunta('losa'); sobre = sobre || (p.kind === 'o' ? c.y > y : p === v.el); }
       if (!sobre && Math.abs(v.lift) < 1 && W.blocked(c.x, c.z) && !W.inWater(c.x, c.z)) apunta('edificio');
@@ -143,7 +151,7 @@ await E((antes) => {
   };
   // cuánto de la pantalla ocupa el vehículo que se maneja
   H.ocupa = () => { const v = P.vehicle, w = C.position.clone(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const c = Math.cos(v.heading), s = Math.sin(v.heading); for (const a of [-1, 1]) for (const b of [-1, 1]) for (const h of [0, v.t.H]) { w.set(v.pos.x + (a * v.t.L * c) / 2 - (b * v.t.W * s) / 2, v.y + h, v.pos.z + (a * v.t.L * s) / 2 + (b * v.t.W * c) / 2).project(C); x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); } return { ancho: (x1 - x0) / 2, alto: (y1 - y0) / 2, abajo: (y0 + 1) / 2, arriba: (y1 + 1) / 2 }; };
-}, antes);
+}, [antes, viendo]);
 const foto = async (n) => { await E(() => { window.__ver = true; window.__tick(); window.__tick(); }); await page.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 86, timeout: 120000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0])); await E(() => { window.__ver = false; }); };
 // dónde se va el tiempo de cada cuadro: anda hasta que se pone lento y saca el perfil de la CPU
 const perfil = async (n) => {
@@ -168,7 +176,7 @@ const perfil = async (n) => {
   res.medidas[n] = L;
 };
 const H0 = Math.atan2(-450 + 565, 24 - 53);
-const pre = `${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${antes ? '-antes' : ''}`;
+const pre = `${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${antes ? '-antes' : ''}${viendo ? '-atras' : ''}${tactil ? '-tactil' : ''}`;
 const limpio = (n, m) => check(`${n}: la cámara no se mete en nada`, m.edificio + m.losa + m.vehiculo + m.suelo + m.columna <= m.n * 0.004, m);
 
 if (parte === 'tipos') {
@@ -204,6 +212,108 @@ if (parte === 'tipos') {
     limpio(k, f.m);
     await E(() => { const g = window.__gye, v = g.player.vehicle; if (v && v !== g.ownCar) { window.__H.sube(g.ownCar); g.traffic.removeVehicle(v); } });
   }
+} else if (parte === 'atras') {
+  // un carro va siempre 10 m detrás de la cola: con X se lo tiene que ver, vaya uno en moto o en tráiler
+  for (const k of ['propio', 'sedan', 'moto_', 'mototaxi', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'basura', 'pol_']) {
+    const n = k.replace(/_$/, '');
+    const a = await E(async ([k, h]) => {
+      const g = window.__gye, H = window.__H, T = g.traffic, C = g.camera;
+      if (k !== 'propio') H.pon(g.ownCar, -400, -900, 0); const v = H.nuevo(k, 53, -565, h); H.sube(v); H.solo(); g.setView(true); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: false });
+      const f = H.nuevo('sedan', 53 - Math.cos(h) * 60, -565 - Math.sin(h) * 60, h); f.driver = 'prueba'; H.f = f;
+      const cola = v.rear ? Math.max(v.t.L / 2, Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z) + Math.max(...(v.t.rearCircles || [2]).map(Math.abs)) + v.t.W / 2) : v.t.L / 2;
+      H.sigue = () => { const d = cola + 10 + f.t.L / 2; H.pon(f, v.pos.x - Math.cos(v.heading) * d, v.pos.z - Math.sin(v.heading) * d, v.heading); };
+      // qué parte del frente del que sigue se ve: dentro del cuadro y sin el vehículo propio en medio
+      const cajas = [[v.pos, () => v.heading, v.t.L / 2]]; if (v.rear && Number.isFinite(v.rear.x)) cajas.push([v.rear, () => v.rear.h ?? v.heading, cola - Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z)]);
+      H.seLoVe = () => { let ok = 0, n = 0; const p = C.position.clone(), c = Math.cos(f.heading), s = Math.sin(f.heading); for (const w of [-0.6, -0.3, 0, 0.3, 0.6]) for (const [y, m] of [[0.5, 0], [0.8, 0], [1, 1.2], [1.4, 1.8]]) { n++; const k = f.t.L / 2 - m, x = f.pos.x + c * k - s * w, z = f.pos.z + s * k + c * w, Y = f.y + y; p.set(x, Y, z).project(C); if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue; let libre = true; for (let q = 0.02; q < 1 && libre; q += 0.02) { const a = C.position.x + (x - C.position.x) * q, b = C.position.z + (z - C.position.z) * q, h = C.position.y + (Y - C.position.y) * q; if (h < v.y + v.t.H) for (const [o, r, l] of cajas) { const e = Math.cos(r()), u = Math.sin(r()), dx = a - o.x, dz = b - o.z; if (Math.abs(dx * e + dz * u) < l && Math.abs(dz * e - dx * u) < v.t.W / 2) libre = false; } } if (libre) ok++; } return ok / n; };
+      await H.corre(2.5, H.sigue); H.p.t = 1; await H.corre(5, (v) => { H.sigue(); return v.speed > 10; });
+      return { id: v.type, L: v.t.L, H: v.t.H, cola, v: v.speed * 3.6, mira: H.ang(v.heading, H.mira()) };
+    }, [k, H0]);
+    if (n === 'propio') await foto(`${pre}-${n}-1-antes`);
+    const lado = () => E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, c = g.camera.position; return { mira: H.ang(v.heading + Math.PI, H.mira()), delante: (c.x - v.pos.x) * Math.cos(v.heading) + (c.z - v.pos.z) * Math.sin(v.heading), alto: c.y - v.y, seVe: H.seLoVe(), ocupa: H.ocupa(), on: g.player.mirandoAtras }; });
+    await page.keyboard.down('x');
+    await E(() => { window.__tick(); window.__H.sigue(); }); const b = await lado();
+    const m = await E(async () => { const H = window.__H, m = H.vigila(); await H.corre(0.7, (v) => { H.sigue(); m.paso(v); }); const o = m.fin(); return { n: o.n, edificio: o.edificio, losa: o.losa, vehiculo: o.vehiculo, suelo: o.suelo, columna: o.columna, salto: o.salto, giro: o.giro, ej: o.ej }; });
+    await foto(`${pre}-${n}-2-atras`); await E(() => window.__H.sigue()); const c = await lado();
+    await page.keyboard.up('x');
+    const d = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, c = g.camera.position; window.__tick(); return { mira: H.ang(v.heading, H.mira()), dif: Math.hypot(c.x - g.vistaCarro.pos.x, c.y - g.vistaCarro.pos.y, c.z - g.vistaCarro.pos.z), on: g.player.mirandoAtras }; });
+    if (n === 'propio') await foto(`${pre}-${n}-3-despues`);
+    nota(n, { ...a, b, c, d, m });
+    check(`${n}: con X la cámara pasa adelante mirando atrás`, Math.abs(b.mira) < 0.05 && b.delante > 1 && b.on, { mira: b.mira, delante: b.delante });
+    check(`${n}: se ve al que viene detrás`, b.seVe >= 0.4 && c.seVe >= 0.4, { al: b.seVe, despues: c.seVe, alto: c.alto });
+    check(`${n}: el vehículo no tapa la calle`, c.ocupa.arriba < 0.72 && c.ocupa.ancho < (tel ? 0.95 : 0.6), c.ocupa);
+    check(`${n}: llega ya acomodada, sin saltos`, m.salto < 0.35 && m.giro < 60, { salto: m.salto, giro: m.giro });
+    check(`${n}: al soltar vuelve a la de adelante de una`, Math.abs(d.mira) < 0.15 && d.dif < 0.05 && !d.on, d);
+    limpio(n, m);
+    await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle; g.traffic.removeVehicle(H.f); if (v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } });
+  }
+  // el tráfico quita los carros trabados que quedaron atrás: mirando atrás, no a la vista
+  const t = await E(async (h) => {
+    const g = window.__gye, H = window.__H, T = g.traffic, v = g.ownCar; H.pon(v, 53, -565, h); H.sube(v); H.solo(); Object.assign(H.p, { t: 0, s: 0, b: true }); await H.corre(1.5);
+    let c = null, d = 64; for (; d < 110 && !c; d += 3) { const x = v.pos.x - Math.cos(h) * d, z = v.pos.z - Math.sin(h) * d; if (!g.world.blocked(x, z, 1.5)) c = H.nuevo('sedan', x, z, h); }
+    H.tecla('keydown'); await H.corre(0.3); const ve = H.seVe(c.pos.x, c.pos.z); c.driver = 'ai'; c.ai = { stuck: 20 }; c.pilot = () => true;
+    await H.corre(2.5); const sigue = T.vehicles.includes(c); H.tecla('keyup'); await H.corre(0.5); return { ve, sigue, luego: T.vehicles.includes(c), d };
+  }, H0);
+  check('un carro trabado no se borra mientras se lo mira, y después sí', t.ve > 0 && t.sigue && !t.luego, t);
+} else if (parte === 'mandos') {
+  const pie = async (s) => E((s) => window.__H.corre(s), s);
+  const est = () => E(() => { const g = window.__gye, H = window.__H, P = g.player, v = P.vehicle, r = document.getElementById('btn-atras').getBoundingClientRect(); return { on: P.mirandoAtras, gas: v && v.wantThrottle, v: v && v.speed * 3.6, touch: g.input.touchMode, stick: g.input.stickActive, golpes: g.fight.stats.swings, boton: r.width > 0, atras: v ? Math.abs(H.ang(v.heading, H.mira())) > 2.6 : null }; });
+  const listo = (vista = true, v0 = 0) => E(async ([h, vista, v0]) => { const g = window.__gye, H = window.__H, v = g.ownCar; H.p = null; H.pon(v, 53, -565, h); H.sube(v); H.solo(); g.damage.repair(v); g.setView(vista); await H.corre(2.6); H.pon(v, 53, -565, h); v.vel.x = Math.cos(h) * v0; v.vel.z = Math.sin(h) * v0; window.__tick(); }, [H0, vista, v0]);
+  const K = page.keyboard;
+  await listo();
+  await K.down('x'); await pie(0.05); await K.up('x'); await pie(0.7); const t1 = await est(); await pie(0.9); const t2 = await est();
+  check('un toque corto deja ver un momento y vuelve solo', t1.on && t1.atras && !t2.on && !t2.atras, [t1, t2]);
+  await K.down('x'); await pie(3); const s1 = await est(); await K.up('x'); await pie(0.02); const s2 = await est();
+  check('apretada se queda; al soltar vuelve', s1.on && s1.atras && !s2.on && !s2.atras, [s1, s2]);
+  // el timón y el gas no cambian mirando atrás
+  const vuelta = async (x) => { await listo(true, 8); if (x) await K.down('x'); await K.down('w'); await pie(0.6); await K.down('d'); await pie(0.8); const m = await est(); await K.up('d'); await pie(0.4); const r = await E(() => { const v = window.__gye.player.vehicle; return [v.pos.x, v.pos.z, v.heading, v.speed]; }); await K.up('w'); if (x) await K.up('x'); await pie(0.05); return { r, on: m.on }; };
+  const g1 = await vuelta(false), g2 = await vuelta(true);
+  check('W y D hacen lo mismo mirando atrás', !g1.on && g2.on && Math.hypot(g1.r[0] - g2.r[0], g1.r[1] - g2.r[1]) < 0.6 && Math.abs(g1.r[2] - g2.r[2]) < 0.05 && Math.abs(g1.r[2] - H0) > 0.1, [g1, g2]);
+  await listo(); await K.down('x'); await pie(0.4); await K.press('v'); await pie(0.1); const v1 = await est(); await K.up('x'); await pie(2.5);
+  check('con V se pasa a la vista de arriba y deja de mirar atrás', !v1.on, v1);
+  await listo(false); await K.down('x'); await pie(0.5); const a1 = await est(); await K.up('x'); check('en la vista de arriba, X no hace nada', !a1.on && !a1.boton && a1.golpes === s1.golpes, a1);
+  await listo(); await K.down('x'); await pie(0.5); await E(() => dispatchEvent(new Event('blur'))); await pie(0.05); const b1 = await est(); await K.up('x'); check('si la ventana pierde el foco, vuelve', !b1.on, b1);
+  await K.down('x'); await pie(0.5); await K.down('m'); await K.up('m'); await page.waitForTimeout(400); await K.down('Escape'); await K.up('Escape'); await K.up('x'); await page.waitForTimeout(400); await pie(0.1); const m1 = await est(); check('al volver del mapa ya no mira atrás', !m1.on, m1);
+  await listo(); await K.down('x'); await pie(1); await K.press('e'); await pie(0.1); await pie(2.5); const e1 = await est(); await K.up('x');
+  const e2 = await E(() => !window.__gye.player.vehicle); check('al bajarse se acaba, y no queda una patada pendiente', e2 && !e1.on && !e1.boton && e1.golpes === s1.golpes, e1);
+  await K.press('x'); await pie(0.6); const p1 = await est(); check('a pie, X sigue siendo la patada', p1.golpes > e1.golpes, p1);
+  if (!tel) { // arrastrar con el ratón mira alrededor también hacia atrás, y no mueve la de adelante
+    await listo(); await K.down('x'); await pie(0.3); await page.mouse.move(1000, 300); await page.mouse.down(); await page.mouse.move(1120, 300, { steps: 4 }); await pie(0.1); const q = await E(() => { const g = window.__gye; return [g.vistaAtras.gx, g.vistaCarro.gx]; }); await page.mouse.up(); await K.up('x'); await pie(0.1);
+    check('arrastrar gira la vista de atrás y no la de adelante', Math.abs(q[0]) > 0.3 && Math.abs(q[1]) < 0.01, q);
+  }
+  const centro = (id) => page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, id);
+  if (tactil) {
+    // W apretada y clic en el botón con el ratón: sigue acelerando
+    await listo(true, 6); await K.down('w'); await pie(0.4); const [bx, by] = await centro('btn-atras'); await page.mouse.move(bx, by); await page.mouse.down(); await pie(0.8); const q = await est(); await foto(`${pre}-boton`); await page.mouse.up(); await pie(0.05); const z = await est(); await K.up('w');
+    check('con el ratón en el botón mira atrás y W sigue acelerando', q.on && q.atras && q.gas > 0.9 && !z.on && z.gas > 0.9, [q, z]);
+    // el joystick con el ratón y la X: sigue acelerando
+    await listo(true, 6); await page.mouse.move(120, 560); await page.mouse.down(); await page.mouse.move(120, 505, { steps: 3 }); await pie(0.4); await K.down('x'); await pie(0.8); const j = await est(); await K.up('x'); await pie(0.05); const j2 = await est(); await page.mouse.up(); await pie(0.05);
+    check('con el joystick y la X mira atrás y sigue acelerando', j.on && j.stick && j.gas > 0.5 && !j2.on && j2.gas > 0.5, [j, j2]);
+  }
+  if (tel) {
+    const cdp = await ctx.newCDPSession(page), dedos = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await listo(true, 6); const [bx, by] = await centro('btn-atras'), J = { x: 90, y: 645, id: 1 }, B = { x: bx, y: by, id: 2 };
+    await dedos('touchStart', [{ ...J, y: 700 }]); await dedos('touchMove', [J]); await page.waitForTimeout(60); await pie(0.4); const a = await est();
+    await dedos('touchStart', [J, B]); await page.waitForTimeout(60); await pie(0.8); const b = await est(); await foto(`${pre}-dos-dedos`);
+    await dedos('touchMove', [{ ...J, x: 130, y: 660 }, B]); await page.waitForTimeout(60); const h0 = await E(() => window.__gye.player.vehicle.heading); await pie(0.6); const giro = await E((h) => window.__H.ang(h, window.__gye.player.vehicle.heading), h0);
+    await dedos('touchEnd', [B]); await page.waitForTimeout(60); await pie(0.05); const c = await est(); await dedos('touchEnd', []); await page.waitForTimeout(60);
+    check('con un dedo en el joystick y otro en el botón mira atrás y sigue andando', a.gas > 0.5 && b.on && b.atras && b.gas > 0.5 && b.stick && !c.on, [a, b, c]);
+    check('mirando atrás, el joystick a la derecha gira a la derecha', giro > 0.08, { giro });
+  }
+  if (tel || tactil) { // el botón no tapa nada, con la sirena puesta y en varias pantallas
+    await listo(); await pie(5);
+    for (const [w, h] of tel ? [[390, 844], [360, 740], [320, 568], [844, 390], [740, 360], [667, 375]] : [[1536, 714], [1280, 720], [1920, 960]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); await pie(0.3);
+      const r = await page.evaluate(() => {
+        const S = document.getElementById('btn-siren'), esc = S && S.classList.contains('hidden'); if (esc) S.classList.remove('hidden');
+        const R = (e) => e.getBoundingClientRect(), b = R(document.getElementById('btn-atras')), o = [];
+        for (const e of document.querySelectorAll('.tbtn, #corner button, #minimap, #dash, #street, #attrib, #toast.show, #hint.show, #stick-base')) { if (e.id === 'btn-atras') continue; const q = R(e); if (q.width && q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top) o.push(e.id); }
+        const t = document.getElementById('btn-atras'), x = { x: b.x, y: b.y, w: b.width, dentro: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, choca: o, texto: t.scrollWidth <= t.clientWidth + 1 && t.scrollHeight <= t.clientHeight + 1, arriba: document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === t };
+        if (esc) S.classList.add('hidden'); return x;
+      });
+      check(`el botón cabe en ${w}×${h} y no tapa a otro`, r.w > 40 && r.dentro && !r.choca.length && r.texto && r.arriba, r);
+      await foto(`${pre}-${w}x${h}`);
+    }
+  }
 } else if (parte === 'centro' || parte === 'rapida') {
   const metas = parte === 'centro' ? [[640, -760], [330, -1500], [-620, -900]] : [[-4000, 0]];
   await E(([h, rap]) => { const g = window.__gye, H = window.__H; const v = g.ownCar; H.pon(v, g.player.pos.x, g.player.pos.z, h); H.sube(v); g.setView(true); }, [H0, parte === 'rapida']);
@@ -214,6 +324,7 @@ if (parte === 'tipos') {
     for (let k = 0; k < n; k++) { await E(async (s) => { const H = window.__H; await H.corre(s, (v) => { H.m.paso(v); return !v || H.r.d < 14; }); }, parte === 'rapida' ? 20 : 25); await foto(`${pre}-${i + 1}-${k + 1}`); }
     const f = await E(() => ({ ...window.__H.m.fin(), resta: Math.round(window.__H.r.d), avance: window.__H.r.i * 3 }));
     nota(`${parte} ${i + 1}`, f); limpio(`${parte} ${i + 1}`, f);
+    if (viendo) { check(`${parte} ${i + 1}: mira atrás todo el camino`, f.atras > f.n * 0.97, { atras: f.atras, n: f.n }); check(`${parte} ${i + 1}: ningún carro desaparece a la vista`, !f.fueC.some((q) => q[0] < 200), f.fueC); check(`${parte} ${i + 1}: nadie desaparece a menos de 60 m`, !f.fueG.some((q) => q[0] < 60), f.fueG); }
     if (!antes) check(`${parte} ${i + 1}: ningún carro sale de la nada a menos de 100 m`, f.cerca100 === 0, `${f.cerca100} de ${f.nCarros || 0}`);
   }
 } else if (parte === 'puentes' || parte === 'tuneles') {
@@ -325,7 +436,7 @@ if (parte === 'tipos') {
     nota(n, r);
   }
 } else if (video) {
-  const V = { centro: { m: [640, -760], v: 13, s: 13, a: 2 }, noche: { m: [640, -760], v: 13, s: 10, a: 6 }, rapida: { m: [-4000, 0], v: 38, s: 12, a: 9 }, puente: { s: 13, v: 15, a: 0.5 } }[video];
+  const V = { centro: { m: [640, -760], v: 13, s: 13, a: 2 }, noche: { m: [640, -760], v: 13, s: 10, a: 6 }, rapida: { m: [-4000, 0], v: 38, s: 12, a: 9 }, atras: { m: [640, -760], v: 11, s: 11, a: 3 }, puente: { s: 13, v: 15, a: 0.5 } }[video];
   await E(async ([V, h0, video]) => {
     const g = window.__gye, H = window.__H, v = g.ownCar; H.sube(v); g.setView(true); let h = h0, x = g.player.pos.x, z = g.player.pos.z;
     if (video === 'puente') { const el = g.elevated, p = el.paths.find((q) => q.n === 'José Julián Coronel' && q.kind === 'o' && q.L > 500) || el.paths.find((q) => q.kind === 'o' && q.L > 300), S = el.samples(p, Math.max(0, p.sA - 4), p.sB, 3).map((q) => [q.x, q.z]); H.r = H.trazo(S); }
@@ -334,8 +445,15 @@ if (parte === 'tipos') {
     for (let k = 0; k < 60 && (k < 12 || g.world.pending); k++) { await H.corre(0.25); await new Promise((r) => setTimeout(r, 60)); }
     H.pon(v, x, z, h); H.p.b = false; H.piloto(V.v); await H.corre(V.a);
   }, [V, H0, video]);
+  // video-atras: un carro va pisándole los talones; se lo mira tres segundos apretando y otra vez con un toque
+  if (video === 'atras') await E(async (hora) => {
+    const g = window.__gye, H = window.__H, v = g.player.vehicle, R = []; const f = H.nuevo('sedan', v.pos.x - 60, v.pos.z, 0); f.driver = 'prueba';
+    H.lleva = () => { R.push([v.pos.x, v.pos.z, v.heading]); while (R.length > 2 && Math.hypot(R[1][0] - v.pos.x, R[1][1] - v.pos.z) > 13) R.shift(); H.pon(f, ...R[0]); };
+    await H.corre(2, H.lleva);
+  }, hora);
   fs.mkdirSync(`${out}/${video}`, { recursive: true });
   for (let k = 0; k < V.s * 20; k++) {
+    if (video === 'atras') await E((k) => { const H = window.__H; if (k === 50 || k === 150) H.tecla('keydown'); if (k === 110 || k === 153) H.tecla('keyup'); H.lleva(); }, k);
     await E(() => { window.__ver = false; window.__tick(); window.__tick(); window.__ver = true; window.__tick(); });
     await page.screenshot({ path: `${out}/${video}/${String(k).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 80, timeout: 120000 });
   }

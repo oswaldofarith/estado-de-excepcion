@@ -40,6 +40,7 @@ export class HUD {
     this.bBtn = this.el('btn-b');
     this.hornBtn = this.el('btn-horn');
     this.viewBtn = this.el('btn-view');
+    this.atrasBtn = this.el('btn-atras');
     this.fightBtns = ['btn-punch', 'btn-kick', 'btn-guard'].map((id) => this.el(id)).filter(Boolean);
     this.radioBtn = this.el('btn-radio');
     this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
@@ -73,6 +74,7 @@ export class HUD {
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
         row('<kbd>V</kbd>', player.vistaCarro ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista detrás del vehículo') +
+        (player.vistaCarro ? row('<kbd>X</kbd>', 'mirar atrás, mientras la aprietas') : '') +
         row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
         (this.jobState ? row('<kbd>J</kbd>', this.jobState === 'on' ? 'dejar el trabajo' : 'trabajar (pagan por cada uno)', this.jobState === 'on') : '') +
         row('<kbd>G</kbd>', 'gasolinera: cargar, arreglar, pintar') + common
@@ -199,6 +201,7 @@ export class HUD {
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
       if (this.viewBtn) this.viewBtn.classList.toggle('carro', !!player.vehicle);
+      if (this.atrasBtn) { this.atrasBtn.classList.toggle('hidden', !player.vehicle || !player.vistaCarro); this.atrasBtn.classList.toggle('on', !!player.mirandoAtras); }
       for (const b of this.fightBtns) b.classList.toggle('hidden', !!player.vehicle || !!player.entering);
     }
     if (this.radioBtn) this.radioBtn.classList.toggle('hidden', !player.vehicle);
