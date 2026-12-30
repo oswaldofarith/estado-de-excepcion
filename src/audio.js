@@ -395,7 +395,8 @@ export class CityAudio {
   }
 
   // env: { vehicle, night (0 a 1), nearRiver (metros), near (el carro que pasa), burn, y lo que usa el ambiente:
-  // hour, rain y wet (0 a 1), foot (velocidad a pie), zone, tier, wild, airport, scene (traffic.soundScene), ear }
+  // hour, rain y wet (0 a 1), foot (velocidad a pie), zone, tier, wild, airport, scene (traffic.soundScene), ear;
+  // soloMotor: un vehículo parado en el panel, solo su motor y su pito (motor.js) }
   update(dt, env) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const { vehicle, night, nearRiver, near, burn } = env;
@@ -405,8 +406,8 @@ export class CityAudio {
     // ---- subir y bajarse: puerta y arranque ----
     if (vehicle !== this.lastVeh) {
       if (this.lastVeh !== undefined) {
-        this.door();
-        if (vehicle && !vehicle.dead) { const sn = vehicle.t.snd || {}; this.ignition(!!sn.ev || !!sn.hybrid, 0.45); }
+        if (!env.soloMotor) this.door();
+        if (vehicle && !vehicle.dead) { const sn = vehicle.t.snd || {}; this.ignition(!!sn.ev || !!sn.hybrid, env.soloMotor ? 0.02 : 0.45); }
       }
       this.lastVeh = vehicle || null; this.wasFast = false; this.stepAcc = 1.2;
     }
@@ -424,7 +425,7 @@ export class CityAudio {
       const gear = Math.min(marchas - 1, Math.floor(r));
       const inGear = r - gear;
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
-      const rpm = clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
+      const rpm = this.rpm = vehicle.rpm ?? clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
       const f = (26 + rpm * 150) * (snd.p || 1);
       // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
       const electric = snd.ev || (snd.hybrid && sp < 7 && load < 0.7);
@@ -457,8 +458,8 @@ export class CityAudio {
       S(this.soplador.f.frequency, 800 + rpm * 2100, 0.1);
       S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * (snd.aire || 1) * sput, 0.12);
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
-      const v = clamp(sp / 30, 0, 1.3);
-      const lodo = !electric && snd.barro ? 1 : 0; // llantas de lodo: rugen contra el asfalto y zumban según lo rápido que ruedan
+      const v = env.soloMotor ? 0 : clamp(sp / 30, 0, 1.3);
+      const lodo = !electric && snd.barro && !env.soloMotor ? 1 : 0; // llantas de lodo: rugen contra el asfalto y zumban según lo rápido que ruedan
       S(this.road.g.gain, v * (lodo ? 0.085 : 0.045), 0.2);
       S(this.road.f.frequency, 260 + v * 260, 0.2);
       S(this.wind.g.gain, v * v * 0.018, 0.2);
@@ -478,7 +479,7 @@ export class CityAudio {
       S(this.spray.g.gain, clamp(wet * 1.4, 0, 1) * clamp(sp / 16, 0, 1.2) * 0.06, 0.2);
       // bus o tráiler que se detiene: sueltan el aire de los frenos
       const big = !!vehicle.metro || !!vehicle.t.trailer || !!vehicle.t.big;
-      if (sp > 4) this.wasFast = true;
+      if (sp > 4) this.wasFast = !env.soloMotor;
       else if (sp < 0.6 && this.wasFast) { this.wasFast = false; if (big && !dead) this.airBrake(0.07); }
       // lluvia sobre el techo y las plumas
       S(this.roof.g.gain, rain * 0.14, 0.4);
@@ -533,6 +534,7 @@ export class CityAudio {
       S(this.pass.gain, 0, 0.3); S(this.passTire.g.gain, 0, 0.3); S(this.passWhine.gain, 0, 0.3);
     }
     S(this.horn.gain, this.hornOn ? 0.12 : 0, 0.015);
+    if (env.soloMotor) return;
 
     // un carro ardiendo cerca: crepitar del fuego, más seguido cuanto más arde
     if (burn && burn.d < 70) {

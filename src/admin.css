@@ -39,6 +39,16 @@
 .adm-poses b { font-size: 13px; margin-right: 2px; }
 .adm-poses button { padding: 5px 10px; border-radius: 999px; border: 0; background: #ffffff1f; font-size: 13px; }
 .adm-poses button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
+.adm-motor, .solo-autos { display: none; }
+.en-autos .solo-autos { display: inline; }
+.en-autos .solo-otros { display: none; }
+.en-autos .adm-motor { position: absolute; left: 10px; top: 10px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 260px; }
+.adm-motor button { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 0; background: #0c1b27e6; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px #0005; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.adm-motor button[data-motor="son"] { padding: 6px 10px; }
+.adm-motor button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
+.adm-motor button:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; }
+.adm-motor span { padding: 3px 9px; border-radius: 8px; background: #0007; font-size: 12px; }
+.adm-motor span:empty { display: none; }
 .adm-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-tools button { padding: 6px 10px; border-radius: 999px; border: 0; background: #0c1b27e6; font-size: 13px; box-shadow: 0 2px 8px #0005; }
 .adm-tools button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
@@ -334,7 +344,12 @@ details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-of
   .en-autos.ver-opts .adm-chip { display: none; }
   /* sin las cuentas, las pestañas caben en dos filas y el modelo gana ese alto */
   #admin.en-autos .adm-tabs button small { display: none; }
-  #admin.en-autos .adm-loading { top: 34px; }
+  #admin.en-autos .adm-loading { top: 48px; }
+  .en-autos .adm-motor { left: 6px; top: 6px; gap: 5px; max-width: 232px; }
+  .adm-motor button { min-height: 36px; padding: 5px 10px; }
+  .en-autos .adm-help { top: 12px; }
+  .en-autos .adm-chip { top: 47px; }
+  .en-autos:not(.ver-opts) .adm-motor span { display: none; } /* ahí va el nombre */
   .adm-edit.auto .fq { min-height: 38px; }
   .adm-edit.auto .fq input { height: 34px; }
 }
@@ -351,6 +366,9 @@ details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-of
   #admin.en-autos .adm-tools { flex-direction: column; flex-wrap: nowrap; gap: 5px; }
   #admin.en-autos .adm-tools button { min-height: 32px; padding: 3px 10px; font-size: 12.5px; text-align: left; }
   #admin.en-autos .adm-help { display: none; }
+  .en-autos .adm-motor { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; left: max(8px, env(safe-area-inset-left)); top: 6px; gap: 5px; }
+  .adm-motor button { min-height: 34px; padding: 4px 12px; font-size: 12.5px; }
+  .adm-motor span { font-size: 11px; }
   #admin.en-autos .adm-search { margin: 6px 8px 2px; padding: 6px 10px; }
   #admin.en-autos .adm-tripo { margin: 3px 8px 2px; padding: 5px 10px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #admin.en-autos .adm-foot { padding: 5px 8px; }

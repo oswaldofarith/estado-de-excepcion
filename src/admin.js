@@ -122,7 +122,8 @@ const anda = (V, camina, corre = 4.4) => (V.pose === 'corre' ? corre : V.walk ? 
 const ponPose = (h, V) => { h.gesto = V.pose; h.trote = V.pose === 'corre' ? 4.4 : 0; };
 
 export class Admin {
-  constructor({ world, getLandmarks, isTouch = false, clock, onOpen, onClose, onProbar } = {}) {
+  constructor({ world, getLandmarks, isTouch = false, clock, onOpen, onClose, onProbar, motor, tapado } = {}) {
+    this.motor = motor; this.tapado = tapado; // el sonido del vehículo que se ve (motor.js); tapado: hay otra ventana encima
     this.clock = clock; this.onProbar = onProbar; // «Probar»: pregunta dónde y te deja al volante (prueba.js)
     this.world = world; this.getLandmarks = getLandmarks; this.isTouch = isTouch;
     this.onOpen = onOpen; this.onClose = onClose;
@@ -137,6 +138,12 @@ export class Admin {
     this.el = document.getElementById('admin');
     this.hooks = new Map(); // id → función original del gancho (para verlo aparte)
     addEventListener('keydown', (e) => this.key(e), true);
+    if (motor) {
+      addEventListener('keyup', (e) => { if (e.code === 'ArrowUp') motor.pisa = false; else if (e.code === 'KeyH') motor.pito = false; else if (e.code === 'Space' || e.code === 'Enter') motor.suelta(); this.paintMotor(); }, true);
+      addEventListener('blur', () => { motor.suelta(); this.paintMotor(); });
+      // los navegadores solo dejan sonar después de un toque, un clic o una tecla
+      for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { if (this.isOpen) motor.despierta(); }, true);
+    }
   }
 
   // ---------- engancharse al juego (al terminar de cargar el mundo, antes de armar los cuadros del mapa) ----------
@@ -271,6 +278,7 @@ export class Admin {
     this.paintRadio();
     for (const [t] of TABS) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
     if (this.tab !== 'rad') this.show(this.sel[this.tab]);
+    if (this.motor) { this.motor.despierta(); this.paintMotor(); }
     if (this.onOpen) this.onOpen();
   }
   close() {
@@ -278,6 +286,7 @@ export class Admin {
     this.isOpen = false;
     this.el.classList.add('hidden');
     this.stopViewer();
+    if (this.motor) this.motor.apaga();
     if (this.radio) { this.radio.close(); this.radio = null; }
     if (this.onClose) this.onClose();
   }
@@ -294,14 +303,17 @@ export class Admin {
     e.stopImmediatePropagation();
     if (e.code === 'Escape') { e.preventDefault(); if (typing && this.filter) { e.target.value = ''; this.filter = ''; this.paintList(); } else this.close(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (this.motor && this.tab === 'car' && this.teclaMotor(e)) return;
     // en los controles de colores y frecuencia, las flechas y el Espacio son de esos controles
     if (e.target && e.target.closest && e.target.closest('.adm-edit, summary')) return;
     if (this.tab === 'rad' && !/^Digit/.test(e.code)) return;
     const list = this.visible();
     const i = list.indexOf(this.sel[this.tab]);
-    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+    // en Vehículos la flecha arriba es el acelerador: la lista se recorre con ← y →
+    const auto = this.tab === 'car' && !!this.motor, sig = auto ? 'ArrowRight' : 'ArrowDown', ant = auto ? 'ArrowLeft' : 'ArrowUp';
+    if (e.code === sig || e.code === ant) {
       e.preventDefault();
-      const it = list[Math.max(0, Math.min(list.length - 1, i + (e.code === 'ArrowDown' ? 1 : -1)))];
+      const it = list[Math.max(0, Math.min(list.length - 1, i + (e.code === sig ? 1 : -1)))];
       if (it) { this.show(it); this.paintList(true); }
     } else if (e.code === 'Space' || e.code === 'Enter') {
       if (e.target && e.target.closest && e.target.closest('[data-probar]')) return; // ese botón hace lo suyo
@@ -310,6 +322,51 @@ export class Admin {
     } else if (/^Digit[1-5]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
     else if (e.code === 'KeyP' && this.tab === 'car') { e.preventDefault(); if (!e.repeat) this.probar(); }
     else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.giraSolo = this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
+  }
+
+  // ---------- el motor y el pito del vehículo que se ve (motor.js) ----------
+  teclaMotor(e) {
+    const m = this.motor, b = e.target && e.target.closest && e.target.closest('[data-motor]');
+    const k = e.code === 'ArrowUp' ? 'gas' : e.code === 'KeyH' ? 'pito' : b && (e.code === 'Space' || e.code === 'Enter') ? b.dataset.motor : e.code === 'ArrowDown' && !(e.target && e.target.tagName === 'INPUT') ? 'nada' : null;
+    if (!k || k === 'son') return !!k; // el botón de silencio hace lo suyo con su clic
+    e.preventDefault();
+    if (k === 'gas') m.pisa = true; else if (k === 'pito') m.pito = true;
+    this.paintMotor();
+    return true;
+  }
+  // «Acelerar» y «Pito» suenan mientras se los mantiene pulsados, los dos a la vez si hace falta
+  engancheMotor() {
+    const el = this.$.motor, m = this.motor;
+    if (!m) { el.remove(); this.$.motor = null; return; }
+    let sonaba = false;
+    const pon = (e, on) => { const b = e.target.closest('[data-motor]'), k = b && b.dataset.motor; if (k === 'gas') m.pisa = on; else if (k === 'pito') m.pito = on; else return; this.paintMotor(); return b; };
+    el.addEventListener('pointerdown', (e) => { sonaba = m.suena; if (e.button) return; const b = pon(e, true); if (b) try { b.setPointerCapture(e.pointerId); } catch { /* toque de mentira de las pruebas */ } });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => pon(e, false));
+    el.addEventListener('contextmenu', (e) => e.preventDefault()); // dejar el dedo puesto no abre el menú del teléfono
+    // si todavía no sonaba porque el navegador esperaba el primer toque, ese toque lo enciende y no lo apaga
+    el.addEventListener('click', (e) => { if (!e.target.closest('[data-motor="son"]')) return; if (m.callado) m.calla(false); else if (sonaba || !e.detail) m.calla(true); this.paintMotor(); });
+  }
+  paintMotor() {
+    const el = this.$ && this.$.motor, m = this.motor;
+    if (!el || !m) return;
+    const it = this.cur, t = it && it.tab === 'car' && CAR_TYPES[it.type], s = (t && t.snd) || {}, son = m.suena;
+    const nota = !t ? '' : s.ev ? 'Eléctrico: parado no suena' : s.hybrid ? 'Híbrido: parado no suena' : '';
+    const est = [m.pisa, m.pito, son, nota].join();
+    if (est === this.estMotor && el.childElementCount) return;
+    this.estMotor = est;
+    if (!el.childElementCount) el.innerHTML = '<button data-motor="gas">▲ Acelerar</button><button data-motor="pito">📣 Pito</button><button data-motor="son"></button><span></span>';
+    const [g, p, c, n] = el.children, pon = (b, txt) => { b.title = txt; b.setAttribute('aria-label', txt); };
+    g.classList.toggle('on', m.pisa); p.classList.toggle('on', m.pito);
+    pon(g, 'Acelerar: mantener pulsado (tecla ↑)'); pon(p, 'Pito: mantener pulsado (tecla H)');
+    c.textContent = son ? '🔊' : '🔇'; pon(c, son ? 'Silenciar el motor' : 'Oír el motor'); c.setAttribute('aria-pressed', !son);
+    n.textContent = nota;
+  }
+  // cada cuadro: el motor del vehículo a la vista, o silencio en las otras pestañas y con otra ventana encima
+  suenaMotor(dt) {
+    if (!this.motor) return;
+    const it = this.cur;
+    this.motor.tick(dt, this.tab === 'car' && it && it.tab === 'car' && !(this.tapado && this.tapado()) ? it.type : null);
+    this.paintMotor();
   }
 
   setTab(t) {
@@ -376,6 +433,7 @@ export class Admin {
           <div class="adm-info"></div>
           <div class="adm-help">Arrastra para girar<span class="mas">${touch ? ' · pellizca para acercar' : ' · rueda para acercar · clic derecho para mover'}</span></div>
           <div class="adm-chip"></div>
+          <div class="adm-motor" role="group" aria-label="Motor"></div>
         </div>
         <div class="adm-seg" role="group" aria-label="Qué se ve debajo del modelo"><button data-ver="opts">🎨 Opciones</button><button data-ver="lista">📋 Lista <small></small></button></div>
         <div class="adm-opts"><div class="adm-optmsg" aria-live="polite"></div><div class="adm-optin"></div></div>
@@ -387,13 +445,14 @@ export class Admin {
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
-            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>P</kbd> probar un vehículo · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
+            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<span class="solo-otros"><kbd>↑</kbd><kbd>↓</kbd> escoger</span><span class="solo-autos"><kbd>←</kbd><kbd>→</kbd> escoger · <kbd>↑</kbd> acelerar · <kbd>H</kbd> pito · <kbd>P</kbd> probar</span> · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
         <div class="adm-radio"></div>
       </div>`;
     const q = (s) => this.el.querySelector(s);
     this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search'), tripo: q('.adm-tripo') };
+    this.$.motor = q('.adm-motor'); this.engancheMotor();
     this.$.secs = q('.adm-secs'); this.$.radio = q('.adm-radio');
     this.$.opts = q('.adm-opts'); this.$.optin = q('.adm-optin'); this.$.optmsg = q('.adm-optmsg'); this.$.chip = q('.adm-chip'); this.$.seg = q('.adm-seg');
     this.optsDe = null;
@@ -646,6 +705,7 @@ export class Admin {
       this.raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
+      this.suenaMotor(dt);
       if (this.tab === 'rad') return; // el visor está tapado
       this.tick(dt);
       c.update(dt); // con el tiempo que pasó: gira igual de rápido en cualquier pantalla
@@ -676,7 +736,7 @@ export class Admin {
   // lo mismo para un vehículo: entre el borde de arriba y sus botones (acostado el celular, los botones van a un lado)
   libreAuto() {
     const V = this.$.view.getBoundingClientRect(), t = this.el.querySelector('.adm-info .adm-tools'), T = t && t.getBoundingClientRect(), h = V.height;
-    const a = V.width < 500 ? 26 : 8, b = T && T.height && T.height < 100 && T.top - V.top > h * 0.5 ? T.top - V.top - 4 : h - 8;
+    const a = V.width < 500 ? (this.motor ? 44 : 26) : 8, b = T && T.height && T.height < 100 && T.top - V.top > h * 0.5 ? T.top - V.top - 4 : h - 8;
     return b - a > h * 0.4 ? [a, b] : [0, h];
   }
   resize() {

@@ -78,6 +78,7 @@ import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
 import { Vestuario } from './vestuario.js';
 import { setCerradas } from './cerradas.js';
+import { Motor } from './motor.js';
 
 const lowSpec = esMovil || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
@@ -188,7 +189,7 @@ async function boot() {
     onCierra: () => { clearPresses(); last = performance.now(); },
   });
   admin = new Admin({
-    onProbar: (spec) => prueba.pregunta(spec),
+    onProbar: (spec) => prueba.pregunta(spec), motor: new Motor(() => sound), tapado: () => prueba.isOpen,
     world, getLandmarks: () => landmarks, isTouch: esMovil, clock: () => daynight.label,
     onOpen: () => { if (options) options.close(); if (fuelSt) fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); if (radio) radio.pause(); },
     onClose: () => { if (prueba.activa && !traveling) return dejaDeProbar(); clearPresses(); if (sound.ctx && !document.hidden && !traveling && running) sound.ctx.resume(); last = performance.now(); },
