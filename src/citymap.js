@@ -5,6 +5,7 @@
 // Los datos salen de data/citymap.json (pipeline/build-map.mjs); el agua es la misma que carga el mundo.
 
 import { terrainMeta } from './terrain.js';
+import { camiseta } from './camiseta.js';
 
 const CELL = 1000; // rejilla de 1 km para dibujar solo lo que está a la vista
 const PIECE = 48; // puntos por tramo de línea guardado en una celda
@@ -400,7 +401,7 @@ export class CityMap {
 
   placeVisible(i) {
     if (i.kind === 'metro') return this.s > 0.32;
-    if (i.kind === 'fuel' || i.kind === 'ev') return this.s > 0.2;
+    if (i.kind === 'fuel' || i.kind === 'ev' || i.kind === 'ropa') return this.s > 0.2;
     return i.big || this.s > 0.16;
   }
 
@@ -534,6 +535,15 @@ export class CityMap {
         c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(x - h, y - h, h * 2, h * 2);
         c.fillStyle = '#fff'; c.font = '900 9px system-ui, sans-serif'; c.fillText(i.kind === 'ev' ? '⚡' : 'G', x, y + 0.5);
         c.font = '700 11px system-ui, sans-serif';
+        take(x - h, y - h, x + h, y + h);
+        continue;
+      }
+      if (i.kind === 'ropa') {
+        // el ropero (vestuario.js): cuadradito celeste con una camiseta
+        const h = s >= 0.3 ? 7 : 5.5;
+        c.fillStyle = '#1479b8'; c.fillRect(x - h, y - h, h * 2, h * 2);
+        c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(x - h, y - h, h * 2, h * 2);
+        camiseta(c, x, y, h * 0.7);
         take(x - h, y - h, x + h, y + h);
         continue;
       }

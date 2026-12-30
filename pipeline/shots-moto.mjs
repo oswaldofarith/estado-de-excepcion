@@ -41,6 +41,7 @@ if (tel) await page.tap('#play'); else await page.click('#play');
 await page.waitForFunction(() => window.__gye.manejo ? window.__gye.manejo.R : true, null, { timeout: 90000 }).catch(() => {});
 await page.waitForTimeout(3500);
 await page.evaluate(() => { const h = document.getElementById('keys'); if (h) h.style.display = 'none'; });
+if (process.env.ROPA) check('con ' + process.env.ROPA, await E((id) => window.__gye.vestuario.pon(id), process.env.ROPA)); // con otra ropa (vestuario.js)
 await E(() => window.__quieto());
 await E(() => {
   const g = window.__gye, P = g.player, T = g.traffic, W = g.world, V = g.ownCar.constructor, C = g.camera, D = 180 / Math.PI;

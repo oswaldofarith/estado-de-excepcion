@@ -54,6 +54,7 @@ await page.goto(base + '?hora=13&mision=cafivas', { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
 if (tel) await page.tap('#play'); else await page.click('#play');
 await page.waitForTimeout(2500); await page.evaluate(inPage);
+if (process.env.ROPA) check('con ' + process.env.ROPA, await page.evaluate((id) => window.__gye.vestuario.pon(id), process.env.ROPA)); // con otra ropa (vestuario.js)
 check('llega el mensaje', await waitFor(page, () => window.__gye.phone.threads.some((t) => t.who === 'baby' && t.offer), 60000));
 if (tel) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
 await waitFor(page, () => window.__gye.phone.isOpen, 5000); await page.waitForTimeout(1200);

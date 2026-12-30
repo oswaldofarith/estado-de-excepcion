@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
 
-// pick: persona que espera; drop: llegada; mis: quien da una misión (missions.js); target: el carro a seguir
-const COLORS = { pick: '#ffc21a', drop: '#2fd36b', mis: '#ff4f9a', target: '#ff3b3b' };
+// pick: persona que espera; drop: llegada; mis: quien da una misión (missions.js); target: el carro a seguir; ropa: el ropero (vestuario.js)
+const COLORS = { ropa: '#4db8ff', pick: '#ffc21a', drop: '#2fd36b', mis: '#ff4f9a', target: '#ff3b3b' };
 const v3 = new THREE.Vector3();
 
 // alfiler dibujado en un lienzo: se ve de frente desde cualquier ángulo de la cámara
