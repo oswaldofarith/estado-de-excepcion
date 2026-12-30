@@ -176,7 +176,7 @@ if (parte === 'fila') {
   const G = LUGAR.split(',').map(Number);
   const r = await E(async ([G, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, T = g.traffic, S = {}, o = {}, w = tel ? 390 : 1280, h = w * 0.5625; g.setView(false); P.vehicle = null; P.mesh.visible = true; H.sinPatrullas();
-    const f = g.parked.findType('expreso', G[0], G[1], 45); if (!f) return { o, S }; o.puesto = f; o.puerta = Math.hypot(f.x - G[0], f.z - G[1]);
+    let f; const t0 = performance.now(); o.antes = { px: P.pos.x, pz: P.pos.z, st: { ...g.parked.stats } }; for (let k = 0; k < 150 && !(f = g.parked.findType('expreso', G[0], G[1], 45)); k++) { await H.corre(0.1); await new Promise((r) => setTimeout(r, 200)); } o.tardo = Math.round(performance.now() - t0); if (!f) return { o, S }; o.puesto = f; o.puerta = Math.hypot(f.x - G[0], f.z - G[1]);
     const co = Math.cos(f.a), si = Math.sin(f.a), va = (a, b) => { P.pos.x = f.x + a * co - b * si; P.pos.z = f.z + a * si + b * co; P.heading = f.a; P.health = 100; };
     const base = { pos: { x: f.x, z: f.z }, heading: f.a, mesh: { position: { y: g.world ? P.mesh.position.y : 0 } } };
     // a media distancia es un dibujo liviano, todavía sin carro de verdad
@@ -194,7 +194,7 @@ if (parte === 'fila') {
     va(-7, -3.2); return { o, S };
   }, [G, tel]);
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
-  const o = r.o;
+  const o = r.o; console.log('medida', o.tardo, JSON.stringify(o.antes));
   check('junto a la escuela espera un expreso, a un lado de la puerta', o.puesto && o.esperan > 0 && o.cerca && o.puerta > 7 && o.puerta < 36, o);
   check('a media distancia es la liviana', o.lejos && o.lejos.dibujos > 0 && o.lejos.st === 0, o.lejos);
   check('no está metido en un edificio', o.dentro && !o.dentro.some(Boolean), o.dentro);

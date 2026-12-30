@@ -19,12 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: escuela, c: "escuela", parte: "-776.1,-1697.6" }
-          - { n: escuela-tel, c: "escuela tel", parte: "-776.1,-1697.6" }
-          - { n: maneja, c: "maneja" }
-          - { n: maneja-expreso-tel, c: "maneja expreso tel" }
-          - { n: panel, c: "panel" }
-          - { n: calle, c: "calle", parte: "-1865,-2130" }
+          - { n: escuela1, c: "escuela", parte: "-776.1,-1697.6" }
+          - { n: escuela2, c: "escuela", parte: "-776.1,-1697.6" }
+          - { n: escuela3, c: "escuela", parte: "-776.1,-1697.6" }
+          - { n: escuela4, c: "escuela", parte: "-776.1,-1697.6" }
+          - { n: escuela5, c: "escuela", parte: "-776.1,-1697.6" }
+          - { n: vicente, c: "escuela", parte: "-1635.2,-173.8" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
