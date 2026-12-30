@@ -1,0 +1,120 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "centro": {
+   "arriba": {
+    "calls": 121,
+    "tris": 280068,
+    "ms": 426,
+    "js": 3.1,
+    "carros": 24,
+    "gente": 27
+   },
+   "carro": {
+    "calls": 229,
+    "tris": 448510,
+    "ms": 582,
+    "js": 3.5,
+    "carros": 24,
+    "gente": 27
+   },
+   "pie": {
+    "calls": 191,
+    "tris": 416310,
+    "ms": 685,
+    "js": 2.6,
+    "carros": 24,
+    "gente": 26
+   }
+  },
+  "perimetral": {
+   "arriba": {
+    "calls": 96,
+    "tris": 243643,
+    "ms": 283,
+    "js": 2.5,
+    "carros": 15,
+    "gente": 19
+   },
+   "carro": {
+    "calls": 131,
+    "tris": 425791,
+    "ms": 353,
+    "js": 3,
+    "carros": 19,
+    "gente": 26
+   },
+   "pie": {
+    "calls": 126,
+    "tris": 413411,
+    "ms": 414,
+    "js": 2.3,
+    "carros": 19,
+    "gente": 26
+   }
+  },
+  "orellana": {
+   "arriba": {
+    "calls": 82,
+    "tris": 255342,
+    "ms": 313,
+    "js": 2.5,
+    "carros": 14,
+    "gente": 18
+   },
+   "carro": {
+    "calls": 145,
+    "tris": 425977,
+    "ms": 410,
+    "js": 3.9,
+    "carros": 19,
+    "gente": 27
+   },
+   "pie": {
+    "calls": 147,
+    "tris": 437246,
+    "ms": 371,
+    "js": 2.8,
+    "carros": 19,
+    "gente": 27
+   }
+  },
+  "malecon": {
+   "arriba": {
+    "calls": 88,
+    "tris": 291893,
+    "ms": 282,
+    "js": 2.3,
+    "carros": 17,
+    "gente": 18
+   },
+   "carro": {
+    "calls": 176,
+    "tris": 576197,
+    "ms": 368,
+    "js": 2.8,
+    "carros": 23,
+    "gente": 26
+   },
+   "pie": {
+    "calls": 128,
+    "tris": 484898,
+    "ms": 364,
+    "js": 2.4,
+    "carros": 23,
+    "gente": 26
+   }
+  }
+ },
+ "fallas": 0
+}
