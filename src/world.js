@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addFlatPolygonIn, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
-import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops } from './terrain.js';
+import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops, terrainMeta } from './terrain.js';
 import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
@@ -14,7 +14,7 @@ import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque
 import { Franjas } from './franjas.js';
 import { enEstacion, huella } from './metrovia.js';
 import { HOLGURA } from './anden.js';
-import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY } from './veredas.js';
+import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY, callesEncima, hundirSuelo } from './veredas.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
@@ -309,6 +309,8 @@ export class World {
       for (let k = 0; k < (sp.w || []).length; k += 3) { let l = seam.get(sp.w[k]); if (!l) seam.set(sp.w[k], (l = [])); l.push([sp.w[k + 1], sp.w[k + 2]]); }
       shoreOf.set(sp.i, { nat, seam });
     }
+    // lagos metidos en un cerro (el Parcon y el de la ESPOL): el agua va a su altura, no a la del río (build-terrain.mjs)
+    const altos = new Map((terrainMeta() || {}).lagos || []);
     water.forEach((w, wi) => {
       // laguna vieja del mapa que hoy es una lotización con sus calles encima (pipeline/despejar-calles.mjs): es tierra
       if (w.x) return;
@@ -322,7 +324,7 @@ export class World {
         for (let i = 0; i < w.p.length && !up; i += 2) up = heightAt(w.p[i], w.p[i + 1]) > 0.8;
         if (up) return;
       }
-      const n = w.p.length / 2;
+      const n = w.p.length / 2, Y = altos.get(wi) || 0;
       const big = !!w.n && RIVER_RE.test(w.n);
       const lake = !!w.n && LAKE_RE.test(w.n);
       const estero = !big && n > 40 && !lake;
@@ -344,7 +346,7 @@ export class World {
           const dx = pools.pos[k * 3] - w.p[0], dz = pools.pos[k * 3 + 2] - w.p[1];
           pools.uv[k * 2] = dx * ux + dz * uz; pools.uv[k * 2 + 1] = dz * ux - dx * uz;
         }
-      } else addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
+      } else addFlatPolygon(b, w.p, Y + (pond ? 0.055 : 0.02), muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
       // oleaje: el río picado, el estero manso, las lagunas casi quietas
       const r = big ? 1 : muddy ? 0.8 : estero ? (pond ? 0.45 : 0.6) : 0.3;
       // turbio: ríos y esteros; lagos con nombre y piscinas quedan azules
@@ -353,7 +355,7 @@ export class World {
       this.waterPolys.push(w.p);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }
-      this.waterBoxes.push({ p: w.p, x0, x1, z0, z1 });
+      this.waterBoxes.push({ p: w.p, x0, x1, z0, z1, y: Y });
       // hacia adentro del agua: a la izquierda del borde si el polígono va en sentido antihorario
       const sg = ar >= 0 ? 1 : -1;
       const en = [];
@@ -414,7 +416,7 @@ export class World {
               rail.quad(i0, i1, i2, i3); rail.quad(i3, i2, i1, i0);
             } else {
               // lagos y lagunas: agua baja y algo turbia pegada a la orilla, para que no corte en seco contra la tierra
-              foam.add(x1, z1, x2, z2, nA, nB, 2.6, 0.5, 0.12);
+              foam.add(x1, z1, x2, z2, nA, nB, 2.6, 0.5, 0.12, Y);
             }
           }
         }
@@ -453,6 +455,12 @@ export class World {
   inWater(x, z) {
     for (const w of this.waterBoxes) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && pointInFlat(x, z, w.p)) return true;
     return false;
+  }
+
+  // altura del agua en un punto: 0 en el río, el estero y lo seco; la suya en los lagos de los cerros
+  waterY(x, z) {
+    for (const w of this.waterBoxes) if (w.y && x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && pointInFlat(x, z, w.p)) return w.y;
+    return 0;
   }
 
   // manglar por chunk: en el agua (raíces mojadas) y en tierra detrás (water.js mangroveAlong)
@@ -656,16 +664,21 @@ export class World {
     return (i + 1) * C > B.minX && i * C < B.maxX && (j + 1) * C > B.minZ && j * C < B.maxZ;
   }
 
+  // matorral seco de los cerros: unos 70 árboles por cuadro, más en las partes altas
+  matorral(ch) {
+    const C = this.C, trees = [];
+    for (let n = 0; n < 140; n++) {
+      const x = ch.i * C + hash2(ch.i * 7.1 + n, ch.j * 3.3) * C, z = ch.j * C + hash2(ch.j * 5.7 + n * 1.3, ch.i * 2.9 + n) * C;
+      const y = heightAt(x, z);
+      if (y < 2 || hash2(x, z) > 0.35 + y / 120) continue;
+      trees.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10);
+    }
+    return trees;
+  }
+
   async load(ch) {
     if (!(ch.key in this.manifest.chunks)) {
-      const C = this.C, trees = [];
-      // matorral seco de los cerros: unos 70 árboles por cuadro, más en las partes altas
-      for (let n = 0; n < 140; n++) {
-        const x = ch.i * C + hash2(ch.i * 7.1 + n, ch.j * 3.3) * C, z = ch.j * C + hash2(ch.j * 5.7 + n * 1.3, ch.i * 2.9 + n) * C;
-        const y = heightAt(x, z);
-        if (y < 2 || hash2(x, z) > 0.35 + y / 120) continue;
-        trees.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10);
-      }
+      const trees = this.matorral(ch);
       ch.data = { roads: [], buildings: [], areas: [], trees, bare: 1 };
       ch.state = 'data';
       return;
@@ -675,8 +688,12 @@ export class World {
       const data = reg[ch.key];
       if (!data) throw new Error('sin datos');
       if (ch.state !== 'loading') return;
+      // cuadro de monte que solo tiene un pedazo de calle larga (pipeline/partir-largos.mjs): conserva su matorral
+      if (data.monte && !data.trees.length) data.trees = this.matorral(ch);
       ch.data = data;
       ch.vecinas = vecinasDeRegion(reg, ch.i, ch.j); // calles de los cuadros de al lado, para cortar las veredas en la esquina
+      const C = this.C;
+      if (hillsNear(ch.i * C, ch.j * C, (ch.i + 1) * C, (ch.j + 1) * C)) ch.encima = callesEncima(reg, ch.i, ch.j, C);
       ch.state = 'data';
       addRoads(ch.key, data.roads);
       if (this.onChunkData) this.onChunkData(ch);
@@ -700,7 +717,7 @@ export class World {
   // tablero de un puente: donde el borde queda sobre el agua va una viga, baranda con colisión,
   // una pila cada ~36 m y un farol cada ~32 m (alternando lados). Los puentes peatonales de la Isla Santay (r.pb) no
   // tienen vereda: la baranda va al borde del tablero y los faroles son más bajos
-  addBridgeDeck(r, ch, flat, bulbs, pools) {
+  addBridgeDeck(r, ch, flat, bulbs, pools, calles = []) {
     const off = r.pb ? r.w / 2 + 0.45 : r.w / 2 + 1.75; // por fuera de la vereda
     let acc = hash2(r.p[0], r.p[1]) * 20, lamp = 0;
     const noRail = r.br || 0;
@@ -710,19 +727,32 @@ export class World {
       if (len < 0.5) continue;
       const ux = (bx - ax) / len, uz = (bz - az) / len, nx = -uz, nz = ux;
       const ry = Math.atan2(-uz, ux);
-      const k = Math.max(1, Math.ceil(len / 10));
+      // bocacalles que entran al puente de costado: ahí la baranda se abre (y se parte más fino para abrir solo eso)
+      const bocas = [];
+      for (const o of calles) {
+        if (o === r || o.b || o.u || !DRIVE.has(o.t)) continue;
+        for (let j = 0; j < o.p.length - 2; j += 2) {
+          const cx = o.p[j], cz = o.p[j + 1], dx = o.p[j + 2] - cx, dz = o.p[j + 3] - cz, l = Math.hypot(dx, dz);
+          if (l < 0.5 || Math.abs(dx * ux + dz * uz) / l > 0.8) continue;
+          const m = off + o.w, side = (x, z) => (x - ax) * nx + (z - az) * nz, along = (x, z) => (x - ax) * ux + (z - az) * uz;
+          const d0 = side(cx, cz), d1 = side(cx + dx, cz + dz), a0 = along(cx, cz), a1 = along(cx + dx, cz + dz);
+          if (Math.min(Math.abs(d0), Math.abs(d1)) < m && Math.max(a0, a1) > -m && Math.min(a0, a1) < len + m) bocas.push([cx, cz, dx / l, dz / l, l, o.w / 2 + 0.6]);
+        }
+      }
+      const enBoca = (x, z) => bocas.some(([cx, cz, dx, dz, l, w]) => { const t = Math.max(-1, Math.min(l + 1, (x - cx) * dx + (z - cz) * dz)); return Math.hypot(x - cx - dx * t, z - cz - dz * t) < w; });
+      const k = Math.max(1, Math.ceil(len / (bocas.length ? 2.5 : 10)));
       for (let q = 0; q < k; q++) {
         const s0 = (q / k) * len, s1 = ((q + 1) / k) * len, sm = (s0 + s1) / 2, pl = s1 - s0;
         for (const sd of [-1, 1]) {
           const px0 = ax + ux * s0 + nx * sd * off, pz0 = az + uz * s0 + nz * sd * off;
           const px1 = ax + ux * s1 + nx * sd * off, pz1 = az + uz * s1 + nz * sd * off;
           if (!this.inWater(px0, pz0) && !this.inWater(px1, pz1)) continue;
-          const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2;
+          const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2, Y = this.waterY(px0, pz0) || this.waterY(px1, pz1);
           // de ese lado va pegada la otra calzada del puente (r.br, pipeline/despejar-calles.mjs): ahí no hay baranda
-          if (!(noRail & (sd < 0 ? 1 : 2))) {
-            flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, -0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
-            flat.addGeometry(PRIM.box, M(mx, 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
-            flat.addGeometry(PRIM.box, M(mx, 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
+          if (!(noRail & (sd < 0 ? 1 : 2)) && !enBoca(mx, mz)) {
+            flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, Y - 0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
+            flat.addGeometry(PRIM.box, M(mx, Y + 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
+            flat.addGeometry(PRIM.box, M(mx, Y + 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
             this.addSeg(ch.segs, px0 - nx * sd * 0.2, pz0 - nz * sd * 0.2, px1 - nx * sd * 0.2, pz1 - nz * sd * 0.2);
           }
           if (sd === 1) {
@@ -731,8 +761,8 @@ export class World {
             acc += pl;
             if (Math.floor(before / 36) !== Math.floor(acc / 36)) {
               const cx = ax + ux * sm, cz = az + uz * sm;
-              flat.addGeometry(PRIM.box, M(cx, -0.9, cz, 2.2, 1.6, r.w + 3.6, ry), '#9a968e');
-              for (const e of [-1, 1]) flat.addGeometry(PRIM.cyl8, M(cx + nx * e * (r.w / 2), -1.5, cz + nz * e * (r.w / 2), 1.8, 2.2, 1.8), '#8a867e');
+              flat.addGeometry(PRIM.box, M(cx, Y - 0.9, cz, 2.2, 1.6, r.w + 3.6, ry), '#9a968e');
+              for (const e of [-1, 1]) flat.addGeometry(PRIM.cyl8, M(cx + nx * e * (r.w / 2), Y - 1.5, cz + nz * e * (r.w / 2), 1.8, 2.2, 1.8), '#8a867e');
             }
           }
         }
@@ -745,12 +775,12 @@ export class World {
           if (noRail & (sd < 0 ? 1 : 2)) sd = -sd;
           const px = ax + ux * sm + nx * sd * (off - 0.1), pz = az + uz * sm + nz * sd * (off - 0.1);
           if (!this.inWater(px, pz)) continue;
-          const H = r.pb ? 5 : 9, arm = r.pb ? 1 : 1.8;
-          flat.addGeometry(PRIM.cyl6, M(px, H / 2, pz, 0.26, H, 0.26), '#5e6670');
+          const H = r.pb ? 5 : 9, arm = r.pb ? 1 : 1.8, Y = this.waterY(px, pz);
+          flat.addGeometry(PRIM.cyl6, M(px, Y + H / 2, pz, 0.26, H, 0.26), '#5e6670');
           const lx = px - nx * sd * arm, lz = pz - nz * sd * arm;
-          flat.addGeometry(PRIM.box, M((px + lx) / 2, H, (pz + lz) / 2, 0.12, 0.12, arm + 0.1, ry + Math.PI / 2), '#5e6670');
-          bulbs.addGeometry(PRIM.box, M(lx, H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
-          pools.addGeometry(_poolQuad, M(lx, 0.3, lz, r.pb ? 9 : 15, 1, r.pb ? 9 : 15), '#ffffff', true);
+          flat.addGeometry(PRIM.box, M((px + lx) / 2, Y + H, (pz + lz) / 2, 0.12, 0.12, arm + 0.1, ry + Math.PI / 2), '#5e6670');
+          bulbs.addGeometry(PRIM.box, M(lx, Y + H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
+          pools.addGeometry(_poolQuad, M(lx, Y + 0.3, lz, r.pb ? 9 : 15, 1, r.pb ? 9 : 15), '#ffffff', true);
         }
       }
     }
@@ -775,6 +805,19 @@ export class World {
     return false;
   }
 
+  // ¿(x,z) queda bajo un puente que va a ras del agua? (los pasos altos no cuentan)
+  bajoPuente(x, z, m) {
+    if (!nearRoad(x, z, m)) return false;
+    const h = this.elev ? this.elev.losa(x, z, m) : null;
+    return h === null || h < 1.5;
+  }
+
+  // ¿una losa pasa sobre (x,z) a menos de h metros del piso? un poste ahí la atravesaría
+  tapa(x, z, h) {
+    const l = this.elev ? this.elev.losa(x, z, 0.9) : null;
+    return l !== null && l < h;
+  }
+
   isExcluded(cx, cz) {
     for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r && (!e.p || pointInFlat(cx, cz, e.p))) return true;
     return false;
@@ -792,11 +835,15 @@ export class World {
     const steps = new Builder();
     const builds = new Builder();
     const roofs = new Builder();
+    // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
+    const ground = d.roads.filter((r) => !r.u && !r.e);
+    const plano = planoDeCalles(ground, ch.vecinas, hfn);
 
     // --- suelo ---
     const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
     if (hilly || drapedAreas.length) {
       const N = 40, S = C / N;
+      const hunde = hilly ? hundirSuelo([plano.calles, ch.encima], x0, z0, S, N, heightAt) : null; // debajo de las calzadas
       const base = flat.count;
       const gc = new THREE.Color();
       for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
@@ -812,7 +859,7 @@ export class World {
         const e = 1.5;
         const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e);
         const nl = Math.hypot(nx, 2 * e, nz);
-        flat.vert(x, y, z, nx / nl, (2 * e) / nl, nz / nl, gc);
+        flat.vert(x, hunde ? y - hunde[j * (N + 1) + i] : y, z, nx / nl, (2 * e) / nl, nz / nl, gc);
       }
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const a = base + j * (N + 1) + i;
@@ -842,13 +889,12 @@ export class World {
     this.franjas.ground(flat, ch.key, hfn, (x, z) => this.exclusions.some((e) => e.p && Math.hypot(x - e.x, z - e.z) < e.r && pointInFlat(x, z, e.p)));
 
     // --- calles ---
-    const step = hilly ? 5 : 0;
-    // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
-    const ground = d.roads.filter((r) => !r.u && !r.e);
+    // en los cerros la cinta lleva también puntos a lo ancho (cada 2,5 m): con solo los dos bordes, el terreno asomaba
+    // por el medio de la calzada
+    const step = hilly ? 5 : 0, cols = hilly ? 2.5 : 0;
     const paving = new Builder();
     // calzadas de los carros y la franja base de sus aceras (veredas.js); las aceras con bordillo y las líneas
     // pintadas (carriles, centro, bordes, cebras) las pone streets.js
-    const plano = planoDeCalles(ground, ch.vecinas, hfn);
     dibujarCalzadas(plano, flat, roads, CALZADA);
     addPavingRemates(paving, plano, (r) => calzadaY(r) + 0.006, hfn, pavedTest);
     for (const r of ground) {
@@ -861,9 +907,9 @@ export class World {
         if (hfn) addStairs(steps, r.p, r.w, COL.steps, hfn);
         else addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: 0, vScale: 0.55, caps: false });
       } else if (r.t === 'cycleway') {
-        addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step });
+        addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step, cols });
       } else if (FOOT.has(r.t)) {
-        addRibbon(flat, r.p, r.w, 0.08, COL.foot, { hfn, step });
+        addRibbon(flat, r.p, r.w, 0.08, COL.foot, { hfn, step, cols });
       } else if (r.t === 'runway') {
         // pista: asfalto oscuro, línea central discontinua y bordes blancos
         addRibbon(roads, r.p, r.w, 0.07, COL.runway, { vScale: 30, caps: false });
@@ -957,8 +1003,8 @@ export class World {
     const metroAqui = (this.metroStops || []).filter((s) => !s.nm && s.x > x0 - 45 && s.x < x1 + 45 && s.z > z0 - 45 && s.z < z1 + 45);
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
-    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4), plano);
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, tapa: (x, z, h) => this.tapa(x, z, h), enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
+    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4) || this.tapa(x, z, 9.5), plano);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
     addStreetDetail(ground, {
@@ -969,9 +1015,9 @@ export class World {
     if (!sem.empty) { const m = semMesh(sem); m.castShadow = true; group.add(m); }
     // --- parterres de las avenidas divididas: bordillo, césped y postes dobles al centro ---
     const medPalms = [], medTrees = [];
-    if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees, metroAqui);
+    if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees, metroAqui, (x, z, h) => this.tapa(x, z, h));
     // --- puentes sobre el agua: vigas de borde, baranda (sólida), pilas y faroles ---
-    for (const r of ground) if (r.b && (DRIVE.has(r.t) || r.pb)) this.addBridgeDeck(r, ch, flat, bulbs, pools);
+    for (const r of ground) if (r.b && (DRIVE.has(r.t) || r.pb)) this.addBridgeDeck(r, ch, flat, bulbs, pools, ground);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
@@ -1006,7 +1052,7 @@ export class World {
         if (!wet) {
           // en tierra: nada en calidad baja, ni encima de calles ni de los lugares hechos a mano
           if (low || this.isExcluded(x, z) || nearRoad(x, z, 4)) continue;
-        } else if (low && h > 0.6) continue;
+        } else if ((low && h > 0.6) || nearRoad(x, z, 2)) continue; // tampoco en la calle que va pegada a la orilla
         lists[t].push(x, wet ? 0 : heightAt(x, z), z, h);
       }
       const tint = new THREE.Color();
@@ -1142,7 +1188,7 @@ function addColonial(b, bld, base, top, cx, cz) {
 const MED_H = 0.24;
 const MED_COL = { grass: new THREE.Color('#78a85a'), grassDark: new THREE.Color('#6a9a4f'), conc: new THREE.Color('#cfc8b8'), curb: new THREE.Color('#e4e0d6'), yellow: new THREE.Color('#e7bd2c'), black: new THREE.Color('#2e2f31') };
 const MED_STEP = 34;
-function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, metro) {
+function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, metro, tapa) {
   const p = m.p, n = p.length / 3;
   if (n < 2) return;
   // normales de cada punto (promedio de los tramos vecinos)
@@ -1243,11 +1289,11 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, met
       const ph = (((u - lamp0) % MED_STEP) + MED_STEP) % MED_STEP;
       if (ph < 3.5 || ph > MED_STEP - 3.5) continue;
       const [x, z, w, [nx, nz]] = at(u);
-      if (!inside(x, z) || w < 2.2 || enEstacion(metro, x, z, 1.6)) continue;
+      if (!inside(x, z) || w < 2.2 || enEstacion(metro, x, z, 1.6) || tapa(x, z, 12)) continue;
       palms.push(x, z);
       if (w >= 7) for (const sd of [1, -1]) {
         const v = w / 4 + 0.5, tx = x + nx * v * sd, tz = z + nz * v * sd;
-        if (hash2(tx, tz) < 0.75 && !enEstacion(metro, tx, tz, 1.8)) trees.push(tx, tz);
+        if (hash2(tx, tz) < 0.75 && !enEstacion(metro, tx, tz, 1.8) && !tapa(tx, tz, 12)) trees.push(tx, tz);
       }
     }
   }
@@ -1257,7 +1303,7 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, met
   if (wMin < 1.2) return;
   for (let u = lamp0; u < total - 3; u += MED_STEP) {
     const [px, pz, w, [nx, nz]] = at(u);
-    if (!inside(px, pz) || enEstacion(metro, px, pz, 0.5)) continue;
+    if (!inside(px, pz) || enEstacion(metro, px, pz, 0.5) || tapa(px, pz, 9.5)) continue;
     const gy = Y(px, pz) + MED_H, H = 8.2, A = Math.min(2.8, Math.max(1.6, w / 2 + 1.3));
     flat.addGeometry(PRIM.box, M(px, gy + 0.3, pz, 0.34, 0.6, 0.34), '#4a4f55');
     flat.addGeometry(MED_POLE, M(px, gy + H / 2, pz, 1, H, 1), '#6f757b');

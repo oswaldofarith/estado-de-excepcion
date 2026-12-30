@@ -7,7 +7,7 @@ name: La moto de la Policía (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [moto-policia, prueba-moto-policia-vias]
+    branches: [moto-policia]
 
 permissions:
   contents: write

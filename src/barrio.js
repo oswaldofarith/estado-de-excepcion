@@ -615,7 +615,7 @@ function closestOnPoly(p, x, z) {
   return best;
 }
 function addPoles(roads, env) {
-  const { flat, lines, hfn, level, q, free, box, gen, under } = env;
+  const { flat, lines, hfn, level, q, free, box, gen, under, tapa } = env;
   const G = (x, z) => (hfn ? hfn(x, z) : 0);
   let poles = 0;
   for (const r of roads) {
@@ -658,7 +658,7 @@ function addPoles(roads, env) {
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1) { flush(); continue; }
         if (!free(x, z, 0.35) || onRoad(x, z, 0.3)) { chain.push(null); continue; }
         // urbanizaciones de Samborondón y Daule: el cableado va bajo tierra (soterrado.js), sin postes ni cables
-        if (under && under(x, z)) { chain.push(null); continue; }
+        if ((under && under(x, z)) || (tapa && tapa(x, z, 10))) { chain.push(null); continue; } // ni atravesando la losa de un paso elevado
         const g = G(x, z) + 0.17;
         const ry = Math.atan2(nx, nz);
         flat.addGeometry(POLE_GEO, M(x, g + 4.6, z, 1, 9.2, 1), POLE_COL);
@@ -983,7 +983,7 @@ export class Barrio {
     if (!box.flat) return; // versión vieja del mundo, sin lo que hace falta
     const q = this.world.facadeQ ?? 1;
     const { deco, signs, lines, spots, shops } = decorateChunk(d, box, {
-      flat: box.flat, bulbs: box.bulbs, hfn: box.hfn, gen: box.gen, isFree: box.isFree, q, level: (x, z) => this.level(x, z),
+      flat: box.flat, bulbs: box.bulbs, hfn: box.hfn, gen: box.gen, isFree: box.isFree, tapa: box.tapa, q, level: (x, z) => this.level(x, z),
       skip: this.world.barrioSkip ? (x, z) => this.world.barrioSkip(x, z) : null,
       under: this.under,
     });

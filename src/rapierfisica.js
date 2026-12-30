@@ -201,6 +201,8 @@ export class FisicaCarro {
         if (ya || d > CERCA) continue;
         const l = [];
         if (v.tunel ? A.alto < -1.2 || B.alto < -1.2 : A.alto >= 0.6 || B.alto >= 0.6) for (const sd of [-1, 1]) {
+          const k = sd > 0 ? 1 : 0;
+          if ((A.abre && A.abre[k]) || (B.abre && B.abre[k])) continue; // por ahí entra o sale otra vía a la misma altura
           const off = sd * (v.tunel ? v.w / 2 + 1.1 : v.w / 2 + 0.7);
           const ax = A.x - A.tz * off, az = A.z + A.tx * off, bx = B.x - B.tz * off, bz = B.z + B.tx * off, L = Math.hypot(bx - ax, bz - az);
           // la baranda baja hasta el suelo mientras la rampa es baja: por debajo no se cuela un carro
