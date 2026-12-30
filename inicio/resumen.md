@@ -1,0 +1,14 @@
+- ✓ [computadora] empieza frente a la UPC de Sauces 9 a 12.4 m de la garita, en -1330.7,-6870.5
+- ✓ [computadora] mira hacia la UPC desvío 0.00 rad
+- ✓ [computadora] la garita y su retén están armados 
+- ✓ [computadora] el Deepal S05 está estacionado al lado a 3.4 m
+- ✓ [computadora] el letrero dice Sauces 9 «5° Pasaje 3 NE» / «Sauces 9»
+- ✓ [computadora] el aviso de bienvenida habla de Sauces 9 
+- ✓ [computadora] sin errores en la consola 
+- ✓ [telefono] empieza frente a la UPC de Sauces 9 a 12.4 m de la garita, en -1330.7,-6870.5
+- ✓ [telefono] mira hacia la UPC desvío 0.00 rad
+- ✓ [telefono] la garita y su retén están armados 
+- ✓ [telefono] el Deepal S05 está estacionado al lado a 3.4 m
+- ✓ [telefono] el letrero dice Sauces 9 «5° Pasaje 3 NE» / «Sauces 9»
+- ✓ [telefono] el aviso de bienvenida habla de Sauces 9 
+- ✓ [telefono] sin errores en la consola 
