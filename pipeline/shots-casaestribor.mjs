@@ -24,7 +24,7 @@ const FUERA = [
 const DENTRO = [
   ['sala', [8.6, 2.3, -22], [4.2, 1.2, -16]], ['cocina', [6, 2.2, -18.2], [2.4, 1.2, -15.4]], ['comedor', [5.6, 2.2, -19], [1.8, 1.1, -22.4]],
   ['escalera', [4.9, 2.3, -17.6], [7.3, 2.2, -14.8]], ['huespedes', [4.2, 2.2, -10.6], [1.6, 1.1, -13.4]], ['ingreso-adentro', [6.6, 2.2, -6.6], [6.6, 1.4, -14]],
-  ['tv', [4.6, 5.5, -15.6], [1.6, 4.5, -12.6]], ['principal', [8.6, 5.5, -21.6], [3.4, 4.4, -18.6]], ['dormitorio-frente', [6.1, 5.5, -7.4], [3.8, 4.4, -3.4]],
+  ['tv', [4.6, 5.5, -15.6], [1.6, 4.5, -12.6]], ['principal', [8.6, 5.5, -21.6], [3.4, 4.4, -18.6]], ['dormitorio-frente', [4.9, 5.5, -7.2], [5.7, 4.3, -3.2]],
 ];
 
 async function closeTalk(page) {
@@ -120,11 +120,11 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
         P.traza.push([+a.toFixed(2), +b.toFixed(2), +(g.interior.yo.piso - c.y).toFixed(2)]);
         if (!P.fijo) {
           while (P.ruta.length && Math.hypot(P.ruta[0][0] - a, P.ruta[0][1] - b) < 0.28) P.ruta.shift();
-          if (!P.ruta.length) { P.para(); return; }
+          if (!P.ruta.length) { if (P.sigue) P.fijo = true; else P.para(); return; } // sigue: el dedo se queda donde está
           const [wx, wz] = c.W(P.ruta[0][0], P.ruta[0][1]), w = Math.atan2(wz - p.pos.z, wx - p.pos.x);
           if (tel) { g.camera.getWorldDirection(v); const cy = Math.atan2(v.z, v.x); if (!abajo) { dedo('pointerdown', 0, 0); abajo = true; } dedo('pointermove', Math.sin(w - cy), Math.cos(w - cy)); }
           else p.heading = w;
-        } else if (tel) { if (!abajo) { dedo('pointerdown', 0, 0); abajo = true; } dedo('pointermove', 0, 1); }
+        }
         if (!tel && !abajo) { tecla('keydown'); abajo = true; }
       }, 30);
     }, tel);
@@ -153,13 +153,13 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await page.evaluate(() => window.__piloto.para());
     const w1 = await donde(); check(size, 'la pared o los muebles lo detienen', w1.libre && w1.x < 9.9, JSON.stringify([w1.x, w1.z]));
     await pon(5.7, -17.88); await page.waitForTimeout(800);
-    await ir('llega al pie de la escalera', [[5.78, -17.26], [5.85, -15.6], [6.22, -15.45], [6.25, -14.95]]);
+    await ir('llega al pie de la escalera', [[5.78, -17.26], [5.85, -15.6], [6.22, -15.45]]);
     // la escalera: solo adelante, sin girar
-    await page.evaluate(() => { const g = window.__gye, P = window.__piloto; P.fijo = true; P.anda = true; });
+    await page.evaluate(() => { const g = window.__gye, P = window.__piloto; P.ruta = [[6.25, -14.95], [6.3, -14.55]]; P.sigue = true; P.fijo = false; P.anda = true; });
     const medio = await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas[0]; return y.piso - c.y > 1.9; }, 60000);
     await foto('escalera');
     const arriba = medio && await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas[0]; return y.piso - c.y > 3.8; }, 60000);
-    await page.evaluate(() => window.__piloto.para());
+    await page.evaluate(() => { window.__piloto.sigue = false; window.__piloto.para(); });
     const a1 = await donde(); check(size, 'sube por el caracol solo con «adelante»', arriba && a1.libre, JSON.stringify(a1));
     await page.waitForTimeout(1200); await foto('corredor-alto');
     await pon(5.6, -16, 1); await page.waitForTimeout(500);

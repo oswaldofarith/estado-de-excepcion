@@ -1243,19 +1243,26 @@ function poseAPie(dt, want, s, gy) {
     } else if (lookHold <= 0 && sp > 0.5) {
       // al caminar, la cámara vuelve detrás del personaje (en el celular solo si va más o menos hacia adelante)
       const d = angD(camYaw, player.heading);
-      if (Math.abs(d) < (input.touchMode ? 1.2 : 2.3)) camYaw += d * Math.min(1, dt * (input.touchMode ? 1.4 : 3.2) * Math.min(1, sp / 3));
+      if (Math.abs(d) < (input.touchMode ? 1.2 : 2.3)) camYaw += d * Math.min(1, dt * (input.touchMode && !yo.techo ? 1.4 : 3.2) * Math.min(1, sp / 3));
       camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
     }
   }
   if (yo.giro && want && lookHold <= 0) camYaw += Math.max(-3.2 * dt, Math.min(3.2 * dt, yo.giro)); // en el caracol, gira con él
+  const py = player.mesh ? player.mesh.position.y : gy, casa = yo.c;
+  // dentro de una casa, parado y con la pared en la espalda: la cámara gira de a poco hacia donde sí cabe
+  const cabe = (yaw, k) => { const c = Math.cos(yaw), n = Math.sin(yaw), q = Math.cos(camPitch); return casa.alcance(player.pos.x - n * k, py + 1.65, player.pos.z + c * k, -c * q, Math.sin(camPitch), -n * q, 2.6); };
+  if (casa && yo.techo && want && !yo.escalera && lookHold <= 0 && player.speed < 0.5 && cabe(camYaw, 0) < 1.5) {
+    let g = 0;
+    for (const a of [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]) if (cabe(camYaw + a, 0) > 1.7) { g = a; break; }
+    camYaw += Math.sign(g) * Math.min(1.8 * dt, Math.abs(g));
+  }
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), rx = -fz, rz = fx;
-  const py = player.mesh ? player.mesh.position.y : gy;
   // hombro derecho; si ahí hay una pared, el izquierdo, o ninguno
   const sh0 = isTouch ? 0.35 : 0.45;
   let sh = sh0;
   if (world.blocked(player.pos.x + rx * 0.75, player.pos.z + rz * 0.75, 0.25)) sh = world.blocked(player.pos.x - rx * 0.75, player.pos.z - rz * 0.75, 0.25) ? 0 : -sh0;
-  const casa = yo.c, pared = (k) => casa.tapa(player.pos.x + rx * k, py + 1.65, player.pos.z + rz * k);
-  if (casa && yo.adentro) { sh = pared(0.35) || pared(0.6) ? (pared(-0.35) || pared(-0.6) ? 0 : -0.3) : 0.3; if (yo.escalera) sh = 0; }
+  const pared = (k) => casa.tapa(player.pos.x + rx * k, py + 1.65, player.pos.z + rz * k);
+  if (casa && yo.adentro) { sh = pared(0.35) || pared(0.6) ? (pared(-0.35) || pared(-0.6) ? 0 : -0.3) : 0.3; if (yo.escalera || (sh && cabe(camYaw, sh) < Math.min(1.6, cabe(camYaw, 0)))) sh = 0; }
   camShoulder += (sh - camShoulder) * Math.min(1, dt * 4);
   pivot.set(player.pos.x + rx * camShoulder, py + 1.65, player.pos.z + rz * camShoulder);
   // distancia: más atrás en el celular (pantalla angosta) y al correr; se acerca si hay una pared detrás

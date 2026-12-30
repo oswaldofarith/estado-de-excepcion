@@ -88,7 +88,7 @@ f32 = lambda x: np.asarray(x, np.float32)
 D = dirs(40); z = np.zeros(len(Tb), np.float32); Ld = lamparas(bv, f32(cen), f32(gn), L, K, pasaL, 6.5); Rd, Rl = z.copy(), Ld * f32(alb)
 for q in range(3):
     O = junta(bv, f32(cen), f32(gn), D, pasaL, Rd, Rl, 60., True); Rd = np.minimum(1, O[:, 1]) * f32(alb); Rl = (Ld + O[:, 2]) * f32(alb)
-libre = O[:, 3]; print('rebotes', '%.0fs' % (time.time() - t0))
+libre = O[:, 3]; Sc = np.zeros(len(T)); Sc[ocl] = O[:, 0]; Dc = np.zeros(len(T)); Dc[ocl] = O[:, 1]; Lc = np.full(len(T), 9.); Lc[ocl] = Ld + O[:, 2]; print('rebotes', '%.0fs' % (time.time() - t0))
 # qué se ve desde afuera (sin contar lo que se ve por los vidrios) y qué no se ve nunca
 O2 = junta(bv, f32(cen), f32(gn), dirs(64), opaco, z, z, 60., True); fu_ = np.zeros(len(T), bool); fu_[ocl] = (O2[:, 0] > .012) | (junta(bv, f32(cen), f32(gn), dirs(64), opaco, z, z, 60., False)[:, 1] > .015)
 ocu = np.zeros(len(T), bool); ocu[ocl] = (libre < .03) & (tam[Cb] < .7)
@@ -103,6 +103,11 @@ S = np.clip(O[:, 0] * 1.05, 0, 1); Dd = np.clip(O[:, 1], 0, 1)
 print('luz lista', '%.0fs' % (time.time() - t0), 'día', np.round(np.percentile(Dd, [5, 25, 50, 75, 95]), 2), 'lámparas', np.round(np.percentile(Ll, [5, 25, 50, 75, 95, 99]), 2))
 em = np.repeat(luz[C], 3); u8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
 LZ = np.stack([u8(S[inv]), u8(np.sqrt(Dd[inv])), u8(np.sqrt(np.clip(Ll[inv] / 2, 0, 1))), np.where(em, 255, 0).astype(np.uint8)], 1)
+# un foco pegado a la punta de un paño grande no debe alumbrar el paño entero: la punta, hasta el doble que su medio
+LZ[:, 2] = np.where(em, LZ[:, 2], np.minimum(LZ[:, 2], u8(np.sqrt(np.clip((np.repeat(Lc, 3) * 2 + .06) / 2, 0, 1)))))
+# la cubierta: las puntas de sus paños quedan tapadas por las cumbreras y harían manchas; vale la luz del medio del paño
+te = np.repeat((N.reshape(-1, 3, 3)[:, :, 1].mean(1) > .3) & (T.mean(1)[:, 1] > 6.4) & (Sc > .5), 3)
+LZ[te, 0] = np.maximum(LZ[te, 0], u8(np.clip(np.repeat(Sc, 3)[te] * 1.05, 0, 1))); LZ[te, 1] = np.maximum(LZ[te, 1], u8(np.sqrt(np.clip(np.repeat(Dc, 3)[te], 0, 1)))); print('cubierta', te.sum() // 3)
 col = np.array([x['col'][:3] if x['tex'] < 0 else [1, 1, 1] for x in mats]); capa = np.array([x['tex'] + 1 for x in mats]); alf = np.array([x['col'][3] for x in mats])
 CO = np.concatenate([u8(np.sqrt(np.clip(col[M], 0, 1))), u8(alf[M])[:, None]], 1).repeat(3, 0)
 # variedad: cada hoja con su tono

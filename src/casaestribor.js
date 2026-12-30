@@ -7,6 +7,7 @@
 // cuánto cielo ve, cuánta luz del día le llega rebotada y cuánta de las lámparas, que de noche se encienden.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { NIGHT } from './fx.js';
 import { heightAt } from './terrain.js';
 import { casas, yo } from './interior.js';
@@ -98,8 +99,8 @@ varying vec2 vU; varying vec4 vC, vL; varying float vY;
   float cielo = vL.y * vL.y, lam = vL.z * vL.z * 2.0;
   // adentro el ojo se acostumbra: la penumbra se ve más clara de lo que mide
   reflectedLight.directDiffuse *= smoothstep(0.06, 0.4, vL.x);
-  reflectedLight.indirectDiffuse *= mix(0.12 + 0.95 * sqrt(cielo), 1.0, smoothstep(0.45, 0.95, cielo));
-  totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.83, 0.62) * pow(lam, 0.7) * mix(0.3, 0.95, uNoche);
+  reflectedLight.indirectDiffuse *= mix(0.34 + 0.95 * sqrt(cielo), 1.0, smoothstep(0.45, 0.95, cielo));
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.83, 0.62) * pow(lam, 0.7) * mix(0.62, 0.95, uNoche);
   if (capa > 200.0) totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * mix(0.35, 1.5, uNoche);
 #ifdef VIDRIO
   // de lejos no se dibujan los cuartos: el vidrio va casi opaco, y de noche con el resplandor de adentro
@@ -310,7 +311,7 @@ export class CasaEstribor {
   }
   armaPuertas() {
     if (this.puertas.length || !this.geos) return;
-    const m = materiales(), g = new THREE.Group();
+    const m = materiales(), g = new THREE.Group(), fijas = [];
     this.M.piezas.forEach((p, i) => {
       if (p.t === 'giro') {
         const o = new THREE.Group(), h = this.malla(this.geos['p' + i], m.casa, true);
@@ -321,25 +322,35 @@ export class CasaEstribor {
         this.puertas.push({ o, a: p.a, b: p.b, x: (p.a[0] + p.b[0]) / 2, z: (p.a[2] + p.b[2]) / 2, y: p.a[1], g: (-this.M.giros[i] * p.g * Math.PI) / 180, k: 0 });
         return;
       }
-      // los ventanales corredizos: cada hoja, un vidrio con su marco; la que se abre se desliza detrás de la de al lado
+      // los ventanales corredizos: cada hoja, un vidrio con su marco; la que se abre se desliza detrás de la de al lado.
+      // Las fijas de cada piso van juntas en una sola pieza
       for (let q = 0; q < p.L.length - 1; q++) {
-        const L0 = p.L[q], L1 = p.L[q + 1], an = L1 - L0, al = p.y1 - p.y0, abre = q === p.cual, o = new THREE.Group();
-        const pieza = (w, h, t, u, v, mt) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mt); b.position.set(u, v, 0); o.add(b); return b; };
-        pieza(an - 0.08, al - 0.08, 0.012, 0, 0, m.hoja).renderOrder = 3;
-        for (const s of [-1, 1]) { pieza(0.045, al, 0.045, s * (an / 2 - 0.022), 0, m.marco); pieza(an, 0.045, 0.045, 0, s * (al / 2 - 0.022), m.marco); }
-        const c = (L0 + L1) / 2, pl = p.p + (abre ? 0.055 : 0);
-        o.position.set(p.e === 'x' ? c : pl, (p.y0 + p.y1) / 2, p.e === 'x' ? pl : c);
-        if (p.e === 'z') o.rotation.y = Math.PI / 2;
-        o.userData.moves = abre; o.userData.y0 = p.y0;
-        g.add(o); this.hojas.push(o);
-        if (abre) {
-          const a = p.e === 'x' ? [L0, p.y0, p.p - 0.03] : [p.p - 0.03, p.y0, L0], b = p.e === 'x' ? [L1, p.y1, p.p + 0.03] : [p.p + 0.03, p.y1, L1];
-          this.puertas.push({ o, a, b, x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, y: p.y0, corre: p.e, de: c, a_: c + p.hacia * (an - 0.1), k: 0 });
+        const L0 = p.L[q], L1 = p.L[q + 1], an = L1 - L0, al = p.y1 - p.y0, abre = q === p.cual, c = (L0 + L1) / 2, pl = p.p + (abre ? 0.055 : 0);
+        const caja = (w, h, t, u, v) => { const b = new THREE.BoxGeometry(w, h, t); b.translate(u, v, 0); return b; };
+        const vid = [caja(an - 0.08, al - 0.08, 0.012, 0, 0)], mar = [];
+        for (const s of [-1, 1]) mar.push(caja(0.045, al, 0.045, s * (an / 2 - 0.022), 0), caja(an, 0.045, 0.045, 0, s * (al / 2 - 0.022)));
+        const sitio = [p.e === 'x' ? c : pl, (p.y0 + p.y1) / 2, p.e === 'x' ? pl : c], gira = p.e === 'z' ? Math.PI / 2 : 0;
+        if (!abre) {
+          const f = (fijas[p.y0 > 3 ? 1 : 0] ||= { vid: [], mar: [], y0: p.y0 });
+          for (const [de, a] of [[vid, f.vid], [mar, f.mar]]) for (const b of de) { b.rotateY(gira); b.translate(...sitio); a.push(b); }
+          continue;
         }
+        const o = this.ventana(vid, mar, p.y0);
+        o.position.set(...sitio); o.rotation.y = gira; o.userData.moves = true;
+        g.add(o);
+        const a = p.e === 'x' ? [L0, p.y0, p.p - 0.03] : [p.p - 0.03, p.y0, L0], b = p.e === 'x' ? [L1, p.y1, p.p + 0.03] : [p.p + 0.03, p.y1, L1];
+        this.puertas.push({ o, a, b, x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, y: p.y0, corre: p.e, de: c, a_: c + p.hacia * (an - 0.1), k: 0 });
       }
     });
+    for (const f of fijas) if (f) g.add(this.ventana(f.vid, f.mar, f.y0));
     this.grupoP = g;
     this.pon(g); this.cerca.add(g);
+  }
+  ventana(vid, mar, y0) {
+    const m = materiales(), o = new THREE.Group(), v = new THREE.Mesh(mergeGeometries(vid), m.hoja);
+    v.renderOrder = 3; o.add(v, new THREE.Mesh(mergeGeometries(mar), m.marco));
+    o.userData.y0 = y0; this.hojas.push(o);
+    return o;
   }
   // cada cuadro, con la casa armada
   anima(dt) {
