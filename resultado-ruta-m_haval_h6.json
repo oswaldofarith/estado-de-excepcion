@@ -1,0 +1,238 @@
+{
+ "parte": "ruta-m_haval_h6",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":70.32,\"len\":1007.64,\"d\":12,\"avance\":0.99,\"dentro\":true,\"dano\":0.16,\"muerto\":false,\"el\":null,\"x\":582.93,\"z\":-772.1,\"sano\":true,\"level\":0,\"choques\":17,\"fuerte\":3,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.7,14.2,0.08,\"m_renault_logan_tx:ai:0\",457,-613],[9.7,8.1,0.1,\"m_renault_logan_tx:ai:0\",463,-611]],\"golpe\":0,\"ms\":1372.9,\"n\":4220,\"pico\":157.5}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3190.75,\"d\":80.94,\"avance\":0.97,\"dentro\":true,\"dano\":3.29,\"muerto\":false,\"el\":null,\"x\":412.1,\"z\":-1516.67,\"sano\":true,\"level\":5,\"choques\":144,\"fuerte\":63,\"atasco\":0,\"vuelco\":0,\"arreglos\":4,\"duros\":[[29.4,4.6,0.82,\"muni_dmax:police:12,m_chevrolet_aveo:ai:0\",-629,-1172],[23.9,9.9,0.33,\"moto_civil:ai:0,pol_sportage:police:15\",-391,-1320],[21.9,8.3,0.13,\"pol_sportage:police:16\",442,-1623],[20.4,15,0.28,\"moto_policia:police:20\",456,-1553],[18.9,7.4,0.56,\"pol_sportage:police:11,m_chevrolet_aveo_tx:ai:0\",-49,-1427],[18.5,15.5,0.25,\"m_suzuki_forsa_1:ai:0\",103,-1455]],\"golpe\":3,\"ms\":4434.4,\"n\":16222,\"pico\":157.5}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2551.67,\"d\":751.44,\"avance\":0.69,\"dentro\":true,\"dano\":3.55,\"muerto\":false,\"el\":null,\"x\":126.54,\"z\":-851.95,\"sano\":true,\"level\":0,\"choques\":175,\"fuerte\":67,\"atasco\":16,\"vuelco\":0,\"arreglos\":4,\"duros\":[[18.3,16.2,0.41,\"m_hyundai_ioniq_hybrid:ai:0\",491,-1834],[18.1,16,0.52,\"m_suzuki_forsa_1:ai:0\",461,-1346],[9.3,12.1,0.54,\"metro2_T1:ai:1\",127,-852],[8.2,8,0.43,\"m_hyundai_ioniq_hybrid:ai:0\",494,-1828]],\"golpe\":3,\"ms\":8044.1,\"n\":28222,\"pico\":157.5}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1064.09,\"d\":716.48,\"avance\":0,\"dentro\":true,\"dano\":3,\"muerto\":false,\"el\":null,\"x\":126.52,\"z\":-852,\"sano\":true,\"level\":0,\"choques\":175,\"fuerte\":67,\"atasco\":65,\"vuelco\":0,\"arreglos\":4,\"duros\":[],\"golpe\":3,\"ms\":11823.1,\"n\":40224,\"pico\":157.5}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 70.31666666666666,
+   "len": 1007.6444702148438,
+   "d": 11.999126683962439,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.16,
+   "muerto": false,
+   "el": null,
+   "x": 582.92626953125,
+   "z": -772.095458984375,
+   "sano": true,
+   "level": 0,
+   "choques": 17,
+   "fuerte": 3,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.7,
+     14.2,
+     0.08,
+     "m_renault_logan_tx:ai:0",
+     457,
+     -613
+    ],
+    [
+     9.7,
+     8.1,
+     0.1,
+     "m_renault_logan_tx:ai:0",
+     463,
+     -611
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1372.9000000008236,
+   "n": 4220,
+   "pico": 157.5
+  },
+  "2": {
+   "s": 200,
+   "len": 3190.75244140625,
+   "d": 80.93837163591722,
+   "avance": 0.9737089201877934,
+   "dentro": true,
+   "dano": 3.29,
+   "muerto": false,
+   "el": null,
+   "x": 412.098388671875,
+   "z": -1516.6654052734375,
+   "sano": true,
+   "level": 5,
+   "choques": 144,
+   "fuerte": 63,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 4,
+   "duros": [
+    [
+     29.4,
+     4.6,
+     0.82,
+     "muni_dmax:police:12,m_chevrolet_aveo:ai:0",
+     -629,
+     -1172
+    ],
+    [
+     23.9,
+     9.9,
+     0.33,
+     "moto_civil:ai:0,pol_sportage:police:15",
+     -391,
+     -1320
+    ],
+    [
+     21.9,
+     8.3,
+     0.13,
+     "pol_sportage:police:16",
+     442,
+     -1623
+    ],
+    [
+     20.4,
+     15,
+     0.28,
+     "moto_policia:police:20",
+     456,
+     -1553
+    ],
+    [
+     18.9,
+     7.4,
+     0.56,
+     "pol_sportage:police:11,m_chevrolet_aveo_tx:ai:0",
+     -49,
+     -1427
+    ],
+    [
+     18.5,
+     15.5,
+     0.25,
+     "m_suzuki_forsa_1:ai:0",
+     103,
+     -1455
+    ]
+   ],
+   "golpe": 3.00149688285962,
+   "ms": 4434.4000000017695,
+   "n": 16222,
+   "pico": 157.5
+  },
+  "3": {
+   "s": 200,
+   "len": 2551.673828125,
+   "d": 751.4406485612892,
+   "avance": 0.6866197183098591,
+   "dentro": true,
+   "dano": 3.55,
+   "muerto": false,
+   "el": null,
+   "x": 126.54114532470703,
+   "z": -851.9474487304688,
+   "sano": true,
+   "level": 0,
+   "choques": 175,
+   "fuerte": 67,
+   "atasco": 16,
+   "vuelco": 0,
+   "arreglos": 4,
+   "duros": [
+    [
+     18.3,
+     16.2,
+     0.41,
+     "m_hyundai_ioniq_hybrid:ai:0",
+     491,
+     -1834
+    ],
+    [
+     18.1,
+     16,
+     0.52,
+     "m_suzuki_forsa_1:ai:0",
+     461,
+     -1346
+    ],
+    [
+     9.3,
+     12.1,
+     0.54,
+     "metro2_T1:ai:1",
+     127,
+     -852
+    ],
+    [
+     8.2,
+     8,
+     0.43,
+     "m_hyundai_ioniq_hybrid:ai:0",
+     494,
+     -1828
+    ]
+   ],
+   "golpe": 3.00149688285962,
+   "ms": 8044.10000000021,
+   "n": 28222,
+   "pico": 157.5
+  },
+  "4": {
+   "s": 200,
+   "len": 1064.0877685546875,
+   "d": 716.4774322961113,
+   "avance": 0,
+   "dentro": true,
+   "dano": 3,
+   "muerto": false,
+   "el": null,
+   "x": 126.52388763427734,
+   "z": -851.9988403320312,
+   "sano": true,
+   "level": 0,
+   "choques": 175,
+   "fuerte": 67,
+   "atasco": 65,
+   "vuelco": 0,
+   "arreglos": 4,
+   "duros": [],
+   "golpe": 3.00149688285962,
+   "ms": 11823.099999998463,
+   "n": 40224,
+   "pico": 157.5
+  },
+  "total": {
+   "s": 670.3166666666666,
+   "m": 7814.158508300781,
+   "kmh": 41.96668832623807
+  }
+ }
+}
