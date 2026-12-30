@@ -261,6 +261,10 @@ for s in(1,-1):  # fondo oscuro detrás de la luz de día, que en la liviana que
     if np.cross(q[0,1]-q[0,0],q[0,2]-q[0,0])@n_<0: q=q[:,::-1]
     r=np.zeros((2,3,8));r[...,:3]=q;r[...,3:6]=n_;r[...,6:]=goma;L_.append(r)
 PZ['far']=np.concatenate(L_)
+# la goma venía 2 cm achatada por arriba, donde Tripo la pegó al guardafango: se estira hasta el radio, del aro hacia afuera
+q=PZ['wheel'].reshape(-1,8);r=np.hypot(q[:,0],q[:,1]);a=np.arctan2(q[:,1],q[:,0]);ce=np.linspace(-np.pi,np.pi,49)
+rm=np.array([r[abs((a-c+np.pi)%(2*np.pi)-np.pi)<.14].max() for c in ce]);rm=np.interp(a,ce,rm);t=np.clip((r-.225)/(rm-.225),0,1)
+q[:,:2]*=((r+t*(RR-rm))/np.maximum(r,1e-6))[:,None];PZ['wheel']=q.reshape(-1,3,8)
 o={k:np.asarray(v,np.float32) for k,v in PZ.items()};np.savez(OUT+'/piezas.npz',**o);print({k:len(v) for k,v in o.items()})
 R_=lambda v:[round(float(a),4) for a in v];todo=np.concatenate([PZ[k][...,:3].reshape(-1,3) for k in('body','doorL','doorR')])
 xm=lambda k:PZ[k][...,0].max()
