@@ -1,0 +1,32 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_vw_escarabajo#5f8f7b\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 36,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     25.66,
+     9.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
