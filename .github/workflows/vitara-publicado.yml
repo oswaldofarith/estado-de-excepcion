@@ -1,0 +1,38 @@
+name: Los dos Vitara en el juego publicado
+on:
+  push:
+    branches: [vitara-publicado]
+permissions: { contents: write }
+jobs:
+  iguales:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: dist }
+      - name: Cada archivo de los carros, igual en la página que en dist
+        run: |
+          B=https://oswaldofarith.github.io/estado-de-excepcion; mal=0; n=0
+          for f in index.html assets/* carros3d/*; do
+            n=$((n+1)); curl -sf "$B/$f" -o /tmp/f && cmp -s /tmp/f "$f" || { echo "DISTINTO $f"; mal=1; }
+          done
+          echo "$n archivos comparados"; exit $mal
+  mira:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { x: ["vitara fila", "vitara fila x4 tel", "vitara maneja", "vitara maneja x4", "vitara maneja x4 tel", "vitara panel x4"] }
+    env: { BASE: "https://oswaldofarith.github.io/estado-de-excepcion/", PARTE: "-1865,-2130" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium > /dev/null
+      - run: set -- ${{ matrix.x }}; p=$1; shift; node pipeline/shots-$p.mjs capturas "$@"
+      - name: Guardar capturas en su rama
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          CAP="capturas-publicado-v-$(echo '${{ matrix.x }}' | tr ' ' '-')"; cd capturas; git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas"; git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
