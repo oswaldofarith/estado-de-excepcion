@@ -69,6 +69,7 @@ export function cualquiera(T, x, z, { nino = false, guayabera = true, look = nul
     L = randomLook(rnd, { kind });
   }
   const h = cr.add(L);
+  h.sinGua = !guayabera; // tampoco le toca después el cuerpo de un taxista (peatones3d.js varia)
   cr.dress(h, x, z);
   if (!guayabera && L.pat === PAT.GUAYABERA) { L.pat = PAT.POLO; cr.paint(h.i, L); }
   if (p3 && !L.fixed && !L.propio) {

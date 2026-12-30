@@ -21,7 +21,7 @@ const CERCA = 0, LEJOS = 1;
 const GIRA = 0.8, GIRA_IA = 0.3; // cuánto gira el manubrio: con el conductor de la calle, casi nada (sus brazos van quietos)
 export const COLORES = ['#a81c22', '#1b1d20', '#1f4a9c', '#e4e5e2', '#5b6168', '#c9541a', '#1f6b45'];
 // quién la lleva y el color de su casco
-export const MOTORIZADOS = [['hombre-afroecuatoriano', '#c8ccd0'], ['hincha-barcelona', '#17181a'], ['calvo-guayabera', '#7d1a1f'], ['hincha-emelec', '#e6e7e4'], ['mujer-atletica', '#8c2f63'], ['joven-terno', '#23262b']];
+export const MOTORIZADOS = [['hombre-afroecuatoriano', '#c8ccd0'], ['hincha-barcelona', '#17181a'], ['mujer-curvilinea', '#7d1a1f'], ['hincha-emelec', '#e6e7e4'], ['mujer-atletica', '#8c2f63'], ['joven-terno', '#23262b']];
 
 // ---------- el cuerpo sencillo ----------
 const matSencillo = new THREE.MeshLambertMaterial({ vertexColors: true });

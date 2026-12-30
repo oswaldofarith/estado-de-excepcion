@@ -457,6 +457,7 @@ export class Peatones3D {
     const L = h.look, x = h.lp[0], z = h.lp[2], k = gente.k / LOW;
     let mejor = null, menos = Infinity;
     cuerpos(L).forEach((id, i) => {
+      if (h.sinGua && /guayabera/.test(id)) return; // quien maneja otra cosa que no es un taxi
       if (adminPrefs.isOff(interruptor(id === NINO ? MUJER : id)) || !cargaPeaton(id)) return;
       let p = i * 0.55;
       for (const o of puestos) if (o[2] === id) { const d = Math.hypot(o[0] - x, o[1] - z) / k; if (d < 14) p += (1 - d / 14) * (o[3] && parecidos(o[3], L.shirt) ? 3 : 1.2); }
