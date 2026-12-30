@@ -1,0 +1,24 @@
+ok   [acostado] antes del primer toque el navegador no deja sonar nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, suspended
+ok   [acostado] y se ve apagado 
+ok   [acostado] con el primer toque, el motor parado nivel 0.0518, 67 Hz, sobre 200 Hz 0.0112, running
+ok   [acostado] y se ve encendido 
+ok   [acostado] los tres botones se ven enteros y no tapan otros {"dentro":true,"choca":false,"n":3}
+ok   [acostado] «Acelerar» sube el motor nivel 0.0518, 67 Hz, sobre 200 Hz 0.0112, running → nivel 0.1838, 171 Hz, sobre 200 Hz 0.1074, running
+ok   [acostado] sin moverse del vehículo ni abrir nada 
+ok   [acostado] al soltar vuelve a ralentí nivel 0.0529, 67 Hz, sobre 200 Hz 0.0100, running
+ok   [acostado] el pito suena nivel 0.2527, 588 Hz, sobre 200 Hz 0.2478, running
+ok   [acostado] y se calla al soltar nivel 0.0524, 65 Hz, sobre 200 Hz 0.0099, running
+ok   [acostado] la F-600 suena a camión nivel 0.0552, 50 Hz, sobre 200 Hz 0.0083, running
+ok   [acostado] el Escarabajo suena nivel 0.0496, 70 Hz, sobre 200 Hz 0.0047, running
+ok   [acostado] el eléctrico, parado, calla nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, running
+ok   [acostado] dice que parado no suena, sin tapar el nombre 
+ok   [acostado] y zumba al acelerar nivel 0.0289, 1022 Hz, sobre 200 Hz 0.0289, running
+ok   [acostado] el botón de silencio calla nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, running
+ok   [acostado] sin tocar el sonido del juego 
+ok   [acostado] y vuelve nivel 0.0524, 64 Hz, sobre 200 Hz 0.0101, running
+ok   [acostado] al preguntar dónde probar, silencio nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, running
+ok   [acostado] al cancelar, suena otra vez nivel 0.0518, 67 Hz, sobre 200 Hz 0.0093, running
+ok   [acostado] en otra pestaña, silencio nivel 0.0000, 175 Hz, sobre 200 Hz 0.0000, running
+ok   [acostado] al cerrar el panel, nada 
+ok   [acostado] ningún error en la página 
+todo bien

@@ -1,0 +1,63 @@
+ok   [acostado] hay una partida guardada con $123,45 495 letras
+ok   [acostado] todos los vehículos tienen «Probar», y solo ellos 88 vehículos 
+ok   [acostado] se escoge un carro car:m_toyota_hilux
+ok   [acostado] el botón «Probar» se ve entero 
+ok   [acostado] pregunta dónde y con quién 
+ok   [acostado] los tres lugares y los dos modos Lomas de Urdesa | Narcisa de Jesús | Vía a Samborondón | Con gente y tráfico | Sin nada
+ok   [acostado] cancelar deja en el panel 
+ok   [acostado] se escoge samborondon, sin nada samborondon false
+ok   [acostado] samborondón sin nada: sale al volante 0.1 s, m_toyota_hilux
+ok   [acostado] samborondón sin nada: es ese lugar Avenida Samborondón · Vía a Samborondón
+ok   [acostado] samborondón sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [acostado] samborondón sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [acostado] samborondón sin nada: nada de la partida en pantalla 
+ok   [acostado] sale con el color escogido #3d4f5e #3d4f5e
+ok   [acostado] los botones de la prueba caben 
+ok   [acostado] y no tapan nada 
+ok   [acostado] 04-samborondon: arranca y avanza 38.9 m, sube -0.1 m
+ok   [acostado] después de andar sigue vacía 0 0
+ok   [acostado] reiniciar: sale al volante 0.0 s, m_toyota_hilux
+ok   [acostado] reiniciar: es ese lugar Avenida Samborondón · Vía a Samborondón
+ok   [acostado] reiniciar: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [acostado] reiniciar: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [acostado] reiniciar: nada de la partida en pantalla 
+ok   [acostado] reiniciar lo devuelve a la salida 1077,-10404 → 1075,-10365
+ok   [acostado] cambiar de lugar vuelve a preguntar 
+ok   [acostado] se escoge lomas, con gente lomas true
+ok   [acostado] lomas con gente: sale al volante 0.5 s, m_toyota_hilux
+ok   [acostado] lomas con gente: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [acostado] lomas con gente: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [acostado] lomas con gente: con gente y tráfico 17 vehículos, 26 personas
+ok   [acostado] lomas con gente: nada de la partida en pantalla 
+ok   [acostado] hay peatones y otros vehículos 18 vehículos, 26 personas
+ok   [acostado] 07-lomas: arranca y avanza 16.4 m, sube 2.0 m
+ok   [acostado] se escoge narcisa, con gente narcisa true
+ok   [acostado] narcisa con gente: sale al volante 0.3 s, m_toyota_hilux
+ok   [acostado] narcisa con gente: es ese lugar Autopista Narcisa de Jesús · Guayacanes 5ta etapa
+ok   [acostado] narcisa con gente: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [acostado] narcisa con gente: con gente y tráfico 4 vehículos, 4 personas
+ok   [acostado] narcisa con gente: nada de la partida en pantalla 
+ok   [acostado] 09-narcisa: arranca y avanza 32.2 m, sube -0.0 m
+ok   [acostado] vuelve al panel en el mismo vehículo 
+ok   [acostado] y con el color que tenía 
+ok   [acostado] se escoge uno de los fijos veh:pol_tasman
+ok   [acostado] se escoge lomas, sin nada lomas false
+ok   [acostado] patrullero en lomas sin nada: sale al volante 0.2 s, pol_tasman
+ok   [acostado] patrullero en lomas sin nada: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [acostado] patrullero en lomas sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [acostado] patrullero en lomas sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [acostado] patrullero en lomas sin nada: nada de la partida en pantalla 
+ok   [acostado] 12-patrullero: arranca y avanza 21.9 m, sube 2.3 m
+ok   [acostado] nadie lo busca 
+ok   [acostado] se escoge la chiva car:m_chiva_fiestera
+ok   [acostado] se escoge narcisa, sin nada narcisa false
+ok   [acostado] chiva en narcisa sin nada: sale al volante 0.1 s, m_chiva_fiestera
+ok   [acostado] chiva en narcisa sin nada: es ese lugar Autopista Narcisa de Jesús · Guayacanes 5ta etapa
+ok   [acostado] chiva en narcisa sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [acostado] chiva en narcisa sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [acostado] chiva en narcisa sin nada: nada de la partida en pantalla 
+ok   [acostado] 13-chiva: arranca y avanza 13.5 m, sube 0.0 m
+ok   [acostado] la partida guardada no cambió 
+ok   [acostado] ningún error en la página 
+ok   [acostado] al cerrar el panel vuelve al inicio, con la partida como estaba {"url":"?hora=11","admin":false,"plata":123.45,"inicio":true}
+todo bien

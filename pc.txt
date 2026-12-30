@@ -1,0 +1,64 @@
+ok   [pc] hay una partida guardada con $123,45 495 letras
+ok   [pc] todos los vehículos tienen «Probar», y solo ellos 88 vehículos 
+ok   [pc] se escoge un carro car:m_toyota_hilux
+ok   [pc] el botón «Probar» se ve entero 
+ok   [pc] pregunta dónde y con quién 
+ok   [pc] los tres lugares y los dos modos Lomas de Urdesa | Narcisa de Jesús | Vía a Samborondón | Con gente y tráfico | Sin nada
+ok   [pc] cancelar deja en el panel 
+ok   [pc] se escoge samborondon, sin nada samborondon false
+ok   [pc] samborondón sin nada: sale al volante 0.1 s, m_toyota_hilux
+ok   [pc] samborondón sin nada: es ese lugar Avenida Samborondón · Vía a Samborondón
+ok   [pc] samborondón sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] samborondón sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] samborondón sin nada: nada de la partida en pantalla 
+ok   [pc] sale con el color escogido #3d4f5e #3d4f5e
+ok   [pc] los botones de la prueba caben 
+ok   [pc] y no tapan nada 
+ok   [pc] 04-samborondon: arranca y avanza 10.2 m, sube -0.0 m
+ok   [pc] después de andar sigue vacía 0 0
+ok   [pc] el mapa y el teléfono no se abren en la prueba 
+ok   [pc] reiniciar: sale al volante 0.0 s, m_toyota_hilux
+ok   [pc] reiniciar: es ese lugar Avenida Samborondón · Vía a Samborondón
+ok   [pc] reiniciar: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] reiniciar: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] reiniciar: nada de la partida en pantalla 
+ok   [pc] reiniciar lo devuelve a la salida 1076,-10376 → 1075,-10365
+ok   [pc] cambiar de lugar vuelve a preguntar 
+ok   [pc] se escoge lomas, con gente lomas true
+ok   [pc] lomas con gente: sale al volante 0.3 s, m_toyota_hilux
+ok   [pc] lomas con gente: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [pc] lomas con gente: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] lomas con gente: con gente y tráfico 16 vehículos, 26 personas
+ok   [pc] lomas con gente: nada de la partida en pantalla 
+ok   [pc] hay peatones y otros vehículos 16 vehículos, 26 personas
+ok   [pc] 07-lomas: arranca y avanza 9.0 m, sube 1.0 m
+ok   [pc] se escoge narcisa, con gente narcisa true
+ok   [pc] narcisa con gente: sale al volante 2.3 s, m_toyota_hilux
+ok   [pc] narcisa con gente: es ese lugar Autopista Narcisa de Jesús · Guayacanes 5ta etapa
+ok   [pc] narcisa con gente: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] narcisa con gente: con gente y tráfico 2 vehículos, 0 personas
+ok   [pc] narcisa con gente: nada de la partida en pantalla 
+ok   [pc] 09-narcisa: arranca y avanza 9.2 m, sube -0.0 m
+ok   [pc] vuelve al panel en el mismo vehículo 
+ok   [pc] y con el color que tenía 
+ok   [pc] se escoge uno de los fijos veh:pol_tasman
+ok   [pc] se escoge lomas, sin nada lomas false
+ok   [pc] patrullero en lomas sin nada: sale al volante 0.1 s, pol_tasman
+ok   [pc] patrullero en lomas sin nada: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [pc] patrullero en lomas sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] patrullero en lomas sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] patrullero en lomas sin nada: nada de la partida en pantalla 
+ok   [pc] 12-patrullero: arranca y avanza 9.4 m, sube 1.0 m
+ok   [pc] nadie lo busca 
+ok   [pc] se escoge la chiva car:m_chiva_fiestera
+ok   [pc] se escoge narcisa, sin nada narcisa false
+ok   [pc] chiva en narcisa sin nada: sale al volante 0.3 s, m_chiva_fiestera
+ok   [pc] chiva en narcisa sin nada: es ese lugar Autopista Narcisa de Jesús · Guayacanes 5ta etapa
+ok   [pc] chiva en narcisa sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] chiva en narcisa sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] chiva en narcisa sin nada: nada de la partida en pantalla 
+ok   [pc] 13-chiva: arranca y avanza 8.7 m, sube 0.0 m
+ok   [pc] la partida guardada no cambió 
+ok   [pc] ningún error en la página 
+ok   [pc] al cerrar el panel vuelve al inicio, con la partida como estaba {"url":"?hora=11","admin":false,"plata":123.45,"inicio":true}
+todo bien

@@ -1,0 +1,24 @@
+ok   [tel] antes del primer toque el navegador no deja sonar nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, suspended
+ok   [tel] y se ve apagado 
+ok   [tel] con el primer toque, el motor parado nivel 0.0520, 66 Hz, sobre 200 Hz 0.0106, running
+ok   [tel] y se ve encendido 
+ok   [tel] los tres botones se ven enteros y no tapan otros {"dentro":true,"choca":false,"n":3}
+ok   [tel] «Acelerar» sube el motor nivel 0.0520, 66 Hz, sobre 200 Hz 0.0106, running → nivel 0.1767, 168 Hz, sobre 200 Hz 0.1000, running
+ok   [tel] sin moverse del vehículo ni abrir nada 
+ok   [tel] al soltar vuelve a ralentí nivel 0.0527, 68 Hz, sobre 200 Hz 0.0116, running
+ok   [tel] el pito suena nivel 0.2525, 587 Hz, sobre 200 Hz 0.2474, running
+ok   [tel] y se calla al soltar nivel 0.0517, 66 Hz, sobre 200 Hz 0.0109, running
+ok   [tel] la F-600 suena a camión nivel 0.0560, 50 Hz, sobre 200 Hz 0.0083, running
+ok   [tel] el Escarabajo suena nivel 0.0425, 90 Hz, sobre 200 Hz 0.0048, running
+ok   [tel] el eléctrico, parado, calla nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, running
+ok   [tel] dice que parado no suena, sin tapar el nombre 
+ok   [tel] y zumba al acelerar nivel 0.0353, 883 Hz, sobre 200 Hz 0.0353, running
+ok   [tel] el botón de silencio calla nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, running
+ok   [tel] sin tocar el sonido del juego 
+ok   [tel] y vuelve nivel 0.0524, 65 Hz, sobre 200 Hz 0.0102, running
+ok   [tel] al preguntar dónde probar, silencio nivel 0.0000, 0 Hz, sobre 200 Hz 0.0000, running
+ok   [tel] al cancelar, suena otra vez nivel 0.0527, 66 Hz, sobre 200 Hz 0.0111, running
+ok   [tel] en otra pestaña, silencio nivel 0.0000, 230 Hz, sobre 200 Hz 0.0000, running
+ok   [tel] al cerrar el panel, nada 
+ok   [tel] ningún error en la página 
+todo bien
