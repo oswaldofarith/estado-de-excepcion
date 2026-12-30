@@ -175,7 +175,7 @@ const HELPERS = () => {
   const enter = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, pl = g.player, T = g.traffic, V = g.ownCar.constructor;
     H.clear();
-    const v = new V(T.world, 'm_kia_sonet', pl.pos.x + 2, pl.pos.z + 2, 0);
+    const v = new V(T.world, 'm_hyundai_tucson', pl.pos.x + 2, pl.pos.z + 2, 0);
     T.addVehicle(v);
     const det = await H.waitLevel(v, 0, 60000);
     // al lado del conductor, y el carro propio lejos para que no sea el más cercano
@@ -237,9 +237,9 @@ const HELPERS = () => {
     info.wheelTurned = ws.length ? Math.abs(ws[0].rotation.z - r0) > 0.05 : false;
     T.removeVehicle(v);
     // choque de frente, de noche, con un detallado
-    const w = new V(T.world, 'm_chevrolet_tracker', P.x + 3, P.z + 3, 0);
+    const w = new V(T.world, 'm_renault_duster', P.x + 3, P.z + 3, 0);
     T.addVehicle(w);
-    info.trackerDetailed = await H.waitLevel(w, 0);
+    info.choqueDetailed = await H.waitLevel(w, 0);
     w.lights = true;
     const fx = Math.cos(w.heading), fz = Math.sin(w.heading), sx = -fz, sz = fx;
     for (let i = 0; i < 3; i++) g.damage.apply(w, { imp: 20, x: w.pos.x + fx * w.t.L / 2 + sx * 0.6, z: w.pos.z + fz * w.t.L / 2 + sz * 0.6, nx: -fx, nz: -fz }, true);
