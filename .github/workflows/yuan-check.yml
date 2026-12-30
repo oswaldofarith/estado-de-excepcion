@@ -43,21 +43,30 @@ jobs:
             [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
           done < /tmp/mal
           [ ! -e /tmp/rota ]
-  azar: # las que dependen del tráfico que toque: varias veces en la rama y en main
+  azar: # «manejo juego» depende del tráfico que toque: varias veces la rama y main, por turnos
     if: "contains(github.event.head_commit.message, '[azar]')"
+    needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { k: [1, 2, 3, 4] }
+      matrix: { k: [1, 2, 3] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        with: { name: dist-main, path: servir-main }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
       - run: |
-          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
-          for i in 1 2 3; do for d in "$PWD" /tmp/main; do (cd $d; timeout 900 node pipeline/smoke-atraque.mjs > /tmp/a-$i-$(basename $d).txt 2>&1 && echo "bien $d" || { echo "mal $d"; grep -v "^ok" /tmp/a-$i-$(basename $d).txt | head -5; }) & done; wait; done
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          sleep 2
+          for i in 1 2 3 4; do for q in rama:4173 main:4174; do
+            BASE=http://localhost:${q#*:}/ timeout 240 node pipeline/shots-manejo.mjs /tmp/m juego > /tmp/m.txt 2>&1 && echo "MANEJO bien ${q%:*}" || { echo "MANEJO mal ${q%:*}"; grep FALLA /tmp/m.txt; }
+          done; done
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -1,8 +1,8 @@
 # El nombre: Tripo lo sacó en relieve y borroso. Se recorta de las vistas limpias que se le dieron a Tripo (hechas de la lámina) y se
-# guarda en letreros/ sin el fondo, para que debajo quede la pintura del color que toque.   uso: python3 letreros.py <dir de vistas limpias>
+# guarda en la carpeta de trabajo sin el fondo, para que debajo quede la pintura del color que toque.   uso: W=m python3 letreros.py <vistas limpias>
 import sys,os,numpy as np
 from PIL import Image
-AQUI=os.path.dirname(os.path.abspath(__file__))+'/letreros/'
+AQUI=os.environ.get('W','m')+'/letreros/'
 def recorta(d):
     os.makedirs(AQUI,exist_ok=True)
     for n,(x0,y0,x1,y1),alto in(('frente',(2100,1700,2560,1810),.90),('atras',(2130,1625,2540,1720),.875)):  # alto: lo que se achicó el modelo de arriba abajo
