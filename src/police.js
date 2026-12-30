@@ -269,7 +269,7 @@ export class Police {
     for (const p of this.posts) if (p.obj && Math.hypot(p.b.x - x, p.b.z - z) < r) return true;
     return false;
   }
-  sightRange() { return 75 + this.level * 18; }
+  sightRange() { return 50 + this.level * 14; }
 
   // ---------- puestos y retenes (se arman al acercarse) ----------
   buildPost(p) {
