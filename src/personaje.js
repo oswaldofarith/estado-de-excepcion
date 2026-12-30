@@ -68,6 +68,7 @@ export function cualquiera(T, x, z, { nino = false, guayabera = true, look = nul
     for (const [k, v] of w) if ((r -= v) < 0) { kind = k; break; }
     L = randomLook(rnd, { kind });
   }
+  if (!guayabera && L.acc === 'umbrella') L.acc = null; // quien se baja de un carro no sale con el paraguas abierto
   const h = cr.add(L);
   h.sinGua = !guayabera; // tampoco le toca después el cuerpo de un taxista (peatones3d.js varia)
   cr.dress(h, x, z);

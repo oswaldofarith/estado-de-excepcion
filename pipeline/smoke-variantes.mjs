@@ -100,10 +100,10 @@ for (const low of [false, true]) {
       T.crowd.pose(h, 0, 0, 0, 0, 0, 0); viste3d(T, h, 0, 0);
       const id = h.m3 && h.m3.cuerpo.id;
       if (!id) sin++; else { (taxi ? tx : quien).add(id); if (taxi !== TAXISTAS.includes(id)) mal++; }
-      if (h.look.kind === 'kid') ninos++;
+      if (h.look.kind === 'kid' || h.look.acc === 'umbrella') ninos++;
       T.crowd.remove(h);
     }
-    check(`${lowSpec ? 'teléfono' : 'computadora'}: la guayabera, solo en los taxistas; en los demás carros, de todo menos niños`, !mal && !ninos && sin < 30 && quien.size > 6 && tx.size === 2, JSON.stringify({ mal, sin, ninos, taxis: tx.size, demas: quien.size }));
+    check(`${lowSpec ? 'teléfono' : 'computadora'}: la guayabera, solo en los taxistas; en los demás carros, de todo menos niños ni paraguas abiertos`, !mal && !ninos && sin < 30 && quien.size > 6 && tx.size === 2, JSON.stringify({ mal, sin, ninos, taxis: tx.size, demas: quien.size }));
   }
 }
 console.log(fails ? `${fails} fallas` : 'todo bien');
