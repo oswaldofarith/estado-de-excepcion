@@ -1,0 +1,46 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_swm_g01#1b1c1f\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 74,
+   "vistas": 5,
+   "parqueadas": 0,
+   "anda": [
+    [
+     246.87,
+     12.5
+    ],
+    [
+     219.12,
+     12.5
+    ],
+    [
+     209.91,
+     12.5
+    ],
+    [
+     65.91,
+     9.5
+    ],
+    [
+     25.91,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
