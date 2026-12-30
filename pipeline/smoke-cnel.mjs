@@ -129,7 +129,7 @@ if (onRoad) fail(onRoad, 'vértices de piezas sobre la calzada');
 const { slotsAround, Parked } = await import('../src/parked.js');
 const { CAR_TYPES } = await import('../src/actors.js');
 const pk = Object.create(Parked.prototype);
-pk.types = ['m_kia_picanto'];
+pk.types = ['m_chevrolet_spark'];
 const slots = slotsAround(cn.f.cx, cn.f.cz, 70);
 const white = slots.filter((s) => s.type === 'blanca' || s.type === 'cnel'), propias = white.filter((s) => s.type === 'cnel');
 console.log('puestos', slots.length, '· camionetas blancas', white.length, '· de las unidades operativas', propias.length);

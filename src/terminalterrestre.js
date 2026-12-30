@@ -47,7 +47,7 @@ const rectR = (s0, s1, t0, t1) => [[s0, t0], [s1, t0], [s1, t1], [s0, t1]];
 const isLow = (north) => !!north.lowSpec || (north.world.facadeQ ?? 1) < 1;
 
 // los taxis de la parada: los mismos modelos de taxi del tráfico, en amarillo, como clase de puesto propia (parked.js)
-for (const [i, id] of ['m_kia_soluto', 'm_chevrolet_sail', 'm_chevrolet_aveo', 'm_nissan_versa', 'm_kia_rio'].entries()) {
+for (const [i, id] of ['m_kia_soluto', 'm_renault_logan', 'm_chevrolet_aveo', 'm_kia_rio'].entries()) {
   const t = CAR_TYPES[id + '_tx'] || CAR_TYPES[id];
   if (t) CAR_TYPES['taxi_p' + i] = { ...t, paint: TAXI, group: 'taxi_p' };
 }
