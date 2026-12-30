@@ -85,6 +85,16 @@ const LIST = [
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
   // Siempre sale con el gris carbón de la lámina, a menos que en el panel se le escojan otros colores.
   ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, cols: ['#2e3135'], note: 'clásica ecuatoriana de 1972, de una cabina' }],
+  // El Suzuki Forsa 1 de los ochenta, con la lámina de Oswaldo (pipeline/suzuki-forsa): diminuto, liviano y ágil, de poca punta,
+  // y se inclina en las curvas. El tuneado es bajo, duro y pegado al piso, corre mucho más y el escape truena; se ve bastante menos.
+  ['Suzuki Forsa 1', 'h', 3.585, 1.545, 1.35, 2.0, { tiny: 1, lejos: 1, max: 28, acc: 10.5, mass: 0.52, note: 'clásico de 1983 a 1988, liviano y ágil',
+    cols: ['#e6dcc0', '#e6dcc0', '#f3f3f0', '#a51f24', '#b9bec3', '#2f6fb0', '#c9a227', '#2c5a3a'],
+    man: { agarre: 0.75, giro: 1.25, volante: 1.3, inercia: 0.7, rolido: 3, resorte: 0.55, traccion: 1.4, peso: 0.1, cg: 0.36, r: 0.27 },
+    snd: { p: 1.45, rough: 0.3, vol: 0.85, aire: 0.6, marchas: 5 } }],
+  ['Suzuki Forsa 1 tuneado', 'h', 3.585, 1.6, 1.29, 0.5, { tiny: 1, raro: 1, lejos: 1, max: 41, acc: 17, mass: 0.55, note: 'el Forsa 1 bajo, con alerón y escape grande',
+    cols: ['#b3151b', '#b3151b', '#f3f3f0', '#d46a1f', '#2f6fb0', '#c9a227'],
+    man: { agarre: 1.1, giro: 1.12, volante: 1.35, inercia: 0.7, freno: 1.15, rolido: 0.4, resorte: 1.8, comprime: 1.4, rebota: 1.4, subida: 0.09, traccion: 1.3, peso: 0.1, cg: 0.3, r: 0.285, bajo: 0.22 },
+    snd: { p: 1.12, rough: 0.55, vol: 1.35, brillo: 1.25, aire: 1.8, marchas: 5, petardeo: 1 } }],
   // ---- diseño propio del juego ----
   // Ceibo Chongón: una camioneta grande de tres filas, de marca inventada.
   // No copia a ningún carro real. Su modelo detallado (pipeline/ceibo-chongon.mjs) abre las cuatro puertas, el capó
