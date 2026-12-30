@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"SWM G01\",\"sub\":\"SUV\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#708598\",\"chips\":6,\"calle\":[\"#1b1c1f\",\"#e9eae6\",\"#708598\",\"#b4b8bb\",\"#a81c22\",\"#606368\"],\"sale\":74}"
+  },
+  {
+   "n": "sale a la calle en los colores de siempre",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"SWM G01\",\"sub\":\"SUV\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#708598\",\"chips\":6,\"calle\":[\"#1b1c1f\",\"#e9eae6\",\"#708598\",\"#b4b8bb\",\"#a81c22\",\"#606368\"],\"sale\":74}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#1b1c1f\",\"#606368\",\"#708598\",\"#a81c22\",\"#b4b8bb\",\"#e8e4d8\",\"#e9eae6\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
