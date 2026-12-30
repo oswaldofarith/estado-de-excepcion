@@ -115,11 +115,11 @@ jobs:
           set -- ${{ matrix.c }}
           p=$1; shift
           if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$p.mjs capturas "$@"; exit; fi
-          node pipeline/shots-$p.mjs capturas ${{ matrix.a }} && exit 0
+          timeout 1080 node pipeline/shots-$p.mjs capturas ${{ matrix.a }} && exit 0 # si se cuelga, que se vea dónde
           echo "=========== lo mismo con main"
           python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
           sleep 2
-          BASE=http://localhost:4174/ node pipeline/shots-$p.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          BASE=http://localhost:4174/ timeout 1080 node pipeline/shots-$p.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
           exit 1
       - name: Guardar capturas en su rama
         if: always() && steps.va.outputs.si
