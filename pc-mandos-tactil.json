@@ -1,0 +1,90 @@
+{
+ "parte": "mandos",
+ "op": [
+  "tactil"
+ ],
+ "pruebas": [
+  {
+   "n": "un toque corto deja ver un momento y vuelve solo",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "apretada se queda; al soltar vuelve",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "W y D hacen lo mismo mirando atrás",
+   "ok": true,
+   "extra": "[{\"r\":[38.08,-538.24,2.18,17.77],\"on\":false},{\"r\":[38.08,-538.24,2.18,17.77],\"on\":true}]"
+  },
+  {
+   "n": "con V se pasa a la vista de arriba y deja de mirar atrás",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}"
+  },
+  {
+   "n": "en la vista de arriba, X no hace nada",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":true}"
+  },
+  {
+   "n": "si la ventana pierde el foco, vuelve",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}"
+  },
+  {
+   "n": "al volver del mapa ya no mira atrás",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}"
+  },
+  {
+   "n": "al bajarse se acaba, y no queda una patada pendiente",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":null,\"v\":null,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":null}"
+  },
+  {
+   "n": "a pie, X sigue siendo la patada",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":null,\"v\":null,\"touch\":false,\"stick\":false,\"golpes\":1,\"boton\":false,\"atras\":null}"
+  },
+  {
+   "n": "arrastrar gira la vista de atrás y no la de adelante",
+   "ok": true,
+   "extra": "[0.84,0]"
+  },
+  {
+   "n": "con el ratón en el botón mira atrás y W sigue acelerando",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":1,\"v\":73.48,\"touch\":false,\"stick\":false,\"golpes\":1,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":1,\"v\":76.69,\"touch\":false,\"stick\":false,\"golpes\":1,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "con el joystick y la X mira atrás y sigue acelerando",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":1,\"v\":73.48,\"touch\":true,\"stick\":true,\"golpes\":1,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":1,\"v\":75.42,\"touch\":true,\"stick\":true,\"golpes\":1,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "el botón cabe en 1536×714 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":1364,\"y\":454,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 1280×720 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":1108,\"y\":460,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 1920×960 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":1748,\"y\":700,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
