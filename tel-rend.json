@@ -1,0 +1,76 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":20021,\"sonata\":19906,\"duster\":23914}"
+  },
+  {
+   "n": "detras: se mide con cada uno a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que los demás",
+   "ok": true,
+   "extra": "{\"haval\":24589,\"sonata\":23796,\"duster\":22974}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 112,
+   "tris": 239706,
+   "ms": 400
+  },
+  "arriba, un Haval H6": {
+   "calls": 119,
+   "tris": 259727,
+   "ms": 405
+  },
+  "arriba, el Sonata": {
+   "calls": 119,
+   "tris": 259612,
+   "ms": 403
+  },
+  "arriba, el Duster": {
+   "calls": 121,
+   "tris": 263620,
+   "ms": 404
+  },
+  "detras, nada": {
+   "calls": 212,
+   "tris": 405151,
+   "ms": 555
+  },
+  "detras, un Haval H6": {
+   "calls": 219,
+   "tris": 429740,
+   "ms": 558
+  },
+  "detras, el Sonata": {
+   "calls": 220,
+   "tris": 428947,
+   "ms": 564
+  },
+  "detras, el Duster": {
+   "calls": 219,
+   "tris": 428125,
+   "ms": 564
+  }
+ },
+ "fallas": 0
+}
