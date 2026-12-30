@@ -1,0 +1,20 @@
+name: Diálogo de la primera misión (prueba)
+on: { push: { branches: [probar-mision] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
+          sleep 3
+          mkdir -p capturas
+          (timeout 420 node pipeline/shots-missions.mjs capturas tel || true) | tee todo.txt
+          grep "habla el protagonista a la izquierda" todo.txt | grep -q "^ok"
