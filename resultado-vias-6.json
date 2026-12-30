@@ -1,0 +1,22 @@
+{
+ "parte": "vias-6",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 46",
+   "ok": false,
+   "extra": "{\"i\":46,\"n\":\"\",\"id\":\"rig_p0\",\"dir\":-1,\"L\":133.74,\"s\":10.53,\"seg\":38.75,\"d\":6.83,\"en\":1,\"dy\":0.17,\"v\":61.71,\"choques\":4,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[27.9,17.1,0.35,\"pol_sportage:police:17\",-5834,-5551]],\"x\":-5862.85,\"z\":-5552.06,\"dano\":0.35}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
