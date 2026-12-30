@@ -70,6 +70,12 @@ jobs:
           - { n: sola-96, c: "manejo capturas sola-96" }
           - { n: uniones-1, c: "manejo capturas uniones-1" }
           - { n: uniones-2, c: "manejo capturas uniones-2" }
+          - { n: parches-0, c: "manejo capturas parchesfotos-0-3" }
+          - { n: parchesantes-0, c: "manejo capturas parchesfotos-0-3", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-1, c: "manejo capturas parchesfotos-1-3" }
+          - { n: parchesantes-1, c: "manejo capturas parchesfotos-1-3", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-2, c: "manejo capturas parchesfotos-2-3" }
+          - { n: parchesantes-2, c: "manejo capturas parchesfotos-2-3", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
     steps:
       - id: va
         env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
@@ -88,6 +94,7 @@ jobs:
         run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
       - name: En el navegador (${{ matrix.n }})
         if: steps.va.outputs.si
+        env: { BASE: "${{ matrix.base || 'http://localhost:4173/' }}" }
         run: |
           python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
           sleep 2
