@@ -70,12 +70,18 @@ jobs:
           - { n: sola-96, c: "manejo capturas sola-96" }
           - { n: uniones-1, c: "manejo capturas uniones-1" }
           - { n: uniones-2, c: "manejo capturas uniones-2" }
-          - { n: parches-0, c: "manejo capturas parchesfotos-0-3" }
-          - { n: parchesantes-0, c: "manejo capturas parchesfotos-0-3", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
-          - { n: parches-1, c: "manejo capturas parchesfotos-1-3" }
-          - { n: parchesantes-1, c: "manejo capturas parchesfotos-1-3", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
-          - { n: parches-2, c: "manejo capturas parchesfotos-2-3" }
-          - { n: parchesantes-2, c: "manejo capturas parchesfotos-2-3", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-0, c: "manejo capturas parchesfotos-0-6" }
+          - { n: parchesantes-0, c: "manejo capturas parchesfotos-0-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-1, c: "manejo capturas parchesfotos-1-6" }
+          - { n: parchesantes-1, c: "manejo capturas parchesfotos-1-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-2, c: "manejo capturas parchesfotos-2-6" }
+          - { n: parchesantes-2, c: "manejo capturas parchesfotos-2-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-3, c: "manejo capturas parchesfotos-3-6" }
+          - { n: parchesantes-3, c: "manejo capturas parchesfotos-3-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-4, c: "manejo capturas parchesfotos-4-6" }
+          - { n: parchesantes-4, c: "manejo capturas parchesfotos-4-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: parches-5, c: "manejo capturas parchesfotos-5-6" }
+          - { n: parchesantes-5, c: "manejo capturas parchesfotos-5-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
     steps:
       - id: va
         env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
