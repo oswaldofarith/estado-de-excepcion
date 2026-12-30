@@ -409,7 +409,7 @@ export class Damage {
     if (v._smk < 1) return;
     v._smk = 0;
     const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
-    const fwd = v.t.L / 2 - Math.min(1.1, v.t.L * 0.2);
+    const fwd = (v.t.L / 2 - Math.min(1.1, v.t.L * 0.2)) * (v.t.atras ? -1 : 1); // con el motor atrás, sale por la cola
     const x = v.pos.x + ch * fwd, z = v.pos.z + sh * fwd, y = v.y + Math.min(v.t.H, 1.3);
     const dark = clamp((d - SPUTTER) / (BURN - SPUTTER), 0, 1);
     const c = 0.72 - dark * 0.6;
@@ -451,7 +451,7 @@ export class Damage {
     while (f.acc >= 1) {
       f.acc -= 1;
       const reach = 0.15 + 0.85 * f.i;
-      const ax = (L / 2 - 0.6) - Math.random() * (L - 1.2) * reach, az = (Math.random() - 0.5) * W * 0.8;
+      const ax = ((L / 2 - 0.6) - Math.random() * (L - 1.2) * reach) * (v.t.atras ? -1 : 1), az = (Math.random() - 0.5) * W * 0.8;
       const x = v.pos.x + ax * ch - az * sh, z = v.pos.z + ax * sh + az * ch;
       const hot = Math.random();
       // del centro amarillo a puntas rojizas; transparentes para que, juntas, no se vuelvan una mancha blanca

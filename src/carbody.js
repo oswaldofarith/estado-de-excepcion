@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glossify, hexKey, MATE } from './carpaint.js';
+import { escarabajo, lucesEscarabajo } from './escarabajo.js';
 
 // ---------- rasgos de cada modelo ----------
 // hl faros: slim (delgados), split (luz diurna arriba y faro abajo), bar (franja de lado a lado),
@@ -96,6 +97,8 @@ const D = {
   'Kia Pregio': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel',
     forma: { belt: 1.16, hoodFront: 1.02, noseTop: 0.94, xf: 2.2, roofF: 1.28, roofR: -2.14, xr: -2.37, fxw: 1.246, rxw: -1.277, r: 0.345 } },
   'Aymesa Andino': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', rollbar: 1, step: 1, fog: 1 },
+  // de una sola curva: lo arma escarabajo.js
+  'VW Escarabajo': { hl: 'round', gr: 'closed', tl: 'round', wh: 'steel', curva: 1 },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
@@ -326,6 +329,7 @@ export function shapeOf(m) {
 // para que se agarren los soldados) o 'muni' (negro con franja gris reflectiva): diseños propios, sin escudos.
 // far: versión liviana para los carros lejanos (el mismo contorno, sin parrilla, manillas ni rayos)
 export function buildCarBody(m, color, taxi, livery, far = false) {
+  if (designOf(m).curva) return glossify(escarabajo(color, far).build(), glossFor(color, color));
   const b = new Builder();
   const S = shapeOf(m), { d, g, halfLow, lowSec, cabSec, hwAt, winR, winF, bpx, cpx, hwCab } = S, { o, sil } = m;
   const { X, r, cl, belt, hoodFront, tw, xf, xr, H, roofF, roofR, cw, fxw, rxw, pk, big, bedFloor, faceLo } = d;
@@ -855,6 +859,7 @@ function wheels(b, m, d, g, taxi) {
 
 // ---------- luces (mallas aparte, para que brillen de noche) ----------
 export function buildCarLights(m) {
+  if (designOf(m).curva) return lucesEscarabajo();
   const d = dims(m), g = designOf(m);
   const { X, noseTop, tw, faceLo, big, pk, belt, deckY } = d;
   const fb = new Builder(), tb = new Builder();
