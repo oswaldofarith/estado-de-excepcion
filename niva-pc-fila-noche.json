@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en rubí de fábrica",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_lada_niva#a03e3d\",\"tris\":[28598,28640,18672],\"luces\":false,\"ruedas\":[0.52,0.52,0,0],\"abre\":3,\"lejos\":[1,true,4443]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[28598,28640,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_lada_niva#a03e3d\",\"tris\":[28598,28640,18672],\"luces\":false,\"ruedas\":[0.52,0.52,0,0],\"abre\":3,\"lejos\":[1,true,4443]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4443]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
