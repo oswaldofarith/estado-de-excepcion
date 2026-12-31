@@ -107,6 +107,7 @@ try {
   await ext.entra('?admin');
   await ext.page.waitForSelector('.adm-glob');
   await ext.page.evaluate(() => { window.__gye.adminPrefs.setColors('m_renault_logan', ['#abcdef']); });
+  await ext.page.waitForTimeout(1500);
   const href = await ext.page.waitForSelector('.adm-glob a', { timeout: 10000 }).then((a) => a.getAttribute('href'), () => '');
   check('donde no se puede guardar, da un enlace para llevar los ajustes', /\?admin#ajustes=[\w-]+$/.test(href), href.slice(0, 90));
   await ext.shot('10-sin-guardar');

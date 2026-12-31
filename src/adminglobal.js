@@ -43,7 +43,7 @@ export class Franja {
     this.el.className = 'adm-glob ' + c;
     const h = `<span>${esc(t)}</span>${b.length ? `<div>${b.map(([k, x]) => (k === 'a' ? `<a href="${esc(this.href)}" target="_blank" rel="noopener">${x}</a>` : `<button data-glob="${k}"${this.sure === k ? ' class="sure"' : ''}>${x}</button>`)).join('')}</div>` : ''}`;
     if (h !== this.html) { this.html = h; this.el.innerHTML = h; }
-    if (!puede) { clearTimeout(this.reloj); this.reloj = setTimeout(async () => { const l = await enlaceDe().catch(() => null); if (l !== this.href) { this.href = l; this.paint(); } }, this.href === undefined ? 0 : 400); }
+    if (!puede) { clearTimeout(this.reloj); this.reloj = setTimeout(async () => { const l = await enlaceDe().catch(() => null); if (l !== this.href) { this.href = l; this.paint(); } }, this.href === undefined ? 0 : 120); }
   }
   async click(e) {
     const q = e.target.closest('[data-glob]'), k = q && q.dataset.glob;

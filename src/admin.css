@@ -117,7 +117,7 @@
   .adm-info { left: 6px; right: 6px; bottom: 6px; gap: 5px; }
   .adm-info .nm { padding: 6px 10px; }
   .adm-foot span { display: none; }
-  .adm-btns { max-width: none; }
+  .adm-btns { max-width: none; flex: 1 1 0; min-width: 0; }
   .adm-info .nm b { font-size: 15px; }
   .adm-info .nm small { display: none; }
   .adm-info .st { margin-top: 2px; }
@@ -420,5 +420,5 @@ details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-of
 .adm-llave .err:empty { display: none; }
 .adm-llave .bts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .adm-llave .bts button { min-height: 42px; padding: 8px 16px; border-radius: 999px; border: 0; background: #ffffff24; }
-.adm-llave .bts .pri { background: #ffd166; color: #102a3c; font-weight: 700; }
+.adm-llave .bts .pri { background: #ffd166; color: #102a3c !important; font-weight: 700; }
 @media (max-width: 760px) { .adm-glob { padding: 5px 10px; font-size: 12.5px; } .adm-glob div { flex-direction: column; align-items: stretch; } .adm-glob button, .adm-glob a { text-align: center; padding: 6px 10px; } }
