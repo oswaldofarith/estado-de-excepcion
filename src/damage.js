@@ -222,7 +222,8 @@ export class Damage {
     const sev = clamp((hit.imp - 4) / 18, 0, 1);
     const m = v.t.mass || 1;
     const antes = !!v.dead;
-    this.hurt(v, (0.005 + 0.13 * Math.pow(sev, 1.8) + Math.max(0, hit.imp - 24) * 0.12) / Math.pow(m, 0.3));
+    // (y a una moto contra algo mucho más pesado la destroza: masas.js)
+    this.hurt(v, (0.005 + 0.13 * Math.pow(sev, 1.8) + Math.max(0, hit.imp - 24) * 0.12 + (hit.ap || 0) * Math.max(0, hit.imp - 8) / 14) / Math.pow(m, 0.3));
     if (isPlayer && this.onGolpe) this.onGolpe(v, hit.imp, !antes && !!v.dead);
     // chispas en el punto del golpe
     const y = v.y + 0.6;

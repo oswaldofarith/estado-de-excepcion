@@ -13,6 +13,7 @@ import { handling, bajaSombra } from './actors.js';
 import { fichaDe } from './fichas.js';
 import { tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
+import { pesoDe, golpea } from './masas.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
 
 const nada = () => {};
@@ -199,7 +200,7 @@ export class Manejo {
     } else v.mis = false;
     const back = Math.abs(steer) < Math.abs(v.steerIn) || Math.sign(steer) !== Math.sign(v.steerIn), rate = (back ? 9 : 5.5) * dt * fi.volante;
     v.steerIn += Math.max(-rate, Math.min(rate, steer - v.steerIn));
-    v.impact = 0;
+    v.impact = v.choque = 0;
     tickSuelo(v.pos.x, v.pos.z); // para sentir aceras y bordillos
     f.ponerOtros(this.cercanos());
     if (v.rear && Number.isFinite(v.rear.h)) {
@@ -264,10 +265,10 @@ export class Manejo {
       if (!o._rid) o._rid = ++ids;
       let L = o.t.L;
       if (o.t.art && o.t.circles) L = Math.min(L, 2 * (Math.max(...o.t.circles) + o.t.W / 2 + 0.05));
-      l.push({ id: o._rid, v: o, x: o.pos.x, y: o.y, z: o.pos.z, h: o.heading, vx: o.vel.x, vz: o.vel.z, L, W: o.t.W, H, masa: o.t.mass, fijo: !!art, vivo: o.driver !== null });
+      l.push({ id: o._rid, v: o, x: o.pos.x, y: o.y, z: o.pos.z, h: o.heading, vx: o.vel.x, vz: o.vel.z, L, W: o.t.W, H, kg: pesoDe(o), fijo: !!art, vivo: o.driver !== null });
       if (o.rear && Number.isFinite(o.rear.h)) {
         const c = o.t.rearCircles || [-2, 1.4], m = (Math.max(...c) + Math.min(...c)) / 2;
-        l.push({ id: -o._rid, v: o, x: o.rear.x + Math.cos(o.rear.h) * m, y: o.y, z: o.rear.z + Math.sin(o.rear.h) * m, h: o.rear.h, vx: o.vel.x, vz: o.vel.z, L: Math.max(...c) - Math.min(...c) + o.t.W, W: o.t.W, H: 3, masa: 5, fijo: true });
+        l.push({ id: -o._rid, v: o, x: o.rear.x + Math.cos(o.rear.h) * m, y: o.y, z: o.rear.z + Math.sin(o.rear.h) * m, h: o.rear.h, vx: o.vel.x, vz: o.vel.z, L: Math.max(...c) - Math.min(...c) + o.t.W, W: o.t.W, H: 3, kg: pesoDe(o), fijo: true });
       }
     }
     return l;
@@ -277,7 +278,16 @@ export class Manejo {
 
   golpes() {
     const v = this.v, f = this.f, ma = f.s.masa;
-    let carro = 0;
+    let carro = 0, contra = null;
+    // qué tan rápido se encontraron, en la misma escala que usan los choques del juego (traffic.js), y por dónde entró en
+    // el otro. dv: lo que cambió la velocidad de uno de los dos; de: lo que pesa ese
+    // de costado entra en las puertas, que ceden más: pesa un poco menos, como hoy
+    const choca = (e, dv, de, nx, nz) => {
+      const o = e.o.v, lado = Math.abs(nx * -Math.sin(o.heading) + nz * Math.cos(o.heading));
+      const imp = Math.min((1.2 * dv * (ma + e.m)) / (ma + e.m - de) / 1.15, 1.2 * e.rel + 0.3) * (1 - 0.16 * lado * lado), c = borde(o.pos, o.heading, o.t.L, o.t.W, nx, nz);
+      golpea(o, v, imp, c.x, c.z, nx, nz);
+      if (e.mio && imp > carro) { carro = imp; contra = o; this.lado = { x: c.x, z: c.z, nx: -nx, nz: -nz }; }
+    };
     for (const e of f.otros.values()) {
       const o = e.o.v;
       if (e.suelto || e.toque) {
@@ -290,19 +300,16 @@ export class Manejo {
           e.antes = true;
         } else if (o.ai && e.dv > 0.3) o.ai.speed *= 0.6; // solo si lo golpeas: si lo vas empujando, sigue su camino
         o.sync();
-        if (e.dv > 0.3 && !this.calma) {
-          // qué tan rápido se encontraron, en la misma escala que usan los choques del juego (traffic.js)
-          // de costado entra en las puertas, que ceden más: pesa un poco menos, como hoy
-          const lado = Math.abs(e.nx * -Math.sin(o.heading) + e.nz * Math.cos(o.heading));
-          const imp = Math.min((1.2 * e.dv * (ma + e.m)) / ma / 1.15, 1.2 * e.rel + 0.3) * (1 - 0.16 * lado * lado), c = borde(o.pos, o.heading, o.t.L, o.t.W, e.nx, e.nz);
-          o.bump(imp, c.x, c.z, e.nx, e.nz);
-          if (e.mio && imp > carro) { carro = imp; this.lado = { x: c.x, z: c.z, nx: -e.nx, nz: -e.nz }; }
-        }
+      }
+      // a uno mucho más pesado casi no se lo mueve: ahí el choque se mide por lo que perdió este
+      if (!this.calma) {
+        if (e.yo > 0.3 && (e.m > ma || e.o.fijo)) choca(e, e.yo, ma, -e.yx, -e.yz);
+        else if (e.dv > 0.3) choca(e, e.dv, e.m, e.nx, e.nz);
       }
       if (!e.suelto && e.antes) this.suelta(e);
     }
     if (this.calma) return;
-    if (carro) v.bump(carro, this.lado.x, this.lado.z, this.lado.nx, this.lado.nz);
+    if (carro) golpea(v, contra, carro, this.lado.x, this.lado.z, this.lado.nx, this.lado.nz);
     for (const q of f.golpes) {
       if (carro && q.dv * 0.9 < carro * 1.3) continue; // es el mismo choque con el carro
       const c = borde(v.pos, v.heading, v.t.L, v.t.W, q.nx, q.nz);

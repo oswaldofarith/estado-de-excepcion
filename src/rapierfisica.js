@@ -259,7 +259,7 @@ export class FisicaCarro {
   // ---------- los demás carros ----------
   // Mientras nadie los toca siguen su propio manejo (se copia su lugar y su velocidad). Al golpearlos los mueve Rapier
   // hasta que se detienen. Van de pie siempre: no se vuelcan.
-  // o: { id, x, y, z, h, vx, vz, L, W, H, masa, fijo }
+  // o: { id, x, y, z, h, vx, vz, L, W, H, kg (o masa: 1 = 1500 kg), fijo }
   ponerOtros(lista) {
     const R = this.R, vivos = new Set();
     for (const o of lista) {
@@ -268,7 +268,7 @@ export class FisicaCarro {
       if (!e) {
         const b = this.w.createRigidBody((o.fijo ? R.RigidBodyDesc.kinematicVelocityBased() : R.RigidBodyDesc.dynamic()).setGravityScale(0).setCanSleep(false)
           .enabledTranslations(true, false, true).enabledRotations(false, true, false));
-        const m = KG * o.masa, c = this.w.createCollider(R.ColliderDesc.roundCuboid(o.L / 2 - 0.15, o.H / 2 - 0.25, o.W / 2 - 0.15, 0.1).setTranslation(0, o.H / 2 + 0.05, 0)
+        const m = o.kg || KG * o.masa, c = this.w.createCollider(R.ColliderDesc.roundCuboid(o.L / 2 - 0.15, o.H / 2 - 0.25, o.W / 2 - 0.15, 0.1).setTranslation(0, o.H / 2 + 0.05, 0)
           .setDensity(0).setFriction(0.3).setRestitution(0.15).setCollisionGroups(gr(OTRO, CARRO | COLA | OTRO | MURO)), b);
         if (!o.fijo) b.setAdditionalMassProperties(m, { x: 0, y: 0.6, z: 0 }, { x: m, y: (m / 12) * (o.L * o.L + o.W * o.W), z: m }, { x: 0, y: 0, z: 0, w: 1 }, true);
         e = { b, c, m, suelto: false, t: 0, dv: 0 };
@@ -280,7 +280,7 @@ export class FisicaCarro {
         e.b.setRotation({ x: 0, y: Math.sin(-o.h / 2), z: 0, w: Math.cos(o.h / 2) }, true);
         e.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); e.b.setAngvel({ x: 0, y: 0, z: 0 }, true);
       }
-      e.dv = 0; e.toque = false; e.mio = false; e.rel = 0;
+      e.dv = 0; e.toque = false; e.mio = false; e.rel = 0; e.yo = 0; // yo: lo que perdió el del jugador contra este
     }
     for (const [k, e] of this.otros) if (!vivos.has(k)) { this.w.removeRigidBody(e.b); this.otros.delete(k); }
   }
@@ -469,11 +469,12 @@ export class FisicaCarro {
     // Un golpe no puede cambiar la velocidad más de lo que permite la rapidez con que se encontraron: si dos carros
     // quedaron metidos uno en otro (o contra una pared), Rapier los separa a la fuerza y eso no es un choque.
     let rel = Math.hypot(v0.x, v0.z);
+    const con = [];
     for (const e of this.otros.values()) {
-      if (e.o.fijo) { if (this.tocado(e.c)) { e.mio = true; rel = Math.max(rel, e.rel); } continue; }
+      if (e.o.fijo) { if (this.tocado(e.c)) { e.mio = true; con.push(e); rel = Math.max(rel, e.rel); } continue; }
       const v = e.b.linvel(), d = Math.hypot(v.x - e.vx, v.z - e.vz), m = 1.35 * e.rel + 0.6;
-      if (d <= 0.12) continue;
-      if (this.tocado(e.c)) { e.mio = true; rel = Math.max(rel, e.rel); }
+      if (d <= 0.12) { if (e.m > this.s.masa && this.tocado(e.c)) { e.mio = true; con.push(e); rel = Math.max(rel, e.rel); } continue; }
+      if (this.tocado(e.c)) { e.mio = true; con.push(e); rel = Math.max(rel, e.rel); }
       const k = Math.min(1, m / d), q = d * k;
       if (k < 1) e.b.setLinvel({ x: e.vx + (v.x - e.vx) * k, y: 0, z: e.vz + (v.z - e.vz) * k }, true);
       e.toque = true; if (q > 1.3 || (!e.o.vivo && q > 0.5)) { if (!e.suelto) e.t = 0; e.suelto = true; }
@@ -486,6 +487,7 @@ export class FisicaCarro {
     // lo que cambió la velocidad sin que fueran llantas ni gravedad: un golpe
     const dx = v1.x - v0.x, dz = v1.z - v0.z, dv = Math.hypot(dx, dz);
     // no vale más que la rapidez con que iba hacia la pared: el resto es rebote
+    if (dv > 0.3) for (const e of con) if (dv > e.yo) { e.yo = dv; e.yx = dx / dv; e.yz = dz / dv; }
     if (dv > 0.6) this.golpes.push({ dv: Math.min(dv, Math.max(0, -(v0.x * dx + v0.z * dz) / dv) * 1.15 + 0.5), nx: dx / dv, nz: dz / dv });
     const vS = v1.x * -Math.sin(this.heading) + v1.z * Math.cos(this.heading);
     this.slip = Math.abs(vS); this.derrapa = desl > 2.2;

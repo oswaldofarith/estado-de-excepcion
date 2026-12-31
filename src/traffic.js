@@ -32,6 +32,7 @@ import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
 import { taxista, cualquiera } from './personaje.js';
 import { Esquiva, largoAtras, otroPiso, caja, cajasDe, tocan } from './esquiva.js';
+import { pesoDe, golpea } from './masas.js';
 import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado, costado } from './bocacalle.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
@@ -930,7 +931,7 @@ export class Traffic {
         nx /= d; nz /= d;
         const pen = min - d;
         // (al bus parado en el andén no lo corre un carro que lo roza: quedaría metido en la estación)
-        const ma = enAnden(a) ? 1e7 : a.t.mass, mb = enAnden(b) ? 1e7 : b.t.mass;
+        const ma = enAnden(a) ? 1e9 : pesoDe(a), mb = enAnden(b) ? 1e9 : pesoDe(b);
         const wa = mb / (ma + mb), wb = ma / (ma + mb);
         a.pos.x += nx * pen * wa; a.pos.z += nz * pen * wa;
         b.pos.x -= nx * pen * wb; b.pos.z -= nz * pen * wb;
@@ -942,10 +943,10 @@ export class Traffic {
           b.vel.x -= nx * imp * wb; b.vel.z -= nz * imp * wb;
           // golpe con su punto de contacto y hacia dónde entra en cada uno (para las abolladuras)
           const cx = ca[ia] - nx * a.r, cz = ca[ia + 1] - nz * a.r;
-          a.bump(imp, cx, cz, nx, nz); b.bump(imp, cx, cz, -nx, -nz);
+          golpea(a, b, imp, cx, cz, nx, nz, mb); golpea(b, a, imp, cx, cz, -nx, -nz, ma);
           // (el bus que lleva rato trabado contra un carro sigue empujando despacio; y al que va adelante no lo frena el que ya se detuvo a su costado)
-          if (a.ai && !(a.metro && a.ai.stuck > 6) && !(b.ai && b.ai.pega === a)) a.ai.speed *= 0.4;
-          if (b.ai && !(b.metro && b.ai.stuck > 6) && !(a.ai && a.ai.pega === b)) b.ai.speed *= 0.4;
+          if (a.ai && !(a.metro && a.ai.stuck > 6) && !(b.ai && b.ai.pega === a)) a.ai.speed *= 1 - 0.6 * Math.min(1, 2 * wa); // (al pesado casi no lo frena)
+          if (b.ai && !(b.metro && b.ai.stuck > 6) && !(a.ai && a.ai.pega === b)) b.ai.speed *= 1 - 0.6 * Math.min(1, 2 * wb);
           // un carro de la IA golpeado fuerte se queda detenido un rato
           if (imp > 6) { if (a.ai) a.ai.stuck = 0; if (b.ai) b.ai.stuck = 0; }
         }
