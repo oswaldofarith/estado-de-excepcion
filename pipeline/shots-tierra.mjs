@@ -45,7 +45,7 @@ const setCam = (page, v) => page.evaluate((v) => {
   let c, l;
   if (v === 'gente') { c = [p.x - fx * 7, p.y + 2.6, p.z - fz * 7]; l = [p.x + fx * 14, p.y, p.z + fz * 14]; }
   else if (v === 'arriba') { c = [p.x, p.y + 38, p.z + 6]; l = [p.x, p.y, p.z]; }
-  else { const h = Math.min(g.suelo.heightAt(v.cam[0], v.cam[2]), 60); c = [v.cam[0], v.cam[1] + h, v.cam[2]]; l = [v.look[0], v.look[1] + h, v.look[2]]; }
+  else { const h = g.suelo.heightAt(v.cam[0], v.cam[2]); c = [v.cam[0], v.cam[1] + h, v.cam[2]]; l = [v.look[0], v.look[1] + g.suelo.heightAt(v.look[0], v.look[2]), v.look[2]]; }
   window.__vista = { c, l };
   r.render = (sc, cam) => { if (cam === g.camera) { const { c, l } = window.__vista; cam.position.set(...c); cam.lookAt(...l); cam.updateMatrixWorld(); } orig(sc, cam); };
 }, v);

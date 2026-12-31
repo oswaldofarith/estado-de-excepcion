@@ -143,7 +143,7 @@ export function ponerTierra(t, caminos, plano, hfn, { matas = 1, libre = null } 
       const [ax, az, sa] = pts[i], [bx, bz, sb] = pts[i + 1], l = sb - sa;
       if (sa < 0 || sb > total) continue;
       const tx = (bx - ax) / l, tz = (bz - az) / l;
-      const cuantas = (l * 1.9 * matas) + azar(ax, az, 2);
+      const cuantas = (l * 2.6 * matas) + azar(ax, az, 2);
       for (let k = 1; k <= cuantas; k++) {
         const f = azar(ax, az, k * 3 + 4), lado = azar(ax, az, k * 3 + 5) < 0.5 ? -1 : 1, x = ax + (bx - ax) * f, z = az + (bz - az) * f;
         // a manchones: tramos tupidos y tramos pelados

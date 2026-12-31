@@ -30,6 +30,7 @@ const VERT = /* glsl */ `#include <project_vertex>
 const FRAG_PARS = /* glsl */ `
 uniform sampler2D uTierra, uGyeSurf;
 uniform float uTieQ;
+uniform vec2 uGyeSO;
 varying vec4 vTie;
 varying vec2 vTieUV, vTieW;
 vec3 tieN;
@@ -42,6 +43,7 @@ vec4 tieLee(float u, float v, float cual) {
 const COLOR = /* glsl */ `#include <color_fragment>
 {
   vec4 gA = texture2D(uGyeSurf, vTieW * 0.0625), gB = texture2D(uGyeSurf, vTieW.yx * 0.015625 + vec2(0.37, 0.11)), gC = texture2D(uGyeSurf, vTieW * 0.5);
+  float des = texture2D(uGyeSurf, vTieW * 0.171875 + 0.2).g - 0.5; // para que la orilla no salga en ondas parejas
   float med = gA.g - 0.5, gran = gB.g - 0.5;
   // las huellas no van a cordel: se corren unos centímetros a trechos largos
   float u = vTieUV.x + gran * 0.45, v = vTieUV.y, au = abs(u);
@@ -54,23 +56,23 @@ const COLOR = /* glsl */ `#include <color_fragment>
   tieH = T.b;
   vec2 pend = (T.rg * 2.0 - 1.0) * ${PEND.toFixed(2)};
   float tono = T.a + 0.42 * gran + 0.26 * med + 0.16 * (gC.r - 0.5);
-  vec3 c = mix(${lin('#5b4530')}, ${lin('#a08463')}, smoothstep(0.0, 0.55, tono));
-  c = mix(c, ${lin('#cbb48f')}, smoothstep(0.5, 1.05, tono));
+  vec3 c = mix(${lin('#6b5a47')}, ${lin('#ab977a')}, smoothstep(0.0, 0.55, tono));
+  c = mix(c, ${lin('#d2c3a6')}, smoothstep(0.5, 1.05, tono));
   // de a trechos la tierra tira a rojiza o a gris ceniza
-  c *= mix(vec3(1.07, 0.98, 0.88), vec3(0.95, 0.98, 1.03), smoothstep(-0.18, 0.18, gran - 0.4 * med));
+  c *= mix(vec3(1.05, 0.98, 0.90), vec3(0.97, 0.99, 1.02), smoothstep(-0.18, 0.18, gran - 0.4 * med));
   // monte bajo: en el lomo del medio a ratos, y en las orillas
-  float brizna = gC.b - 0.5, ori = vTie.w - 0.15 - au + med * 1.3 + (gC.g - 0.5) * 0.7;
+  float brizna = gC.b - 0.5, ori = vTie.w - 0.15 - au + med * 1.1 + des * 1.3;
   float medio = smoothstep(0.46, 0.12, au + 0.25 * (gC.g - 0.5)) * smoothstep(0.02, 0.16, gran * 0.8 - med * 0.7 + brizna * 0.15);
-  float verde = max(medio * 0.75, smoothstep(0.35, -0.35, ori)) * smoothstep(-0.16, 0.10, brizna + 0.25 * (T.a - 0.5));
-  vec3 monte = mix(${lin('#6f6a3a')}, ${lin('#a8955c')}, clamp(0.5 + 1.6 * med + 0.9 * brizna, 0.0, 1.0));
+  float verde = max(medio * 0.75, 0.8 * smoothstep(0.35, -0.5, ori)) * smoothstep(-0.16, 0.10, brizna + 0.25 * (T.a - 0.5));
+  vec3 monte = mix(${lin('#857c4c')}, ${lin('#b9a873')}, clamp(0.5 + 1.6 * med + 0.9 * brizna, 0.0, 1.0));
   c = mix(c, monte * (0.85 + 0.6 * brizna), verde * 0.8);
   pend *= 1.0 - 0.5 * verde;
   diffuseColor.rgb = c;
   // la orilla se deshace en terrones, no es una raya
-  float fin = vTie.w + 0.42 - abs(vTieUV.x) + med * 1.1 + (gC.g - 0.5) * 0.55 + (gC.r - 0.5) * 0.30;
-  float al = smoothstep(0.0, 0.34, fin) * smoothstep(0.9, 0.62, abs(vTieUV.x) - vTie.w);
+  float fin = vTie.w + 0.42 - abs(vTieUV.x) + med * 0.9 + des * 1.3 + (gC.g - 0.5) * 0.15 + (gC.r - 0.5) * 0.30;
+  float al = smoothstep(-0.05, 0.62, fin + 0.35 * (gC.r - 0.5)) * smoothstep(0.9, 0.62, abs(vTieUV.x) - vTie.w);
   // en las puntas y sobre el asfalto se riega: primero se pierde lo hondo y quedan los terrones
-  float q = vTie.z * 1.5 - 0.25 + (gC.r - 0.5) * 0.9 + (gC.g - 0.5) * 0.7 + (T.b - 0.5) * 0.8;
+  float q = vTie.z * 2.1 - 0.95 + (gC.r - 0.5) * 0.9 + (gC.g - 0.5) * 0.7 + (T.b - 0.5) * 0.8;
   al *= mix(smoothstep(0.12, 0.6, q), 1.0, step(0.999, vTie.z));
   diffuseColor.a *= al;
   if (diffuseColor.a < 0.01) discard;
@@ -78,6 +80,8 @@ const COLOR = /* glsl */ `#include <color_fragment>
   tieN = -(pend.x * vec3(-t.y, 0.0, t.x) + pend.y * vec3(t.x, 0.0, t.y)); // cuánto se inclina, en el mundo
 }`;
 const NORMAL = /* glsl */ `#include <normal_fragment_maps>
+float tieCh = uWet > 0.003 ? gyeCharco(vTieW + uGyeSO, uWet) : 0.0; // el agua de los charcos es lisa: no se ve el relieve de abajo
+tieN *= 1.0 - tieCh;
 normal = normalize(normal + (viewMatrix * vec4(tieN, 0.0)).xyz);`;
 // el filo de la huella le hace sombra al fondo cuando el sol está bajo (solo en calidad alta)
 const LUZ = /* glsl */ `
@@ -96,7 +100,7 @@ if (uTieQ > 1.5) {
 const AGUA = /* glsl */ `
 if (uWet > 0.05) {
   float nivel = 0.30 + 0.16 * uWet + (texture2D(uGyeSurf, vTieW * 0.0625).g - 0.5) * 0.35;
-  float agua = smoothstep(nivel, nivel - 0.07, tieH) * min(1.0, uWet * 1.5) * smoothstep(0.5, 0.9, diffuseColor.a);
+  float agua = smoothstep(nivel, nivel - 0.07, tieH) * min(1.0, uWet * 1.5) * smoothstep(0.5, 0.9, diffuseColor.a) * (1.0 - tieCh);
   float f = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
   outgoingLight = mix(outgoingLight, outgoingLight * 0.45 + uWetSky * (0.14 + 0.6 * f), agua);
 }
@@ -183,16 +187,16 @@ function material(tier) {
   return m;
 }
 
-const PASTO = ['#8f8350', '#a5935a', '#77753f', '#b3a06a', '#66703a'].map((c) => new THREE.Color(c));
+const PASTO = ['#b5a368', '#c4b27a', '#a39658', '#cdbb88', '#8f8c50'].map((c) => new THREE.Color(c));
 // matas de monte seco: unas hojas sueltas, en la malla del suelo (no cuestan otra llamada de dibujo)
 function matas(flat, lista) {
   for (const [x, y, z, a, b] of lista) {
-    const c = PASTO[Math.floor(a * 4.99)], n = 4 + Math.floor(b * 4), alto = 0.13 + 0.30 * a * b + 0.10 * b;
+    const c = PASTO[Math.floor(a * 4.99)], n = 8 + Math.floor(b * 6), alto = 0.12 + 0.24 * a * b + 0.10 * b;
     for (let i = 0; i < n; i++) {
-      const g = (i / n + a) * 6.283, l = 0.5 + 0.5 * Math.abs(Math.sin(i * 7.1 + b * 40)), dx = Math.cos(g), dz = Math.sin(g), r = 0.05 + 0.06 * b, w = 0.022 + 0.014 * a;
+      const q = Math.abs(Math.sin(i * 7.1 + b * 40)), g = i * 2.4 + a * 6.283 + q, l = 0.45 + 0.55 * q, dx = Math.cos(g), dz = Math.sin(g), r = (0.02 + 0.13 * Math.abs(Math.sin(i * 3.7 + a * 20))) * (0.6 + b), w = 0.010 + 0.008 * a, cae = 0.15 + 0.55 * Math.abs(Math.sin(i * 5.3 + a * 9));
       const px = x + dx * r, pz = z + dz * r, h = alto * l;
       const v0 = flat.vert(px - dz * w, y - 0.02, pz + dx * w, 0, 1, 0, c), v1 = flat.vert(px + dz * w, y - 0.02, pz - dx * w, 0, 1, 0, c);
-      const v2 = flat.vert(px + dx * h * 0.55, y + h, pz + dz * h * 0.55, 0, 1, 0, c);
+      const v2 = flat.vert(px + dx * h * cae, y + h, pz + dz * h * cae, 0, 1, 0, c);
       flat.idx.push(v0, v1, v2, v0, v2, v1);
     }
   }
