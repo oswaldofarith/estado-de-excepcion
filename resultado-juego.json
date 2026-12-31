@@ -1,0 +1,62 @@
+{
+ "parte": "juego",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "joystick: el carro va hacia donde apunta",
+   "ok": true,
+   "extra": "{\"v\":9.739350674058302,\"h\":1.6093643397842083,\"x\":52.77470779418945,\"z\":-560.4593505859375,\"fis\":true}"
+  },
+  {
+   "n": "por debajo de un paso elevado: pasa entre las columnas",
+   "ok": true,
+   "extra": "{\"s\":8.45,\"d\":7.8249914570789905,\"el\":null,\"choques\":0,\"fuerte\":0}"
+  },
+  {
+   "n": "bajar y volver a subir",
+   "ok": true,
+   "extra": "{\"fuera\":true,\"d\":1.9855371760662555,\"dentro\":true}"
+  },
+  {
+   "n": "tomar un carro con conductor y manejarlo",
+   "ok": true,
+   "extra": "{\"tomado\":true,\"tipo\":\"moto_civil\",\"fis\":true,\"v\":16.674630297715133}"
+  },
+  {
+   "n": "choque con un carro parado: daña a los dos (menos al más pesado) y lo empuja",
+   "ok": true,
+   "extra": "{\"a\":100.0068886285212,\"imp\":15.081214904533704,\"dano\":0.08800450716758942,\"otro\":0.12543702710353433,\"movio\":17.66557513887514,\"libre\":true}"
+  },
+  {
+   "n": "volcado: se para solo",
+   "ok": true,
+   "extra": "{\"caido\":-0.9999999600041735,\"up\":0.9999997411130479,\"x\":53.004878997802734,\"z\":-564.765869140625}"
+  },
+  {
+   "n": "frenado desde afuera, sin gasolina y trasladado",
+   "ok": true,
+   "extra": "{\"v\":20.267976505358966,\"frenado\":0.18075675500593058,\"seco\":1.7679637377078137e-8,\"lleno\":16.15644288634324,\"lejos\":19.39978876548948,\"y\":0.05933461145086738}"
+  },
+  {
+   "n": "arresto manejando",
+   "ok": true,
+   "extra": "{\"fuera\":true,\"suelto\":true,\"sano\":true}"
+  },
+  {
+   "n": "si Rapier falla, se sigue manejando",
+   "ok": true,
+   "extra": "{\"antes\":true,\"v\":20.39722613273852,\"fis\":false}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
