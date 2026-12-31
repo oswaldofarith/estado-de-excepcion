@@ -138,8 +138,10 @@ press('Digit2');
 if (car.damage !== 0 || car.lightsOut) fail('no se arregló', car.damage);
 if (car.mesh.userData.body.userData.dentGeo) fail('quedó abollado');
 const before = wallet.money;
-press('Digit3');
-if (car.paint !== carColors('m_kia_soluto')[0] || wallet.money !== E.round2(before - E.PRICE.paint)) fail('no se pintó', car.paint, wallet.money);
+// nace de un color de fábrica al azar: se pinta del primero o, si ya salió de ese, del segundo
+const otro = car.mesh.userData.body.userData.key.endsWith(carColors('m_kia_soluto')[0]) ? 1 : 0;
+press('Digit' + (3 + otro));
+if (car.paint !== carColors('m_kia_soluto')[otro] || wallet.money !== E.round2(before - E.PRICE.paint)) fail('no se pintó', car.paint, wallet.money);
 press('Escape');
 if (fuel.open) fail('Esc no cerró el menú');
 // lejos de una gasolinera, G marca la más cercana
