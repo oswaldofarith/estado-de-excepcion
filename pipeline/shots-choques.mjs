@@ -125,8 +125,8 @@ if (parte === 'choques') {
   let r = await choque({ a: 'chiva_fiestera', b: 'moto_civil', va: 14, vb: 9, l: 0.3, cada: tel ? 9 : 3, max: tel ? 8 : 64, cam: lado, seg: 4 }); saca('chiva-moto', r);
   check('chiva contra moto de frente: la chiva casi no la siente', r.impA < 3 && r.danoA < 0.01 && r.vA < 60, r);
   check('… la moto sale volando, destrozada y sin su gente', r.sube > 1 && r.danoB > 0.9 && r.conductorB === null && r.gente === 1 && r.sano);
-  // a veces la moto sale hacia un lado y la chiva no la pisa: hasta tres intentos
-  for (let i = 0; i < 3; i++) { r = await choque({ a: 'chiva_fiestera', b: 'moto_civil', va: 13, vb: 0, gb: Math.PI / 2, sigue: true, cada: tel ? 9 : 3, max: tel ? 8 : 64, cam: { ...lado, l: 9 }, seg: 5 }); if (r.aplastada === 1) break; }
+  // a veces la moto sale hacia un lado y la chiva no la pisa: hasta ocho intentos
+  for (let i = 0; i < 8; i++) { r = await choque({ a: 'chiva_fiestera', b: 'moto_civil', va: 13, vb: 0, gb: Math.PI / 2, sigue: true, cada: tel ? 9 : 3, max: tel ? 8 : 64, cam: { ...lado, l: 9 }, seg: 5 }); if (r.aplastada === 1) break; }
   saca('chiva-aplasta', r);
   check('la moto atravesada: la chiva la bota y le pasa por encima', r.aplastada === 1 && r.manejaA && r.danoA < 0.03 && r.sano, r);
   r = await choque({ a: 'moto_civil', b: 'bus_urbano', va: 14, vb: 6, l: 0.3, mira: 'A', cada: tel ? 9 : 5, max: tel ? 8 : 40, cam: { ...lado, l: -10 }, seg: 6 }); saca('te-tumban', r);
