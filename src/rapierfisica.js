@@ -87,7 +87,7 @@ export function specDe(t, h, ruedas = null, ficha = null) {
     vuelca: via / 2 / cg, // con cuántos g de lado se levanta de un costado
     ladea: ficha && !moto ? Math.max(0, Math.min(1, (1.2 - via / 2 / cg / mu) / 0.15)) : 0, // 0: no se vuelca doblando; 1: sí
     frena, reversa: ficha ? Math.min(30, frena * 1.6) : 30, mano: ficha ? Math.min(9, frena * 0.8) : 9,
-    ev: !!t.ev, ficha, tope: ficha ? Math.max(1, masa / 1800) : 1,
+    ev: !!t.ev, ficha, tope: ficha ? Math.max(1, masa / (KG * m)) : 1,
     del: p.delante ?? 1, atr: p.atras ?? 1.1, trac: ficha ? ficha.trac : p.traccion ?? 0.8, cx: p.peso ?? 0.02, estab: por('estab'),
     bajo: p.bajo ?? (moto ? 0.3 : alto ? (L > 7 ? 0.5 : 0.36) : 0.28),
     vira: Math.min(0.85, ficha ? Math.atan(bat / Math.max(0.9, ficha.giro - 0.55)) : Math.atan(bat / (4.2 + Math.max(0, L - 4.4) * 0.35)) * por('giro')), // lo que doblan las ruedas de adelante
