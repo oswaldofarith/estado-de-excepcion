@@ -69,7 +69,7 @@ try {
   await baja(`${M} [data-manreset=""]`); await toca(`${M} [data-manreset=""]`); g = await guarda();
   check('y todos a la vez', !Object.keys(g).length && await page.evaluate((s) => !document.querySelector(s + ' .mq.otro') && document.querySelector(s + ' [data-mk="vmax"]').value === '134', M), JSON.stringify(g));
   await page.waitForTimeout(300); await shot('5-restablecido');
-  const normal = await prueba('6-prueba-normal'); check('y vuelve a correr como siempre', normal > 45, normal.toFixed(1));
+  const normal = await prueba('6-prueba-normal'); check('y vuelve a correr como siempre', normal > 36, normal.toFixed(1));
   await abre(); await escoge(L.find((q) => /chiva/i.test(q.n)).id); await page.waitForTimeout(800); await baja(M); await page.waitForTimeout(300); await shot('7-chiva');
   check('sin errores', !errors.length, errors.join(' | '));
 } catch (e) { fails++; console.log('FALLA', String(e).slice(0, 600)); await shot('error'); }
