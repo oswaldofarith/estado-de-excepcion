@@ -1,0 +1,50 @@
+[
+  {
+    "file": "pc-puente",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 42,
+    "mallas": 16,
+    "tri": 15914,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-paso",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 15,
+    "tri": 19094,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-tunel",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 14,
+    "tri": 40782,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-tierra",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 6,
+    "tri": 1064,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
