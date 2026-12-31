@@ -1,0 +1,146 @@
+[
+  {
+    "ab": "tel",
+    "key": "penon",
+    "main": [
+      {
+        "con": 243,
+        "sin": 239,
+        "mallas": 0,
+        "llamadas": 49,
+        "triangulos": 268911
+      },
+      {
+        "con": 235,
+        "sin": 236,
+        "mallas": 0,
+        "llamadas": 50,
+        "triangulos": 250426
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 277,
+        "sin": 192,
+        "mallas": 3,
+        "llamadas": 50,
+        "triangulos": 262522
+      },
+      {
+        "con": 295,
+        "sin": 201,
+        "mallas": 3,
+        "llamadas": 52,
+        "triangulos": 270258
+      }
+    ]
+  },
+  {
+    "ab": "tel",
+    "key": "joya",
+    "main": [
+      {
+        "con": 386,
+        "sin": 380,
+        "mallas": 0,
+        "llamadas": 89,
+        "triangulos": 328263
+      },
+      {
+        "con": 380,
+        "sin": 378,
+        "mallas": 0,
+        "llamadas": 80,
+        "triangulos": 307307
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 414,
+        "sin": 333,
+        "mallas": 4,
+        "llamadas": 85,
+        "triangulos": 328139
+      },
+      {
+        "con": 405,
+        "sin": 324,
+        "mallas": 4,
+        "llamadas": 80,
+        "triangulos": 310171
+      }
+    ]
+  },
+  {
+    "ab": "baja",
+    "key": "penon",
+    "main": [
+      {
+        "con": 156,
+        "sin": 158,
+        "mallas": 0,
+        "llamadas": 38,
+        "triangulos": 178209
+      },
+      {
+        "con": 168,
+        "sin": 168,
+        "mallas": 0,
+        "llamadas": 37,
+        "triangulos": 181515
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 186,
+        "sin": 125,
+        "mallas": 3,
+        "llamadas": 40,
+        "triangulos": 186969
+      },
+      {
+        "con": 213,
+        "sin": 151,
+        "mallas": 3,
+        "llamadas": 40,
+        "triangulos": 190115
+      }
+    ]
+  },
+  {
+    "ab": "baja",
+    "key": "joya",
+    "main": [
+      {
+        "con": 278,
+        "sin": 271,
+        "mallas": 0,
+        "llamadas": 71,
+        "triangulos": 232434
+      },
+      {
+        "con": 281,
+        "sin": 272,
+        "mallas": 0,
+        "llamadas": 75,
+        "triangulos": 230005
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 307,
+        "sin": 238,
+        "mallas": 4,
+        "llamadas": 81,
+        "triangulos": 230407
+      },
+      {
+        "con": 291,
+        "sin": 239,
+        "mallas": 4,
+        "llamadas": 75,
+        "triangulos": 227313
+      }
+    ]
+  }
+]
