@@ -489,7 +489,7 @@ if (parte === 'hoy') {
     window.__solo(); window.__p.t = 1; r.v = 0; await window.__corre(3, () => { r.v = Math.max(r.v, o.speed); return false; }); window.__p.t = 0; return r;
   }, H0);
   check('tomar un carro con conductor y manejarlo', t.tomado && t.fis && t.v > 5, JSON.stringify(t));
-  // ---- choque con otro carro parado y contra una pared: el daño, como hoy ----
+  // ---- choque con otro carro parado y contra una pared: el daño, según el peso ----
   const d = await E(async (h) => {
     const g = window.__gye, P = g.player, v = g.ownCar, fx = Math.cos(h), fz = Math.sin(h); g.police.crime = () => {};
     window.__sube(v); window.__solo(); g.damage.repair(v); window.__pon(v, 53, -565, h); await window.__corre(1);
@@ -497,7 +497,8 @@ if (parte === 'hoy') {
     window.__p.t = 1; let imp = 0, a = 0; await window.__corre(5, (v) => { if (v.impact > imp) imp = v.impact; else if (!imp) a = v.speed; return imp > 0 && o.absSpeed < 0.3; });
     window.__p.t = 0; await window.__corre(2); return { a: a * 3.6, imp, dano: v.damage, otro: o.damage, movio: Math.hypot(o.pos.x - 53 - fx * D, o.pos.z + 565 - fz * D), libre: !Object.hasOwn(o, 'drive') };
   }, H0);
-  check('choque con un carro parado: daña a los dos y lo empuja', d.imp > 8 && d.dano > 0.1 && d.otro > 0.1 && d.movio > 3 && d.libre, JSON.stringify(d)); await foto('juego-choque.jpg');
+  // el Deepal pesa más que el sedán: siente menos y se daña menos (masas.js)
+  check('choque con un carro parado: daña a los dos (menos al más pesado) y lo empuja', d.imp > 8 && d.dano > 0.05 && d.otro > d.dano && d.otro > 0.1 && d.movio > 3 && d.libre, JSON.stringify(d)); await foto('juego-choque.jpg');
   // ---- volcado: se para solo ----
   const w = await E(async (h) => {
     const g = window.__gye, v = g.ownCar; g.damage.repair(v); window.__pon(v, 53, -565, h); await window.__corre(0.6);
