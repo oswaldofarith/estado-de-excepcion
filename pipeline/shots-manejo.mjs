@@ -69,7 +69,7 @@ await E(() => {
   window.__piloto = () => {
     const S = (window.__s = { choques: 0, fuerte: 0, atasco: 0, vuelco: 0, arreglos: 0, duros: [], golpe: 0, ms: 0, n: 0, pico: 0 });
     // el piloto: apunta como el joystick a un punto de la ruta más adelante (la cuenta de player.js) y, si se traba, retrocede
-    let last = P.vehicle.heading, quieto = 0, atras = 0;
+    let last = P.vehicle.heading, quieto = 0, atras = 0, voy = 1; // voy: si venía retrocediendo y se trabó contra algo atrás, sale hacia adelante
     window.__p.piloto = (v, dt) => {
       const r = window.__r, sp = v.speed; if (!r) return { t: 0, s: 0, b: true };
       let i = r.i, d = 1e9; for (let j = r.i; j < Math.min(r.P.length, r.i + 40); j++) { const e = Math.hypot(r.P[j][0] - v.pos.x, r.P[j][1] - v.pos.z); if (e < d) { d = e; i = j; } }
@@ -83,8 +83,8 @@ await E(() => {
       if (v.damage > 0.7) { S.golpe += v.damage; S.arreglos++; window.__arregla(v); } // el piloto maneja mal: se arregla y se cuenta
       if (v.fis && v.fis.up < 0.35) S.vuelco += dt;
       if (v.fis) { S.ms += g.manejo.ms; S.n++; S.pico = Math.max(S.pico, g.manejo.ms); }
-      if (atras > 0) { atras -= dt; return { t: -0.9, s: -Math.sign(diff) * 0.8, b: false }; }
-      quieto = Math.abs(sp) < 0.5 ? quieto + dt : 0; if (quieto > 2.5) { quieto = 0; atras = 1.6; S.atasco++; }
+      if (atras > 0) { atras -= dt; return { t: -0.9 * voy, s: -Math.sign(diff) * 0.8 * voy, b: false }; }
+      quieto = Math.abs(sp) < 0.5 ? quieto + dt : 0; const da = Math.abs(diff) > 2.4 && sp < 4; if (quieto > 2.5) { quieto = 0; atras = 1.6; voy = da ? -1 : 1; S.atasco++; }
       if (Math.abs(diff) > 2.4 && sp < 4) return { t: -1, s: Math.max(-1, Math.min(1, -dif(v.heading, an(j) + Math.PI) * 2)), b: false };
       if (Math.abs(diff) > 1.9 && sp > 9) return { t: -0.6, s: Math.sign(diff), b: false };
       const vmax = Math.min(v.t.max * 0.7, curva > 0.7 || Math.abs(diff) > 0.7 ? 6 : curva > 0.35 ? 9 : 16);

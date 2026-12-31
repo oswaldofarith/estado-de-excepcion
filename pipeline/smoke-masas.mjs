@@ -100,6 +100,8 @@ for (const [n, quien, otro] of [['manejando la chiva', 'player', 'ai'], ['los do
 {
   const r = choque(MOTO, CHIVA, { va: 14, seg: 4 });
   check('manejando la moto contra la chiva: tú sales despedido', r.m.player.vehicle === null && r.m.T.tumbado === 1 && r.m.player.alto > 0.6 && r.A.vuelo, { alto: r.m.player.alto, ...res(r) });
+  const q = choque(MOTO, CHIVA, { antes: (A, B, m) => { m.M.R = null; } });
+  check('… igual mientras Rapier no ha cargado, y sin un doble tuyo por el aire', q.m.player.vehicle === null && q.m.T.tumbado === 1 && !q.m.T.peds.length && q.A.vuelo, { peatones: q.m.T.peds.length, ...res(q) });
   check('… y terminas cerca y quieto', !r.m.player.lanza && Math.hypot(r.m.player.pos.x - r.A.pos.x, r.m.player.pos.z - r.A.pos.z) < 30, r.m.player.pos);
 }
 {

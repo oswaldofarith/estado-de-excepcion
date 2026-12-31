@@ -64,7 +64,7 @@ function recibe(T, v, q, player) {
     q.dv += v.suma ? v.suma.dv : 0; v.suma = { dv: q.dv, t: 0.12 };
   }
   const vuela = q.dv >= 7 && razon >= 2.8;
-  if (v.fis) {
+  if (v.fis || player.vehicle === v) { // (sin Rapier, mientras carga, el jugador también va aquí)
     if (vuela && q.dv >= 8.5 && player.vehicle === v && esMoto(v.t)) { tumbaJugador(T, v, q, player); lanza(v, q, razon, true); }
     return;
   }
