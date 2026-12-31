@@ -156,7 +156,7 @@ const AJUSTE = {
   camion: { carga: 5000 }, volqueta: { carga: 7000 }, mixer: { carga: 12000 }, basura: { carga: 4500, gente: 3 }, cisterna: { carga: 4800, gente: 3 },
   rig_box: { de: 'tracto', carga: 18000 }, rig_box20: { de: 'tracto', carga: 14000 }, rig_van: { de: 'tracto', carga: 12000 }, rig_flat: { de: 'tracto', carga: 0 },
   circo_semi: { carga: 5000, gente: 2 }, circo_casa: { carga: 400, gente: 3, acel: 130 },
-  chocon: { vmax: 20 }, moto: { de: 'moto_civil' },
+  chocon: { vmax: 20 }, moto_civil: { acel: 170 }, moto: { de: 'moto_civil', acel: 170 }, // más viva que la de verdad, para colarse entre los carros
   // las formas sencillas de antes (salen si no baja la lista de modelos)
   sedan: { de: 'm_chevrolet_aveo' }, taxi: { de: 'm_kia_soluto' }, compact: { de: 'm_chevrolet_spark' }, pickup: { de: 'm_toyota_hilux' },
 };
