@@ -137,7 +137,8 @@ if (parte === 'hoy') {
       return o;
     });
     res.medidas[k] = { ...r, ...f };
-    check(`${k} (${r.id})`, r.con && r.quieto < 0.15 && Math.abs(r.y) < 0.5 && r.vm > 25 && r.giro > 0.15 && Math.abs(r.y1) < 0.6 && f.s < 5 && f.resto < 0.2 && f.sano && f.baja && f.suelta && f.motor && Math.abs(f.rot) < 0.01 && f.dano - r.d0 < 0.2, JSON.stringify({ ...r, ...f }, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+    check(`${k} (${r.id})`, r.con && r.quieto < 0.15 && Math.abs(r.y) < 0.5 && r.vm > 25 && r.giro > (/^(rig|mixer)/.test(k) ? 0.12 : 0.15) && // cargados, entran más despacio en la curva
+      Math.abs(r.y1) < 0.6 && f.s < 5 && f.resto < 0.2 && f.sano && f.baja && f.suelta && f.motor && Math.abs(f.rot) < 0.01 && f.dano - r.d0 < 0.2, JSON.stringify({ ...r, ...f }, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
   }
 } else if (parte.startsWith('ruta-')) {
   await E(() => window.__quieto());

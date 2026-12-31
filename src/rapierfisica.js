@@ -339,7 +339,7 @@ export class FisicaCarro {
     const vf = lv.x * F.x + lv.y * F.y + lv.z * F.z, sp = Math.abs(vf);
     // volante: a más velocidad, menos giro; el justo para llegar al límite de las llantas
     // y el que se puede volcar dobla despacio sin levantarse; de unos 60 km/h en adelante, si le mandan todo el volante, se vuelca
-    const muV = s.ladea ? s.mu + (Math.min(s.mu, s.vuelca * (0.5 + 0.8 * Math.max(0, Math.min(1, (sp - 13) / 5)))) - s.mu) * s.ladea : s.mu;
+    const muV = s.ladea ? s.mu + (Math.min(s.mu, s.vuelca * (0.55 + 0.8 * Math.max(0, Math.min(1, (sp - 13) / 5)))) - s.mu) * s.ladea : s.mu;
     const tope = Math.min(s.vira, Math.atan((s.bat * 1.05 * muV * G) / Math.max(1, sp * sp)) + 0.1 * (muV / s.mu) ** 2);
     this.dir = c.dir * tope;
     // motor (el mismo empuje y la misma máxima del manejo de hoy) y frenos, en m/s²
