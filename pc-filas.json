@@ -1,0 +1,33 @@
+{
+ "parte": "filas",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "cada uno sale pintado de su tono",
+   "ok": true,
+   "extra": "[\"m_ford_f_150#006baf\",\"m_suzuki_swift#9e262b\",\"m_renault_logan#963536\",\"m_toyota_hilux#afb1b1\",\"m_chevrolet_spark#f5e08a\",\"m_vw_escarabajo#306443\",\"m_chevrolet_aveo#a9b8c2\",\"m_renault_duster#54443b\",\"m_renault_logan#b3a68f\",\"m_hyundai_ioniq_hybrid#ab452e\",\"m_suzuki_forsa_1#ecebe3\",\"m_chevrolet_vitara#f9cd36\",\"m_kia_pregio#eff0eb\",\"m_chery_tiggo_2_pro#3d9ca6\",\"m_swm_g01#0459a5\",\"m_byd_yuan_pro#a9b3a6\"]"
+  },
+  {
+   "n": "m_kia_sportage: sus 10 tonos",
+   "ok": true,
+   "extra": "[\"m_kia_sportage#ececea\",\"m_kia_sportage#888c8d\",\"m_kia_sportage#515357\",\"m_kia_sportage#46484c\",\"m_kia_sportage#161717\",\"m_kia_sportage#7d1113\",\"m_kia_sportage#1b2e48\",\"m_kia_sportage#4a5342\",\"m_kia_sportage#878c8f\",\"m_kia_sportage#384f62\"]"
+  },
+  {
+   "n": "m_toyota_hilux: sus 5 tonos",
+   "ok": true,
+   "extra": "[\"m_toyota_hilux#edeeee\",\"m_toyota_hilux#afb1b1\",\"m_toyota_hilux#565758\",\"m_toyota_hilux#1c1d1e\",\"m_toyota_hilux#ab121f\"]"
+  },
+  {
+   "n": "m_vw_escarabajo: sus 14 tonos",
+   "ok": true,
+   "extra": "[\"m_vw_escarabajo#141414\",\"m_vw_escarabajo#812527\",\"m_vw_escarabajo#efeee7\",\"m_vw_escarabajo#255163\",\"m_vw_escarabajo#82a9af\",\"m_vw_escarabajo#306443\",\"m_vw_escarabajo#b6b395\",\"m_vw_escarabajo#b6b7ab\",\"m_vw_escarabajo#bbb29b\",\"m_vw_escarabajo#d3c13a\",\"m_vw_escarabajo#f1ead3\",\"m_vw_escarabajo#2f4361\",\"m_vw_escarabajo#bfaf8f\",\"m_vw_escarabajo#8ba8b4\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
