@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"BYD Yuan Pro\",\"sub\":\"SUV · eléctrico\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#a9b3a6\",\"chips\":4,\"calle\":[\"#edeeee\",\"#7d8184\",\"#2f5557\",\"#a9b3a6\"],\"sale\":105}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"BYD Yuan Pro\",\"sub\":\"SUV · eléctrico\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#a9b3a6\",\"chips\":4,\"calle\":[\"#edeeee\",\"#7d8184\",\"#2f5557\",\"#a9b3a6\"],\"sale\":105}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#2f5557\",\"#7d8184\",\"#a9b3a6\",\"#e8e4d8\",\"#edeeee\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
