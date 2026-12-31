@@ -196,7 +196,7 @@ for _ in range(24):
     s=np.zeros_like(BUF);n=np.zeros(ok.shape,np.float32)
     for dy,dx in((0,1),(0,-1),(1,0),(-1,0)): o=np.roll(ok,(dy,dx),(0,1));s+=np.roll(BUF,(dy,dx),(0,1))*o[...,None];n+=o
     nw=~ok&(n>0);BUF[nw]=s[nw]/n[nw][:,None];ok|=nw
-# la máscara va a la mitad: donde se mezcla (el filo de franjas y letras) el dibujo se corrige para que con el color de fábrica no salga un borde claro
+# la máscara va a la mitad: donde se mezcla (el filo de franjas y letras) el dibujo se corrige para que no salga un borde claro; con un gris medio, porque sale en ocho colores
 q=np.round(np.clip(BUF[...,4].reshape(TEX//2,2,TEX//2,2).mean((1,3)),0,1)*15)/15;q=np.asarray(Image.fromarray(q.astype(np.float32)).resize((TEX,TEX),Image.BILINEAR))[...,None];fa=np.power(np.array(PI.FABRICA)/255,2.2)/(222/255)**2.2
 k=(q>.01)&(q<.99) if not CRUDO else q>9;BUF[...,:3]=np.where(k,np.clip(BUF[...,:3]*(1-BUF[...,4:]+BUF[...,4:]*fa)/(1-q+q*fa),0,1),BUF[...,:3])
 c1=np.clip(np.power(np.clip(BUF[...,:3],0,1),1/2.2)*255+.5,0,255).astype(np.uint8);gl=BUF[...,3].reshape(TEX//2,2,TEX//2,2).mean((1,3));m1=np.zeros((TEX//2,TEX//2,3),np.uint8);q=BUF[...,4].reshape(TEX//2,2,TEX//2,2).mean((1,3));m1[...,0]=np.round(np.clip(q,0,1)*15)*17;m1[...,1]=np.round(np.clip(gl,0,1)*15)*17

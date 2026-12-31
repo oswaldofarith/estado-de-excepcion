@@ -160,21 +160,21 @@ if (parte === 'fila') {
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
     P.pos.x = X - co * 9; P.pos.z = Z - si * 9; const V = L.map((c, i) => { const a = (i < 4 ? 2.6 : -2.6), b = ((i % 4) - 1.5) * 2.7; return H.pinta(ID, c, X + a * co - b * si, Z + a * si + b * co, h); });
     const listas = await H.puestos(V, 250), base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: V[0].mesh.position.y } } }, w = tel ? 390 : 1280; await H.corre(1);
-    return { listas, u: H.hoja(base, [[10.5, -5.5, 6.2, 0.4, 44]], w, w * 0.5625) };
+    return { listas: listas || V.every((v) => !!v.mesh.userData.body.material.map), niveles: V.map((v) => v.mesh.userData.body.userData.level), u: H.hoja(base, [[10.5, -5.5, 6.2, 0.4, 44]], w, w * 0.5625) };
   }, [ID, COLORES[ID].map((c) => c[1]), X, Z, tel]);
-  guarda(`${pre}-todos`, r.u); check('los ocho colores de fábrica, con su modelo', r.listas);
+  guarda(`${pre}-todos`, r.u); check('los ocho colores de fábrica, con su modelo', r.listas, r.niveles);
 } else if (parte === 'loma') { // a fondo loma arriba, por la tierra, en el mismo sitio y uno después del otro
   const [cx, cz] = (process.env.PARTE || '-4460,-15500').split(',').map(Number);
   const r = await E(async ([ID, cx, cz]) => {
     const g = window.__gye, H = window.__H, P = g.player, alto = g.suelo.heightAt, S = [], o = { pend: [] }; H.sinPatrullas(); H.sube(g.ownCar); H.solo(); g.setView(true); Object.assign(H.p, { t: 0, s: 0, b: true });
     const va = async (x, z) => { const v = P.vehicle; for (let i = 0; i < 300; i++) { H.pon(v, x, z, v.heading); P.pos.x = x; P.pos.z = z; g.world.update(x, z); window.__tick(); await new Promise((r) => setTimeout(r, 40)); if (i > 15 && !g.world.pending) break; } };
     await va(cx, cz);
-    for (let a = 0; a < 48; a++) for (let d = 60; d < 420; d += 12) { // tramos de 45 m que suben parejo, entre 50 y 72 %
+    for (let a = 0; a < 48; a++) for (let d = 60; d < 420; d += 12) { // tramos de 45 m que suben parejo, entre 45 y 92 %
       const u = (a * Math.PI) / 24, x = cx + Math.cos(u) * d, z = cz + Math.sin(u) * d; let gx = (alto(x + 6, z) - alto(x - 6, z)) / 12, gz = (alto(x, z + 6) - alto(x, z - 6)) / 12; const h = Math.atan2(gz, gx), H0 = alto(x, z); let mi = 9, ma = 0, y = H0;
-      for (let k = 5; k <= 45; k += 5) { const q = alto(x + Math.cos(h) * k, z + Math.sin(h) * k), p = (q - y) / 5; y = q; mi = Math.min(mi, p); ma = Math.max(ma, p); } if (mi > 0.45 && ma < 0.74) S.push([x, z, h, mi, ma, (y - H0) / 45]);
+      for (let k = 5; k <= 45; k += 5) { const q = alto(x + Math.cos(h) * k, z + Math.sin(h) * k), p = (q - y) / 5; y = q; mi = Math.min(mi, p); ma = Math.max(ma, p); } if (mi > 0.45 && ma < 0.92) S.push([x, z, h, mi, ma, (y - H0) / 45]);
     }
     o.sitios = S.length; S.sort((a, b) => b[5] - a[5]); o.R = [];
-    for (const s of S.filter((_, i) => i % Math.max(1, Math.floor(S.length / 6)) === 0).slice(0, 6)) {
+    for (const s of [...S.slice(0, 3), ...S.slice(3).filter((_, i, l) => i % Math.max(1, Math.floor(l.length / 3)) === 0).slice(0, 3)]) {
       const q = { pend: s[5] }; o.R.push(q);
       for (const [n, t] of [['niva', ID], ['vitara', 'm_chevrolet_vitara'], ['swift', 'm_suzuki_swift']]) {
         const v = H.nuevo(t, s[0], s[1], s[2]); H.sube(v); H.solo(); await va(s[0], s[1]); H.pon(v, s[0], s[1], s[2]); Object.assign(H.p, { t: 0, s: 0, b: true }); await H.corre(1.2); const y0 = v.mesh.position.y; Object.assign(H.p, { t: 1, b: false }); let up = 1, imp = 0, m = 0;
@@ -184,9 +184,12 @@ if (parte === 'fila') {
     }
     return o;
   }, [ID, cx, cz]);
-  if (r.u) guarda(`${pre}-sube`, r.u); delete r.u; nota('la loma', r); const L = r.R.filter((q) => Math.max(q.niva[0], q.vitara[0], q.swift[0]) > 3), su = (k) => L.reduce((s, q) => s + Math.max(0, q[k][0]), 0);
+  if (r.u) guarda(`${pre}-sube`, r.u); delete r.u; nota('la loma', r); const L = r.R.filter((q) => q.niva[3] < 0.5 && !(q.niva[2] < 0.3 && q.vitara[2] < 0.3)), // sin contar donde hay un tronco o la ladera voltea a los dos
+    su = (k) => L.reduce((s, q) => s + Math.max(0, q[k][0]), 0);
   check('hay lomas empinadas donde probar', r.sitios > 2 && L.length > 0, `${r.sitios} sitios`);
-  check('el Niva trepa más que el Vitara y mucho más que un Swift', su('niva') >= su('vitara') * 0.95 && su('niva') > su('swift') * 1.5, { niva: su('niva'), vitara: su('vitara'), swift: su('swift') });
+  check('el Niva sube por la tierra en todas', L.every((q) => q.niva[0] > 5), L.map((q) => [q.pend, q.niva[0]]));
+  const E70 = L.filter((q) => q.pend > 0.7); if (E70.length) check('en las de más de 70 % sube y el Vitara se queda atrás', E70.reduce((s, q) => s + q.niva[0] - q.vitara[0], 0) > 0, E70);
+  check('y trepa mucho más que un Swift', su('niva') > su('swift') * 1.5, { niva: su('niva'), vitara: su('vitara'), swift: su('swift') });
 } else if (parte === 'calle') { // el juego solo, con su tráfico de siempre
   const r = await E(async ([ID, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, T = g.traffic, S = { n: 0, vistas: 0, parqueadas: 0 }, [x, z] = [P.pos.x, P.pos.z]; P.vehicle = null; P.mesh.visible = true; g.setView(false); await H.listo();

@@ -16,5 +16,5 @@ node empaca.mjs <salida> public/carros3d pipeline/jj/codec.mjs m_lada_niva
 - `medidas.py`: todo lo medido en el modelo (juntas, vidrios, faros, ejes, llanta) y el paso a la medida de fábrica.
 - `pintura.py`: el modelo se pidió en azul fuerte, así que la pintura se reconoce por el color; los colores de fábrica se ponen en el juego.
 - La llanta está torneada con el perfil medido en el modelo, con sus cinco pernos y doce huecos dibujados: la de Tripo salía con picos.
-- Las barras de la parrilla también están dibujadas, según la lámina, porque Tripo las deforma. No lleva logos.
+- Las barras de la parrilla también están dibujadas, según la lámina, porque Tripo las deforma.
 - `aligera` es el de `pipeline/policia-3d`.

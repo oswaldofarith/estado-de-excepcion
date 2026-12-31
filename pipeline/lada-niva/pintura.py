@@ -4,7 +4,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 from medidas import *
-GRIS=222;FABRICA=(160,62,61);MASC={}
+GRIS=222;FABRICA=(112,112,112);MASC={}
 def lin(a): return np.power(np.asarray(a,np.float32)/255,2.2)
 def vota(p,m,k,vec=50,r=.013): t=cKDTree(p[k,:3]);d,i=t.query(p[k,:3],k=min(vec,len(k)),workers=-1,distance_upper_bound=r);b=i<len(k);m[k]=(m[k][i.clip(0,len(k)-1)]*b).sum(1)/b.sum(1)>.5
 def marco(p): X,Y,Z=p.T[:3];A=np.abs(Z);return (X>1.68)&(Y>.8535)&(Y<.8665)&(A<.62)   # el filo cromado de la parrilla reflejaba la pintura
