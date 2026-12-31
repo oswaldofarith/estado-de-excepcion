@@ -1,0 +1,230 @@
+{
+ "parte": "ruta-bus_urbano",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":92.37,\"len\":1007.64,\"d\":11.76,\"avance\":0.99,\"dentro\":true,\"dano\":0.09,\"muerto\":false,\"el\":null,\"x\":583.03,\"z\":-772.28,\"sano\":true,\"level\":0,\"choques\":14,\"fuerte\":5,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.1,16,0.09,\"bus_urbano:ai:0\",423,-626],[11.6,9.7,0.07,\"bus_urbano:ai:0\",335,-661],[10.5,9.3,0.05,\"bus_urbano:ai:0\",230,-699],[10.4,9.7,0.03,\"bus_urbano:ai:0\",112,-726]],\"golpe\":0,\"ms\":1718,\"n\":5543,\"pico\":140.9}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3191.05,\"d\":143.44,\"avance\":0.82,\"dentro\":true,\"dano\":0.21,\"muerto\":false,\"el\":null,\"x\":188.78,\"z\":-1511.14,\"sano\":true,\"level\":5,\"choques\":111,\"fuerte\":12,\"atasco\":1,\"vuelco\":0.53,\"arreglos\":0,\"duros\":[[13.4,11.2,0.16,\"pol_tasman:police:9,bus_urbano:ai:0\",-52,-1427],[11.8,9.8,0.19,\"bus_urbano:ai:0,moto_policia:police:17\",102,-1454],[9,8.1,0.21,\"muni_dmax:police:8\",120,-1462],[8.2,1.8,0.17,\"pol_tasman:police:0,muni_dmax:police:8,bus_urbano:ai:1\",-47,-1428]],\"golpe\":0,\"ms\":5340.2,\"n\":17545,\"pico\":140.9}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":172.83,\"len\":2449.17,\"d\":11.85,\"avance\":0.99,\"dentro\":true,\"dano\":0.25,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.58,\"z\":-885.43,\"sano\":true,\"level\":0,\"choques\":122,\"fuerte\":15,\"atasco\":1,\"vuelco\":0.53,\"arreglos\":0,\"duros\":[[10.5,9.7,0.23,\"bus_urbano:ai:0\",275,-1590],[8.4,16,0.24,\"\",188,-1171],[8.3,14,0.25,\"\",130,-876]],\"golpe\":0,\"ms\":8045.6,\"n\":27916,\"pico\":140.9}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":101.18,\"len\":1125.63,\"d\":11.74,\"avance\":0.99,\"dentro\":true,\"dano\":0.25,\"muerto\":false,\"el\":null,\"x\":-306.71,\"z\":-275.49,\"sano\":true,\"level\":0,\"choques\":143,\"fuerte\":15,\"atasco\":1,\"vuelco\":0.53,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":9389.4,\"n\":33990,\"pico\":140.9}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 92.36666666666666,
+   "len": 1007.6444702148438,
+   "d": 11.761145227766104,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.09,
+   "muerto": false,
+   "el": null,
+   "x": 583.0283203125,
+   "z": -772.2756958007812,
+   "sano": true,
+   "level": 0,
+   "choques": 14,
+   "fuerte": 5,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.1,
+     16,
+     0.09,
+     "bus_urbano:ai:0",
+     423,
+     -626
+    ],
+    [
+     11.6,
+     9.7,
+     0.07,
+     "bus_urbano:ai:0",
+     335,
+     -661
+    ],
+    [
+     10.5,
+     9.3,
+     0.05,
+     "bus_urbano:ai:0",
+     230,
+     -699
+    ],
+    [
+     10.4,
+     9.7,
+     0.03,
+     "bus_urbano:ai:0",
+     112,
+     -726
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1718.0000000011933,
+   "n": 5543,
+   "pico": 140.89999999999418
+  },
+  "2": {
+   "s": 200,
+   "len": 3191.05126953125,
+   "d": 143.4389939663083,
+   "avance": 0.8187793427230047,
+   "dentro": true,
+   "dano": 0.21,
+   "muerto": false,
+   "el": null,
+   "x": 188.77999877929688,
+   "z": -1511.136474609375,
+   "sano": true,
+   "level": 5,
+   "choques": 111,
+   "fuerte": 12,
+   "atasco": 1,
+   "vuelco": 0.5333333333330227,
+   "arreglos": 0,
+   "duros": [
+    [
+     13.4,
+     11.2,
+     0.16,
+     "pol_tasman:police:9,bus_urbano:ai:0",
+     -52,
+     -1427
+    ],
+    [
+     11.8,
+     9.8,
+     0.19,
+     "bus_urbano:ai:0,moto_policia:police:17",
+     102,
+     -1454
+    ],
+    [
+     9,
+     8.1,
+     0.21,
+     "muni_dmax:police:8",
+     120,
+     -1462
+    ],
+    [
+     8.2,
+     1.8,
+     0.17,
+     "pol_tasman:police:0,muni_dmax:police:8,bus_urbano:ai:1",
+     -47,
+     -1428
+    ]
+   ],
+   "golpe": 0,
+   "ms": 5340.200000001147,
+   "n": 17545,
+   "pico": 140.89999999999418
+  },
+  "3": {
+   "s": 172.83333333333334,
+   "len": 2449.1728515625,
+   "d": 11.847128170242001,
+   "avance": 0.9938725490196079,
+   "dentro": true,
+   "dano": 0.25,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.576416015625,
+   "z": -885.4319458007812,
+   "sano": true,
+   "level": 0,
+   "choques": 122,
+   "fuerte": 15,
+   "atasco": 1,
+   "vuelco": 0.5333333333330227,
+   "arreglos": 0,
+   "duros": [
+    [
+     10.5,
+     9.7,
+     0.23,
+     "bus_urbano:ai:0",
+     275,
+     -1590
+    ],
+    [
+     8.4,
+     16,
+     0.24,
+     "",
+     188,
+     -1171
+    ],
+    [
+     8.3,
+     14,
+     0.25,
+     "",
+     130,
+     -876
+    ]
+   ],
+   "golpe": 0,
+   "ms": 8045.600000002392,
+   "n": 27916,
+   "pico": 140.89999999999418
+  },
+  "4": {
+   "s": 101.18333333333334,
+   "len": 1125.62548828125,
+   "d": 11.74244343713633,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.25,
+   "muerto": false,
+   "el": null,
+   "x": -306.7088623046875,
+   "z": -275.4867248535156,
+   "sano": true,
+   "level": 0,
+   "choques": 143,
+   "fuerte": 15,
+   "atasco": 1,
+   "vuelco": 0.5333333333330227,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 9389.400000002206,
+   "n": 33990,
+   "pico": 140.89999999999418
+  },
+  "total": {
+   "s": 566.3833333333334,
+   "m": 7773.494079589844,
+   "kmh": 49.40925525090209
+  }
+ }
+}
