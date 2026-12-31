@@ -1,0 +1,32 @@
+{
+ "parte": "trabajos",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "trabajo taxi",
+   "ok": true,
+   "extra": "{\"id\":\"taxi\",\"pasos\":\"pickup@0s ride@46s\",\"tarde\":0,\"s\":185,\"hechos\":1,\"gano\":8.29,\"choques\":60,\"fuerte\":6,\"arreglos\":0,\"atasco\":2,\"duros\":[[9.5,18,0.06,\"muni_dmax:police:13\",-1362,-1271],[9.2,14.5,0.02,\"m_suzuki_forsa_1:ai:12\",-111,-828]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "trabajo amb",
+   "ok": true,
+   "extra": "{\"id\":\"ambulancia\",\"pasos\":\"pickup@0s deliver@134s\",\"tarde\":0,\"s\":178,\"hechos\":1,\"gano\":57,\"choques\":37,\"fuerte\":5,\"arreglos\":0,\"atasco\":0,\"duros\":[[8.9,15.3,0.04,\"m_chevrolet_d_max:ai:13\",-637,-1083]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "trabajo fire",
+   "ok": true,
+   "extra": "{\"id\":\"cisterna\",\"pasos\":\"go@0s spray@184s\",\"tarde\":1,\"s\":191,\"hechos\":1,\"gano\":74,\"choques\":40,\"fuerte\":6,\"arreglos\":0,\"atasco\":1,\"duros\":[[10.2,13,0.02,\"metro2_T4:ai:10\",544,-581],[10.1,13,0.05,\"metro2_T4:ai:9\",596,-562]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
