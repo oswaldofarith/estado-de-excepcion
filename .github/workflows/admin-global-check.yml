@@ -1,0 +1,75 @@
+name: Ajustes globales de Admin (prueba)
+
+# Prueba de que lo que se cambia en Admin vale para todos (src/globales.js): en Chromium sin pantalla contra una rama de
+# prueba de este repositorio. Capturas en «capturas-admin-global».
+on:
+  workflow_dispatch:
+    inputs:
+      vivo:
+        description: Revisar solo la página ya publicada (no arma el juego ni guarda nada)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: admin-global-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [pc, tel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pruebas en Node
+        run: node pipeline/smoke-globales.mjs && node pipeline/smoke-radio-admin.mjs
+      - if: ${{ !inputs.vivo }}
+        run: npm run build
+      - name: Chromium y ffmpeg (para fabricar el audio de prueba)
+        run: |
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: En el navegador
+        if: ${{ !inputs.vivo }}
+        env: { LLAVE: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-globales.mjs capturas ${{ matrix.parte }}
+      - name: En la página publicada
+        if: ${{ inputs.vivo }}
+        run: node pipeline/vivo-globales.mjs capturas ${{ matrix.parte }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'c-${{ matrix.parte }}', path: capturas, if-no-files-found: ignore }
+  capturas:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas }
+      - name: Guardar capturas en la rama capturas-admin-global
+        run: |
+          cd capturas
+          git init -q -b capturas-admin-global
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-admin-global
+      - name: Borrar las ramas de prueba que dejó una corrida cancelada
+        run: |
+          U="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          git ls-remote --heads "$U" 'ajustes-prueba-*' | cut -f2 | while read -r r; do git -C capturas push "$U" ":$r"; done

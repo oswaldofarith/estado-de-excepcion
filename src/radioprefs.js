@@ -1,10 +1,12 @@
 // Lo que se le agrega a la radio desde Admin → Radio (adminradio.js): frases y diálogos para los locutores, frases del
 // juego que se callan, el nombre de cada locutor y canciones subidas. Lo leen radio.js y radio-talk.js.
 //
-// De dónde sale: el juego puede traer lo suyo para todos los jugadores (public/radio/radio.json y, al lado, los
-// audios; se lee al cargar). Lo que se agrega en el panel se guarda en este navegador: los textos en localStorage
-// 'gye-radio-admin' y el audio en IndexedDB (no cabe en localStorage). Las dos cosas suenan juntas; lo que se borra
-// de lo que trae el juego queda anotado en «gone». pipeline/radio-paquete.mjs pasa un paquete del panel a public/radio.
+// De dónde sale: lo que oyen todos los jugadores son los globales (globales.js: los lee al cargar y los guarda cuando
+// quien arma el juego cambia algo con su llave puesta); si no se pueden leer, lo que viene con el juego (public/radio:
+// radio.json y, al lado, los audios). Lo agregado en el panel que aún no se guarda para todos queda en este navegador:
+// los textos en localStorage 'gye-radio-admin' y el audio en IndexedDB (no cabe en localStorage), y suena junto a lo
+// global en esa visita; en la siguiente queda aparte ('gye-radio-admin-antes') para guardarlo o descartarlo. Lo que se
+// borra de lo global queda anotado en «gone» hasta que se guarda. pipeline/radio-paquete.mjs pasa un paquete a public/radio.
 //
 // Forma de los datos:
 //   st: { <emisora>: { f: [{ id, t, v }], d: [{ id, l: [[voz, texto], …] }], off: [huella…], n: { A, B }, m, sm } }
@@ -14,7 +16,7 @@
 //   gone: [id…]
 // Sin nada agregado, view() no cambia ninguna lista: la radio suena igual que siempre.
 
-const KEY = 'gye-radio-admin';
+const KEY = 'gye-radio-admin', KEY_ANTES = 'gye-radio-admin-antes';
 export const STS = ['salsa', 'perreo', 'manglar', 'lagrimon', 'estero'];
 export const MAX_TXT = 400, MAX_LINES = 12, MAX_NAME = 40, MAX_TITLE = 80;
 const MODES = { poco: 0.25, seguido: 0.6, solo: 1 };
@@ -69,15 +71,38 @@ export function clean(d) {
 let own = clean(null), base = clean(null);
 let views = new Map();
 const listeners = [];
-try { const raw = globalThis.localStorage.getItem(KEY); if (raw) own = clean(JSON.parse(raw)); } catch { /* sin almacenamiento o dato roto */ }
+const ediciones = [];
+let rev = 0, sesion = false, viejos = false, RAIZ = null; // como en adminprefs.js; RAIZ: de dónde se bajan los audios globales
+try { const raw = globalThis.localStorage.getItem(KEY); if (raw) { own = clean(JSON.parse(raw)); viejos = !vacio(own); } } catch { /* sin almacenamiento o dato roto */ }
+function vacio(d) { return !d.songs.length && !d.gone.length && !Object.keys(d.st).length; }
+const copia = (d) => JSON.parse(JSON.stringify(d));
+// b encima de a, para no perder nada de ninguno
+function suma(a, b) {
+  const r = copia(a);
+  for (const [k, s] of Object.entries(b.st)) {
+    const o = r.st[k] || (r.st[k] = {});
+    for (const q of ['f', 'd']) if (s[q]) o[q] = [...(o[q] || []).filter((x) => !s[q].some((y) => y.id === x.id)), ...s[q]];
+    if (s.off) o.off = [...new Set([...(o.off || []), ...s.off])];
+    if (s.n) o.n = { ...(o.n || {}), ...s.n };
+    if (s.m) o.m = s.m;
+    if (s.sm) o.sm = s.sm;
+  }
+  r.songs = [...r.songs.filter((x) => !b.songs.some((y) => y.id === x.id)), ...b.songs];
+  r.gone = [...new Set([...r.gone, ...b.gone])];
+  return clean(r);
+}
+const leeAntes = () => { try { const d = clean(JSON.parse(localStorage.getItem(KEY_ANTES))); return vacio(d) ? null : d; } catch { return null; } };
+function dejaAntes(d) { try { if (d && !vacio(d)) localStorage.setItem(KEY_ANTES, JSON.stringify(d)); else localStorage.removeItem(KEY_ANTES); return true; } catch { return false; } }
+const cuenta = (d) => (d ? d.songs.length + d.gone.length + Object.values(d.st).reduce((a, s) => a + (s.f || []).length + (s.d || []).length + (s.off || []).length + (s.n ? 1 : 0) + (s.m ? 1 : 0) + (s.sm ? 1 : 0), 0) : 0);
 
-function store() {
+function store(mia = true) {
   views = new Map();
   let ok = true;
   try {
     if (radioPrefs.count || own.gone.length) localStorage.setItem(KEY, JSON.stringify(own)); else localStorage.removeItem(KEY);
   } catch { ok = false; }
   for (const f of listeners) f();
+  if (mia) { sesion = true; for (const f of ediciones) f(); }
   return ok;
 }
 const mine = (st) => own.st[st] || (own.st[st] = {});
@@ -98,7 +123,7 @@ function build(st) {
   const off = new Set([...(b.off || []).filter((h) => !gone.has('h-' + h)), ...(o.off || [])]);
   const cache = new Map();
   return {
-    f, d, off, items: [...f, ...d], n: { ...(b.n || {}), ...(o.n || {}) },
+    f, d, off, items: [...f, ...d], n: { ...Object.fromEntries(Object.entries(b.n || {}).filter(([v]) => !gone.has(`n-${st}-${v}`))), ...(o.n || {}) },
     m: o.m || b.m || 'seguido', get p() { return MODES[this.m]; },
     sm: o.sm || b.sm || 'mezcla',
     songs: [...base.songs.filter((q) => !gone.has(q.id) && !own.songs.some((w) => w.id === q.id)).map((q) => ({ ...q, base: true })), ...own.songs].filter((q) => q.st === st),
@@ -115,9 +140,63 @@ function build(st) {
 export const radioPrefs = {
   view(st) { let v = views.get(st); if (!v) views.set(st, (v = build(st))); return v; },
   onChange(f) { listeners.push(f); },
-  setBase(d) { base = clean(d); base.songs = base.songs.filter((s) => s.file); views = new Map(); for (const f of listeners) f(); },
+  // llega lo que oyen todos; r: su «rev» (una copia más vieja que la que ya se tiene no cuenta); raiz: de dónde bajar sus audios
+  setBase(d, r = 0, raiz = null) {
+    if (r < rev) return false;
+    const n = clean(d);
+    n.songs = n.songs.filter((s) => s.file);
+    const igual = JSON.stringify(n) === JSON.stringify(base);
+    rev = r; base = n; RAIZ = raiz || RAIZ;
+    if (rev && !sesion && !vacio(own)) { // de otra visita: queda aparte y manda lo global
+      const a = leeAntes();
+      const listo = dejaAntes(a ? suma(a, own) : own); // si no cabe aparte, se queda donde estaba para la próxima
+      own = clean(null); viejos = false;
+      if (listo) { store(false); return true; }
+    } else if (igual) return true;
+    views = new Map(); for (const f of listeners) f();
+    return true;
+  },
+  // ---------- los globales (globales.js) ----------
+  get viejos() { return viejos && !vacio(own); },
+  confirma() { viejos = false; sesion = true; },
+  onEdit(f) { ediciones.push(f); },
+  // cuántas cosas faltan guardar para todos
+  get pendientes() { return cuenta(own); },
+  // ya se guardó «d» para todos (salió de exportAll): lo que se cambió aquí mientras tanto sigue por guardar
+  guardado(d, r) {
+    const S = clean(d), W = this.exportAll(), nuevo = clean(null), por = (l) => new Map((l || []).map((q) => [q.id, JSON.stringify(q)]));
+    for (const k of STS) {
+      const s = S.st[k] || {}, w = W.st[k] || {}, o = {};
+      for (const q of ['f', 'd']) {
+        const antes = por(s[q]), hoy = por(w[q]);
+        for (const x of w[q] || []) if (antes.get(x.id) !== JSON.stringify(x)) { if (antes.has(x.id)) nuevo.gone.push(x.id); (o[q] || (o[q] = [])).push(antes.has(x.id) ? { ...x, id: newId(q) } : x); }
+        for (const id of antes.keys()) if (!hoy.has(id)) nuevo.gone.push(id);
+      }
+      const so = s.off || [], wo = w.off || [], mas = wo.filter((h) => !so.includes(h));
+      if (mas.length) o.off = mas;
+      nuevo.gone.push(...so.filter((h) => !wo.includes(h)).map((h) => 'h-' + h));
+      for (const v of ['A', 'B']) {
+        const x = (s.n || {})[v], y = (w.n || {})[v];
+        if (x !== y) { if (y) (o.n || (o.n = {}))[v] = y; else nuevo.gone.push(`n-${k}-${v}`); }
+      }
+      if ((s.m || 'seguido') !== (w.m || 'seguido')) o.m = w.m || 'seguido';
+      if ((s.sm || 'mezcla') !== (w.sm || 'mezcla')) o.sm = w.sm || 'mezcla';
+      if (Object.keys(o).length) nuevo.st[k] = o;
+    }
+    const antes = por(S.songs), hoy = por(W.songs);
+    nuevo.songs = W.songs.filter((q) => antes.get(q.id) !== JSON.stringify(q));
+    for (const id of antes.keys()) if (!hoy.has(id)) nuevo.gone.push(id);
+    base = S; rev = Math.max(rev, r); own = nuevo; viejos = false; sesion = !vacio(own);
+    store(false);
+  },
+  // el audio de una canción nueva ya se subió con ese nombre de archivo
+  subida(id, file) { const s = own.songs.find((q) => q.id === id); if (s) { s.file = file; store(false); } },
+  antes: leeAntes,
+  cuentaAntes: () => cuenta(leeAntes()),
+  poneAntes(d = leeAntes()) { if (!d) return true; own = suma(clean(d), own); return store(); },
+  async olvidaAntes(borraAudio = false) { const a = leeAntes(); dejaAntes(null); if (borraAudio && a) for (const s of a.songs) if (!own.songs.some((q) => q.id === s.id)) await audioStore.del(s.id).catch(() => {}); },
   // cuántas cosas hay guardadas en este navegador
-  get count() { return own.songs.length + Object.values(own.st).reduce((a, s) => a + (s.f || []).length + (s.d || []).length + (s.off || []).length + (s.n ? 1 : 0) + (s.m ? 1 : 0) + (s.sm ? 1 : 0), 0); },
+  get count() { return cuenta(own) - own.gone.length; },
   get songs() { return own.songs; },
 
   // frase { id?, t, v } o diálogo { id?, l }: agrega o cambia (si era del juego, queda la copia de este navegador)
@@ -149,7 +228,15 @@ export const radioPrefs = {
     drop(st);
     return store();
   },
-  setName(st, v, t) { const s = mine(st); s.n = { ...(s.n || {}) }; const c = line(t, MAX_NAME); if (c) s.n[v] = c; else delete s.n[v]; drop(st); return store(); },
+  setName(st, v, t) {
+    const s = mine(st), c = line(t, MAX_NAME), g = `n-${st}-${v}`;
+    s.n = { ...(s.n || {}) };
+    if (c) s.n[v] = c; else delete s.n[v];
+    own.gone = own.gone.filter((k) => k !== g);
+    if (!c && ((base.st[st] || {}).n || {})[v]) own.gone.push(g); // borrar el nombre que ya valía para todos
+    drop(st);
+    return store();
+  },
   setMode(st, m) { const s = mine(st); if (!MODES[m]) return true; if (m === ((base.st[st] || {}).m || 'seguido')) delete s.m; else s.m = m; drop(st); return store(); },
   setSongMode(st, m) { const s = mine(st); if (m === ((base.st[st] || {}).sm || 'mezcla')) delete s.sm; else s.sm = m; drop(st); return store(); },
 
@@ -180,14 +267,16 @@ export const radioPrefs = {
     await audioStore.del(id).catch(() => {});
     return ok;
   },
-  // los bytes del audio: de este navegador o, si la trae el juego, de public/radio
+  // los bytes del audio: de este navegador, de donde se guardan para todos o de public/radio
   async audio(song) {
     const b = await audioStore.get(song.id).catch(() => null);
     if (b) return b;
     if (!song.file) throw new Error('falta el audio');
-    const r = await fetch('./radio/' + song.file);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.arrayBuffer();
+    let mal = null;
+    for (const raiz of [RAIZ, './'].filter(Boolean)) {
+      try { const r = await fetch(raiz + 'radio/' + song.file); if (r.ok) return await r.arrayBuffer(); mal = new Error('HTTP ' + r.status); } catch (e) { mal = e; }
+    }
+    throw mal;
   },
 
   // ---------- llevar y traer ----------
@@ -231,8 +320,8 @@ export const radioPrefs = {
     }
     return n;
   },
-  // borra todo lo de este navegador: queda la radio como la trae el juego
-  async reset() { own = clean(null); const ok = store(); await audioStore.clear().catch(() => {}); return ok; },
+  // descarta lo que no se ha guardado para todos: queda la radio como la oyen los demás
+  async reset() { own = clean(null); sesion = viejos = false; const ok = store(false); await audioStore.clear().catch(() => {}); return ok; },
 };
 
 // ---------- el audio, en IndexedDB ----------
