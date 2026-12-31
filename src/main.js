@@ -42,6 +42,7 @@ import { Skids } from './skid.js';
 import { Damage } from './damage.js';
 import { Carjack } from './carjack.js';
 import { Fight } from './fight.js';
+import { levanta } from './vuelo.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio, VOLUMES } from './audio.js';
 import { zoneOf, tierOf } from './zones.js';
@@ -818,6 +819,7 @@ async function doTravel(d, road, op = null) {
   const parked = carOk && !!spot;
   if (parked) {
     const c = ownCar;
+    levanta(c);
     c.pos.x = spot.cx; c.pos.z = spot.cz; c.heading = spot.ca;
     c.vel.x = c.vel.z = 0; c.yawRate = 0; c.sliding = false; c.accel = 0; c.impact = 0; c.hit = null; c.el = null; c.lift = 0;
     c.sync();
@@ -1467,6 +1469,7 @@ function frame(now) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
     if (sk > shake) { shake = sk; if (pv.hit) shakeDir.set(pv.hit.nx, pv.hit.nz); else shakeDir.set(0, 0); }
   }
+  if (pv && pv.brinco) { shake = Math.max(shake, 0.9); shakeDir.set(0, 0); pv.brinco = 0; } // le pasó por encima a una moto
   damage.update(dt, traffic.vehicles, player); // abolladuras, luces rotas, chispas y humo
   if (!enPrueba) jobs.update(dt, player); // trabajos de bombero, ambulancia y taxi (J)
   if (!enPrueba) saveGame.update(dt); // guardado automático de la partida

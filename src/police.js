@@ -180,6 +180,7 @@ function disposeTree(o) {
 export class Police {
   constructor(scene, world, traffic, landmarks, lowSpec) {
     this.scene = scene; this.world = world; this.traffic = traffic; this.lm = landmarks; this.lowSpec = lowSpec;
+    traffic.agente = makeOfficer; // el que sale despedido de su moto (vuelo.js)
     this.posts = [];
     this.cars = []; // patrulleros con conductor de la policía
     this.level = 0;
@@ -575,7 +576,7 @@ export class Police {
       else if (p.down <= 0) p._pol = false;
     }
     // choques contra patrulleros
-    if (pv && pv.impact > 5) {
+    if (pv && Math.max(pv.impact, pv.choque || 0) > 5) {
       for (const c of this.cars) if (c !== pv && Math.hypot(c.pos.x - pv.pos.x, c.pos.z - pv.pos.z) < pv.t.L / 2 + c.t.L / 2 + 0.8) { this.crime(1, 'Chocaste ' + (KIND_NAME[c.kind] || KIND_NAME.pol), px, pz, true); break; }
     }
     // patrulleros: por dónde llegan hasta ti, y cada uno al volante

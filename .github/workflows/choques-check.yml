@@ -1,0 +1,68 @@
+name: Choques según el peso (prueba)
+
+# Los choques según la masa (masas.js, vuelo.js) en el juego de verdad, en computadora y en teléfono, con el video de la chiva
+# contra la moto. Las capturas quedan en la rama «capturas-choques». No publica nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: [choques-por-masa]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: choques-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ s: pc, p: choques }, { s: tel, p: choques }, { s: pc, p: trafico }]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: matrix.p == 'trafico'
+        run: node pipeline/smoke-masas.mjs
+      - run: npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium && sudo apt-get install -y -q ffmpeg > /dev/null
+      - name: En el navegador (${{ matrix.s }} ${{ matrix.p }})
+        run: |
+          npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
+          sleep 3
+          set -o pipefail
+          mkdir -p capturas
+          node pipeline/shots-choques.mjs capturas ${{ matrix.s }} ${{ matrix.p }} | tee capturas/${{ matrix.s }}-${{ matrix.p }}.txt
+      - name: Videos
+        if: always()
+        run: |
+          cd capturas
+          for n in chiva-moto chiva-aplasta te-tumban spark-bus; do
+            [ -e pc-$n-003.jpg ] || continue
+            f=12; case $n in te-tumban|spark-bus) f=8;; esac
+            ffmpeg -loglevel error -y -framerate $f -i pc-$n-%03d.jpg -c:v libx264 -pix_fmt yuv420p -crf 21 -movflags +faststart $n.mp4
+          done
+          ls
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "capturas-${{ matrix.s }}-${{ matrix.p }}", path: capturas }
+  guarda:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas, merge-multiple: true }
+      - run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-choques
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-choques

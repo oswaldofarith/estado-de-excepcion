@@ -27,6 +27,7 @@ import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { cargaAmigo } from './amigo.js';
 import { groundY, tickSuelo } from './suelo.js';
+import { levanta } from './vuelo.js';
 import { BPM } from './baile.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
@@ -309,6 +310,7 @@ export class Cafivas {
   // ------------------------------------------------------------------ el jugador y su carro
   // un carro quieto en (x, z)
   para(v, x, z, h) {
+    levanta(v);
     v.pos.x = x; v.pos.z = z; v.heading = h;
     v.vel.x = v.vel.z = 0; v.yawRate = 0; v.sliding = false; v.accel = 0; v.impact = 0; v.hit = null; v.el = null; v.lift = 0;
     v.sync();

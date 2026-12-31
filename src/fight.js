@@ -191,6 +191,15 @@ export class Fight {
     this.foe = null; this.input.foco = false;
   }
 
+  // salió despedido de su moto (vuelo.js, que es quien lo mueve): cae, y se levanta solo
+  tumba() {
+    const pl = this.pl;
+    this.resetPlayer();
+    pl.st = 'ko'; pl.stT = 2.6;
+    this.player.fightLayer().play('fall', { fade: 0.06 });
+    if (this.hud) this.hud.flash('Te tumbaron de la moto', 2.4);
+  }
+
   // ------------------------------------------------------------------ el foco en el oponente
   // decide a quién tiene enfocado este cuadro (o a nadie)
   enfoca(dt) {

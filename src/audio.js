@@ -490,7 +490,8 @@ export class CityAudio {
       }
       // golpes
       this.hitCool -= dt;
-      if (vehicle.impact > 4 && this.hitCool <= 0) { this.thud(vehicle.impact); this.hitCool = 0.3; }
+      const imp = Math.max(vehicle.impact, vehicle.choque || 0); // suena lo que fue el choque, aunque adentro casi no se sienta
+      if (imp > 4 && this.hitCool <= 0) { this.thud(imp); this.hitCool = 0.3; }
     } else {
       S(this.spray.g.gain, 0, 0.2);
       S(this.roof.g.gain, 0, 0.25);
