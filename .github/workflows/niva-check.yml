@@ -103,6 +103,7 @@ jobs:
           - { n: ruta, c: "manejo ruta-m_lada_niva" }
           - { n: ruta-calma, c: "manejo ruta-m_lada_niva", calma: 1 }
           - { n: puentes, c: "manejo vias-0", t: m_lada_niva }
+          - { n: puentes-vitara, c: "manejo vias-0", t: m_chevrolet_vitara }
           - { n: cerros, c: "manejo cerros-espol", t: m_lada_niva }
           - { n: antenas, c: "manejo cerros-antenas", t: m_lada_niva }
           - { n: manejo, c: "manejo juego" }

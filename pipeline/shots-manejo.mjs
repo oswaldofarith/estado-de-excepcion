@@ -79,7 +79,7 @@ await E(() => {
       const diff = dif(v.heading, an(j)), curva = Math.abs(dif(an(j), an(k))), yaw = dif(last, v.heading) / Math.max(dt, 1e-3); last = v.heading;
       r.d = Math.hypot(r.P[r.P.length - 1][0] - v.pos.x, r.P[r.P.length - 1][1] - v.pos.z); if (r.meta) { r.dm = Math.hypot(r.meta[0] - v.pos.x, r.meta[1] - v.pos.z); if (r.dm < r.meta[2] || r.d < 4) return { t: 0, s: 0, b: true }; }
       if (v.impact > 8) S.duros.push([+v.impact.toFixed(1), +(r.v0 || 0).toFixed(1), +(+v.damage).toFixed(2), g.traffic.vehicles.filter((o) => o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < (o.t.L + v.t.L) / 2 + 1).map((o) => o.type + ':' + (o.driver || '-') + ':' + o.absSpeed.toFixed(0)).join(), Math.round(v.pos.x), Math.round(v.pos.z)]); r.v0 = v.absSpeed;
-      if (v.impact > 1) { S.choques++; if (v.impact > 6) S.fuerte++; }
+      if (v.impact > 1) { S.choques++; if (v.impact > 6) { S.fuerte++; S.pega = [+v.impact.toFixed(1), Math.round(v.absSpeed * 3.6), Math.round(v.pos.x), Math.round(v.pos.z)]; } }
       if (v.damage > 0.7) { S.golpe += v.damage; S.arreglos++; window.__arregla(v); } // el piloto maneja mal: se arregla y se cuenta
       if (v.fis && v.fis.up < 0.35) S.vuelco += dt;
       if (v.fis) { S.ms += g.manejo.ms; S.n++; S.pico = Math.max(S.pico, g.manejo.ms); }
@@ -317,7 +317,7 @@ if (parte === 'hoy') {
         window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
         let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_urbano' || tipo === 'rig_p0' ? 5 : 7);
         let fuera = null; const s = await window.__corre(seg, (v) => { if (!v) { fuera = [g.police.level, g.fight && !!g.fight.active]; return true; } if (window.__r.d < 7 && window.__r.i > S.length * 0.8) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
-        const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, fuera, duros: S0.duros.slice(0, 4), x: v.pos.x, z: v.pos.z, dano: v.damage };
+        const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, fuera, duros: S0.duros.slice(0, 4), pega: S0.pega, x: v.pos.x, z: v.pos.z, dano: v.damage };
         if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
         return o;
       }, [i, dir, tipo]);
