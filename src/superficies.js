@@ -233,12 +233,12 @@ ${SAMPLE}
   cg = mix(vec3(dot(cg, vec3(0.3, 0.6, 0.1))), cg, 0.88);
   vec3 cf = mix(cm, cg, green);
   if (vGyeTU.x < -0.01) {
-    float bal = smoothstep(0.34, 0.60, -vGyeTU.x + 0.45 * gMed + 0.30 * (gC.g - 0.5));
-    float mon = smoothstep(0.40, 0.62, vGyeTU.y + 1.25 * gMacro + 0.75 * gMed + 0.22 * (gC.b - 0.5));
+    float bal = smoothstep(0.10, 0.34, -vGyeTU.x + 0.40 * gMed + 0.30 * (gC.g - 0.5));
+    float mon = smoothstep(0.40, 0.62, vGyeTU.y + 0.75 * gMacro + 0.85 * gMed + 0.22 * (gC.b - 0.5));
     vec3 tie = mix(${lin('#8a7354')}, ${lin('#b9a27e')}, clamp(0.5 - 0.9 * gMacro + 1.1 * gMed, 0.0, 1.0));
     tie *= 1.0 + 0.42 * (gC.r - 0.5) + 0.30 * (gC.g - 0.5);
-    tie *= 1.0 - 0.30 * gA.a * (1.0 - mon);
-    vec3 hie = mix(${lin('#a89a5c')}, ${lin('#5f7836')}, clamp(0.25 + 2.2 * (vGyeTU.y - 0.40) + 1.1 * gMacro - 0.8 * gMed, 0.0, 1.0));
+    tie *= 1.0 - 0.18 * gA.a * (1.0 - mon);
+    vec3 hie = mix(${lin('#a89a5c')}, ${lin('#66753f')}, clamp(0.30 + 1.8 * (vGyeTU.y - 0.44) + 1.1 * gMacro - 0.8 * gMed, 0.0, 1.0));
     hie *= 1.0 + 1.15 * (gC.b - 0.5) + 0.55 * (gA.b - 0.5);
     cf = mix(cf, mix(tie, hie, mon * 0.92), bal);
   }

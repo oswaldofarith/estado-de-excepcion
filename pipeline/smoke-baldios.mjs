@@ -14,6 +14,7 @@ for (let k = 0; k < 200; k++) { const m = new Uint8Array(1600).map(() => (Math.r
 const D = JSON.parse(readFileSync(new URL('../public/data/baldios.json', import.meta.url)));
 const dentro = (x, z, p) => { let d = false; for (let i = 0, n = p.length, j = n - 2; i < n; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) d = !d; return d; };
 const dseg = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+const MF = JSON.parse(readFileSync(new URL('../public/data/manifest.json', import.meta.url)));
 const B = new Baldios(null); B.usa(D);
 
 // ningún punto de la máscara cae en una casa, una calle o un área cuidada de su cuadro
@@ -22,7 +23,7 @@ for (const f of readdirSync(dir)) Object.assign(regs, JSON.parse(readFileSync(ne
 let pts = 0, cuadros = 0, tris = 0, maxT = 0, tm = 0;
 const color = new THREE.Color('#cdc6b4');
 for (const [key, t] of Object.entries(D.chunks)) {
-  const [i, j] = key.split('_').map(Number), d = regs[key], m = decodifica(t, 1600), x0 = i * 200, z0 = j * 200;
+  const [i, j] = key.split('_').map(Number), d = regs[key] || (key in MF.chunks ? null : { areas: [], roads: [], buildings: [] }), m = decodifica(t, 1600), x0 = i * 200, z0 = j * 200;
   ok(!!d, 'cuadro sin datos ' + key);
   if (!d) continue;
   cuadros++;
@@ -71,8 +72,8 @@ for (const [nom, x, z] of [['Suburbio', -6356, 3265], ['Durán', 8667, -2045], [
   let tot = 0;
   for (const c of M.celdas.values()) for (let k = 0; k < c.n; k++) {
     const px = c.xz[k * 2], pz = c.xz[k * 2 + 1]; tot++;
-    ok(M.en(px, pz) >= 0.6, 'mata fuera del lote');
-    for (const ch of w.chunks.values()) { for (const b of ch.solid) ok(!dentro(px, pz, b.p), `mata en casa ${px},${pz}`); for (const r of regs[ch.key].roads) if (!r.u && !r.e) for (let h = 0; h + 3 < r.p.length; h += 2) ok(dseg(px, pz, r.p[h], r.p[h + 1], r.p[h + 2], r.p[h + 3]) > r.w / 2 + 0.6, `mata en calle ${r.t} ${px},${pz}`); }
+    ok(M.en(px, pz) >= 0.45, 'mata fuera del lote');
+    for (const ch of w.chunks.values()) { for (const b of ch.solid) ok(!dentro(px, pz, b.p), `mata en casa ${px},${pz}`); for (const r of regs[ch.key].roads) if (!r.u && !r.e) for (let h = 0; h + 3 < r.p.length; h += 2) ok(dseg(px, pz, r.p[h], r.p[h + 1], r.p[h + 2], r.p[h + 3]) > r.w / 2 + 0.85, `mata en calle ${r.t} ${px},${pz}`); }
     ok([...c.m.subarray(k * 16, k * 16 + 16)].every(Number.isFinite), 'matriz');
   }
   const s = M.stats();

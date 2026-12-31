@@ -219,6 +219,23 @@ for (const p of baldiosOsm) fill(p, (c) => { dicho[c] = 1; });
     }
   }
 }
+// el campo abierto: cuadros llanos que el mapa del juego no trae porque no tienen nada, a menos de 400 m de uno que sí
+// (más allá no se llega a ver). baldios.js los arma con su tierra y su maleza. No junto a los cuadros de puro manglar,
+// ni en los cerros, que tienen su matorral
+let nCampo = 0;
+{
+  const NI = CI1 - CI0 + 1, NJ = CJ1 - CJ0 + 1, tm = read('terrain.json'), loma = new Set(), F = tm.cell / CHUNK;
+  for (let k = 0; k < tm.max.length; k++) if (tm.max[k] >= 1.5) for (let a = 0; a < F; a++) for (let b = 0; b < F; b++) loma.add(`${tm.cells[k * 2] * F + a}_${tm.cells[k * 2 + 1] * F + b}`);
+  const campo = [];
+  for (let cj = 2; cj < NJ - 2; cj++) for (let ci = 2; ci < NI - 2; ci++) {
+    const k = `${ci + CI0}_${cj + CJ0}`;
+    if (k in manifest.chunks || loma.has(k)) continue;
+    let datos = 0, manglar = 0;
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const v = `${ci + CI0 + b}_${cj + CJ0 + a}`; if (v in manifest.chunks) hayDatos[(cj + a) * NI + ci + b] ? datos++ : manglar++; }
+    if (datos && !manglar) campo.push(cj * NI + ci);
+  }
+  for (const c of campo) { hayDatos[c] = 1; nCampo++; }
+}
 // fuera de los cuadros con datos no se dibuja suelo propio (o es cerro con su matorral)
 for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (!hayDatos[Math.floor(j / N) * (CI1 - CI0 + 1) + Math.floor(i / N)]) no[j * W + i] = 1;
 
@@ -295,7 +312,7 @@ const ha = Math.round(celdas * CELL * CELL / 1e4);
 const salida = { v: 1, cell: CELL, n: N, ha, lotes: st.lotes, fuera: salen.map((a) => a.p.slice(0, 2).map((v) => Math.round(v * 10) / 10)), chunks };
 writeFileSync(new URL('baldios.json', OUT), JSON.stringify(salida));
 st.tam.sort((a, b) => a - b);
-console.log(`baldíos: ${st.lotes} lotes en ${nc} cuadros, ${ha} ha; ${nOsm} polígonos de OSM (${Math.round(st.osm / 400)} ha), ${salen.length} áreas dejan de ser césped`);
+console.log(`baldíos: ${st.lotes} lotes en ${nc} cuadros, ${ha} ha; ${nOsm} polígonos de OSM (${Math.round(st.osm / 400)} ha), ${salen.length} áreas dejan de ser césped; ${nCampo} cuadros de campo`);
 console.log(`fuera: ${st.patios} patios sin frente (${Math.round(st.patiosC / 400)} ha), ${st.chicos} pedazos chicos; mediana ${(st.tam[st.tam.length >> 1] || 0) * 25} m²; ${nCasas} casas`);
 if (process.env.VER) {
   const { writeFileSync: wf } = await import('node:fs');

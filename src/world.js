@@ -218,6 +218,7 @@ export class World {
     ]);
     this.manifest = manifest;
     this.C = manifest.chunk;
+    this.extraTiles.push(this.baldios.campo(manifest));
     this.bounds = manifest.bounds;
     this.buildWater(water, shore);
     this.buildBackdrop();

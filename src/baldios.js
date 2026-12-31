@@ -21,23 +21,35 @@ const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453
 const suave = (t) => t * t * (3 - 2 * t);
 const paso = (a, b, v) => suave(Math.max(0, Math.min(1, (v - a) / (b - a))));
 
-// qué tan enmontado está un sitio (0,36 casi pelado … 0,66 tupido): cambia despacio, cada lote tiene lo suyo
+// qué tan enmontado está un sitio (0,26 casi pelado … 0,82 tupido): cambia despacio, cada lote tiene lo suyo
+// (se guarda en una rejilla de 20 m, los cuadros grandes del piso, para que empalmen sin raya)
+const rejilla = new Map(), R0 = 20;
+function nudo(i, j) {
+  const k = i * 65536 + j;
+  let v = rejilla.get(k);
+  if (v === undefined) { if (rejilla.size > 40000) rejilla.clear(); rejilla.set(k, (v = nudoDe(i * R0, j * R0))); }
+  return v;
+}
 export function monte(x, z) {
+  const u = x / R0, v = z / R0, i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j;
+  return (nudo(i, j) * (1 - s) + nudo(i + 1, j) * s) * (1 - t) + (nudo(i, j + 1) * (1 - s) + nudo(i + 1, j + 1) * s) * t;
+}
+function nudoDe(x, z) {
   const f = (d, k) => {
     const u = x / d + k, v = z / d - k, i = Math.floor(u), j = Math.floor(v), s = suave(u - i), t = suave(v - j);
     const h = (a, b) => hash2(a * 1.7 + k, b * 2.3);
     return (h(i, j) * (1 - s) + h(i + 1, j) * s) * (1 - t) + (h(i, j + 1) * (1 - s) + h(i + 1, j + 1) * s) * t;
   };
-  return 0.36 + 0.3 * (0.6 * f(90, 3.1) + 0.4 * f(260, 7.7));
+  return 0.26 + 0.56 * (0.34 * hash2(x * 0.17 + 1.3, z * 0.23) + 0.4 * f(70, 3.1) + 0.26 * f(260, 7.7));
 }
 // cuánta maleza hay en un punto (0 tierra pelada, 1 cerrado): la misma cuenta que hace el sombreador
 export function tupido(x, z, q = 1) {
   const [g, m] = tonosSuelo(x, z, q);
-  return paso(0.4, 0.62, monte(x, z) + 1.25 * g + 0.75 * m);
+  return paso(0.4, 0.62, monte(x, z) + 0.75 * g + 0.85 * m);
 }
 
 // ---------------------------------------------------------------- el piso
-// El suelo de un cuadro plano: cuadritos de 5 m donde cambia algo y cuadros grandes (hasta 40 m) donde todo es igual.
+// El suelo de un cuadro plano: cuadritos de 5 m donde cambia algo y cuadros grandes (hasta 20 m) donde todo es igual.
 // cual(q, r) dice si el punto es baldío; devuelve cuántos triángulos puso.
 export function sueloBaldio(b, x0, z0, cual, color) {
   const id = new Int32Array(W * W).fill(-1), t0 = b.idx.length;
@@ -53,7 +65,7 @@ export function sueloBaldio(b, x0, z0, cual, color) {
     const a = v(q, r), d = v(q + l, r), c = v(q + l, r + l), e = v(q, r + l);
     b.idx.push(a, e, c, a, c, d);
   };
-  for (let r = 0; r < N; r += 8) for (let q = 0; q < N; q += 8) parte(q, r, 8);
+  for (let r = 0; r < N; r += 4) for (let q = 0; q < N; q += 4) parte(q, r, 4);
   return (b.idx.length - t0) / 3;
 }
 
@@ -83,15 +95,15 @@ function brizna(b, a, r0, alto, cae, w, tramos, seco = 0) {
 const G = 2.399963;
 // hierba alta (saboya, paja): un penacho que se abre, con algunas espigas secas
 function hierba(b, cerca) {
-  const n = cerca ? 15 : 6;
+  const n = cerca ? 20 : 7;
   for (let k = 0; k < n; k++) { const h = hash2(k * 1.3, 2.7); brizna(b, k * G + h, 0.03 + 0.1 * h, 0.62 + 0.5 * hash2(k, 9.1), 0.22 + 0.42 * h, cerca ? 0.026 : 0.06, cerca ? 2 : 1); }
   if (cerca) for (let k = 0; k < 2; k++) brizna(b, k * 2.6 + 0.7, 0.04, 1.45 - k * 0.2, 0.2, 0.014, 2, 1);
 }
 // monte de hoja ancha (higuerilla, bledo): tallos cortos y hojas en rombo a varias alturas
 function anchas(b) {
-  for (let k = 0; k < 11; k++) {
-    const a = k * G, y = 0.24 + 0.085 * k, r = 0.36 - 0.016 * k, c = Math.cos(a), s = Math.sin(a), w = 0.13 + 0.05 * hash2(k, 4.4);
-    cinta(b, [[c * 0.04, y * 0.86, s * 0.04, 0, 0.001, 0.5, 0], [c * r * 0.62, y + 0.05, s * r * 0.62, -s * w, c * w, 0.92 + 0.016 * k, 0], [c * r * 1.35, y - 0.05, s * r * 1.35, 0, 0, 0.8, 0]]);
+  for (let k = 0; k < 17; k++) {
+    const a = k * G, h = hash2(k, 4.4), y = 0.16 + 0.058 * k, r = 0.3 - 0.009 * k + 0.08 * h, c = Math.cos(a), s = Math.sin(a), w = 0.055 + 0.04 * h, l = 0.62 + 0.025 * k;
+    cinta(b, [[c * 0.03, y * 0.88, s * 0.03, 0, 0.001, l * 0.7, 0], [c * r * 0.6, y + 0.06, s * r * 0.6, -s * w, c * w, l, 0], [c * r * 1.3, y - 0.02, s * r * 1.3, 0, 0, l * 0.9, 0]]);
   }
   for (let k = 0; k < 3; k++) brizna(b, k * 2.1, 0.01, 0.95 - 0.15 * k, 0.09, 0.014, 1, 0.5);
 }
@@ -132,7 +144,7 @@ function material(uni) {
     Object.assign(sh.uniforms, uni);
     sh.vertexShader = 'attribute float aSway;\nuniform float uTreeT;\nuniform vec3 uTreeWind;\nuniform vec4 uPisa;\n' + sh.vertexShader.replace('#include <project_vertex>', VERT);
     sh.fragmentShader = 'uniform float uTreeNight;\n' + sh.fragmentShader
-      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3( 0.13, 0.15, 0.17 ) * uTreeNight;\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3( 0.08, 0.10, 0.12 ) * uTreeNight;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'gye-maleza-1';
   return m;
@@ -141,7 +153,7 @@ function material(uni) {
 // por calidad (baja, media, alta): hasta dónde hay matas (m), hasta dónde llevan detalle y cuántas caben por lado en 10 m
 const NIVEL = [{ r: 22, cerca: 0, n: 4 }, { r: 38, cerca: 12, n: 6 }, { r: 60, cerca: 22, n: 8 }];
 const CELDA = 10;
-const VERDES = ['#5d7a34', '#6b8439', '#7b8c42', '#546f33', '#86924a'].map((h) => new THREE.Color(h));
+const VERDES = ['#5f7340', '#6d7f45', '#7f8a4c', '#566a3a', '#8b9152'].map((h) => new THREE.Color(h));
 const SECAS = ['#b5a468', '#a3955c', '#c0ae78'].map((h) => new THREE.Color(h));
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _k = new THREE.Color();
 
@@ -168,6 +180,9 @@ export class Baldios {
     } catch (e) { /* sin máscara: el suelo queda como antes */ }
   }
   usa(d) { this.data = d; for (const [x, z] of d.fuera || []) this.sinCesped.add(x + '_' + z); }
+
+  // cuadros de campo abierto que el mapa no trae: se arman solo con su suelo (World.extraTiles)
+  campo(manifest) { return (i, j) => { const k = i + '_' + j; return !!this.data && k in this.data.chunks && !(k in manifest.chunks); }; }
 
   // áreas que el mapa del juego traía como parque y son monte o terreno por construir: no llevan césped
   areas(l) { return this.sinCesped.size && l ? l.filter((a) => !(a.k === 'park' && this.sinCesped.has(a.p[0] + '_' + a.p[1]))) : l; }
@@ -226,11 +241,11 @@ export class Baldios {
     for (let k = 0; k < n * n; k++) {
       const a = (k % n) * p + x0, b = Math.floor(k / n) * p + z0, h = hash2(a * 1.31 + 0.3, b * 0.77), h2 = hash2(b * 1.13 + 4.1, a * 0.53);
       const x = a + p * h, z = b + p * h2;
-      if (this.en(x, z) < 0.6) continue;
+      if (this.en(x, z) < 0.45) continue;
       const tup = tupido(x, z, this.q), h3 = hash2(x * 3.7, z * 1.9);
       if (h3 > 0.1 + 0.85 * tup) continue;
       if (ex.length && world.isExcluded(x, z)) continue;
-      if (vias.some((e) => distToEdge(e, x, z).d < (e.w || 6) / 2 + 0.9)) continue;
+      if (vias.some((e) => distToEdge(e, x, z).d < (e.w || 6) / 2 + (e.drive ? 2.6 : 0.9)) /* con su vereda */) continue;
       if (casas.some((e) => x > e.x0 - 0.6 && x < e.x1 + 0.6 && z > e.z0 - 0.6 && z < e.z1 + 0.6 && dentroCerca(x, z, e.p, 0.6))) continue;
       const h4 = hash2(z * 2.9, x * 4.3), y = heightAt(x, z);
       // en lo tupido, hierba alta y monte; en lo ralo, casi todo rastrera y pasto seco
