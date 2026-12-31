@@ -1,0 +1,53 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "salieron varios modelos y en varios tonos",
+   "ok": true,
+   "extra": "27"
+  },
+  {
+   "n": "cada uno en un tono de fábrica suyo",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "salieron": {
+   "m_deepal_s05 Ganymede Grey": 1,
+   "m_suzuki_forsa_1_tuneado Cameo White": 1,
+   "m_haval_h6 Hamilton White": 1,
+   "m_chevrolet_vitara_4x4 Charcoal Gray": 1,
+   "m_chevrolet_d_max Plomo": 1,
+   "m_hyundai_tucson Cashmere Bronze": 1,
+   "m_byd_yuan_pro Milky Gray-green": 1,
+   "m_chevrolet_aveo Victory Red": 1,
+   "m_great_wall_ora_5 Blanco Polar": 2,
+   "m_chery_tiggo_2_pro Blanco": 1,
+   "m_great_wall_ora_5 Plateado": 1,
+   "m_ford_f_150 Race Red": 1,
+   "m_deepal_s05 Deep Space Black": 1,
+   "m_chevrolet_aveo Summit White": 1,
+   "m_hyundai_tucson Ultimate Red": 1,
+   "m_toyota_hilux Plata metalizado": 1,
+   "m_vw_escarabajo Yukon Yellow": 1,
+   "m_renault_duster Blanco Glaciar": 1,
+   "m_chery_tiggo_2_pro Negro": 2,
+   "m_hyundai_sonata Hyper White": 1,
+   "m_hyundai_ioniq_hybrid Fiery Red": 1,
+   "m_hyundai_sonata Nocturne Black": 1,
+   "m_dongfeng_z9 Negro": 1,
+   "m_chevrolet_spark Black Granite": 1,
+   "m_chevrolet_d_max Blanco": 1
+  }
+ },
+ "fallas": 0
+}
