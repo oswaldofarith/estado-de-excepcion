@@ -1,0 +1,165 @@
+{
+ "parte": "ruta-bus_urbano",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":76.07,\"len\":1007.64,\"d\":11.81,\"avance\":0.99,\"dentro\":true,\"dano\":0.01,\"muerto\":false,\"el\":null,\"x\":583.2,\"z\":-772.14,\"sano\":true,\"level\":0,\"choques\":6,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":74.33,\"len\":3197.98,\"d\":805.67,\"avance\":0.32,\"dentro\":false,\"dano\":0.08,\"muerto\":false,\"el\":null,\"x\":-161.83,\"z\":-885,\"sano\":true,\"level\":0,\"choques\":38,\"fuerte\":4,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.8,18,0.05,\"bus_urbano:ai:14,mil_poer:police:12\",-161,-885],[11.6,12.7,0.07,\"bus_urbano:ai:9,mil_poer:police:12\",-161,-885]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":47.93,\"len\":470.92,\"d\":11.74,\"avance\":0.97,\"dentro\":true,\"dano\":0.06,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-614.47,\"z\":-884.24,\"sano\":true,\"level\":3,\"choques\":74,\"fuerte\":6,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[[11.7,9.9,0.02,\"bus_urbano:ai:5\",-178,-888]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1125.15,\"d\":733.43,\"avance\":0.03,\"dentro\":true,\"dano\":0.18,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-669.27,\"z\":-904.05,\"sano\":true,\"level\":0,\"choques\":109,\"fuerte\":6,\"atasco\":32,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 76.06666666666666,
+   "len": 1007.6444702148438,
+   "d": 11.8129959852306,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.01,
+   "muerto": false,
+   "el": null,
+   "x": 583.1984414164929,
+   "z": -772.1426799134181,
+   "sano": true,
+   "level": 0,
+   "choques": 6,
+   "fuerte": 1,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 74.33333333333333,
+   "len": 3197.98095703125,
+   "d": 805.6742362743627,
+   "avance": 0.32052483598875353,
+   "dentro": false,
+   "dano": 0.08,
+   "muerto": false,
+   "el": null,
+   "x": -161.82561437591096,
+   "z": -885.0029128893902,
+   "sano": true,
+   "level": 0,
+   "choques": 38,
+   "fuerte": 4,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.8,
+     18,
+     0.05,
+     "bus_urbano:ai:14,mil_poer:police:12",
+     -161,
+     -885
+    ],
+    [
+     11.6,
+     12.7,
+     0.07,
+     "bus_urbano:ai:9,mil_poer:police:12",
+     -161,
+     -885
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 47.93333333333333,
+   "len": 470.92364501953125,
+   "d": 11.735040298524122,
+   "avance": 0.9683544303797469,
+   "dentro": true,
+   "dano": 0.06,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -614.4664897562001,
+   "z": -884.2405262906398,
+   "sano": true,
+   "level": 3,
+   "choques": 74,
+   "fuerte": 6,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     11.7,
+     9.9,
+     0.02,
+     "bus_urbano:ai:5",
+     -178,
+     -888
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 200,
+   "len": 1125.14501953125,
+   "d": 733.4281003954112,
+   "avance": 0.03208556149732621,
+   "dentro": true,
+   "dano": 0.18,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -669.2698166347203,
+   "z": -904.0491280706387,
+   "sano": true,
+   "level": 0,
+   "choques": 109,
+   "fuerte": 6,
+   "atasco": 32,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 398.3333333333333,
+   "m": 5801.694091796875,
+   "kmh": 52.43372066226465
+  }
+ }
+}
