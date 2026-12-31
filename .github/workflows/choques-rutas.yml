@@ -1,0 +1,40 @@
+name: Rutas con y sin choques por peso (medida)
+on:
+  push:
+    branches: [choques-rutas]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          npm run build
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+          mkdir -p sale && cp -r dist sale/rama && cp -r /tmp/main/dist sale/main
+      - uses: actions/upload-artifact@v4
+        with: { name: sale, path: sale, retention-days: 1 }
+  ruta:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { lado: [rama], v: [trabajos-taxi, trabajos-amb, trabajos-fire], rep: [1, 2, 3], include: [{ lado: rama, v: golpes hoy, rep: 1 }] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: sale, path: sale }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --directory sale/${{ matrix.lado }} > /dev/null 2>&1 &
+          sleep 2
+          node pipeline/shots-manejo.mjs capturas ${{ matrix.v }}
