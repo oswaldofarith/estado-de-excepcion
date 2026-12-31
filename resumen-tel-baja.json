@@ -1,0 +1,110 @@
+[
+  {
+    "file": "tel-quito",
+    "cual": "antes",
+    "calls": 98,
+    "triangles": 449512,
+    "texturas": 21,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-quito",
+    "cual": "despues",
+    "calls": 97,
+    "triangles": 452136,
+    "texturas": 23,
+    "mallas": 16,
+    "tri": 15752,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-suburbio",
+    "cual": "antes",
+    "calls": 119,
+    "triangles": 316428,
+    "texturas": 18,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-suburbio",
+    "cual": "despues",
+    "calls": 119,
+    "triangles": 310227,
+    "texturas": 20,
+    "mallas": 14,
+    "tri": 9588,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-suburbio-mojado",
+    "cual": "despues",
+    "calls": 128,
+    "triangles": 328316,
+    "texturas": 20,
+    "mallas": 14,
+    "tri": 9588,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "baja-quito",
+    "cual": "antes",
+    "calls": 72,
+    "triangles": 304584,
+    "texturas": 16,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-quito",
+    "cual": "despues",
+    "calls": 73,
+    "triangles": 308414,
+    "texturas": 18,
+    "mallas": 16,
+    "tri": 14120,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-suburbio",
+    "cual": "antes",
+    "calls": 98,
+    "triangles": 240274,
+    "texturas": 21,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-suburbio",
+    "cual": "despues",
+    "calls": 106,
+    "triangles": 239630,
+    "texturas": 17,
+    "mallas": 14,
+    "tri": 8414,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  }
+]
