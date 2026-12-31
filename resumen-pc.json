@@ -1,0 +1,74 @@
+[
+  {
+    "ab": "pc",
+    "key": "suburbio",
+    "main": [
+      {
+        "con": 574,
+        "sin": 572,
+        "mallas": 0,
+        "llamadas": 151,
+        "triangulos": 340533
+      },
+      {
+        "con": 582,
+        "sin": 582,
+        "mallas": 0,
+        "llamadas": 154,
+        "triangulos": 349597
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 658,
+        "sin": 633,
+        "mallas": 4,
+        "llamadas": 155,
+        "triangulos": 351352
+      },
+      {
+        "con": 658,
+        "sin": 638,
+        "mallas": 4,
+        "llamadas": 154,
+        "triangulos": 350348
+      }
+    ]
+  },
+  {
+    "ab": "pc",
+    "key": "flor",
+    "main": [
+      {
+        "con": 824,
+        "sin": 818,
+        "mallas": 0,
+        "llamadas": 136,
+        "triangulos": 426438
+      },
+      {
+        "con": 790,
+        "sin": 783,
+        "mallas": 0,
+        "llamadas": 137,
+        "triangulos": 358920
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 916,
+        "sin": 831,
+        "mallas": 4,
+        "llamadas": 136,
+        "triangulos": 361836
+      },
+      {
+        "con": 914,
+        "sin": 830,
+        "mallas": 4,
+        "llamadas": 122,
+        "triangulos": 357678
+      }
+    ]
+  }
+]
