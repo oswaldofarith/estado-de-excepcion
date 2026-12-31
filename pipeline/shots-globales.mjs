@@ -29,12 +29,12 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const errors = [];
 async function gente(nombre, ls = null) {
   const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
-  if (ls) await ctx.addInitScript((d) => { if (!localStorage.getItem('puesto')) { localStorage.setItem('puesto', 1); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); } }, ls);
+  if (ls) await ctx.addInitScript((d) => { if (location.protocol.startsWith('http') && !localStorage.getItem('puesto')) { localStorage.setItem('puesto', 1); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); } }, ls);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(nombre + ': ' + String(e).split('\n')[0]));
   page.on('console', (m) => { if (m.type() === 'error' && !/401|Failed to load resource/.test(m.text())) errors.push(nombre + ': ' + m.text().slice(0, 200)); });
   const P = { ctx, page,
-    entra: async (q = `?ajustes=${RAMA}`) => { await page.goto('about:blank'); await page.goto(base + q, { waitUntil: 'load' }); await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 300000 }); },
+    entra: async (q = `?ajustes=${RAMA}`) => { await page.goto('about:blank'); await page.goto(base + q, { waitUntil: 'domcontentloaded', timeout: 180000 }); await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 300000 }); },
     shot: (n) => page.screenshot({ path: `${out}/${size}-${n}.png`, timeout: 90000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0])),
     tap: async (sel) => { const l = page.locator(sel).first(); if (phone) await l.tap(); else await l.click(); await page.waitForTimeout(150); },
     franja: () => page.evaluate(() => document.querySelector('.adm-glob').textContent),
@@ -114,8 +114,9 @@ try {
   check('al abrirlo pregunta antes de guardar', await dueno.espera(/Llegaron/) && !(await doc()).admin.colors.m_renault_logan, await dueno.franja());
   await dueno.shot('11-enlace');
   await dueno.tap('.adm-glob [data-glob="enlace"]');
-  await dueno.espera(/✓ Guardado para todos/);
-  check('y con su sí queda para todos', ((await doc()).admin.colors.m_renault_logan || [])[0] === '#abcdef' && !(await dueno.page.evaluate(() => location.hash)));
+  const si = await dueno.espera(/✓ Guardado para todos/), d4 = await doc(), h = await dueno.page.evaluate(() => location.hash);
+  check('y con su sí queda para todos', si && (d4.admin.colors.m_renault_logan || [])[0] === '#abcdef' && !h, JSON.stringify([await dueno.franja(), d4.admin.colors, d4.rev, h.slice(0, 20), await dueno.page.evaluate(() => [window.__gye.adminPrefs.pendiente(), window.__gye.adminPrefs.rev])]));
+  await dueno.shot('11-enlace-guardado');
 
   // ---------- cuánto tarda en llegar a quien ya está jugando ----------
   const live = await jugando.page.waitForFunction(() => window.__gye.adminPrefs.isOff('car:m_kia_rio'), null, { timeout: 600000, polling: 1000 }).then(() => true, () => false);

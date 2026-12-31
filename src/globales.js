@@ -61,7 +61,7 @@ export async function arranca(incluido, radio) {
   const d = await Promise.race([primera, new Promise((ok) => setTimeout(ok, ESPERA))]);
   if (!d) primera.then(pone); // tarda: el juego sigue con lo que tiene y se aplica al llegar
   await radio;
-  pone(d || copia);
+  pone(d && !(copia && copia.rev > d.rev) ? d : copia); // GitHub puede dar todavía una copia más vieja que la que este navegador ya leyó o guardó
 }
 
 let ultima = Date.now(), pausa = () => false;

@@ -18,7 +18,7 @@ async function red(url, o = {}) {
   if (gh.cae) throw new TypeError('sin red');
   url = String(url);
   if (url.startsWith('./')) return res(404, {});
-  if (url.startsWith('https://raw.')) { const f = url.split('/ajustes/')[1]; return f === 'ajustes.json' ? res(200, structuredClone(gh.doc)) : gh.archivos[f] ? res(200, gh.archivos[f]) : res(404, {}); }
+  if (url.startsWith('https://raw.')) { const f = url.split('/ajustes/')[1]; return f === 'ajustes.json' ? res(200, structuredClone(gh.vieja || gh.doc)) : gh.archivos[f] ? res(200, gh.archivos[f]) : res(404, {}); }
   if ((o.headers || {}).Authorization !== 'Bearer ' + LLAVE) return res(401, { message: 'Bad credentials' });
   if (url.endsWith('git/blobs')) return res(201, { sha: 'x' });
   const c = url.split('/contents/')[1].split('?')[0], b = o.body ? JSON.parse(o.body) : null;
@@ -110,6 +110,11 @@ ok(await d.guarda() && gh.doc.admin.off.includes('car:m_duster'), 'al reintentar
 c = await navegador('nuevo', { incluido: { rev: 5, off: ['car:m_viejo'] } });
 ok(!c.a.isOff('car:m_viejo') && c.a.isOff('car:m_duster'), 'lo que viene con el juego no tapa lo último guardado');
 
+gh.vieja = { rev: 3, admin: { off: ['car:m_viejo'] }, radio: {} };
+c = await navegador('dueno');
+ok(c.a.isOff('car:m_duster') && !c.a.isOff('car:m_viejo'), 'al recargar justo después de guardar, no vuelve a verse lo de antes');
+gh.vieja = null;
+
 // ---------- 5: cambios mientras se guarda ----------
 d.a.setFreq('m_aveo', 'sur', 3); d.r.save('perreo', 'f', { t: 'Uno', v: 'A' });
 gh.alGuardar = () => { d.a.setFreq('m_aveo', 'sur', 4); d.a.set('car:m_taxi', false); d.r.save('perreo', 'f', { t: 'Dos', v: 'A' }); };
@@ -124,10 +129,11 @@ ok(!k.puede && !k.a.isOff('car:m_duster'), 'la página de Claude usa la copia qu
 k.a.setColors('m_vitara', ['#abcdef']); k.r.save('estero', 'f', { t: '¡Ñaño, qué fue!', v: 'B' });
 const url = await k.enlaceDe();
 ok(url.startsWith('https://oswaldofarith.github.io/estado-de-excepcion/?admin#ajustes='), 'su Admin arma un enlace');
+gh.vieja = { rev: 0, admin: {}, radio: {} }; // recién guardado, GitHub todavía da la copia vieja
 d = await navegador('dueno', { hash: url.slice(url.indexOf('#')) });
 const antes = gh.puts;
 ok(d.G.enlace === 2 && !d.a.colors('m_vitara') && gh.puts === antes, 'al abrirlo no se guarda ni se aplica nada sin su sí');
-ok(await d.ponEnlace() && gh.doc.admin.colors.m_vitara[0] === '#abcdef' && gh.doc.radio.st.estero.f[0].t === '¡Ñaño, qué fue!' && !d.G.enlace, 'dice que sí y queda para todos');
+ok(await d.ponEnlace() && gh.doc.admin.colors.m_vitara[0] === '#abcdef' && gh.doc.radio.st.estero.f[0].t === '¡Ñaño, qué fue!' && !d.G.enlace && d.G.estado === 'quieto' && d.G.hora, 'dice que sí y queda para todos');
 const malo = await navegador('dueno', { hash: '#ajustes=' + Buffer.from('basura').toString('base64url') });
 ok(malo.G.enlace === 0, 'un enlace dañado no hace nada');
 console.log(mal ? `${mal} fallas` : 'todo bien');

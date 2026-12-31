@@ -29,17 +29,21 @@ jobs:
           - { parte: admin, cmd: 'node pipeline/shots-admin.mjs capturas' }
           - { parte: vehiculos, cmd: 'node pipeline/shots-vehiculos.mjs capturas' }
           - { parte: fichas, cmd: 'node pipeline/shots-fichas.mjs capturas' }
+          # las dos que fallaban aquí, con el juego como está en main, para comparar
+          - { parte: main-vehiculos, ref: main, cmd: 'node pipeline/shots-vehiculos.mjs capturas' }
+          - { parte: main-radio-tel, ref: main, cmd: 'node pipeline/shots-radio-admin.mjs capturas tel' }
           # todas las pruebas de Node del juego; cada registro queda con las capturas
           - { parte: node, cmd: 'mkdir -p capturas; ls pipeline/smoke*.mjs | xargs -P 4 -I{} sh -c "timeout 600 node {} > capturas/\$(basename {}).log 2>&1 && echo ok {} || { echo FALLA {}; exit 1; }"' }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref || github.sha }}' }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Pruebas en Node
-        run: node pipeline/smoke-globales.mjs && node pipeline/smoke-radio-admin.mjs
+        run: if [ -f pipeline/smoke-globales.mjs ]; then node pipeline/smoke-globales.mjs; fi && node pipeline/smoke-radio-admin.mjs
       - run: npm run build
       - name: Chromium y ffmpeg (para fabricar el audio de prueba)
         run: |
