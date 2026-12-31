@@ -1,0 +1,148 @@
+{
+ "parte": "ruta-moto_",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1007.64,\"d\":472.71,\"avance\":0.38,\"dentro\":true,\"dano\":1,\"muerto\":false,\"el\":null,\"x\":118.68,\"z\":-724.77,\"sano\":true,\"level\":0,\"choques\":2,\"fuerte\":2,\"atasco\":42,\"vuelco\":0,\"arreglos\":1,\"duros\":[[24,12.2,1,\"m_dongfeng_z9:ai:12\",105,-726]],\"golpe\":1,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2827.52,\"d\":830.27,\"avance\":0,\"dentro\":true,\"dano\":1,\"muerto\":false,\"el\":null,\"x\":102.93,\"z\":-723.75,\"sano\":true,\"level\":0,\"choques\":2,\"fuerte\":2,\"atasco\":90,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":1,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1190.54,\"d\":757.72,\"avance\":0,\"dentro\":true,\"dano\":1,\"muerto\":false,\"el\":null,\"x\":114.27,\"z\":-719.67,\"sano\":true,\"level\":0,\"choques\":2,\"fuerte\":2,\"atasco\":139,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":1,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":932.71,\"d\":602.68,\"avance\":0.01,\"dentro\":true,\"dano\":1,\"muerto\":false,\"el\":null,\"x\":121.02,\"z\":-708.58,\"sano\":true,\"level\":0,\"choques\":2,\"fuerte\":2,\"atasco\":187,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":1,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 200,
+   "len": 1007.6444702148438,
+   "d": 472.7124776780041,
+   "avance": 0.38461538461538464,
+   "dentro": true,
+   "dano": 1,
+   "muerto": false,
+   "el": null,
+   "x": 118.68066553040198,
+   "z": -724.773570005342,
+   "sano": true,
+   "level": 0,
+   "choques": 2,
+   "fuerte": 2,
+   "atasco": 42,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [
+    [
+     24,
+     12.2,
+     1,
+     "m_dongfeng_z9:ai:12",
+     105,
+     -726
+    ]
+   ],
+   "golpe": 1,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 200,
+   "len": 2827.5166015625,
+   "d": 830.2693392830453,
+   "avance": 0.0010626992561105207,
+   "dentro": true,
+   "dano": 1,
+   "muerto": false,
+   "el": null,
+   "x": 102.92941438912223,
+   "z": -723.7487892132301,
+   "sano": true,
+   "level": 0,
+   "choques": 2,
+   "fuerte": 2,
+   "atasco": 90,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 1,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 200,
+   "len": 1190.536376953125,
+   "d": 757.7239715922954,
+   "avance": 0,
+   "dentro": true,
+   "dano": 1,
+   "muerto": false,
+   "el": null,
+   "x": 114.26875056874138,
+   "z": -719.6688504179308,
+   "sano": true,
+   "level": 0,
+   "choques": 2,
+   "fuerte": 2,
+   "atasco": 139,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 1,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 200,
+   "len": 932.7091674804688,
+   "d": 602.6767932348994,
+   "avance": 0.009584664536741214,
+   "dentro": true,
+   "dano": 1,
+   "muerto": false,
+   "el": null,
+   "x": 121.01732499055305,
+   "z": -708.5824199323982,
+   "sano": true,
+   "level": 0,
+   "choques": 2,
+   "fuerte": 2,
+   "atasco": 187,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 1,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 800,
+   "m": 5958.4066162109375,
+   "kmh": 26.812829772949218
+  }
+ }
+}
