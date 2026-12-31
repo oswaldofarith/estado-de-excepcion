@@ -1,0 +1,58 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "m_kia_soluto: su ficha trae sus 5 tonos con su nombre",
+   "ok": true,
+   "extra": "[[\"Winter White\",\"#eff0eb\"],[\"Aurora Black\",\"#262729\"],[\"Titanium Silver\",\"#898a88\"],[\"Persian Red\",\"#a01c22\"],[\"Egyptian Blue\",\"#2c446b\"]]"
+  },
+  {
+   "n": "m_kia_soluto: al tocar uno dice cómo se llama",
+   "ok": true,
+   "extra": "{\"chips\":[[\"Winter White\",\"#eff0eb\"],[\"Aurora Black\",\"#262729\"],[\"Titanium Silver\",\"#898a88\"],[\"Persian Red\",\"#a01c22\"],[\"Egyptian Blue\",\"#2c446b\"]],\"cual\":\"Aurora Black\",\"ver\":\"#262729\"}"
+  },
+  {
+   "n": "m_mazda_cx_5: su ficha trae sus 9 tonos con su nombre",
+   "ok": true,
+   "extra": "[[\"Soul Red Crystal\",\"#8c272e\"],[\"Rhodium White\",\"#e3e4df\"],[\"Jet Black\",\"#29292c\"],[\"Machine Grey\",\"#4a4c4d\"],[\"Polymetal Gray\",\"#636b72\"],[\"Sonic Silver\",\"#acb1b5\"],[\"Platinum Quartz\",\"#bab4ac\"],[\"Zircon Sand\",\"#8b8069\"],[\"Deep Crystal Blue\",\"#2e3442\"]]"
+  },
+  {
+   "n": "m_mazda_cx_5: al tocar uno dice cómo se llama",
+   "ok": true,
+   "extra": "{\"chips\":[[\"Soul Red Crystal\",\"#8c272e\"],[\"Rhodium White\",\"#e3e4df\"],[\"Jet Black\",\"#29292c\"],[\"Machine Grey\",\"#4a4c4d\"],[\"Polymetal Gray\",\"#636b72\"],[\"Sonic Silver\",\"#acb1b5\"],[\"Platinum Quartz\",\"#bab4ac\"],[\"Zircon Sand\",\"#8b8069\"],[\"Deep Crystal Blue\",\"#2e3442\"]],\"cual\":\"Rhodium White\",\"ver\":\"#e3e4df\"}"
+  },
+  {
+   "n": "m_toyota_hilux: su ficha trae sus 5 tonos con su nombre",
+   "ok": true,
+   "extra": "[[\"Súper blanco\",\"#edeeee\"],[\"Plata metalizado\",\"#afb1b1\"],[\"Gris oscuro metalizado\",\"#565758\"],[\"Negro mica\",\"#1c1d1e\"],[\"Rojo metalizado\",\"#ab121f\"]]"
+  },
+  {
+   "n": "m_toyota_hilux: al tocar uno dice cómo se llama",
+   "ok": true,
+   "extra": "{\"chips\":[[\"Súper blanco\",\"#edeeee\"],[\"Plata metalizado\",\"#afb1b1\"],[\"Gris oscuro metalizado\",\"#565758\"],[\"Negro mica\",\"#1c1d1e\"],[\"Rojo metalizado\",\"#ab121f\"]],\"cual\":\"Plata metalizado\",\"ver\":\"#afb1b1\"}"
+  },
+  {
+   "n": "m_deepal_propio: su ficha trae sus 5 tonos con su nombre",
+   "ok": true,
+   "extra": "[[\"Mercury Silver\",\"#c5cacf\"],[\"Ganymede Grey\",\"#6f7175\"],[\"Deep Space Black\",\"#1c2024\"],[\"Moonlight White\",\"#edeeef\"],[\"Andromeda Blue\",\"#4f738f\"]]"
+  },
+  {
+   "n": "m_deepal_propio: al tocar uno dice cómo se llama",
+   "ok": true,
+   "extra": "{\"chips\":[[\"Mercury Silver\",\"#c5cacf\"],[\"Ganymede Grey\",\"#6f7175\"],[\"Deep Space Black\",\"#1c2024\"],[\"Moonlight White\",\"#edeeef\"],[\"Andromeda Blue\",\"#4f738f\"]],\"cual\":\"Ganymede Grey\",\"ver\":\"#6f7175\"}"
+  },
+  {
+   "n": "la gasolinera ofrece los mismos",
+   "ok": true,
+   "extra": "{\"botones\":[[\"Winter White\",false],[\"Aurora Black\",false],[\"Titanium Silver\",false],[\"Persian Red\",false],[\"Egyptian Blue\",false]]}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
