@@ -1,0 +1,38 @@
+[
+  {
+    "file": "pc-penon",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 37,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-penon",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 39,
+    "mallas": 3,
+    "tri": 2950,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-penon-lluvia",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 3,
+    "tri": 2950,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  }
+]
