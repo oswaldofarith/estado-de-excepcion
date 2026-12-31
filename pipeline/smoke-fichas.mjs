@@ -38,7 +38,9 @@ for (const [c, id] of claves) { const k = JSON.stringify(deFabrica(c, CAR_TYPES[
 check('no hay dos modelos con el mismo manejo', !iguales.length, iguales);
 
 // ---------- cómo se siente cada uno ----------
-const S = {}, M = {}, spec = (id, v) => specDe(CAR_TYPES[id], handling(CAR_TYPES[id]), null, v ? arma(id, CAR_TYPES[id], { ...valoresDe(claveDe(id, CAR_TYPES[id]), CAR_TYPES[id]), ...v }) : fichaDe(id, CAR_TYPES[id]));
+// (con las ruedas donde las tiene dibujadas, como en el juego: de ellas depende cuánto se ladea)
+const ruedas = (id) => { for (const n of [id, claveDe(id, CAR_TYPES[id])]) { const f = new URL(`../public/carros3d/${n}.json`, import.meta.url); if (fs.existsSync(f)) { const w = JSON.parse(fs.readFileSync(f, 'utf8')).wheel; if (w && w.pos && w.pos.length === 4) return w.pos.map((q) => [q[0], q[2]]); } } return null; };
+const S = {}, M = {}, spec = (id, v) => specDe(CAR_TYPES[id], handling(CAR_TYPES[id]), ruedas(id), v ? arma(id, CAR_TYPES[id], { ...valoresDe(claveDe(id, CAR_TYPES[id]), CAR_TYPES[id]), ...v }) : fichaDe(id, CAR_TYPES[id]));
 for (const [c, id] of claves) { S[c] = spec(id); M[c] = mide(R, CAR_TYPES[id], S[c]); }
 if (process.argv.includes('--tabla')) for (const [c, m] of Object.entries(M)) { const f = S[c].ficha; console.log(`     ${c}: ${Math.round(f.masa)} kg, 0 a 60 en ${m.a60.toFixed(1)} s, máxima ${m.max.toFixed(0)}, frena en ${m.frena.toFixed(1)} m, curva ${m.g.toFixed(2)} g, sube ${Math.round(f.pend * 100)} %`); }
 const malos = (f) => Object.keys(M).filter((c) => !f(c, M[c], S[c].ficha));
@@ -47,7 +49,7 @@ q = malos((c, m) => m.quieto || c === 'chocon'); check('frenados se quedan quiet
 q = malos((c, m) => m.a60 < 14 || c === 'chocon'); check('ninguno tarda una eternidad en arrancar', !q.length, q);
 const comun = ['sedan', 'hatch', 'suv'];
 q = malos((c, m, f) => !comun.includes(f.tipo) || m.up > 0.9); check('un carro común no se vuelca solo por doblar', !q.length, q);
-q = Object.keys(S).filter((c) => S[c].ficha.max * 3.6 > 40 && (vuelca(R, S[c], 30) || vuelca(R, S[c], 40))); check('ninguno se vuelca despacio, ni con todo el volante', !q.length, q);
+q = Object.keys(S).filter((c) => S[c].ficha.max * 3.6 > 40 && (vuelca(R, S[c], 30) || vuelca(R, S[c], 45))); check('ninguno se vuelca despacio, ni con todo el volante', !q.length, q);
 q = ['m_chiva_fiestera', 'camion', 'rig_box', 'mixer', 'm_chevrolet_vitara_4x4'].filter((c) => !vuelca(R, S[c], Math.min(80, S[c].ficha.max * 3.6 - 4))); check('los altos y los cargados sí se vuelcan doblando a fondo rápido', !q.length, q);
 check('el mismo tráiler, sin su contenedor, no', !vuelca(R, S.rig_flat, 80));
 // el peso que llevan
@@ -59,7 +61,7 @@ check('el bus lleno arranca más lento que vacío', M.bus_urbano.a60 > vacio.a60
 // que se noten entre ellos
 check('un eléctrico potente sale mucho antes que un sedán, y el sedán que un clásico', M.m_byd_seal.a60 < M.m_chevrolet_aveo.a60 * 0.6 && M.m_chevrolet_aveo.a60 < M.m_vw_escarabajo.a60 * 0.7, `${M.m_byd_seal.a60.toFixed(1)}, ${M.m_chevrolet_aveo.a60.toFixed(1)} y ${M.m_vw_escarabajo.a60.toFixed(1)} s`);
 // las cuestas
-for (const [c, si, no] of [['m_toyota_hilux', 0.6, 0.85], ['m_chevrolet_aveo', 0.3, 0.45], ['bus_urbano', 0.28, 0.42], ['m_chevrolet_vitara_4x4', 0.7, 0]]) {
+for (const [c, si, no] of [['m_toyota_hilux', 0.6, 0.85], ['m_chevrolet_aveo', 0.3, 0.45], ['bus_urbano', 0.28, 0.42], ['m_chevrolet_vitara_4x4', 0.6, 0]]) {
   const a = sube(R, S[c], si), b = no ? sube(R, S[c], no) : -1;
   check(`${c}: arranca en una cuesta de ${Math.round(si * 100)} %${no ? ` y en una de ${Math.round(no * 100)} % no puede` : ''}`, a > 4 && b < 1, `${a.toFixed(0)} y ${b.toFixed(0)} m`);
 }

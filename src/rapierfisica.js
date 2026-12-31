@@ -85,6 +85,7 @@ export function specDe(t, h, ruedas = null, ficha = null) {
     subida: p.subida ?? 0.17, // recorrido hacia arriba antes del tope
     mu, muF: mu * 0.78, muL: ficha ? Math.max(frena / G / 0.9, mu) : Math.max(frena, (t.acc || 10) * 1.3) / G / 0.9, // agarre de lado, patinando y a lo largo
     vuelca: via / 2 / cg, // con cuántos g de lado se levanta de un costado
+    ladea: ficha && !moto ? Math.max(0, Math.min(1, (1.2 - via / 2 / cg / mu) / 0.15)) : 0, // 0: no se vuelca doblando; 1: sí
     frena, reversa: ficha ? Math.min(30, frena * 1.6) : 30, mano: ficha ? Math.min(9, frena * 0.8) : 9,
     ev: !!t.ev, ficha, tope: ficha ? Math.max(1, masa / 1800) : 1,
     del: p.delante ?? 1, atr: p.atras ?? 1.1, trac: ficha ? ficha.trac : p.traccion ?? 0.8, cx: p.peso ?? 0.02, estab: por('estab'),
@@ -338,8 +339,8 @@ export class FisicaCarro {
     const vf = lv.x * F.x + lv.y * F.y + lv.z * F.z, sp = Math.abs(vf);
     // volante: a más velocidad, menos giro; el justo para llegar al límite de las llantas
     // y el que se puede volcar dobla despacio sin levantarse; de unos 60 km/h en adelante, si le mandan todo el volante, se vuelca
-    const muV = s.ficha && !s.moto ? Math.min(s.mu, s.vuelca * (0.62 + 0.68 * Math.max(0, Math.min(1, (sp - 12.5) / 6)))) : s.mu;
-    const tope = Math.min(s.vira, Math.atan((s.bat * 1.05 * muV * G) / Math.max(1, sp * sp)) + 0.1 * (muV / s.mu));
+    const muV = s.ladea ? s.mu + (Math.min(s.mu, s.vuelca * (0.5 + 0.8 * Math.max(0, Math.min(1, (sp - 13) / 5)))) - s.mu) * s.ladea : s.mu;
+    const tope = Math.min(s.vira, Math.atan((s.bat * 1.05 * muV * G) / Math.max(1, sp * sp)) + 0.1 * (muV / s.mu) ** 2);
     this.dir = c.dir * tope;
     // motor (el mismo empuje y la misma máxima del manejo de hoy) y frenos, en m/s²
     let gas = 0, freno = 0;
