@@ -280,7 +280,7 @@ export class FisicaCarro {
         e.b.setRotation({ x: 0, y: Math.sin(-o.h / 2), z: 0, w: Math.cos(o.h / 2) }, true);
         e.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); e.b.setAngvel({ x: 0, y: 0, z: 0 }, true);
       }
-      e.dv = 0; e.toque = false; e.mio = false; e.rel = 0; e.yo = 0; // yo: lo que perdió el del jugador contra este
+      e.dv = 0; e.toque = false; e.mio = false; e.rel = 0; e.yo = 0; e.sx = 0; e.sz = 0; // yo: lo que perdió el del jugador contra este, sumando los pasos del cuadro
     }
     for (const [k, e] of this.otros) if (!vivos.has(k)) { this.w.removeRigidBody(e.b); this.otros.delete(k); }
   }
@@ -487,7 +487,7 @@ export class FisicaCarro {
     // lo que cambió la velocidad sin que fueran llantas ni gravedad: un golpe
     const dx = v1.x - v0.x, dz = v1.z - v0.z, dv = Math.hypot(dx, dz);
     // no vale más que la rapidez con que iba hacia la pared: el resto es rebote
-    if (dv > 0.3) for (const e of con) if (dv > e.yo) { e.yo = dv; e.yx = dx / dv; e.yz = dz / dv; }
+    if (dv > 0.3) for (const e of con) { e.sx += dx; e.sz += dz; const q = Math.hypot(e.sx, e.sz); if (q > e.yo) { e.yo = q; e.yx = e.sx / q; e.yz = e.sz / q; } }
     if (dv > 0.6) this.golpes.push({ dv: Math.min(dv, Math.max(0, -(v0.x * dx + v0.z * dz) / dv) * 1.15 + 0.5), nx: dx / dv, nz: dz / dv });
     const vS = v1.x * -Math.sin(this.heading) + v1.z * Math.cos(this.heading);
     this.slip = Math.abs(vS); this.derrapa = desl > 2.2;

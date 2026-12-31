@@ -41,6 +41,7 @@ export function cuadro(T, dt, player) {
   const vs = T.vehicles;
   for (let i = vs.length - 1; i >= 0; i--) {
     const v = vs[i];
+    if (v.suma && (v.suma.t -= dt) <= 0) v.suma = null;
     if (v.tumbo) { const q = v.tumbo; v.tumbo = null; if (!v.dock && !v.keep && !v.story && !v.boarding) recibe(T, v, q, player); }
     if (v.vuelo && !v.fis) {
       mueve(T, v, dt, player);
@@ -59,8 +60,11 @@ function recibe(T, v, q, player) {
     return;
   }
   if (v.vuelo && (v.vuelo.f > 0 || v.vuelo.st === 'aire')) return;
+  if (v.fis) { // la que lleva el jugador: Rapier reparte un mismo golpe en varios cuadros, así que se van sumando
+    q.dv += v.suma ? v.suma.dv : 0; v.suma = { dv: q.dv, t: 0.12 };
+  }
   const vuela = q.dv >= 7 && razon >= 2.8;
-  if (v.fis) { // la que lleva el jugador
+  if (v.fis) {
     if (vuela && q.dv >= 8.5 && player.vehicle === v && esMoto(v.t)) { tumbaJugador(T, v, q, player); lanza(v, q, razon, true); }
     return;
   }
