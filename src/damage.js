@@ -7,6 +7,7 @@
 // a la vez) y todo el humo y las chispas se dibujan con dos llamadas.
 import * as THREE from 'three';
 import { headMat, tailMat } from './fx.js';
+import { levanta } from './vuelo.js';
 import { adminPrefs } from './adminprefs.js';
 
 const MAX_DENTED = 12; // carros abollados con geometría propia a la vez (el del jugador siempre entra)
@@ -222,7 +223,8 @@ export class Damage {
     const sev = clamp((hit.imp - 4) / 18, 0, 1);
     const m = v.t.mass || 1;
     const antes = !!v.dead;
-    this.hurt(v, (0.005 + 0.13 * Math.pow(sev, 1.8) + Math.max(0, hit.imp - 24) * 0.12) / Math.pow(m, 0.3));
+    // (y a una moto contra algo mucho más pesado la destroza: masas.js)
+    this.hurt(v, (0.005 + 0.13 * Math.pow(sev, 1.8) + Math.max(0, hit.imp - 24) * 0.12 + (hit.ap || 0) * Math.max(0, hit.imp - 8) / 14) / Math.pow(m, 0.3));
     if (isPlayer && this.onGolpe) this.onGolpe(v, hit.imp, !antes && !!v.dead);
     // chispas en el punto del golpe
     const y = v.y + 0.6;
@@ -571,6 +573,7 @@ export class Damage {
 
   // el carro sale de la escena: se libera su copia abollada y se vuelve a la geometría compartida
   release(v) {
+    levanta(v);
     const body = v.mesh && v.mesh.userData.body;
     if (!body) return;
     const ud = body.userData;

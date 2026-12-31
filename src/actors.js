@@ -216,7 +216,8 @@ export class Vehicle {
     this.braking = false;
     this.ai = null;
     this.driver = null; // 'player' | 'ai' | null
-    this.impact = 0;
+    this.impact = 0; // el golpe que sintió en este cuadro
+    this.choque = 0; // y qué tan rápido fue ese choque (masas.js)
     this.yawRate = 0; // giro con inercia (rad/s)
     this.sliding = false; // derrapando: se pasó del agarre lateral
     this.rollVis = 0;
@@ -265,7 +266,7 @@ export class Vehicle {
     this.steerIn += Math.max(-rate, Math.min(rate, steer - this.steerIn));
     const steps = Math.max(1, Math.ceil((this.absSpeed * dt) / 0.45));
     const h = dt / steps;
-    this.impact = 0;
+    this.impact = this.choque = 0;
     let accel = 0;
     for (let s = 0; s < steps; s++) {
       let fx = Math.cos(this.heading), fz = Math.sin(this.heading);
@@ -357,9 +358,12 @@ export class Vehicle {
     this.sync();
   }
   // registra un golpe (lo usan los choques contra paredes, carros y barandas)
-  bump(imp, x, z, nx, nz) {
+  // imp: lo que siente este vehículo; choque: qué tan rápido fue (contra otro, según el peso no es lo mismo: masas.js);
+  // ap (0..1): cuánto lo aplasta el que lo golpeó
+  bump(imp, x, z, nx, nz, choque = imp, ap = 0) {
     this.impact = Math.max(this.impact || 0, imp);
-    if (!this.hit || imp > this.hit.imp) this.hit = { imp, x, z, nx, nz };
+    this.choque = Math.max(this.choque || 0, choque);
+    if (!this.hit || imp > this.hit.imp) this.hit = { imp, x, z, nx, nz, ap };
   }
   integrate(h) {
     this.pos.x += this.vel.x * h;

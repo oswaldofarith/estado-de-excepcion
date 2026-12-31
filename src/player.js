@@ -6,6 +6,7 @@ import { gente, setPersonK } from './gente.js';
 import { newGaze, pickGaze } from './mirada.js';
 import { nuevoRato, rato, CERCA } from './ratos.js';
 import { Cojera } from './cojera.js';
+import { fantasma, levanta, porElAire } from './vuelo.js';
 import { heightAt } from './terrain.js';
 import { pisoPie, tickSuelo } from './suelo.js';
 import { pisoAnden } from './anden.js';
@@ -42,7 +43,7 @@ export class Player {
   nearestCar(maxD = 4.5) {
     let best = null, bd = maxD;
     for (const v of this.traffic.vehicles) {
-      if (Math.abs(v.lift || 0) > 1.2) continue;
+      if (Math.abs(v.lift || 0) > 1.2 || fantasma(v)) continue;
       const d = Math.hypot(v.pos.x - this.pos.x, v.pos.z - this.pos.z) - v.t.L * 0.4;
       if (d < bd) { bd = d; best = v; }
     }
@@ -145,7 +146,7 @@ export class Player {
   // en vez de quedarse con la pose de sentado (que se sostiene mientras maneja). golpeado: si cojeaba, sigue cojeando
   standUp(golpeado = false) {
     if (!golpeado) this.cojera.cura();
-    this.entering = null; this.leaving = null;
+    this.entering = null; this.leaving = null; this.lanza = null;
     this.speed = 0; this.stoppedT = 0;
     heroStop(this.mesh);
     this.busyT = 0.2;
@@ -182,6 +183,7 @@ export class Player {
   // empieza a subir: siempre a la puerta del conductor, rodeando el vehículo; solo si esa puerta está tapada (una
   // pared, otro carro pegado) va a la otra. out: el conductor que se está bajando, si había
   startBoard(v, out = null) {
+    if (v.vuelo) { levanta(v); v.sync(); } // estaba tirada: la para primero
     const S = specOf(v), f = this.frameOf(v), S0 = this.mesh.userData.baseScale * gente.k, ds = doorScale(S, S0);
     const cl = this.clearAt(v, S, -1), cr = cl < 0.45 ? this.clearAt(v, S, 1) : 0;
     const side = cl < 0.45 && cr >= 0.45 ? 1 : -1, clear = side < 0 ? cl : cr;
@@ -446,9 +448,11 @@ export class Player {
       // (fVx, fVz): el paso hacia el golpe, el vuelo de la patada con salto o el empujón de un golpe recibido
       this.pos.x += (fx * sp + (this.fVx || 0) + (fm ? fm.x : 0)) * dt;
       this.pos.z += (fz * sp + (this.fVz || 0) + (fm ? fm.z : 0)) * dt;
+      if (this.lanza && !porElAire(this.lanza, this.pos, this.world, dt)) this.lanza = null;
       this.world.collide(this.pos, 0.45, _push, casaEn(this.pos.x, this.pos.z) || casaEn(x0, z0) ? 'casa' : true);
       // empuje de los carros
       for (const v of this.traffic.vehicles) {
+        if (this.lanza || fantasma(v)) continue;
         const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
         const vfx = Math.cos(v.heading), vfz = Math.sin(v.heading);
         const along = ox * vfx + oz * vfz, side = ox * -vfz + oz * vfx;
@@ -497,7 +501,7 @@ export class Player {
       y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * k) : t;
       this.gy = y;
     }
-    this.mesh.position.set(x, y, z);
+    this.mesh.position.set(x, y + (this.lanza && !this.vehicle ? this.lanza.h : 0), z); // (lanza: salió despedido de su moto)
     this.mesh.rotation.y = -this.heading;
   }
 }
