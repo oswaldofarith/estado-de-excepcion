@@ -1,0 +1,167 @@
+{
+ "parte": "loma",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "hay lomas empinadas donde probar",
+   "ok": true,
+   "extra": "101 sitios, 3 de 6 probados valen"
+  },
+  {
+   "n": "el Niva sube por la tierra en todas",
+   "ok": true,
+   "extra": "[[0.81,6.85],[0.64,7.89],[0.57,8.85]]"
+  },
+  {
+   "n": "en las de más de 70 % sube y el Vitara se queda atrás",
+   "ok": true,
+   "extra": "[{\"pend\":0.81,\"niva\":[6.85,3.16,0.43,0],\"vitara\":[0,7.51,-0.91,0.45],\"swift\":[0,-0.41,-1,0.45]}]"
+  },
+  {
+   "n": "y trepa mucho más que un Swift",
+   "ok": true,
+   "extra": "{\"niva\":23.59,\"vitara\":15.97,\"swift\":0}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "la loma": {
+   "pend": [],
+   "sitios": 101,
+   "R": [
+    {
+     "pend": 0.83,
+     "niva": [
+      0,
+      18.72,
+      -1,
+      0.45
+     ],
+     "vitara": [
+      0,
+      27.59,
+      -1,
+      0.45
+     ],
+     "swift": [
+      0,
+      0,
+      -1,
+      1.04
+     ]
+    },
+    {
+     "pend": 0.83,
+     "niva": [
+      0,
+      29.06,
+      -0.87,
+      0.45
+     ],
+     "vitara": [
+      0,
+      25.73,
+      -1,
+      0.45
+     ],
+     "swift": [
+      0,
+      -0.34,
+      -1,
+      0.45
+     ]
+    },
+    {
+     "pend": 0.81,
+     "niva": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "vitara": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "swift": [
+      0,
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "pend": 0.81,
+     "niva": [
+      6.85,
+      3.16,
+      0.43,
+      0
+     ],
+     "vitara": [
+      0,
+      7.51,
+      -0.91,
+      0.45
+     ],
+     "swift": [
+      0,
+      -0.41,
+      -1,
+      0.45
+     ]
+    },
+    {
+     "pend": 0.64,
+     "niva": [
+      7.89,
+      3.41,
+      0.73,
+      0
+     ],
+     "vitara": [
+      4.4,
+      4.02,
+      0.22,
+      0
+     ],
+     "swift": [
+      0,
+      -0.36,
+      -1,
+      0.63
+     ]
+    },
+    {
+     "pend": 0.57,
+     "niva": [
+      8.85,
+      4.8,
+      0.87,
+      0
+     ],
+     "vitara": [
+      11.58,
+      7.18,
+      0.85,
+      0
+     ],
+     "swift": [
+      0,
+      -0.34,
+      0.78,
+      0
+     ]
+    }
+   ],
+   "mejor": 8.85
+  }
+ },
+ "fallas": 0
+}
