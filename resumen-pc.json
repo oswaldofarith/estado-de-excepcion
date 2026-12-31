@@ -1,0 +1,74 @@
+[
+  {
+    "ab": "pc",
+    "key": "penon",
+    "main": [
+      {
+        "con": 235,
+        "sin": 236,
+        "mallas": 0,
+        "llamadas": 63,
+        "triangulos": 319544
+      },
+      {
+        "con": 243,
+        "sin": 243,
+        "mallas": 0,
+        "llamadas": 64,
+        "triangulos": 300402
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 366,
+        "sin": 266,
+        "mallas": 3,
+        "llamadas": 66,
+        "triangulos": 319969
+      },
+      {
+        "con": 328,
+        "sin": 228,
+        "mallas": 3,
+        "llamadas": 64,
+        "triangulos": 325772
+      }
+    ]
+  },
+  {
+    "ab": "pc",
+    "key": "joya",
+    "main": [
+      {
+        "con": 433,
+        "sin": 434,
+        "mallas": 0,
+        "llamadas": 124,
+        "triangulos": 399441
+      },
+      {
+        "con": 422,
+        "sin": 425,
+        "mallas": 0,
+        "llamadas": 123,
+        "triangulos": 406524
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 503,
+        "sin": 401,
+        "mallas": 4,
+        "llamadas": 127,
+        "triangulos": 391738
+      },
+      {
+        "con": 506,
+        "sin": 411,
+        "mallas": 4,
+        "llamadas": 128,
+        "triangulos": 409629
+      }
+    ]
+  }
+]
