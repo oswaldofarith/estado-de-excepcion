@@ -21,6 +21,7 @@ import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, own
 import { Landmarks } from './landmarks.js';
 import { Admin } from './admin.js';
 import { adminPrefs } from './adminprefs.js';
+import { arranca as ajustesGlobales, vigila as vigilaAjustes, traeEnlace } from './globales.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
 import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, esTactil, consumeView, consumeAtras, consumeLook, initLook } from './input.js';
@@ -159,15 +160,15 @@ async function boot() {
     fetch('./data/places.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
-    // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
+    // la copia de los ajustes de Admin que viene con el juego (adminprefs.js)
     fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     // las vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
     fetch('./data/trailers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
-  adminPrefs.setBase(adminBase);
   setTrailerRoads(trailerRoads);
-  // y lo que la radio trae para todos: frases, diálogos y canciones de Admin → Radio (radioprefs.js)
-  fetch('./radio/radio.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { if (d) radioPrefs.setBase(d); });
+  // los ajustes de Admin, iguales para todos los jugadores: los últimos guardados o, si no llegan, los que vienen con el juego (globales.js)
+  await traeEnlace();
+  await ajustesGlobales(adminBase, fetch('./radio/radio.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
   // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas
   // nuevas de la Troncal 4 y las terminales, en una sola lista; metro-lines.mjs). El formato viejo era solo la lista de recorridos.
   const metro = Array.isArray(metroRoutes) ? { routes: metroRoutes, lines: [], stations: places && places.metro } : metroRoutes;
@@ -196,6 +197,7 @@ async function boot() {
     onClose: () => { if (prueba.activa && !traveling) return dejaDeProbar(); clearPresses(); if (sound.ctx && !document.hidden && !traveling && running) sound.ctx.resume(); last = performance.now(); },
   });
   admin.hookGame(landmarks);
+  vigilaAjustes(() => admin.isOpen);
   // calles con vida: carros, peatones en las veredas, gente en parques y andenes, buses de la Metrovía
   traffic = new Traffic(scene, world, {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
@@ -1621,7 +1623,7 @@ function askAdmin() { if (admin && !playBtn.disabled) admin.open(); else wantAdm
     taps.push(now);
     if (taps.length >= 5) { taps = []; askAdmin(); }
   });
-  addEventListener('hashchange', () => { if (/^#admin$/i.test(location.hash)) askAdmin(); });
+  addEventListener('hashchange', async () => { if (/^#admin$/i.test(location.hash)) askAdmin(); else if (await traeEnlace()) { if (admin.isOpen) admin.franja.paint(); else askAdmin(); } });
 }
 addEventListener('keydown', (e) => { if (admin && admin.isOpen) return; if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(true); });
 document.getElementById('btn-map').addEventListener('click', openMap);
@@ -1669,4 +1671,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { interior: { yo, casas }, radioPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
