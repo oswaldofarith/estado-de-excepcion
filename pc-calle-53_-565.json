@@ -1,0 +1,48 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "salieron varios modelos y en varios tonos",
+   "ok": true,
+   "extra": "24"
+  },
+  {
+   "n": "cada uno en un tono de fábrica suyo",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "salieron": {
+   "m_suzuki_forsa_1 Silver 27N": 1,
+   "m_hyundai_ioniq_hybrid Phantom Black": 1,
+   "m_suzuki_swift Super Black Pearl": 1,
+   "m_dongfeng_z9 Negro": 1,
+   "m_dongfeng_z9 Gris oscuro": 1,
+   "m_kia_pregio Clear White": 1,
+   "m_renault_logan Gris Cassiopée": 1,
+   "m_ford_f_150 Space White": 1,
+   "m_chevrolet_spark Black Granite": 2,
+   "m_renault_duster Gris Cassiopée": 1,
+   "m_chevrolet_aveo Black Granite": 1,
+   "m_deepal_s05 Moonlight White": 1,
+   "m_chevrolet_d_max Blanco": 1,
+   "m_chevrolet_d_max Negro": 2,
+   "m_renault_logan Blanco Glacial": 1,
+   "m_aymesa_andino Gris carbón": 1,
+   "m_hyundai_tucson Amazon Gray": 1,
+   "m_toyota_hilux Gris oscuro metalizado": 1,
+   "m_chevrolet_aveo Glacier Blue": 1,
+   "m_deepal_s05 Mercury Silver": 1,
+   "m_ford_f_600 #c4302a": 1,
+   "m_hyundai_tucson Creamy White Pearl": 1
+  }
+ },
+ "fallas": 0
+}
