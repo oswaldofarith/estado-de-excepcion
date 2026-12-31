@@ -30,6 +30,7 @@ const spots = [
   { key: 'tunel', q: `en=530,-1462&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [545, 5, -1481], look: [506, -2, -1426] }, { n: 'arriba', cam: [520, 48, -1440], look: [520, 0, -1446] }] },
   { key: 'adoquin', q: `en=-1100,-414&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [-1122, 2.6, -420], look: [-1085, 0, -408] }, { n: 'arriba', cam: [-1088, 40, -404], look: [-1088, 0, -411] }] },
   { key: 'carga', q: `en=-1455,2374&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [-1452, 2.6, 2374], look: [-1440, 0, 2336] }, { n: 'arriba', cam: [-1444, 40, 2352], look: [-1444, 0, 2346] }] },
+  { key: 'tierra', q: `en=-4790,-4427&hora=11&${DIA}`, vistas: ['juego', { n: 'altura', cam: [-4802, 3, -4421], look: [-4772, 0, -4436] }, { n: 'arriba', cam: [-4788, 34, -4422], look: [-4788, 0, -4428] }] },
   { key: 'metrovia', q: `en=-3199.7,-1720.2&hora=11&${DIA}`, vistas: ['gente', 'arriba'] },
   { key: 'urbanizacion', q: `en=lajoya&hora=15&${DIA}`, vistas: ['gente', 'arriba'] },
 ];
@@ -124,21 +125,21 @@ if (!process.env.AB) for (const size of sizes) {
 // Además, contra main (MAIN), el cuadro completo del juego en páginas distintas.
 const costo = (page, veces) => page.evaluate((veces) => {
   const g = window.__gye, r = g.renderer, gl = r.getContext(), px = new Uint8Array(4), det = [], pinta = () => { const t = performance.now(); r.render(g.scene, g.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
-  g.scene.traverse((o) => { if (o.name === 'asfalto' || o.name === 'gomas') det.push(o); });
+  g.scene.traverse((o) => { if (o.name === 'asfalto' || o.name === 'gomas' || o.name === 'tierra') det.push(o); });
   const con = [], sin = [], med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
   for (let k = 0; k < veces; k++) for (const v of k % 2 ? [true, false] : [false, true]) { for (const o of det) o.visible = v; const t = pinta(); if (k > 1) (v ? con : sin).push(t); }
   for (const o of det) o.visible = true;
   const info = r.info.render;
   return { con: Math.round(med(con)), sin: Math.round(med(sin)), mallas: det.length, llamadas: info.calls, triangulos: info.triangles };
 }, veces);
-if (process.env.AB) for (const size of sizes) for (const [key, q] of [['quito', `en=-734,92&hora=11&${DIA}`], ['suburbio', `en=-5964,3122&hora=11&${DIA}`]]) {
+if (process.env.AB) for (const size of sizes) for (const [key, q] of [['quito', `en=-734,92&hora=11&${DIA}`], ['suburbio', `en=-5964,3122&hora=11&${DIA}`], ['tierra', `en=-4790,-4427&hora=11&${DIA}`]]) {
   const row = { ab: size.name, key }, s2 = size.name === 'pc' ? { ...size, viewport: { width: 960, height: 540 } } : { ...size, deviceScaleFactor: 1 };
   const vs = { main: main && `${main}?${q}`, nuevo: `${base}?${q}` };
   for (let k = 0; k < 2; k++) for (const [n, u] of Object.entries(vs)) {
     if (!u) continue;
     try {
       const { ctx, page } = await abre(s2, `${u}&${size.q}`);
-      await setCam(page, (key === 'quito' ? QUITO : SUB)[0]);
+      await setCam(page, key === 'tierra' ? { cam: [-4802, 3, -4421], look: [-4772, 0, -4436] } : (key === 'quito' ? QUITO : SUB)[0]);
       await page.waitForTimeout(2500);
       (row[n] = row[n] || []).push(await costo(page, 14));
       await ctx.close();

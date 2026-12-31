@@ -52,7 +52,7 @@ export class Skids {
     mat.customProgramCacheKey = () => 'gye-goma-1';
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.frustumCulled = false; // rodea siempre al jugador
-    this.mesh.renderOrder = -1; // encima de los detalles del asfalto y debajo de las sombras de los carros
+    this.mesh.renderOrder = -0.5; // encima de los detalles del asfalto y de la tierra regada, debajo de las sombras de los carros
     this.mesh.matrixAutoUpdate = false;
     this.mesh.name = 'gomas';
     scene.add(this.mesh);

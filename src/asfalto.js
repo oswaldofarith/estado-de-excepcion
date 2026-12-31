@@ -235,7 +235,7 @@ export function ponerAsfalto(b, ctx) {
       // --- 2. zanja larga de tubería, vuelta a tapar: va por un lado, no por el medio ---
       let zanja = null;
       if (L > 22 && !r.b && rnd() < Q.parche * 0.62) {
-        const w = 0.8 + rnd() * 0.7, o = (rnd() < 0.5 ? -1 : 1) * (y / 2 - 0.9 - rnd() * Math.max(0.2, y / 2 - 2.4)), a = T.a + rnd() * L * 0.25, e = T.b - rnd() * L * 0.25;
+        const w = 0.8 + rnd() * 0.7, o = (rnd() < 0.5 ? -1 : 1) * (y / 2 - 0.9 - rnd() * Math.max(0.2, y / 2 - 2.4)), a = T.a + Math.max(rnd() * L * 0.25, T.ini && T.ini.sem ? 6 : 0), e = T.b - Math.max(rnd() * L * 0.25, T.fin && T.fin.sem ? 6 : 0); // sin tapar las cebras
         zanja = { o, w };
         Tr('zanja', a, e, o - w / 2 - 0.08, o + w / 2 + 0.08, 16, gris(rnd() < 0.62 ? 0.115 + rnd() * 0.045 : 0.33 + rnd() * 0.09, 0.012), 0.95, NADA, rnd(), 0.05);
       }

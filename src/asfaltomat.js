@@ -88,6 +88,7 @@ float gpN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 
 const TONOS = EDADES.map((c) => new THREE.Color(c));
 export const tonoCalle = (r) => TONOS[edadCalle(r)];
+export const bajaCalle = (r) => edadCalle(r) * 0.003; // veredas.js
 export { asfaltoOn };
 // malla de un cuadro del mapa (null si no lleva nada)
 export function mallaAsfalto(ctx) {

@@ -19,7 +19,7 @@ import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY, callesEncima
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
-import { asfaltoOn, tonoCalle, mallaAsfalto, pinturaGastada } from './asfaltomat.js';
+import { asfaltoOn, tonoCalle, bajaCalle, mallaAsfalto, pinturaGastada } from './asfaltomat.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
 import { esTierra, mallaTierra } from './tierramat.js';
 
@@ -32,7 +32,7 @@ const COL = {
   water: '#4f86b0', apron: '#a3a49f', airfield: '#9cc47a', runway: '#3d4045', taxiway: '#55585c',
 };
 const CALZADA = { base: new THREE.Color(COL.sidewalk), major: new THREE.Color(COL.major), asphalt: new THREE.Color(COL.asphalt) };
-if (asfaltoOn) CALZADA.tono = tonoCalle; // cada calle con el gris de su edad (asfalto.js)
+if (asfaltoOn) { CALZADA.tono = tonoCalle; CALZADA.baja = bajaCalle; } // cada calle con el gris de su edad (asfalto.js)
 const GROUND = new THREE.Color(COL.ground), GROUND_HILL = new THREE.Color(COL.groundHill), GROUND_HIGH = new THREE.Color(COL.groundHigh);
 const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
 // ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla.

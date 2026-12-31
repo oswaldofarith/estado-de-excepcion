@@ -373,8 +373,10 @@ export function dibujarCalzadas(pl, flat, roads, col) {
   // quedaba una rendija por donde se veía la tierra, como una raya clara
   const largo = (H) => { if (!hfn || H.length < 2) return H; const a = H[0], b = H[H.length - 1], e = 0.35; return [[a[0] - a[3] * e, a[1] + a[2] * e, a[2], a[3]], ...H, [b[0] + b[3] * e, b[1] - b[2] * e, b[2], b[3]]]; };
   const tono = col.tono || ((r) => (MARKED.has(r.t) ? col.major : col.asphalt)); // col.tono(r): cada calle con su edad (asfalto.js)
-  for (const c of pl.calles) if (c.prop) cinta(roads, largo(c.H), -c.hw, c.hw, calzadaY(c.r), tono(c.r));
-  for (const m of pl.remates) if (m.c.prop) abanico(roads, m, 0, calzadaY(m.c.r), tono(m.c.r));
+  // donde dos calles se enciman a la misma altura, el tono que gana es siempre el mismo: cada edad va 3 mm más abajo
+  const alto = (r) => calzadaY(r) - (col.baja ? col.baja(r) : 0);
+  for (const c of pl.calles) if (c.prop) cinta(roads, largo(c.H), -c.hw, c.hw, alto(c.r), tono(c.r));
+  for (const m of pl.remates) if (m.c.prop) abanico(roads, m, 0, alto(m.c.r), tono(m.c.r));
 }
 
 // banda de acera del lado s entre o0 y o1 metros del borde, sin lo que caiga en `quita`
