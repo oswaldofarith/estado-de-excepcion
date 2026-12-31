@@ -20,6 +20,15 @@
 #probar .pie button { min-height: 46px; padding: 10px 16px; border: 0; border-radius: 23px; background: #ffffff1c; font-weight: 700; }
 #probar .pie [data-si] { flex: 1; background: #ffd166; color: #102a3c; }
 #probar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* celular de pie: más apretado, y «Empezar» siempre a la vista aunque la pantalla sea corta */
+@media (max-width: 559px) {
+  #probar .caja { padding: 15px 14px 0; }
+  #probar p { margin-top: 11px; }
+  #probar [role="radio"] { padding: 8px 10px; }
+  #probar [role="radio"] b { font-size: 14px; }
+  #probar [role="radio"] small { font-size: 12px; }
+  #probar .pie { position: sticky; bottom: 0; margin-top: 3px; padding: 11px 0 14px; background: #102a3c; }
+}
 /* celular acostado: los lugares en dos filas de cuatro, para que quepa sin deslizar */
 @media (max-height: 500px) and (min-width: 560px) {
   #probar .caja { width: min(760px, 100%); padding: 10px 14px; }

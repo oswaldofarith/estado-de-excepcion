@@ -1062,7 +1062,7 @@ async function probarVehiculo(spec, L, gente) {
   if (!gente) traffic.timer = 0;
   finishTravel(el);
   const ml = modelLabel(v);
-  hud.toast(`<b>${escH(spec.name || (ml && ml.name) || 'Vehículo')}</b>${L.name}, ${L.monte ? (gente ? 'con gente y tráfico en las calles cercanas' : 'sin nadie alrededor') : gente ? 'con gente y tráfico' : 'sin nada en la calle'}. Esta prueba no cambia tu partida.`, 5);
+  hud.toast(`<b>${escH(spec.name || (ml && ml.name) || 'Vehículo')}</b>${L.name}, ${L.monte ? (gente && !L.solo ? 'con gente y tráfico en las calles cercanas' : 'sin nadie alrededor') : gente ? 'con gente y tráfico' : 'sin nada en la calle'}. Esta prueba no cambia tu partida.`, 5);
 }
 // con la gente, los carros y los puestos de siempre, o con la calle vacía (los edificios y los árboles se quedan)
 function ponGente(on) {
