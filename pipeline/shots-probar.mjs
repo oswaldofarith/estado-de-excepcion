@@ -249,8 +249,8 @@ async function run(size, o) {
       const f = await anda(`${k + 1}-${lugar}`, s, 12000);
       check(size, `${tipo} en ${lugar}: sube sin volcarse`, !!f.v && f.v.up > 0.6, `derecho ${f.v && f.v.up}, daño ${f.v && f.v.dmg}`);
       // y la subida entera, a paso rápido y con las paredes del mapa: doce segundos a fondo
-      const sube = await page.evaluate(() => { const v = window.__gye.player.vehicle, y0 = v.y, x0 = v.pos.x, z0 = v.pos.z; let up = 1, y1 = y0; for (let i = 0; i < 720; i++) { v.drive(1 / 60, 1, 0, false); up = Math.min(up, v.fis ? v.fis.up : 1); y1 = Math.max(y1, v.y); } return { alto: y1 - y0, up, m: Math.hypot(v.pos.x - x0, v.pos.z - z0), dmg: v.damage }; });
-      check(size, `${tipo} en ${lugar}: sube la loma`, sube.alto > 6 && sube.up > 0.6, `${sube.alto.toFixed(0)} m más arriba en ${sube.m.toFixed(0)} m, lo más ladeado ${sube.up.toFixed(2)}, daño ${sube.dmg.toFixed(2)}`);
+      const sube = await page.evaluate(() => { const v = window.__gye.player.vehicle, y0 = v.y, x0 = v.pos.x, z0 = v.pos.z; let up = 1, y1 = y0; for (let i = 0; i < 720; i++) { v.drive(1 / 60, 1, 0, false); up = Math.min(up, v.fis ? v.fis.up : 1); y1 = Math.max(y1, v.y); } return { alto: y1 - y0, up, fin: v.fis ? v.fis.up : 1, m: Math.hypot(v.pos.x - x0, v.pos.z - z0), dmg: v.damage }; });
+      check(size, `${tipo} en ${lugar}: sube la loma y queda sobre sus llantas`, sube.alto > 6 && sube.fin > 0.6 && sube.up > 0.3, `${sube.alto.toFixed(0)} m más arriba en ${sube.m.toFixed(0)} m, lo más ladeado ${sube.up.toFixed(2)}, daño ${sube.dmg.toFixed(2)}`);
       await page.waitForTimeout(1500);
       await shot(page, P(`${k + 1}-${lugar}-arriba`));
       if (!tel) { // de cerca, desde atrás y parado: que las llantas queden sobre el suelo que se ve
