@@ -12,7 +12,8 @@ const VISTAS = {
   loma: ['en=-4790,-4427', [[[-4802, 3, -4421], [-4772, 0, -4436]], [[-4788, 34, -4422], [-4788, 0, -4428]]]],
 };
 const report = [];
-await Promise.all(Object.entries(VISTAS).flatMap(([key, [q, vs]]) => ['alta', 'media'].map(async (cal) => {
+const SOLO = (process.env.SOLO || '').split('-'); // «loma-alta» prueba una sola
+await Promise.all(Object.entries(VISTAS).filter(([k]) => !SOLO[0] || k === SOLO[0]).flatMap(([key, [q, vs]]) => ['alta', 'media'].filter((c) => !SOLO[1] || c === SOLO[1]).map(async (cal) => {
   const errors = [], row = { key, cal, errors };
   try {
     const page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage();

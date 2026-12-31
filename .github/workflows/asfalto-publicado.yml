@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
-      - run: BASE=https://oswaldofarith.github.io/estado-de-excepcion/ node pipeline/publicado-asfalto.mjs capturas
+      - run: SOLO=loma-alta BASE=https://oswaldofarith.github.io/estado-de-excepcion/ node pipeline/publicado-asfalto.mjs capturas
       - if: always()
         run: |
           [ -d capturas ] || exit 0
