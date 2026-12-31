@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford F-150\",\"sub\":\"Camioneta · V8\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#191a1b\",\"chips\":16,\"calle\":[\"#482b21\",\"#434045\",\"#f0f0ed\",\"#535457\",\"#efeeec\",\"#b4b6b9\",\"#897b73\",\"#edeeee\",\"#222e48\",\"#756e70\",\"#c40f1a\",\"#191a1b\",\"#006baf\",\"#005c91\",\"#90081b\",\"#394438\"],\"sale\":108}"
+  },
+  {
+   "n": "sale a la calle en sus colores de fábrica",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford F-150\",\"sub\":\"Camioneta · V8\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#191a1b\",\"chips\":16,\"calle\":[\"#482b21\",\"#434045\",\"#f0f0ed\",\"#535457\",\"#efeeec\",\"#b4b6b9\",\"#897b73\",\"#edeeee\",\"#222e48\",\"#756e70\",\"#c40f1a\",\"#191a1b\",\"#006baf\",\"#005c91\",\"#90081b\",\"#394438\"],\"sale\":108}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#005c91\",\"#006baf\",\"#191a1b\",\"#222e48\",\"#394438\",\"#434045\",\"#482b21\",\"#535457\",\"#756e70\",\"#897b73\",\"#90081b\",\"#b4b6b9\",\"#c40f1a\",\"#e8e4d8\",\"#edeeee\",\"#efeeec\",\"#f0f0ed\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
