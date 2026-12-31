@@ -1,0 +1,50 @@
+[
+  {
+    "file": "baja-suburbio",
+    "cual": "antes",
+    "calls": 88,
+    "triangles": 223343,
+    "texturas": 23,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-suburbio",
+    "cual": "despues",
+    "calls": 85,
+    "triangles": 221987,
+    "texturas": 24,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-flor",
+    "cual": "antes",
+    "calls": 77,
+    "triangles": 224295,
+    "texturas": 19,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-flor",
+    "cual": "despues",
+    "calls": 91,
+    "triangles": 257033,
+    "texturas": 21,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "baja",
+    "errors": []
+  }
+]
