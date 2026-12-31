@@ -19,6 +19,7 @@ import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY, callesEncima
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
+import { cuadroEnMuestra, mallaAsfalto, pinturaGastada } from './asfaltomat.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
 
 const DATA = './data/';
@@ -1041,11 +1042,20 @@ export class World {
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4) || this.tapa(x, z, 9.5) || enPuesto(x, z), plano);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
-    addStreetDetail(ground, {
+    const detalle = addStreetDetail(ground, {
       plano, flat, marks, sem, bulbs, pools, hfn, box: { x0, z0, x1, z1 }, tier: this.facadeQ,
       metro: this.metroStops, isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4) && !enPuesto(x, z),
     });
-    if (!marks.empty) { const m = new THREE.Mesh(marks.build(), markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
+    const gastado = cuadroEnMuestra(x0, z0, x1, z1); // muestra de asfalto con parches, tapas, grietas y frenazos (asfalto.js)
+    if (gastado) {
+      const m = mallaAsfalto({
+        plano, cruces: detalle.cruces, paradas: detalle.paradas, hfn, calidad: this.facadeQ,
+        nivel: (x, z) => { const s = this.sectors ? this.sectors.at(x, z) : null, zona = zoneOf(s); return { zona, tier: tierOf(s, x, z, zona) }; },
+        libre: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3),
+      });
+      if (m) group.add(m);
+    }
+    if (!marks.empty) { const m = new THREE.Mesh(marks.build(), gastado ? pinturaGastada(markMaterial()) : markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
     if (!sem.empty) { const m = semMesh(sem); m.castShadow = true; group.add(m); }
     // --- parterres de las avenidas divididas: bordillo, césped y postes dobles al centro ---
     const medPalms = [], medTrees = [];

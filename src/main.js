@@ -109,7 +109,7 @@ scene.add(sun, sun.target);
 // día y noche: empieza a las 4:30 de la tarde (o ?hora=20 para otra hora)
 const hq = parseFloat(new URLSearchParams(location.search).get('hora'));
 const daynight = new DayNight({ scene, sun, hemi, startHour: Number.isFinite(hq) ? ((hq % 24) + 24) % 24 : 16.5 });
-const skids = new Skids(scene);
+const skids = new Skids(scene, { lowSpec });
 const damage = new Damage(scene, lowSpec); // abolladuras, luces rotas, chispas y humo
 const sound = new CityAudio();
 const radio = new Radio(sound, { clock: () => daynight.label, mono: esMovil });
@@ -1478,7 +1478,7 @@ function frame(now) {
   world.update(player.pos.x, player.pos.z, vistaCarro.sesgo.x, vistaCarro.sesgo.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
   elevated.update(player, traffic.vehicles);
-  skids.update(player.vehicle);
+  skids.update(dt, traffic.vehicles, player.pos.x, player.pos.z); // marcas de llanta de todos los vehículos
   sound.hornOn = !!player.vehicle && input.horn;
   // al subirse a un carro: qué modelo es
   if (player.vehicle !== lastVeh) {
@@ -1671,4 +1671,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { skids, interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

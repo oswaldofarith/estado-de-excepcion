@@ -261,7 +261,7 @@ export function addStreetDetail(roads, ctx) {
   const onRoad = roadIndex(roads, plano.calles.filter((c) => !c.prop));
   const step = hfn ? 5 : 0;
   const nearCross = (x, z, r) => { for (const e of crossings.values()) if (Math.abs(e.x - x) < r && Math.abs(e.z - z) < r && Math.hypot(e.x - x, e.z - z) < r) return true; return false; };
-  const metro = ctx.metro || [];
+  const metro = ctx.metro || [], paradas = [];
   const nearMetro = (x, z, r) => metro.some((s) => Math.abs(s.x - x) < r && Math.abs(s.z - z) < r);
 
   // --- aceras elevadas con bordillo (veredas.js): se juntan en las esquinas y no pisan ninguna calzada ---
@@ -335,6 +335,7 @@ export function addStreetDetail(roads, ctx) {
         const cx = x + nx * s * off, cz = z + nz * s * off;
         if (!free(cx, cz) || nearCross(x, z, 26) || nearMetro(cx, cz, 110) || onRoad(cx, cz, ri, 1.2)) continue;
         addBusStop(flat, bulbs, cx, (hfn ? hfn(cx, cz) : 0) + Y_WALK, cz, ux, uz, nx * s, nz * s, hash2(cx, cz));
+        paradas.push({ x: cx, z: cz });
         registerStop(cx, (hfn ? hfn(cx, cz) : 0) + Y_WALK, cz, ux, uz, nx * s, nz * s); // gente esperando (citylife.js)
       }
     }
@@ -387,6 +388,7 @@ export function addStreetDetail(roads, ctx) {
       }
     }
   }
+  return { cruces: crossings, paradas }; // para los detalles del asfalto (asfalto.js)
 }
 
 // semáforo: poste, brazo sobre la calle (si es ancha) y cabezas mirando a quien llega (dirección d)

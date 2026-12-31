@@ -1,0 +1,63 @@
+name: Calles de asfalto con parches, tapas y frenazos (prueba)
+
+# Antes y después de las dos calles de muestra y cuánto cuesta contra main. Deja las capturas en «capturas-asfalto-real-pc»
+# y «-tel». «[solo:a,b]» en el mensaje del commit limita los lugares, «[ab]» mide la fluidez y «[nada]» no corre.
+on:
+  workflow_dispatch:
+  push:
+    branches: [asfalto-real]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asfalto-check-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: ${{ !contains(github.event.head_commit.message, '[nada]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [pc, 'tel,baja']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar la fluidez
+        if: contains(github.event.head_commit.message, '[ab]')
+        run: |
+          git fetch -q --depth 1 origin main
+          git worktree add -q ../main-ref FETCH_HEAD
+          cd ../main-ref && ln -s "$GITHUB_WORKSPACE/node_modules" node_modules && npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          case "$MSG" in *"[ab]"*) export AB=1 MAIN=http://localhost:4174/; (cd ../main-ref && npx vite preview --port 4174 --strictPort) & ;; esac
+          case "$MSG" in *"[soloab]"*) export SOLOAB=1;; esac
+          sleep 4
+          export SOLO=$(printf '%s' "$MSG" | sed -n 's/.*\[solo:\([^]]*\)\].*/\1/p' | head -1)
+          BASE=http://localhost:4173/ node pipeline/shots-asfalto.mjs capturas "${{ matrix.size }}"
+      - name: Guardar las capturas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          B=capturas-${GITHUB_REF_NAME}-${{ matrix.size == 'pc' && 'pc' || 'tel' }}
+          cd capturas
+          git init -q -b "$B"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$B"
