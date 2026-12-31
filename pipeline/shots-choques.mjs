@@ -163,7 +163,8 @@ if (parte === 'choques') {
     o.motos = vistas.size; o.danados = T.vehicles.filter((v) => (v.damage || 0) > 0.05).length;
     return o;
   });
-  check('tráfico normal: las motos casi no se caen solas', r.caidas.length <= Math.max(1, r.motos * 0.1) && !r.malos, r);
+  // en ocho corridas cayó más o menos una cada cuatro minutos, siempre por chocar de verdad con otro
+  check('tráfico normal: ninguna moto se cae sola, y por choques muy pocas', r.caidas.every((c) => c.includes(':')) && r.caidas.length <= 4 && !r.malos, r);
   const s = await E(async () => {
     const g = window.__gye, H = window.__h, T = g.traffic, P = g.player;
     // tumba la moto en el carril por el que más pasan
