@@ -34,10 +34,11 @@ uniform vec2 uGyeSO;
 varying vec4 vTie;
 varying vec2 vTieUV, vTieW;
 vec3 tieN;
-float tieH;
+float tieH, tieK, tieU, tieMed; // altura, cuál de los dos tramos toca, u ya corrida, ruido mediano
+vec2 tieDx, tieDy;
 // un tramo de la lámina: 0 el de las dos huellas, 1 el de las huellas cruzadas
 vec4 tieLee(float u, float v, float cual) {
-  return texture2D(uTierra, vec2((clamp(u / ${ANCHO.toFixed(1)}, -0.492, 0.492) + 0.5 + cual) * 0.5, v / ${LARGO.toFixed(1)}));
+  return textureGrad(uTierra, vec2((clamp(u / ${ANCHO.toFixed(1)}, -0.492, 0.492) + 0.5 + cual) * 0.5, v / ${LARGO.toFixed(1)}), tieDx, tieDy);
 }
 `;
 const COLOR = /* glsl */ `#include <color_fragment>
@@ -48,12 +49,14 @@ const COLOR = /* glsl */ `#include <color_fragment>
   // las huellas no van a cordel: se corren unos centímetros a trechos largos
   float u = vTieUV.x + gran * 0.45, v = vTieUV.y, au = abs(u);
   float k = smoothstep(-0.05, 0.05, gran * 0.55 + med * 0.75);
-  vec4 T = tieLee(u, v, 0.0);
-  if (uTieQ > 0.5) {
-    vec4 T2 = tieLee(u, v + 5.0, 1.0);
-    T = mix(T, T2, k);
-  }
-  tieH = T.b;
+  if (uTieQ < 0.5) k = 0.0;
+  // casi siempre toca uno solo de los dos tramos: el otro ni se lee
+  vec2 esc = vec2(${(0.5 / ANCHO).toFixed(6)}, ${(1 / LARGO).toFixed(6)});
+  tieDx = dFdx(vec2(u, v)) * esc; tieDy = dFdy(vec2(u, v)) * esc;
+  vec4 T = vec4(0.0);
+  if (k < 0.999) T += tieLee(u, v, 0.0) * (1.0 - k);
+  if (k > 0.001) T += tieLee(u, v + 5.0, 1.0) * k;
+  tieH = T.b; tieK = step(0.5, k); tieU = u; tieMed = med;
   vec2 pend = (T.rg * 2.0 - 1.0) * ${PEND.toFixed(2)};
   float tono = T.a + 0.42 * gran + 0.26 * med + 0.16 * (gC.r - 0.5);
   vec3 c = mix(${lin('#6b5a47')}, ${lin('#ab977a')}, smoothstep(0.0, 0.55, tono));
@@ -86,20 +89,20 @@ normal = normalize(normal + (viewMatrix * vec4(tieN, 0.0)).xyz);`;
 // el filo de la huella le hace sombra al fondo cuando el sol está bajo (solo en calidad alta)
 const LUZ = /* glsl */ `
 #if NUM_DIR_LIGHTS > 0
-if (uTieQ > 1.5) {
+if (uTieQ > 1.5 && vViewPosition.z < 30.0) { // de lejos no se nota
   vec3 sol = transpose(mat3(viewMatrix)) * directionalLights[0].direction;
   vec2 t = normalize(vTie.xy), d = vec2(dot(sol.xz, vec2(-t.y, t.x)), dot(sol.xz, t)) / max(sol.y, 0.22);
-  float su = vTieUV.x + (texture2D(uGyeSurf, vTieW.yx * 0.015625 + vec2(0.37, 0.11)).g - 0.5) * 0.45;
-  float h1 = tieLee(su + d.x * 0.03, vTieUV.y + d.y * 0.03, 0.0).b - tieH, h2 = tieLee(su + d.x * 0.06, vTieUV.y + d.y * 0.06, 0.0).b - tieH;
-  float s = max(h1 * ${(HI - LO).toFixed(3)} - 0.03, h2 * ${(HI - LO).toFixed(3)} - 0.06);
-  reflectedLight.directDiffuse *= 1.0 - 0.55 * smoothstep(-0.012, 0.012, s);
+  float sv = vTieUV.y + 5.0 * tieK;
+  float h1 = tieLee(tieU + d.x * 0.03, sv + d.y * 0.03, tieK).b - tieH, h2 = tieLee(tieU + d.x * 0.06, sv + d.y * 0.06, tieK).b - tieH;
+  float s = smoothstep(30.0, 20.0, vViewPosition.z), hh = max(h1 * ${(HI - LO).toFixed(3)} - 0.03, h2 * ${(HI - LO).toFixed(3)} - 0.06);
+  reflectedLight.directDiffuse *= 1.0 - 0.55 * s * smoothstep(-0.012, 0.012, hh);
 }
 #endif
 #include <lights_fragment_end>`;
 // con la lluvia, lo hondo de las huellas se llena de agua que refleja el cielo
 const AGUA = /* glsl */ `
 if (uWet > 0.05) {
-  float nivel = 0.30 + 0.16 * uWet + (texture2D(uGyeSurf, vTieW * 0.0625).g - 0.5) * 0.35;
+  float nivel = 0.30 + 0.16 * uWet + tieMed * 0.35;
   float agua = smoothstep(nivel, nivel - 0.07, tieH) * min(1.0, uWet * 1.5) * smoothstep(0.5, 0.9, diffuseColor.a) * (1.0 - tieCh);
   float f = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
   outgoingLight = mix(outgoingLight, outgoingLight * 0.45 + uWetSky * (0.14 + 0.6 * f), agua);
@@ -122,7 +125,7 @@ function textura(data, w, h, tier) {
   t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = tier >= 2 ? 8 : tier === 1 ? 4 : 1;
+  t.anisotropy = tier >= 2 ? 4 : tier === 1 ? 2 : 1;
   t.colorSpace = THREE.NoColorSpace;
   t.needsUpdate = true;
   return t;
@@ -179,10 +182,10 @@ function material(tier) {
       .replace('#include <color_fragment>', COLOR)
       .replace('#include <normal_fragment_maps>', NORMAL)
       .replace('#include <lights_fragment_end>', LUZ);
-  }, 'gye-tierra-1');
+  }, 'gye-tierra-2');
   patchWet(m, true, 0.42); // la tierra mojada se oscurece más que el asfalto
   patchLamps(m);
-  chain(m, (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', AGUA); }, 'gye-tierra-agua-1');
+  chain(m, (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', AGUA); }, 'gye-tierra-agua-2');
   patchMaterial(m);
   return m;
 }
