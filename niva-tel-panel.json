@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Lada Niva\",\"sub\":\"SUV · 4x4 permanente con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#d2d0c5\",\"chips\":8,\"calle\":[\"#1f2b45\",\"#4c6881\",\"#e4d6c2\",\"#6f6d42\",\"#c0ac89\",\"#6a0a0d\",\"#d2d0c5\",\"#a03e3d\"],\"sale\":89}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Lada Niva\",\"sub\":\"SUV · 4x4 permanente con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#d2d0c5\",\"chips\":8,\"calle\":[\"#1f2b45\",\"#4c6881\",\"#e4d6c2\",\"#6f6d42\",\"#c0ac89\",\"#6a0a0d\",\"#d2d0c5\",\"#a03e3d\"],\"sale\":89}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#1f2b45\",\"#4c6881\",\"#6a0a0d\",\"#6f6d42\",\"#a03e3d\",\"#c0ac89\",\"#d2d0c5\",\"#e4d6c2\",\"#e8e4d8\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
