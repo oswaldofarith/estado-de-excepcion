@@ -113,7 +113,7 @@ function cracks() {
 }
 
 let _tex = null;
-function noiseTexture() {
+export function noiseTexture() {
   if (_tex) return _tex;
   const R = grain(), G = level(fbm(4, 5, 2024), 0.2), B = blades(), A = cracks();
   const data = new Uint8Array(S * S * 4);
