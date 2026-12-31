@@ -1,0 +1,38 @@
+[
+  {
+    "file": "pc-quito",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-quito",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 40,
+    "mallas": 16,
+    "tri": 23680,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-quito-noche",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 40,
+    "mallas": 16,
+    "tri": 23680,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
