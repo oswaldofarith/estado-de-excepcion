@@ -1,0 +1,48 @@
+name: Colores en las páginas publicadas (prueba)
+# Lo mismo que colores-check, pero con lo que ya está en GitHub Pages y con el paquete que va a la página de Claude.
+on:
+  push:
+    branches: [colores-publicado]
+permissions:
+  contents: write
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: pages-calle-pc, d: pages, c: "calle", parte: "53,-565" }
+          - { n: pages-calle-tel, d: pages, c: "calle tel" }
+          - { n: pages-panel-pc, d: pages, c: "panel" }
+          - { n: pages-panel-tel, d: pages, c: "panel tel" }
+          - { n: claude-calle-pc, d: claude, c: "calle", parte: "53,-565" }
+          - { n: claude-calle-tel, d: claude, c: "calle tel" }
+          - { n: claude-panel-pc, d: claude, c: "panel" }
+          - { n: claude-panel-tel, d: claude, c: "panel tel" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: matrix.d == 'claude'
+        run: |
+          git fetch -q --depth 1 origin refs/heads/dist
+          mkdir -p /tmp/pag && git archive FETCH_HEAD | tar x -C /tmp/pag
+          node pipeline/pack-claude.mjs /tmp/pag | tail -1
+          python3 -m http.server 4173 --directory /tmp/pag > /dev/null 2>&1 &
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - env:
+          PARTE: "${{ matrix.parte }}"
+          BASE: "${{ matrix.d == 'pages' && 'https://oswaldofarith.github.io/estado-de-excepcion/' || 'http://localhost:4173/' }}"
+        run: node pipeline/shots-colores.mjs capturas ${{ matrix.c }}
+      - if: always()
+        env: { CAP: "capturas-colores-${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
