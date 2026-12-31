@@ -260,8 +260,8 @@ export function ponerAsfalto(b, ctx) {
       if (y >= 6.5 && rnd() < 0.35 + Q.dano * 0.5) { const f = rnd(); Tr('junta', T.a, T.b, -0.16 + (una ? carr[0].w - y / 2 : 0), 0.16 + (una ? carr[0].w - y / 2 : 0), 14, BLANCO, 0.75, NADA, f, 0.5); }
       const ng = Math.round((L / 34) * (0.35 + Q.dano) * den * (0.5 + rnd()) * Math.max(1, y / 9));
       for (let i = 0; i < ng; i++) {
-        const l = Math.min(L * 0.85, 7 + rnd() * 24), d = T.a + rnd() * (L - l), sella = rnd() < (tier === 'popular' ? 0.25 : 0.62), w = sella ? 1.15 : 1.5, o = -y / 2 + w / 2 + 0.2 + rnd() * (y - w - 0.4), p1 = rnd() * 6, am = 0.25 + rnd() * 0.5;
-        Tr(sella ? 'sellada' : 'abierta', d, d + l, o - w / 2, o + w / 2, sella ? 14 : 11, BLANCO, sella ? 0.92 : 0.72 + 0.25 * Q.dano, sella ? BREA : NADA, rnd(), 0.7, (q) => Math.sin(q * 0.13 + p1) * am);
+        const l = Math.min(L * 0.85, 7 + rnd() * 24), d = T.a + rnd() * (L - l), sella = rnd() < (tier === 'popular' ? 0.25 : 0.62), w = sella ? 0.72 : 1.35, o = -y / 2 + w / 2 + 0.2 + rnd() * (y - w - 0.4), p1 = rnd() * 6, am = 0.25 + rnd() * 0.5;
+        Tr(sella ? 'sellada' : 'abierta', d, d + l, o - w / 2, o + w / 2, sella ? 14 : 11, BLANCO, sella ? 0.82 : 0.72 + 0.25 * Q.dano, sella ? BREA : NADA, rnd(), 0.7, (q) => Math.sin(q * 0.13 + p1) * am);
       }
       // grietas que cruzan la calle de lado a lado
       const nt = Math.round((L / 28) * Q.dano * den * (0.4 + rnd()));
@@ -359,7 +359,7 @@ const tapa = (S, k, d, o, t, rnd) => S(k, d - t / 2, d + t / 2, o - t / 2, o + t
 
 // grieta de vereda a vereda: una tira atravesada con vaivén
 function cruzada(b, R, k, d, a, e, rnd, vale) {
-  const n = Math.max(3, Math.ceil((e - a) / 1.6)), w = 0.55, p = rnd() * 6, f = rnd(), am = 0.25 + rnd() * 0.4, inc = (rnd() - 0.5) * 1.6;
+  const n = Math.max(3, Math.ceil((e - a) / 1.6)), w = k === 'sellada' ? 0.36 : 0.5, p = rnd() * 6, f = rnd(), am = 0.25 + rnd() * 0.4, inc = (rnd() - 0.5) * 1.6;
   const en = (i) => d + Math.sin((i / n) * 4 + p) * am + (inc * i) / n;
   let m = Infinity, M = -Infinity;
   for (let i = 0; i <= n; i++) { m = Math.min(m, en(i)); M = Math.max(M, en(i)); }

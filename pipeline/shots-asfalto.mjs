@@ -15,7 +15,7 @@ const sizes = [
   { name: 'baja', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=baja' },
 ].filter((s) => which.includes(s.name));
 const DIA = 'cielo=despejado&lluvia=no', solo = (process.env.SOLO || '').split(',').filter(Boolean);
-const QUITO = [{ n: 'altura', cam: [-731.5, 2.4, 78], look: [-744, 0, 116] }, { n: 'cruce', cam: [-716, 3.2, 100], look: [-752, 0, 124] }, { n: 'arriba', cam: [-742, 34, 116], look: [-742, 0, 111] }];
+const QUITO = [{ n: 'altura', cam: [-736.8, 2.4, 97], look: [-744, 0, 119] }, { n: 'cruce', cam: [-744.5, 2.6, 123], look: [-737, 0, 100] }, { n: 'arriba', cam: [-742, 34, 116], look: [-742, 0, 111] }];
 const SUB = [{ n: 'altura', cam: [-5971.5, 2.4, 3130.5], look: [-5954, 0, 3114] }, { n: 'cerca', cam: [-5963, 1.9, 3125], look: [-5957.5, 0, 3118] }, { n: 'arriba', cam: [-5959, 30, 3123], look: [-5959, 0, 3118] }];
 const spots = [
   { key: 'quito', q: `en=-734,92&hora=11&${DIA}`, vistas: ['juego', ...QUITO], par: true, tel: true, baja: true },
@@ -28,7 +28,7 @@ const spots = [
   { key: 'urbanizacion', q: `en=lajoya&hora=15&${DIA}&asfalto=todo`, vistas: ['gente', 'arriba'] },
 ];
 const setCam = (page, v) => page.evaluate((v) => {
-  const g = window.__gye, p0 = g.player.pos, p = { x: p0.x, y: Number.isFinite(p0.y) ? p0.y : 0, z: p0.z };
+  const g = window.__gye, p0 = g.player.pos, p = { x: p0.x, y: g.suelo.heightAt(p0.x, p0.z), z: p0.z };
   const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
   if (v === 'juego') { r.render = orig; return; }
   const fx = Math.cos(g.player.heading), fz = Math.sin(g.player.heading);
@@ -51,8 +51,7 @@ async function abre(size, url, errors = []) {
   await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
   return { ctx, page, errors };
 }
-const sinHud = (page) => page.addStyleTag({ content: '#hud, #hud *, #touch, #touch * { visibility: hidden !important; } #attrib, #attrib * { visibility: visible !important; }' });
-const mideFps = (page, ms) => page.evaluate((ms) => new Promise((res) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t > ms) res(Math.round((n * 100000) / (performance.now() - t)) / 100); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms);
+const sinHud = (page) => page.addStyleTag({ content: '#toast { display: none !important; } #hud, #hud *, #touch, #touch * { visibility: hidden !important; } #attrib, #attrib * { visibility: visible !important; }' });
 const dato = (page) => page.evaluate(() => { const g = window.__gye, r = g.renderer.info; let mallas = 0, tri = 0; g.scene.traverse((o) => { if (o.name === 'asfalto') { mallas++; tri += o.geometry.index.count / 3; } }); return { calls: r.render.calls, triangles: r.render.triangles, texturas: r.memory.textures, mallas, tri, gomas: g.skids ? g.skids.usados : null, calidad: g.look ? g.look.name : '-' }; });
 
 if (!process.env.AB) for (const size of sizes) {
@@ -114,17 +113,28 @@ if (!process.env.AB) for (const size of sizes) {
     console.log(JSON.stringify(report.at(-1)));
   }
 }
-if (process.env.AB) for (const size of sizes) for (const [key, q] of ([['quito', `en=-734,92&hora=11&${DIA}`], ['suburbio', `en=-5964,3122&hora=11&${DIA}`]])) {
-  const row = { ab: size.name, key }, vs = { main: main && `${main}?${q}`, muestra: `${base}?${q}`, todo: `${base}?${q}&asfalto=todo` };
-  for (let k = 0; k < 3; k++) for (const [n, u] of Object.entries(vs)) {
+// Cuánto cuesta dibujar: en la misma página y con la misma cámara se dibuja el cuadro con los detalles y sin ellos,
+// alternando, y se espera a que termine cada uno (readPixels). Así la diferencia no depende de la suerte de la máquina.
+// Además, contra main (MAIN), el cuadro completo del juego en páginas distintas.
+const costo = (page, veces) => page.evaluate((veces) => {
+  const g = window.__gye, r = g.renderer, gl = r.getContext(), px = new Uint8Array(4), det = [], pinta = () => { const t = performance.now(); r.render(g.scene, g.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+  g.scene.traverse((o) => { if (o.name === 'asfalto' || o.name === 'gomas') det.push(o); });
+  const con = [], sin = [], med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  for (let k = 0; k < veces; k++) for (const v of k % 2 ? [true, false] : [false, true]) { for (const o of det) o.visible = v; const t = pinta(); if (k > 1) (v ? con : sin).push(t); }
+  for (const o of det) o.visible = true;
+  const info = r.info.render;
+  return { con: Math.round(med(con)), sin: Math.round(med(sin)), mallas: det.length, llamadas: info.calls, triangulos: info.triangles };
+}, veces);
+if (process.env.AB) for (const size of sizes) for (const [key, q] of [['quito', `en=-734,92&hora=11&${DIA}`], ['suburbio', `en=-5964,3122&hora=11&${DIA}`]]) {
+  const row = { ab: size.name, key }, s2 = size.name === 'pc' ? { ...size, viewport: { width: 960, height: 540 } } : { ...size, deviceScaleFactor: 1 };
+  const vs = { main: main && `${main}?${q}`, muestra: `${base}?${q}`, todo: `${base}?${q}&asfalto=todo` };
+  for (let k = 0; k < 2; k++) for (const [n, u] of Object.entries(vs)) {
     if (!u) continue;
     try {
-      const { ctx, page } = await abre(size, `${u}&${size.q}`);
-      // sin tráfico ni gente nuevos entre medidas: la misma cámara quieta sobre la calle
+      const { ctx, page } = await abre(s2, `${u}&${size.q}`);
       await setCam(page, (key === 'quito' ? QUITO : SUB)[0]);
-      await page.waitForTimeout(1500);
-      (row[n] = row[n] || []).push(await mideFps(page, 7000));
-      row[n + '_dibuja'] = await page.evaluate(() => { const r = window.__gye.renderer.info.render; return [r.calls, r.triangles]; });
+      await page.waitForTimeout(2500);
+      (row[n] = row[n] || []).push(await costo(page, 14));
       await ctx.close();
     } catch (e) { row.error = String(e); }
   }
