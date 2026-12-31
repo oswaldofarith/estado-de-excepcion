@@ -5,7 +5,7 @@ export { offsetLine };
 import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops, terrainMeta } from './terrain.js';
 import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
-import { glowMat, poolMat } from './fx.js';
+import { glowMat, poolMat, NIGHT } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
 import { anotaEscuela, puestosDeExpreso, enPuesto } from './expreso.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, tierOf, addFacadeBuilding } from './facades.js';
@@ -21,6 +21,7 @@ import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoqui
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
 import { asfaltoOn, tonoCalle, bajaCalle, mallaAsfalto, pinturaGastada } from './asfaltomat.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
+import { Baldios, sueloBaldio, monte } from './baldios.js';
 import { esTierra, mallaTierra } from './tierramat.js';
 
 const DATA = './data/';
@@ -198,6 +199,8 @@ export class World {
     this.forest = new Forest(scene, { lowSpec: opts.lowSpec });
     // bosque tropical de los cerros protegidos (bosque.js): un árbol por celda de 10 m de la máscara
     this.bosque = new Bosque(scene, { lowSpec: opts.lowSpec, shared: this.forest });
+    // terrenos baldíos: tierra y maleza en el suelo y matas alrededor del jugador (baldios.js)
+    this.baldios = new Baldios(scene, { shared: this.forest, noche: NIGHT });
     // césped y árboles entre la vereda y el muro de las urbanizaciones cerradas de Samborondón (franjas.js)
     this.franjas = new Franjas();
   }
@@ -210,6 +213,7 @@ export class World {
       loadTerrain(DATA),
       this.forest.init(DATA),
       this.bosque.init(DATA),
+      this.baldios.init(DATA),
       this.franjas.init(DATA),
     ]);
     this.manifest = manifest;
@@ -614,6 +618,7 @@ export class World {
     if (this.pruneNeeded) { this.pruneNeeded = false; this.pruneRegions(); }
     this.forest.update(jx, jz);
     this.bosque.update(jx, jz);
+    this.baldios.update(this, jx, jz);
   }
 
   get pending() { let n = 0; for (const c of this.chunks.values()) if (c.state !== 'built') n++; return n; }
@@ -695,6 +700,7 @@ export class World {
       if (!data) throw new Error('sin datos');
       if (ch.state !== 'loading') return;
       // cuadro de monte que solo tiene un pedazo de calle larga (pipeline/partir-largos.mjs): conserva su matorral
+      data.areas = this.baldios.areas(data.areas); // monte y terrenos por construir que venían como parque
       if (data.monte && !data.trees.length) data.trees = this.matorral(ch);
       ch.data = data;
       ch.vecinas = vecinasDeRegion(reg, ch.i, ch.j); // calles de los cuadros de al lado, para cortar las veredas en la esquina
@@ -717,6 +723,7 @@ export class World {
     }
     this.forest.removeChunk(ch.key);
     this.bosque.removeChunk(ch.key);
+    this.baldios.olvida(ch);
     this.chunks.delete(ch.key);
   }
 
@@ -873,6 +880,7 @@ export class World {
 
     // --- suelo ---
     const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
+    const baldio = this.baldios.puntos(ch.i, ch.j, (x, z) => this.isExcluded(x, z)); // tierra con maleza (baldios.js)
     if (hilly || drapedAreas.length) {
       const N = 40, S = C / N;
       const hunde = hilly ? hundirSuelo([plano.calles, ch.encima], x0, z0, S, N, heightAt) : null; // debajo de las calzadas
@@ -891,13 +899,14 @@ export class World {
         const e = 1.5;
         const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e);
         const nl = Math.hypot(nx, 2 * e, nz);
-        flat.vert(x, hunde ? y - hunde[j * (N + 1) + i] : y, z, nx / nl, (2 * e) / nl, nz / nl, gc);
+        flat.vert(x, hunde ? y - hunde[j * (N + 1) + i] : y, z, nx / nl, (2 * e) / nl, nz / nl, gc, baldio ? -baldio[j * (N + 1) + i] : undefined, baldio ? monte(x, z) : undefined);
       }
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const a = base + j * (N + 1) + i;
         flat.idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2);
       }
-    } else {
+    } else if (baldio) sueloBaldio(flat, x0, z0, baldio, new THREE.Color(COL.ground));
+    else {
       const g = new THREE.Color(COL.ground);
       const a = flat.vert(x0, 0, z0, 0, 1, 0, g), b = flat.vert(x1, 0, z0, 0, 1, 0, g);
       const c = flat.vert(x1, 0, z1, 0, 1, 0, g), e = flat.vert(x0, 0, z1, 0, 1, 0, g);

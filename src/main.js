@@ -1475,6 +1475,7 @@ function frame(now) {
   if (!enPrueba) saveGame.update(dt); // guardado automático de la partida
   if (!enPrueba) missions.update(dt, player); // misiones con historia y sus escenas de diálogo
   carjack.update(dt, player, camera); // conductores que se bajaron
+  world.baldios.pisa = player.vehicle ? 2.3 : 0.7; // la maleza se aplasta al pasar (baldios.js)
   world.update(player.pos.x, player.pos.z, vistaCarro.sesgo.x, vistaCarro.sesgo.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
   elevated.update(player, traffic.vehicles);

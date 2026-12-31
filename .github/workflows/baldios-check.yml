@@ -1,0 +1,76 @@
+name: Terrenos baldíos con tierra y maleza (prueba)
+
+# Antes y después de los terrenos baldíos y cuánto cuestan contra main. Deja las capturas en «capturas-terrenos-baldios-…»,
+# una rama por parte. «[nada]» en el mensaje del commit: no corre.
+on:
+  workflow_dispatch:
+  push:
+    branches: [terrenos-baldios]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: baldios-check-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: ${{ !contains(github.event.head_commit.message, '[nada]') }}
+    name: ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: a, size: pc, solo: 'suburbio,suburbio-lluvia' }
+          - { n: b, size: pc, solo: 'flor,flor-noche' }
+          - { n: c, size: pc, solo: 'duran,norte' }
+          - { n: d, size: pc, solo: 'mapasingue,guasmo' }
+          - { n: otros, size: pc, solo: 'sauces,daule' }
+          - { n: tel, size: tel }
+          - { n: baja, size: baja }
+          - { n: ab-pc, size: pc, ab: 1 }
+          - { n: ab-tel, size: 'tel,baja', ab: 1 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node pipeline/smoke-baldios.mjs
+      - run: npm run build
+      - name: Armado de los lugares y tope de archivos de la página de Claude
+        if: matrix.n == 'otros'
+        run: node pipeline/smoke.mjs && cp -r dist /tmp/paq && node pipeline/pack-claude.mjs /tmp/paq
+      - name: main, para comparar la fluidez
+        if: matrix.ab
+        run: |
+          git fetch -q --depth 1 origin main
+          git worktree add -q ../main-ref FETCH_HEAD
+          cd ../main-ref && ln -s "$GITHUB_WORKSPACE/node_modules" node_modules && npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        env:
+          SOLO: ${{ matrix.solo }}
+          AB: ${{ matrix.ab }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          if [ -n "$AB" ]; then export MAIN=http://localhost:4174/; (cd ../main-ref && npx vite preview --port 4174 --strictPort) & fi
+          sleep 4
+          BASE=http://localhost:4173/ node pipeline/shots-baldios.mjs capturas "${{ matrix.size }}"
+      - name: Guardar las capturas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          B=capturas-${GITHUB_REF_NAME}-${{ matrix.n }}
+          cd capturas
+          git init -q -b "$B"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$B"

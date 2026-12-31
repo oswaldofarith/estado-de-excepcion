@@ -133,6 +133,18 @@ export function noiseTexture() {
   return t;
 }
 
+// Los tonos del suelo en un punto del mapa, como los lee el sombreador: [tono grande (64 m), manchas (16 m)], ±0,5.
+// Los usa baldios.js para poner las matas donde el piso está pintado de maleza. En baja no hay tono grande.
+export function tonosSuelo(x, z, q = 1) {
+  const d = noiseTexture().image.data;
+  const lee = (u, v) => {
+    const a = u * S - 0.5, b = v * S - 0.5, i = Math.floor(a), j = Math.floor(b), s = a - i, t = b - j;
+    const g = (p, r) => d[(wrap(r) * S + wrap(p)) * 4 + 1] / 255;
+    return (g(i, j) * (1 - s) + g(i + 1, j) * s) * (1 - t) + (g(i, j + 1) * (1 - s) + g(i + 1, j + 1) * s) * t - 0.5;
+  };
+  return [q > 0 ? lee(z * 0.015625 + 0.37, x * 0.015625 + 0.11) : 0, lee(x * 0.0625, z * 0.0625)];
+}
+
 // uniformes compartidos: la textura y el origen cercano a la cámara (múltiplo de 64 m), para que las coordenadas
 // que se interpolan sean pequeñas y no pierdan precisión lejos del centro del mapa
 export const SURF = { uGyeSurf: { value: null }, uGyeSO: { value: new THREE.Vector2() }, uGyeSQ: { value: 1 } };
@@ -192,6 +204,9 @@ ${SAMPLE}
 }`;
 // lo plano: solo lo que mira hacia arriba (pisos); el verde es césped, lo demás concreto o tierra;
 // las aceras (uv.x >= 8: metros desde el bordillo; uv.y: metros a lo largo) llevan juntas de losa
+// Los terrenos baldíos (baldios.js) vienen con uv.x negativa: cuánto tiene de baldío (0…-1), y en uv.y qué tan
+// enmontado está. Tierra seca, resquebrajada a trechos, con maleza verde y seca encima; el borde va irregular.
+const lin = (h) => { const c = new THREE.Color(h); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
 const FRAG_FLAT = /* glsl */ `#include <color_fragment>
 {
 ${SAMPLE}
@@ -216,7 +231,18 @@ ${SAMPLE}
   cg = mix(cg, cg * vec3(0.66, 0.84, 0.66), clamp(-gv, 0.0, 1.0) * 0.8);
   // un poco menos chillón que el verde liso de antes
   cg = mix(vec3(dot(cg, vec3(0.3, 0.6, 0.1))), cg, 0.88);
-  diffuseColor.rgb = mix(c0, mix(cm, cg, green), up);
+  vec3 cf = mix(cm, cg, green);
+  if (vGyeTU.x < -0.01) {
+    float bal = smoothstep(0.34, 0.60, -vGyeTU.x + 0.45 * gMed + 0.30 * (gC.g - 0.5));
+    float mon = smoothstep(0.40, 0.62, vGyeTU.y + 1.25 * gMacro + 0.75 * gMed + 0.22 * (gC.b - 0.5));
+    vec3 tie = mix(${lin('#8a7354')}, ${lin('#b9a27e')}, clamp(0.5 - 0.9 * gMacro + 1.1 * gMed, 0.0, 1.0));
+    tie *= 1.0 + 0.42 * (gC.r - 0.5) + 0.30 * (gC.g - 0.5);
+    tie *= 1.0 - 0.30 * gA.a * (1.0 - mon);
+    vec3 hie = mix(${lin('#a89a5c')}, ${lin('#5f7836')}, clamp(0.25 + 2.2 * (vGyeTU.y - 0.40) + 1.1 * gMacro - 0.8 * gMed, 0.0, 1.0));
+    hie *= 1.0 + 1.15 * (gC.b - 0.5) + 0.55 * (gA.b - 0.5);
+    cf = mix(cf, mix(tie, hie, mon * 0.92), bal);
+  }
+  diffuseColor.rgb = mix(c0, cf, up);
 }`;
 
 // lo que va pintado encima del asfalto (asfaltomat.js): solo el grano fino, una lectura
@@ -244,7 +270,7 @@ export function patchSurface(m, kind = 'flat') {
     sh.vertexShader = VERT_PARS + sh.vertexShader.replace('#include <project_vertex>', VERT);
     sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace('#include <color_fragment>', FRAGS[kind]);
   };
-  m.customProgramCacheKey = () => prevKey() + '|gye-surf-4-' + kind;
+  m.customProgramCacheKey = () => prevKey() + '|gye-surf-5-' + kind;
   m.needsUpdate = true;
   return m;
 }
