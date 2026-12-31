@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Kia Pregio\",\"sub\":\"Furgoneta · diésel\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eff0eb\",\"chips\":13,\"calle\":[\"#405548\",\"#f5f5ed\",\"#c2c3c4\",\"#eff0eb\",\"#4d5249\",\"#c4baab\",\"#baa787\",\"#bcc1c4\",\"#666973\",\"#769fc0\",\"#7e8083\",\"#6f6156\",\"#2c4a48\"],\"sale\":121}"
+  },
+  {
+   "n": "de fábrica es blanca, y sale a la calle",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Kia Pregio\",\"sub\":\"Furgoneta · diésel\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eff0eb\",\"chips\":13,\"calle\":[\"#405548\",\"#f5f5ed\",\"#c2c3c4\",\"#eff0eb\",\"#4d5249\",\"#c4baab\",\"#baa787\",\"#bcc1c4\",\"#666973\",\"#769fc0\",\"#7e8083\",\"#6f6156\",\"#2c4a48\"],\"sale\":121}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y sale en la calle",
+   "ok": true,
+   "extra": "{\"calle\":[\"#2c4a48\",\"#405548\",\"#4d5249\",\"#666973\",\"#6f6156\",\"#769fc0\",\"#7a1f24\",\"#7e8083\",\"#baa787\",\"#bcc1c4\",\"#c2c3c4\",\"#c4baab\",\"#eff0eb\",\"#f5f5ed\"],\"blanco\":0.19}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
