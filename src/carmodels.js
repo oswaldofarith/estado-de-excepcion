@@ -100,6 +100,10 @@ const LIST = [
     man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.32 } }],
   ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, note: 'versión extrema, con llantas de 37 pulgadas',
     man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.4 } }],
+  // El Lada Niva 1600 (VAZ-2121) de los ochenta, hecho con la lámina de Oswaldo (pipeline/lada-niva). Tracción permanente en las cuatro
+  // y reductora: corre y frena poco y se ladea, pero trepa las lomas que un carro común no puede. Su manejo sale de src/fichas.js.
+  ['Lada Niva', 'u', 3.72, 1.68, 1.64, 1.2, { box: 1, lejos: 1, max: 30, acc: 7, mass: 0.79, snd: { p: 0.94, rough: 0.28, brillo: 1.35, marchas: 4 },
+    man: { agarre: 0.72, giro: 1.0, volante: 0.92, inercia: 0.86, freno: 0.8, rolido: 2.4, resorte: 0.66, rebota: 0.75, subida: 0.28, traccion: 1, peso: 0.08, cg: 0.36, r: 0.343, bajo: 0.33 }, note: '4x4 permanente con reductora' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -264,7 +268,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_f_600', 'm_chiva_fiestera', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

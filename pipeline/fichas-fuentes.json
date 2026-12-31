@@ -562,6 +562,16 @@
   "estimado": [],
   "nota": "Suzuki Vitara 1.6 de 80 CV, el mismo vehículo."
  },
+ "m_lada_niva": {
+  "version": "VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora / 1977-1993",
+  "fuentes": [
+   "https://auto-data.net/en/lada-niva-3-door-1.6-78hp-4x4-43354",
+   "https://en.wikipedia.org/wiki/Lada_Niva",
+   "https://historicdb.fia.com/sites/default/files/car_attachment/1601086501/homologation_form_number_1039_group_t1.pdf"
+  ],
+  "estimado": [],
+  "nota": "Potencia, torque, velocidad, 0-100, peso y giro de auto-data; pendiente de 58 % subida en pruebas, de Wikipedia; la ficha de la FIA (T-1039) confirma vías, entre ejes y las relaciones de la reductora."
+ },
  "m_aymesa_andino": {
   "version": "1.256 cc gasolina MT 4 velocidades (GM BTV) / 1973-1976",
   "fuentes": [
