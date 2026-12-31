@@ -22,7 +22,7 @@ export const LUGARES = [
   { id: 'penon', name: 'Peñón del Río', sub: 'Durán, el más suave', monte: true, p: [5960, -7432], g: 165 },
   { id: 'joya', name: 'Cerro de La Joya', sub: 'Daule, loma larga', monte: true, p: [-4150, -15427], g: 150 },
   { id: 'grande', name: 'Cerro Grande', sub: 'Durán, subida pareja', monte: true, solo: true, p: [10460, -1560], g: 300 },
-  { id: 'costa', name: 'Vía a la Costa', sub: 'El más duro', monte: true, p: [-13160, -1210], g: 285 },
+  { id: 'costa', name: 'Vía a la Costa', sub: 'El más duro', monte: true, p: [-13160, -1210], g: 255 },
 ];
 export function salida(L) {
   if (L.p) return { x: L.p[0], z: L.p[1], h: Math.atan2(Math.sin((L.g * Math.PI) / 180), Math.cos((L.g * Math.PI) / 180)) };

@@ -110,6 +110,14 @@ for (const L of LUGARES) {
     if (roda > 0.4 || up < 0.985 || min < 0.75 || d < 60 || alto - y0 < 4) no.push(`${id}: rueda ${roda.toFixed(2)} m, derecho ${up.toFixed(3)}, el más ladeado ${min.toFixed(2)}, ${d.toFixed(0)} m, sube ${(alto - y0).toFixed(0)}`);
     hizo.push((alto - y0).toFixed(0));
   }
+  if (L.monte) { // y dieciséis segundos a fondo sin soltar ni girar: un 4x4 llega mucho más arriba, y tiene que seguir sobre sus llantas
+    const id = 'm_chevrolet_vitara_4x4', t = CAR_TYPES[id], f = new FisicaCarro(R, env, specDe(t, handling(t), null, fichaDe(id, t))), k = { dir: 0, max: f.s.ficha.max, freno: false };
+    f.poner(p.x, heightAt(p.x, p.z), p.z, p.h, 0, 0);
+    let min = 1; const y0 = f.pos.y;
+    for (let i = 0; i < 60 * 16; i++) { f.paso(DT, { ...k, gas: 1 }); min = Math.min(min, f.up); }
+    check(`${L.name}: a fondo hasta lo alto no se vuelca`, min > 0.65, `el más ladeado ${min.toFixed(2)}, sube ${(f.pos.y - y0).toFixed(0)} m`);
+    f.destruir();
+  }
   check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 8 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
 }
 console.log(bad ? `${bad} fallas` : 'todo bien');
