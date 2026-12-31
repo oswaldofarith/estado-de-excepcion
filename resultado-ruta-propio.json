@@ -1,0 +1,238 @@
+{
+ "parte": "ruta-propio",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":76.03,\"len\":1007.64,\"d\":11.83,\"avance\":0.99,\"dentro\":true,\"dano\":0.14,\"muerto\":false,\"el\":null,\"x\":583.51,\"z\":-772.03,\"sano\":true,\"level\":0,\"choques\":14,\"fuerte\":5,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[13.9,11.3,0.07,\"m_ford_f_150:ai:0\",-24,-666],[10.8,13.8,0.14,\"bus_urbano:ai:7\",563,-725],[10.6,18,0.02,\"m_ford_f_150:ai:0\",-25,-656],[8.6,16.1,0.1,\"bus_urbano:ai:6\",517,-608]],\"golpe\":0,\"ms\":1286.9,\"n\":4563,\"pico\":65.5}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":196.48,\"len\":3190.82,\"d\":741.19,\"avance\":0.63,\"dentro\":false,\"dano\":0.7,\"muerto\":false,\"el\":null,\"x\":-382.67,\"z\":-1323.99,\"sano\":true,\"level\":0,\"choques\":200,\"fuerte\":49,\"atasco\":0,\"vuelco\":0,\"arreglos\":1,\"duros\":[[21.7,1.9,0.7,\"pol_sportage:police:3,bus_urbano:ai:1,pol_cerato:police:6\",-299,-915],[19.8,9.7,0.29,\"pol_sportage:police:9,bus_urbano:ai:0,pol_cerato:police:11\",-387,-923],[18,12.5,0.24,\"pol_cerato:police:19\",469,-763],[16,10.1,0.16,\"bus_urbano:ai:10,pol_cerato:police:16\",-387,-923],[15.8,17.1,0.44,\"pol_cerato:police:15,m_chevrolet_aveo:ai:0\",-120,-879],[14.9,22.3,0.57,\"bus_urbano:ai:0,pol_cerato:police:16\",-292,-912]],\"golpe\":0.7,\"ms\":4239.9,\"n\":16355,\"pico\":65.5}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":180.78,\"len\":2163.88,\"d\":11.87,\"avance\":0.99,\"dentro\":true,\"dano\":0.87,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.65,\"z\":-885.08,\"sano\":true,\"level\":0,\"choques\":264,\"fuerte\":54,\"atasco\":4,\"vuelco\":0,\"arreglos\":1,\"duros\":[[14.6,15.9,0.08,\"m_renault_logan_tx:ai:0\",-578,-1245],[10.5,11.4,0.11,\"m_renault_logan_tx:ai:0\",-587,-1241]],\"golpe\":0.7,\"ms\":6499.9,\"n\":27203,\"pico\":65.5}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1129.02,\"d\":623.8,\"avance\":0.21,\"dentro\":true,\"dano\":0.89,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-581.65,\"z\":-827.36,\"sano\":true,\"level\":0,\"choques\":514,\"fuerte\":54,\"atasco\":4,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":0.7,\"ms\":9067,\"n\":39205,\"pico\":65.5}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 76.03333333333333,
+   "len": 1007.6444702148438,
+   "d": 11.826634767483913,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.14,
+   "muerto": false,
+   "el": null,
+   "x": 583.505859375,
+   "z": -772.0252075195312,
+   "sano": true,
+   "level": 0,
+   "choques": 14,
+   "fuerte": 5,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     13.9,
+     11.3,
+     0.07,
+     "m_ford_f_150:ai:0",
+     -24,
+     -666
+    ],
+    [
+     10.8,
+     13.8,
+     0.14,
+     "bus_urbano:ai:7",
+     563,
+     -725
+    ],
+    [
+     10.6,
+     18,
+     0.02,
+     "m_ford_f_150:ai:0",
+     -25,
+     -656
+    ],
+    [
+     8.6,
+     16.1,
+     0.1,
+     "bus_urbano:ai:6",
+     517,
+     -608
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1286.899999997113,
+   "n": 4563,
+   "pico": 65.5
+  },
+  "2": {
+   "s": 196.48333333333332,
+   "len": 3190.819580078125,
+   "d": 741.1892241335403,
+   "avance": 0.6272300469483568,
+   "dentro": false,
+   "dano": 0.7,
+   "muerto": false,
+   "el": null,
+   "x": -382.674072265625,
+   "z": -1323.99365234375,
+   "sano": true,
+   "level": 0,
+   "choques": 200,
+   "fuerte": 49,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [
+    [
+     21.7,
+     1.9,
+     0.7,
+     "pol_sportage:police:3,bus_urbano:ai:1,pol_cerato:police:6",
+     -299,
+     -915
+    ],
+    [
+     19.8,
+     9.7,
+     0.29,
+     "pol_sportage:police:9,bus_urbano:ai:0,pol_cerato:police:11",
+     -387,
+     -923
+    ],
+    [
+     18,
+     12.5,
+     0.24,
+     "pol_cerato:police:19",
+     469,
+     -763
+    ],
+    [
+     16,
+     10.1,
+     0.16,
+     "bus_urbano:ai:10,pol_cerato:police:16",
+     -387,
+     -923
+    ],
+    [
+     15.8,
+     17.1,
+     0.44,
+     "pol_cerato:police:15,m_chevrolet_aveo:ai:0",
+     -120,
+     -879
+    ],
+    [
+     14.9,
+     22.3,
+     0.57,
+     "bus_urbano:ai:0,pol_cerato:police:16",
+     -292,
+     -912
+    ]
+   ],
+   "golpe": 0.7026202942123302,
+   "ms": 4239.899999999325,
+   "n": 16355,
+   "pico": 65.5
+  },
+  "3": {
+   "s": 180.78333333333333,
+   "len": 2163.878662109375,
+   "d": 11.869769745562794,
+   "avance": 0.9930651872399445,
+   "dentro": true,
+   "dano": 0.87,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.6539306640625,
+   "z": -885.0809936523438,
+   "sano": true,
+   "level": 0,
+   "choques": 264,
+   "fuerte": 54,
+   "atasco": 4,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [
+    [
+     14.6,
+     15.9,
+     0.08,
+     "m_renault_logan_tx:ai:0",
+     -578,
+     -1245
+    ],
+    [
+     10.5,
+     11.4,
+     0.11,
+     "m_renault_logan_tx:ai:0",
+     -587,
+     -1241
+    ]
+   ],
+   "golpe": 0.7026202942123302,
+   "ms": 6499.899999997695,
+   "n": 27203,
+   "pico": 65.5
+  },
+  "4": {
+   "s": 200,
+   "len": 1129.01953125,
+   "d": 623.799734466341,
+   "avance": 0.21066666666666667,
+   "dentro": true,
+   "dano": 0.89,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -581.6513671875,
+   "z": -827.3552856445312,
+   "sano": true,
+   "level": 0,
+   "choques": 514,
+   "fuerte": 54,
+   "atasco": 4,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 0.7026202942123302,
+   "ms": 9066.999999998487,
+   "n": 39205,
+   "pico": 65.5
+  },
+  "total": {
+   "s": 653.3,
+   "m": 7491.362243652344,
+   "kmh": 41.28104098752249
+  }
+ }
+}
