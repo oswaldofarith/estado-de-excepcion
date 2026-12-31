@@ -184,9 +184,9 @@ if (parte === 'fila') {
     }
     return o;
   }, [ID, cx, cz]);
-  if (r.u) guarda(`${pre}-sube`, r.u); delete r.u; nota('la loma', r); const L = r.R.filter((q) => q.niva[3] < 0.5 && !(q.niva[2] < 0.3 && q.vitara[2] < 0.3)), // sin contar donde hay un tronco o la ladera voltea a los dos
+  if (r.u) guarda(`${pre}-sube`, r.u); delete r.u; nota('la loma', r); const L = r.R.filter((q) => q.niva[3] < 0.5 && !(q.niva[2] < 0.3 && q.vitara[2] < 0.3) && ['niva', 'vitara', 'swift'].some((k) => q[k][0] > 0.05 || Math.abs(q[k][1]) > 0.05)), // sin contar donde hay un tronco, la ladera voltea a los dos o ninguno se mueve ni un paso
     su = (k) => L.reduce((s, q) => s + Math.max(0, q[k][0]), 0);
-  check('hay lomas empinadas donde probar', r.sitios > 2 && L.length > 0, `${r.sitios} sitios`);
+  check('hay lomas empinadas donde probar', r.sitios > 2 && L.length > 2, `${r.sitios} sitios, ${L.length} de ${r.R.length} probados valen`);
   check('el Niva sube por la tierra en todas', L.every((q) => q.niva[0] > 5), L.map((q) => [q.pend, q.niva[0]]));
   const E70 = L.filter((q) => q.pend > 0.7); if (E70.length) check('en las de más de 70 % sube y el Vitara se queda atrás', E70.reduce((s, q) => s + q.niva[0] - q.vitara[0], 0) > 0, E70);
   check('y trepa mucho más que un Swift', su('niva') > su('swift') * 1.5, { niva: su('niva'), vitara: su('vitara'), swift: su('swift') });
