@@ -1,0 +1,26 @@
+[
+  {
+    "file": "pc-plano",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 38,
+    "mallas": 8,
+    "tri": 810,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-curva",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 34,
+    "mallas": 4,
+    "tri": 3360,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  }
+]
