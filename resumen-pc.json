@@ -1,0 +1,38 @@
+[
+  {
+    "file": "pc-adoquin",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 47,
+    "mallas": 16,
+    "tri": 26606,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-carga",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 38,
+    "mallas": 14,
+    "tri": 19206,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-metrovia",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 50,
+    "mallas": 14,
+    "tri": 29882,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
