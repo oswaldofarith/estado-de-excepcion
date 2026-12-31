@@ -1,0 +1,57 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "salieron varios modelos y en varios tonos",
+   "ok": true,
+   "extra": "32"
+  },
+  {
+   "n": "cada uno en un tono de fábrica suyo",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "salieron": {
+   "m_suzuki_forsa_1 Light Brown": 1,
+   "m_chevrolet_aveo Cosmic Silver": 1,
+   "m_hyundai_ioniq_hybrid Iron Grey": 1,
+   "m_renault_duster Blanco Glaciar": 2,
+   "m_haval_h6 Crayon Grey": 1,
+   "m_dongfeng_z9 Negro": 1,
+   "m_ceibo_chongon Iridescent Pearl Tricoat": 1,
+   "m_renault_logan Rojo Fuego": 1,
+   "m_deepal_s05 Mercury Silver": 1,
+   "m_dongfeng_z9 Blanco": 2,
+   "m_suzuki_swift Blanco": 1,
+   "m_ceibo_chongon Sterling Gray": 1,
+   "m_kia_pregio Olive Green Metallic": 1,
+   "m_great_wall_ora_5 Verde Esmeralda": 1,
+   "m_chevrolet_aveo Glacier Blue": 2,
+   "m_chevrolet_aveo Sport Red": 1,
+   "m_chevrolet_d_max Plata": 1,
+   "m_deepal_s05 Moonlight White": 1,
+   "m_vw_escarabajo Lotus White": 1,
+   "m_dongfeng_z9 Gris oscuro": 1,
+   "m_renault_duster Gris Cassiopée": 1,
+   "m_chevrolet_aveo Black Granite": 1,
+   "m_ceibo_chongon Negro": 1,
+   "m_kia_pregio Clear White": 1,
+   "m_ford_f_150 Stone Gray": 1,
+   "m_chevrolet_d_max Blanco": 1,
+   "m_deepal_s05 Deep Space Black": 1,
+   "m_vw_escarabajo Yukon Yellow": 1,
+   "m_aymesa_andino Gris carbón": 1
+  }
+ },
+ "fallas": 0
+}
