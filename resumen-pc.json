@@ -1,0 +1,50 @@
+[
+  {
+    "file": "pc-suburbio",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 43,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-suburbio",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 44,
+    "mallas": 14,
+    "tri": 15032,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-quito-lluvia",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 16,
+    "tri": 23680,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-suburbio-mojado",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 39,
+    "mallas": 14,
+    "tri": 15032,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
