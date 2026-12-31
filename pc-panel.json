@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"VW Escarabajo\",\"sub\":\"Hatchback · el «pichirilo»: motor atrás y baúl adelante\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#141414\",\"chips\":14,\"calle\":[\"#d3c13a\",\"#306443\",\"#141414\",\"#b6b395\",\"#bbb29b\",\"#82a9af\",\"#8ba8b4\",\"#bfaf8f\",\"#b6b7ab\",\"#2f4361\",\"#255163\",\"#812527\",\"#f1ead3\",\"#efeee7\"],\"sale\":88}"
+  },
+  {
+   "n": "sale a la calle en sus colores de fábrica",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"VW Escarabajo\",\"sub\":\"Hatchback · el «pichirilo»: motor atrás y baúl adelante\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#141414\",\"chips\":14,\"calle\":[\"#d3c13a\",\"#306443\",\"#141414\",\"#b6b395\",\"#bbb29b\",\"#82a9af\",\"#8ba8b4\",\"#bfaf8f\",\"#b6b7ab\",\"#2f4361\",\"#255163\",\"#812527\",\"#f1ead3\",\"#efeee7\"],\"sale\":88}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#141414\",\"#255163\",\"#2f4361\",\"#306443\",\"#812527\",\"#82a9af\",\"#8ba8b4\",\"#b6b395\",\"#b6b7ab\",\"#bbb29b\",\"#bfaf8f\",\"#d3c13a\",\"#e8e4d8\",\"#efeee7\",\"#f1ead3\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
