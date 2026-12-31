@@ -26,7 +26,11 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { lado: [rama], v: [trabajos-taxi, trabajos-amb, trabajos-fire], rep: [1, 2, 3], include: [{ lado: rama, v: golpes hoy, rep: 1 }] }
+      matrix:
+        lado: [rama, main]
+        v: [trabajos-taxi, trabajos-amb hoy]
+        rep: [1, 2, 3, 4]
+        include: [{ lado: rama, v: trafico, rep: 1 }, { lado: rama, v: trafico, rep: 2 }, { lado: rama, v: trafico, rep: 3 }, { lado: rama, v: trafico, rep: 4 }]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +41,4 @@ jobs:
       - run: |
           python3 -m http.server 4173 --directory sale/${{ matrix.lado }} > /dev/null 2>&1 &
           sleep 2
-          node pipeline/shots-manejo.mjs capturas ${{ matrix.v }}
+          if [ '${{ matrix.v }}' = trafico ]; then node pipeline/shots-choques.mjs capturas pc trafico; else node pipeline/shots-manejo.mjs capturas ${{ matrix.v }}; fi
