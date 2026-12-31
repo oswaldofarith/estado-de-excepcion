@@ -12,8 +12,8 @@ import { PatrolCar } from './police.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Cada lugar. En una calle: el tramo del mapa (de a hacia b), a cuántos metros de a se sale y cuánto a la derecha del eje.
-// (solo: no hay calles cerca, así que no pasa nadie.) En un cerro (monte): el punto, en terreno plano y despejado, y hacia dónde queda la subida, en grados. Los puntos de los
-// cerros los revisa pipeline/smoke-probar.mjs con el relieve de verdad: si cambia el relieve o el mapa, hay que volver a correrla.
+// En un cerro (monte): el punto, en terreno plano y despejado, y hacia dónde queda la subida, en grados (solo: no hay
+// calles cerca y no pasa nadie). Los puntos de los cerros los revisa pipeline/smoke-probar.mjs con el relieve de verdad: si cambia el relieve o el mapa, hay que volver a correrla.
 export const LUGARES = [
   { id: 'lomas', name: 'Lomas de Urdesa', sub: 'Subidas y curvas', a: [-3017, -3258], b: [-2892, -3229], u: 20, der: 2.5 }, // Francisco Huerta Rendón
   { id: 'narcisa', name: 'Narcisa de Jesús', sub: 'Autopista recta', a: [38, -8282], b: [49, -8085], u: 40, der: 3.2 },
