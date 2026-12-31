@@ -41,6 +41,7 @@ import { Skids } from './skid.js';
 import { Damage } from './damage.js';
 import { Carjack } from './carjack.js';
 import { Fight } from './fight.js';
+import { levanta } from './vuelo.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio, VOLUMES } from './audio.js';
 import { zoneOf, tierOf } from './zones.js';
@@ -816,6 +817,7 @@ async function doTravel(d, road, op = null) {
   const parked = carOk && !!spot;
   if (parked) {
     const c = ownCar;
+    levanta(c);
     c.pos.x = spot.cx; c.pos.z = spot.cz; c.heading = spot.ca;
     c.vel.x = c.vel.z = 0; c.yawRate = 0; c.sliding = false; c.accel = 0; c.impact = 0; c.hit = null; c.el = null; c.lift = 0;
     c.sync();

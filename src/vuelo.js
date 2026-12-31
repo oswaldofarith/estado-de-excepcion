@@ -33,8 +33,8 @@ const loPisa = (v, o) => danan() && !v.own && !v.keep && !v.story && pesoDe(o) >
 // ¿pasan uno sobre el otro sin chocar? (traffic.js y manejo.js)
 const pasaSobre = (v, o) => !!v.vuelo && (fantasma(v) || !v.vuelo.solida || loPisa(v, o));
 export const sinChoque = (a, b) => pasaSobre(a, b) || pasaSobre(b, a);
-// para el que viene manejando solo: lo que ya no tiene que esquivar. A la moto tirada un bus la espera un rato, por si se quita
-export const noEstorba = (v, o) => !!o.vuelo && (fantasma(o) || (o.vuelo.t > 8 && loPisa(o, v)));
+// para el que viene manejando solo: lo que ya no tiene que esquivar. A la moto tirada un bus la espera un rato, por si se quita; un carro que no halla por dónde pasar termina empujándola
+export const noEstorba = (v, o) => !!o.vuelo && (fantasma(o) || (o.vuelo.t > 8 && loPisa(o, v)) || (o.vuelo.t > 20 && pesoDe(v) > 3 * pesoDe(o)));
 
 // ---------- una vez por cuadro ----------
 export function cuadro(T, dt, player) {

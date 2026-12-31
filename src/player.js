@@ -146,7 +146,7 @@ export class Player {
   // en vez de quedarse con la pose de sentado (que se sostiene mientras maneja). golpeado: si cojeaba, sigue cojeando
   standUp(golpeado = false) {
     if (!golpeado) this.cojera.cura();
-    this.entering = null; this.leaving = null;
+    this.entering = null; this.leaving = null; this.lanza = null;
     this.speed = 0; this.stoppedT = 0;
     heroStop(this.mesh);
     this.busyT = 0.2;
