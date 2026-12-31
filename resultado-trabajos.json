@@ -1,0 +1,32 @@
+{
+ "parte": "trabajos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "trabajo taxi",
+   "ok": false,
+   "extra": "{\"id\":\"taxi\",\"pasos\":\"pickup@0s ride@43s\",\"tarde\":2,\"s\":420,\"hechos\":0,\"gano\":0,\"choques\":13,\"fuerte\":0,\"arreglos\":0,\"atasco\":73,\"duros\":[],\"d\":1703.64,\"queda\":46.36}"
+  },
+  {
+   "n": "trabajo amb",
+   "ok": true,
+   "extra": "{\"id\":\"ambulancia\",\"pasos\":\"pickup@0s deliver@40s\",\"tarde\":2,\"s\":185,\"hechos\":1,\"gano\":43,\"choques\":387,\"fuerte\":2,\"arreglos\":0,\"atasco\":0,\"duros\":[[11.9,13.2,0.03,\"m_dongfeng_z9:ai:0\",315,-129]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "trabajo fire",
+   "ok": true,
+   "extra": "{\"id\":\"cisterna\",\"pasos\":\"go@0s spray@187s\",\"tarde\":1,\"s\":194,\"hechos\":1,\"gano\":74,\"choques\":34,\"fuerte\":1,\"arreglos\":0,\"atasco\":1,\"duros\":[],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
