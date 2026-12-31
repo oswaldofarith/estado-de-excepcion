@@ -1,0 +1,165 @@
+{
+ "parte": "ruta-moto_",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": false,
+   "extra": "{\"s\":38.05,\"len\":1007.64,\"d\":311.7,\"avance\":0.57,\"dentro\":false,\"dano\":0.52,\"muerto\":false,\"el\":null,\"x\":295.02,\"z\":-676.2,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":817.8,\"n\":2284,\"pico\":106.5}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":5.17,\"len\":2849.79,\"d\":788.46,\"avance\":0.02,\"dentro\":false,\"dano\":0.13,\"muerto\":false,\"el\":null,\"x\":324.7,\"z\":-733.61,\"sano\":true,\"level\":0,\"choques\":2,\"fuerte\":2,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.2,0,0,\"\",300,-677],[10.3,16.6,0.13,\"m_hyundai_sonata:ai:6\",325,-733]],\"golpe\":0,\"ms\":904.3,\"n\":2595,\"pico\":106.5}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":3.22,\"len\":1083.01,\"d\":969.5,\"avance\":0.02,\"dentro\":false,\"dano\":0.09,\"muerto\":false,\"el\":null,\"x\":337.3,\"z\":-763.89,\"sano\":true,\"level\":0,\"choques\":4,\"fuerte\":3,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[9.3,16.1,0.08,\"m_hyundai_sonata:ai:6\",337,-764]],\"golpe\":0,\"ms\":954,\"n\":2789,\"pico\":106.5}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":22.95,\"len\":1454.37,\"d\":760.69,\"avance\":0.18,\"dentro\":false,\"dano\":0.01,\"muerto\":false,\"el\":\"Loja\",\"x\":144.14,\"z\":-893.77,\"sano\":true,\"level\":0,\"choques\":8,\"fuerte\":3,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1342.2,\"n\":4167,\"pico\":106.5}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 38.05,
+   "len": 1007.6444702148438,
+   "d": 311.69851579901194,
+   "avance": 0.5680473372781065,
+   "dentro": false,
+   "dano": 0.52,
+   "muerto": false,
+   "el": null,
+   "x": 295.01678466796875,
+   "z": -676.1962890625,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 817.7999999996828,
+   "n": 2284,
+   "pico": 106.5
+  },
+  "2": {
+   "s": 5.166666666666667,
+   "len": 2849.793212890625,
+   "d": 788.4619802454949,
+   "avance": 0.021052631578947368,
+   "dentro": false,
+   "dano": 0.13,
+   "muerto": false,
+   "el": null,
+   "x": 324.70220947265625,
+   "z": -733.6101684570312,
+   "sano": true,
+   "level": 0,
+   "choques": 2,
+   "fuerte": 2,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.2,
+     0,
+     0,
+     "",
+     300,
+     -677
+    ],
+    [
+     10.3,
+     16.6,
+     0.13,
+     "m_hyundai_sonata:ai:6",
+     325,
+     -733
+    ]
+   ],
+   "golpe": 0,
+   "ms": 904.2999999996537,
+   "n": 2595,
+   "pico": 106.5
+  },
+  "3": {
+   "s": 3.216666666666667,
+   "len": 1083.009521484375,
+   "d": 969.500406897374,
+   "avance": 0.024930747922437674,
+   "dentro": false,
+   "dano": 0.09,
+   "muerto": false,
+   "el": null,
+   "x": 337.3028564453125,
+   "z": -763.8904418945312,
+   "sano": true,
+   "level": 0,
+   "choques": 4,
+   "fuerte": 3,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     9.3,
+     16.1,
+     0.08,
+     "m_hyundai_sonata:ai:6",
+     337,
+     -764
+    ]
+   ],
+   "golpe": 0,
+   "ms": 953.999999999578,
+   "n": 2789,
+   "pico": 106.5
+  },
+  "4": {
+   "s": 22.95,
+   "len": 1454.3682861328125,
+   "d": 760.6897736297258,
+   "avance": 0.18144329896907216,
+   "dentro": false,
+   "dano": 0.01,
+   "muerto": false,
+   "el": "Loja",
+   "x": 144.14292907714844,
+   "z": -893.7722778320312,
+   "sano": true,
+   "level": 0,
+   "choques": 8,
+   "fuerte": 3,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1342.199999999386,
+   "n": 4167,
+   "pico": 106.5
+  },
+  "total": {
+   "s": 69.38333333333333,
+   "m": 6394.815490722656,
+   "kmh": 331.7992183512116
+  }
+ }
+}
