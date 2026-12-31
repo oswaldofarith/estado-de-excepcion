@@ -1,0 +1,50 @@
+[
+  {
+    "file": "pc-flor",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 39,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-flor",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 40,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-flor-noche",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 39,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-flor-noche",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 38,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
