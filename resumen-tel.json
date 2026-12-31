@@ -1,0 +1,62 @@
+[
+  {
+    "file": "tel-penon",
+    "cual": "antes",
+    "calls": 57,
+    "triangles": 241913,
+    "texturas": 14,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": null,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-penon",
+    "cual": "despues",
+    "calls": 58,
+    "triangles": 253597,
+    "texturas": 16,
+    "mallas": 3,
+    "tri": 2950,
+    "gomas": null,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-joya",
+    "cual": "antes",
+    "calls": 40,
+    "triangles": 241654,
+    "texturas": 13,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": null,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-joya",
+    "cual": "despues",
+    "calls": 41,
+    "triangles": 261772,
+    "texturas": 10,
+    "mallas": 4,
+    "tri": 3360,
+    "gomas": null,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-penon-lluvia",
+    "cual": "despues",
+    "calls": 65,
+    "triangles": 263488,
+    "texturas": 15,
+    "mallas": 3,
+    "tri": 2950,
+    "gomas": null,
+    "calidad": "media",
+    "errors": []
+  }
+]
