@@ -1,5 +1,5 @@
 // Prueba en Node del Hyundai Ioniq híbrido (src/carmodels.js, pipeline/hyundai-ioniq): mide lo que debe, trae cuatro ruedas y dos puertas,
-// es liviano y sale en el tráfico y en los parqueos con los colores de siempre.
+// es liviano y sale en el tráfico y en los parqueos con sus colores de fábrica.
 // Uso: node pipeline/smoke-ioniq.mjs
 import fs from 'node:fs';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });

@@ -238,7 +238,7 @@ if (parte === 'fila') {
   }, ID);
   check('sale una vez, con su modelo y entre las hechas con Tripo', r.n === 1 && r.dibujo && /Tripo/.test(r.grupo), r);
   if (EXP) check('siempre amarilla: no ofrece otros colores y no entra al sorteo del tráfico', r.sale === 0, r);
-  else check('de fábrica es blanca, y sale a la calle', r.pintura === '#f3f3f0' && r.calle.includes('#f3f3f0') && r.sale > 10, r);
+  else check('de fábrica es blanca, y sale a la calle', r.pintura === '#eff0eb' && r.calle.includes('#eff0eb') && r.sale > 10, r);
   await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/${pre}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
   if (!EXP) {
   const c = await E(async (ID) => {

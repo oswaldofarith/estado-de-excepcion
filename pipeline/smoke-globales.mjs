@@ -59,8 +59,11 @@ async function navegador(nombre, { host = 'oswaldofarith.github.io', hash = '', 
 }
 
 // ---------- 1: dueño con ajustes de antes, solo en su navegador ----------
-discos.set('dueno', { ls: new Map([['gye-admin', JSON.stringify({ own: true, sec: 2, off: ['car:m_kia_rio'], colors: { m_aveo: ['#112233'] }, freq: { 'ped:*': { norte: 2 } }, texts: { 'nombre:m_aveo': 'Mi Aveo' }, pick: { m_deepal_propio: '#aa0000' }, manejo: { m_aveo: { vmax: 200 } }, paint: {} })],
+discos.set('dueno', { ls: new Map([['gye-admin', JSON.stringify({ own: true, sec: 2, pal: 2, off: ['car:m_kia_rio'], colors: { m_aveo: ['#112233'] }, freq: { 'ped:*': { norte: 2 } }, texts: { 'nombre:m_aveo': 'Mi Aveo' }, pick: { m_deepal_propio: '#aa0000' }, manejo: { m_aveo: { vmax: 200 } }, paint: {} })],
   ['gye-radio-admin', JSON.stringify({ st: { salsa: { f: [{ id: 'f1', t: 'Hola barrio', v: 'A' }], n: { A: 'Beto' } } }, songs: [{ id: 's1', st: 'salsa', t: 'Mía', a: 'Yo', dur: 10, size: 4, type: 'audio/mpeg' }], gone: [] })]]), audio: new Map([['s1', new Uint8Array([1, 2, 3, 4]).buffer]]) });
+discos.set('viejisimo', { ls: new Map([['gye-admin', JSON.stringify({ own: true, sec: 2, off: ['car:m_kia_rio'], colors: { m_aveo: ['#112233'] }, manejo: { m_aveo: { vmax: 200 } } })]]), audio: new Map() });
+const v0 = await navegador('viejisimo');
+ok(!v0.a.colors('m_aveo') && v0.a.isOff('car:m_kia_rio') && v0.a.manejo('m_aveo').vmax === 200 && discos.get('viejisimo').ls.get('gye-admin-colores-antes').includes('112233') && JSON.parse(v0.a.export()).pal === 2, 'una lista de colores de antes de los de fábrica se suelta con copia; lo demás queda');
 let d = await navegador('dueno');
 ok(d.a.isOff('car:m_kia_rio') && d.a.manejo('m_aveo').vmax === 200 && d.r.view('salsa').f.length === 1, 'antes de guardar para todos, su navegador sigue con lo suyo');
 ok(d.G.viejos && !d.G.llave && d.G.pendientes === 9, 'y el panel sabe que falta guardarlo (' + d.G.pendientes + ')');

@@ -8,9 +8,10 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, box } from './geom.js';
 import { matActor } from './actors.js';
 import { heightAt } from './terrain.js';
-import { repaintCar } from './carmodels.js';
+import { repaintCar, carColors } from './carmodels.js';
+import { nombreColor } from './colores.js';
 import { prefs } from './options.js';
-import { fuelSpec, fillQuote, repairQuote, canPaint, PAINTS, PRICE, money$, round2 } from './economy.js';
+import { fuelSpec, fillQuote, repairQuote, canPaint, PRICE, money$, round2 } from './economy.js';
 
 const IL = 7, IW = 1.4, LANE = 3.3; // isla de surtidores y carriles a cada lado (como en build-services.mjs)
 const CW = IL + 5, CD = IW + 2 * LANE + 1.6; // marquesina
@@ -152,10 +153,11 @@ export class Fuel {
     else opts.push({ n: 2, icon: '🔧', label: 'Arreglar el carro', price: r.cost, note: r.cost > money ? `Te faltan ${money$(r.cost - money)}` : `Queda como nuevo (${Math.round((v.damage || 0) * 100)}% de daño)`, off: r.cost > money, act: 'repair' });
     const paint = canPaint(v);
     const dented = !!(v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData.dentGeo);
-    PAINTS.forEach(([name, col], i) => {
+    // los colores de fábrica de ese modelo (o los que se le escogieron en el panel); con tecla, los siete primeros
+    if (v.t.model) carColors(v.t.model.id).forEach((col, i) => {
       const same = v.paint === col || (!v.paint && v.t.paint === col);
       opts.push({
-        n: 3 + i, swatch: col, label: name, price: PRICE.paint,
+        n: 3 + i, swatch: col, label: nombreColor(v.t.model.id, col) || 'este color', price: PRICE.paint,
         off: !paint || dented || same || PRICE.paint > money, act: 'paint', col,
         note: !paint ? 'no se pinta' : dented ? 'arréglalo primero' : same ? 'ya es de este color' : '',
       });
@@ -171,7 +173,7 @@ export class Fuel {
     const rows = opts.filter((o) => !o.swatch).map((o) => `<button class="shop-row" data-n="${o.n}"${o.off ? ' disabled' : ''}>${key(o.n)}<span class="ico">${o.icon}</span><span class="txt"><b>${escapeHTML(o.label)}</b><small>${escapeHTML(o.note || '')}</small></span>${o.price ? `<span class="price">${money$(o.price)}</span>` : ''}</button>`).join('');
     const sw = opts.filter((o) => o.swatch);
     const paintOk = sw.some((o) => !o.off);
-    const sws = sw.map((o) => `<button class="swatch" data-n="${o.n}" title="${escapeHTML(o.label + (o.note ? ' · ' + o.note : ''))}" aria-label="Pintar de ${escapeHTML(o.label)}"${o.off ? ' disabled' : ''}><i style="background:${o.swatch}"></i>${touch ? '' : `<kbd>${o.n}</kbd>`}</button>`).join('');
+    const sws = sw.map((o) => `<button class="swatch" data-n="${o.n}" title="${escapeHTML(o.label + (o.note ? ' · ' + o.note : ''))}" aria-label="Pintar de ${escapeHTML(o.label)}"${o.off ? ' disabled' : ''}><i style="background:${o.swatch}"></i>${touch || o.n > 9 ? '' : `<kbd>${o.n}</kbd>`}</button>`).join('');
     const paintNote = !canPaint(v) ? 'Este carro no se puede pintar (' + (v.t.sinPintar ? 'va con sus dibujos a mano' : 'taxi, patrullero o emergencia') + ').'
       : v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData.dentGeo ? 'Arréglalo primero para poder pintarlo.'
       : PRICE.paint > this.wallet.money ? `La pintura cuesta ${money$(PRICE.paint)}.` : `Pintura completa: ${money$(PRICE.paint)}.`;

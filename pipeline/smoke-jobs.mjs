@@ -21,7 +21,7 @@ const press = (code) => keys.forEach((f) => f({ code, repeat: false, preventDefa
 
 const THREE = await import('three');
 const { Vehicle, CAR_TYPES } = await import('../src/actors.js');
-await import('../src/carmodels.js');
+const { carColors } = await import('../src/carmodels.js');
 await import('../src/fire.js');
 await import('../src/ambulance.js');
 const { Damage } = await import('../src/damage.js');
@@ -139,7 +139,7 @@ if (car.damage !== 0 || car.lightsOut) fail('no se arregló', car.damage);
 if (car.mesh.userData.body.userData.dentGeo) fail('quedó abollado');
 const before = wallet.money;
 press('Digit3');
-if (car.paint !== E.PAINTS[0][1] || wallet.money !== E.round2(before - E.PRICE.paint)) fail('no se pintó', car.paint, wallet.money);
+if (car.paint !== carColors('m_kia_soluto')[0] || wallet.money !== E.round2(before - E.PRICE.paint)) fail('no se pintó', car.paint, wallet.money);
 press('Escape');
 if (fuel.open) fail('Esc no cerró el menú');
 // lejos de una gasolinera, G marca la más cercana

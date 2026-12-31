@@ -46,7 +46,7 @@ const llego = (v) => v.off && v.col && v.col[0] === '#112233' && v.manejo && v.m
 
 try {
   const dueno = await gente('dueño', {
-    'gye-admin': { own: true, sec: 2, off: ['car:m_kia_rio'], colors: { m_chevrolet_aveo: ['#112233'] }, freq: { 'ped:*': { norte: 2 } }, texts: { 'nombre:m_chevrolet_aveo': 'Mi Aveo de prueba' }, pick: { m_deepal_propio: '#aa0000' }, manejo: { m_chevrolet_aveo: { vmax: 200 } }, paint: {} },
+    'gye-admin': { own: true, sec: 2, pal: 2, off: ['car:m_kia_rio'], colors: { m_chevrolet_aveo: ['#112233'] }, freq: { 'ped:*': { norte: 2 } }, texts: { 'nombre:m_chevrolet_aveo': 'Mi Aveo de prueba' }, pick: { m_deepal_propio: '#aa0000' }, manejo: { m_chevrolet_aveo: { vmax: 200 } }, paint: {} },
     'gye-radio-admin': { st: { salsa: { f: [{ id: 'fprueba', t: 'Hola desde Admin', v: 'A' }] } }, songs: [], gone: [] } });
   const jugando = await gente('jugador');
   await jugando.entra();

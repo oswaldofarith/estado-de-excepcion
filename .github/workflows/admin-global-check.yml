@@ -29,9 +29,6 @@ jobs:
           - { parte: admin, cmd: 'node pipeline/shots-admin.mjs capturas' }
           - { parte: vehiculos, cmd: 'node pipeline/shots-vehiculos.mjs capturas' }
           - { parte: fichas, cmd: 'node pipeline/shots-fichas.mjs capturas' }
-          # las dos que fallaban aquí, con el juego como está en main, para comparar
-          - { parte: main-vehiculos, ref: main, cmd: 'node pipeline/shots-vehiculos.mjs capturas' }
-          - { parte: main-radio-tel, ref: main, cmd: 'node pipeline/shots-radio-admin.mjs capturas tel' }
           # todas las pruebas de Node del juego; cada registro queda con las capturas
           - { parte: node, cmd: 'mkdir -p capturas; ls pipeline/smoke*.mjs | xargs -P 4 -I{} sh -c "timeout 600 node {} > capturas/\$(basename {}).log 2>&1 && echo ok {} || { echo FALLA {}; exit 1; }"' }
     steps:
