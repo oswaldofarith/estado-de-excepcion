@@ -253,12 +253,16 @@ async function run(size, o) {
       check(size, `${tipo} en ${lugar}: sube la loma`, sube.alto > 6 && sube.up > 0.6, `${sube.alto.toFixed(0)} m más arriba en ${sube.m.toFixed(0)} m, lo más ladeado ${sube.up.toFixed(2)}, daño ${sube.dmg.toFixed(2)}`);
       await page.waitForTimeout(1500);
       await shot(page, P(`${k + 1}-${lugar}-arriba`));
-      if (!tel) { // de cerca, desde atrás: que las llantas queden sobre el suelo que se ve
+      if (!tel) { // de cerca, desde atrás y parado: que las llantas queden sobre el suelo que se ve
+        await page.keyboard.down('Space');
+        await waitFor(page, () => window.__gye.player.vehicle.absSpeed < 0.5, null, 40000);
         await page.keyboard.press('KeyV');
-        await page.waitForTimeout(3500);
+        const cerca = await waitFor(page, () => { const g = window.__gye, v = g.player.vehicle, c = g.camera.position; return g.lowView > 0.97 && Math.hypot(c.x - v.pos.x, c.y - v.y, c.z - v.pos.z) < 30; }, null, 60000);
+        check(size, `${tipo} en ${lugar}: la vista detrás del vehículo`, !!cerca);
         await shot(page, P(`${k + 1}-${lugar}-detras`));
         await page.keyboard.press('KeyV');
-        await page.waitForTimeout(500);
+        await waitFor(page, () => window.__gye.lowView < 0.03, null, 40000);
+        await page.keyboard.up('Space');
       }
       k += 2;
       if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');
