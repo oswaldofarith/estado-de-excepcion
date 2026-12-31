@@ -1,0 +1,22 @@
+{
+ "parte": "trabajos-amb",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "trabajo amb",
+   "ok": false,
+   "extra": "{\"id\":\"ambulancia\",\"pasos\":\"pickup@0s deliver@81s\",\"tarde\":4,\"s\":420,\"hechos\":0,\"gano\":0,\"choques\":192,\"fuerte\":38,\"arreglos\":0,\"atasco\":33,\"duros\":[[12.1,0.6,0.05,\"bus_urbano:ai:11\",-493,-717],[9.6,9.6,0.1,\"bus_urbano:ai:0\",-484,-716],[9.6,9.5,0.53,\"\",-487,-716],[9.5,9.4,0.43,\"\",-485,-716],[9.5,9.4,0.45,\"\",-486,-716]],\"d\":894.56,\"queda\":65.41}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
