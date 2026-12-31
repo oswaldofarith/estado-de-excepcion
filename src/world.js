@@ -19,7 +19,7 @@ import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY, callesEncima
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
-import { cuadroEnMuestra, edadCalle, mallaAsfalto, pinturaGastada } from './asfaltomat.js';
+import { asfaltoOn, tonoCalle, mallaAsfalto, pinturaGastada } from './asfaltomat.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
 
 const DATA = './data/';
@@ -31,9 +31,7 @@ const COL = {
   water: '#4f86b0', apron: '#a3a49f', airfield: '#9cc47a', runway: '#3d4045', taxiway: '#55585c',
 };
 const CALZADA = { base: new THREE.Color(COL.sidewalk), major: new THREE.Color(COL.major), asphalt: new THREE.Color(COL.asphalt) };
-// el asfalto viejo es gris claro; el recién tendido, casi negro: cada calle tiene la edad que sale de su nombre
-const EDADES = ['#4c4e52', '#56575a', '#5f5f60', '#686765', '#71706c'].map((c) => new THREE.Color(c));
-const CALZADA_EDAD = { ...CALZADA, tono: (r) => EDADES[edadCalle(r)] };
+if (asfaltoOn) CALZADA.tono = tonoCalle; // cada calle con el gris de su edad (asfalto.js)
 const GROUND = new THREE.Color(COL.ground), GROUND_HILL = new THREE.Color(COL.groundHill), GROUND_HIGH = new THREE.Color(COL.groundHigh);
 const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
 // ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla.
@@ -933,8 +931,7 @@ export class World {
     const paving = new Builder();
     // calzadas de los carros y la franja base de sus aceras (veredas.js); las aceras con bordillo y las líneas
     // pintadas (carriles, centro, bordes, cebras) las pone streets.js
-    const gastado = cuadroEnMuestra(x0, z0, x1, z1); // muestra de asfalto con parches, tapas, grietas y frenazos (asfalto.js)
-    dibujarCalzadas(plano, flat, roads, gastado ? CALZADA_EDAD : CALZADA);
+    dibujarCalzadas(plano, flat, roads, CALZADA);
     addPavingRemates(paving, plano, (r) => calzadaY(r) + 0.006, hfn, pavedTest);
     for (const r of ground) {
       if (DRIVE.has(r.t)) {
@@ -1050,7 +1047,8 @@ export class World {
       plano, flat, marks, sem, bulbs, pools, hfn, box: { x0, z0, x1, z1 }, tier: this.facadeQ,
       metro: this.metroStops, isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4) && !enPuesto(x, z),
     });
-    if (gastado) {
+    // parches, tapas, grietas, baches y frenazos pintados sobre el asfalto (asfalto.js)
+    if (asfaltoOn) {
       const m = mallaAsfalto({
         plano, cruces: detalle.cruces, paradas: detalle.paradas, hfn, calidad: this.facadeQ,
         nivel: (x, z) => { const s = this.sectors ? this.sectors.at(x, z) : null, zona = zoneOf(s); return { zona, tier: tierOf(s, x, z, zona) }; },
@@ -1058,7 +1056,7 @@ export class World {
       });
       if (m) group.add(m);
     }
-    if (!marks.empty) { const m = new THREE.Mesh(marks.build(), gastado ? pinturaGastada(markMaterial()) : markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
+    if (!marks.empty) { const m = new THREE.Mesh(marks.build(), asfaltoOn ? pinturaGastada(markMaterial()) : markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
     if (!sem.empty) { const m = semMesh(sem); m.castShadow = true; group.add(m); }
     // --- parterres de las avenidas divididas: bordillo, césped y postes dobles al centro ---
     const medPalms = [], medTrees = [];

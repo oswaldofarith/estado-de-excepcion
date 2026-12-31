@@ -207,7 +207,7 @@ def zanja(x0, w):
     dentro = paso(iz - e, iz + e, u) * paso(de + e, de - e, u)
     gr = ruido(S, w, 5, 62, 2)
     man = ruido(S, w, 80, 63)
-    val = 0.80 + 0.26 * (gr - 0.5) + 0.32 * (man - 0.5)
+    val = 0.80 + 0.04 * (gr - 0.5) + 0.17 * (man - 0.5)
     d = np.minimum(np.abs(u - iz), np.abs(u - de))
     brea = paso(0.055, 0.012, d + (ruido(S, w, 40, 64) - 0.5) * 0.05)
     c = np.repeat(np.clip(val, 0, 1)[..., None], 3, 2)
@@ -255,7 +255,8 @@ def parche(x, y, t, semilla, cortes, brea=1.0):
     m = paso(0.44, 0.56, bl + dx)
     m = np.minimum(m, paso(0, 0.02, np.minimum.reduce([*malla(t, t), 1 - malla(t, t)[0], 1 - malla(t, t)[1]])))
     gr, man = ruido(t, t, 4, semilla + 2, 2), ruido(t, t, 120, semilla + 3)
-    val = 0.8 + 0.30 * (gr - 0.5) + 0.34 * (man - 0.5)
+    # casi liso: el grano lo pone el juego en metros (superficies.js); dibujado aquí se estiraba con el parche
+    val = 0.8 + 0.04 * (gr - 0.5) + 0.17 * (man - 0.5)
     c = np.repeat(np.clip(val, 0, 1)[..., None], 3, 2)
     orilla = np.exp(-((bl + dx - 0.5) / 0.13) ** 2) * brea * (0.55 + 0.7 * (ruido(t, t, 50, semilla + 4)))
     c = mezcla(c, (0.17, 0.17, 0.18), np.clip(orilla, 0, 0.9))

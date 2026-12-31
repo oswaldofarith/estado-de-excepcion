@@ -2,6 +2,7 @@
 // Cada vía es una polilínea con un perfil de altura por distancia (s). Un carro "entra" a la vía
 // solo por sus extremos, donde la vía está a la altura del suelo; así el que cruza por debajo
 // (o por encima del túnel) sigue en su nivel. Mientras está en la vía, las barandas o paredes lo contienen.
+import { asfaltoOn, EDADES } from './asfalto.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
@@ -330,7 +331,7 @@ export class Elevated {
       return g;
     };
     const tDeck = new Builder(), tWall = new Builder(), tLamps = new Builder();
-    const asphalt = new THREE.Color('#4a4d53'), line = new THREE.Color('#f2f2ee'), concrete = new THREE.Color('#bdb8ae');
+    const asphalt = new THREE.Color(asfaltoOn ? EDADES[1] : '#4a4d53'), line = new THREE.Color('#f2f2ee'), concrete = new THREE.Color('#bdb8ae');
     const strip = (b, S, hw, yf, color, y0 = 0) => {
       const base = b.count;
       for (const q of S) {

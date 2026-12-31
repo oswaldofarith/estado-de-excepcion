@@ -23,9 +23,15 @@ const spots = [
   { key: 'quito-lluvia', q: 'en=-734,92&hora=16&lluvia=si', vistas: QUITO.slice(0, 2) },
   { key: 'suburbio-mojado', q: 'en=-5964,3122&hora=16&lluvia=mojado', vistas: SUB.slice(0, 2), tel: true },
   { key: 'quito-noche', q: 'en=-734,92&hora=21&cielo=despejado&lluvia=no', vistas: QUITO.slice(0, 2) },
-  { key: 'loma', q: `en=mapasingue&hora=10&${DIA}&asfalto=todo`, vistas: ['juego', 'gente', 'arriba'] },
-  { key: 'centro-todo', q: `en=-287,-314&hora=11&${DIA}&asfalto=todo`, vistas: ['juego', 'gente', 'arriba'] },
-  { key: 'urbanizacion', q: `en=lajoya&hora=15&${DIA}&asfalto=todo`, vistas: ['gente', 'arriba'] },
+  { key: 'loma', q: `en=mapasingue&hora=10&${DIA}`, vistas: ['juego', 'gente', 'arriba'] },
+  { key: 'centro-todo', q: `en=-287,-314&hora=11&${DIA}`, vistas: ['juego', 'gente', 'arriba'] },
+  { key: 'puente', q: `en=-1700,-600&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [-1706, 2.6, -602], look: [-1666, 0, -589] }, { n: 'arriba', cam: [-1676, 40, -590], look: [-1676, 0, -596] }] },
+  { key: 'paso', q: `en=-2640,-6064&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [-2655, 3.4, -6102], look: [-2622, 1.5, -6031] }, { n: 'arriba', cam: [-2628, 48, -6036], look: [-2628, 0, -6044] }] },
+  { key: 'tunel', q: `en=530,-1462&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [545, 5, -1481], look: [506, -2, -1426] }, { n: 'arriba', cam: [520, 48, -1440], look: [520, 0, -1446] }] },
+  { key: 'adoquin', q: `en=-1100,-414&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [-1122, 2.6, -420], look: [-1085, 0, -408] }, { n: 'arriba', cam: [-1088, 40, -404], look: [-1088, 0, -411] }] },
+  { key: 'carga', q: `en=-1455,2374&hora=11&${DIA}`, vistas: [{ n: 'altura', cam: [-1452, 2.6, 2374], look: [-1440, 0, 2336] }, { n: 'arriba', cam: [-1444, 40, 2352], look: [-1444, 0, 2346] }] },
+  { key: 'metrovia', q: `en=-3199.7,-1720.2&hora=11&${DIA}`, vistas: ['gente', 'arriba'] },
+  { key: 'urbanizacion', q: `en=lajoya&hora=15&${DIA}`, vistas: ['gente', 'arriba'] },
 ];
 const setCam = (page, v) => page.evaluate((v) => {
   const g = window.__gye, p0 = g.player.pos, p = { x: p0.x, y: g.suelo.heightAt(p0.x, p0.z), z: p0.z };
@@ -127,7 +133,7 @@ const costo = (page, veces) => page.evaluate((veces) => {
 }, veces);
 if (process.env.AB) for (const size of sizes) for (const [key, q] of [['quito', `en=-734,92&hora=11&${DIA}`], ['suburbio', `en=-5964,3122&hora=11&${DIA}`]]) {
   const row = { ab: size.name, key }, s2 = size.name === 'pc' ? { ...size, viewport: { width: 960, height: 540 } } : { ...size, deviceScaleFactor: 1 };
-  const vs = { main: main && `${main}?${q}`, muestra: `${base}?${q}`, todo: `${base}?${q}&asfalto=todo` };
+  const vs = { main: main && `${main}?${q}`, nuevo: `${base}?${q}` };
   for (let k = 0; k < 2; k++) for (const [n, u] of Object.entries(vs)) {
     if (!u) continue;
     try {

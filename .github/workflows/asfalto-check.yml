@@ -1,6 +1,6 @@
 name: Calles de asfalto con parches, tapas y frenazos (prueba)
 
-# Antes y después de las dos calles de muestra y cuánto cuesta contra main. Deja las capturas en «capturas-asfalto-real-…»,
+# Antes y después de las calles, de barrio en barrio, y cuánto cuesta contra main. Deja las capturas en «capturas-asfalto-real-…»,
 # una rama por parte. «[nada]» en el mensaje del commit: no corre.
 on:
   workflow_dispatch:
@@ -27,6 +27,8 @@ jobs:
           - { n: quito, size: pc, solo: 'quito,quito-noche' }
           - { n: suburbio, size: pc, solo: 'suburbio,suburbio-mojado,quito-lluvia' }
           - { n: todo, size: pc, solo: 'loma,centro-todo,urbanizacion' }
+          - { n: mapa-a, size: pc, solo: 'puente,paso,tunel' }
+          - { n: mapa-b, size: pc, solo: 'adoquin,carga,metrovia' }
           - { n: frenazo, size: pc, solo: 'frenazo' }
           - { n: tel, size: 'tel,baja', solo: '' }
           - { n: ab-pc, size: pc, ab: 1 }

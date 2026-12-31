@@ -219,8 +219,16 @@ ${SAMPLE}
   diffuseColor.rgb = mix(c0, mix(cm, cg, green), up);
 }`;
 
+// lo que va pintado encima del asfalto (asfaltomat.js): solo el grano fino, una lectura
+const FRAG_CALCO = /* glsl */ `#include <color_fragment>
+{
+  vec4 gC = texture2D(uGyeSurf, vGyeS * 0.5);
+  diffuseColor.rgb *= 1.0 + 0.40 * (gC.r - 0.5) + 0.18 * (gC.g - 0.5);
+}`;
+const FRAGS = { road: FRAG_ROAD, flat: FRAG_FLAT, calco: FRAG_CALCO };
+
 const BASE_KEY = THREE.Material.prototype.customProgramCacheKey;
-// kind: 'road' (asfalto) o 'flat' (pisos, aceras, tierra y césped)
+// kind: 'road' (asfalto), 'flat' (pisos, aceras, tierra y césped) o 'calco' (parches, tapas y grietas del asfalto)
 export function patchSurface(m, kind = 'flat') {
   if (!m || m.__gyeSurf || OFF) return m;
   m.__gyeSurf = true;
@@ -234,7 +242,7 @@ export function patchSurface(m, kind = 'flat') {
     sh.uniforms.uGyeSO = SURF.uGyeSO;
     sh.uniforms.uGyeSQ = SURF.uGyeSQ;
     sh.vertexShader = VERT_PARS + sh.vertexShader.replace('#include <project_vertex>', VERT);
-    sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace('#include <color_fragment>', kind === 'road' ? FRAG_ROAD : FRAG_FLAT);
+    sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace('#include <color_fragment>', FRAGS[kind]);
   };
   m.customProgramCacheKey = () => prevKey() + '|gye-surf-4-' + kind;
   m.needsUpdate = true;

@@ -1,9 +1,10 @@
 // Material de los detalles del asfalto (asfalto.js) y de la pintura gastada. Una sola lámina (public/calzada) y una sola
 // malla por cuadro del mapa: cuesta una llamada de dibujo por cuadro. Recibe la sombra de las nubes, lo mojado y los
-// faroles, como la calzada; el grano ya viene dibujado en la lámina. Además, con la calle mojada el hierro brilla más, la brea también, y los baches
-// se llenan de agua que refleja el cielo.
+// faroles, como la calzada; del suelo solo toma el grano fino (superficies.js), que así tiene el mismo tamaño en un
+// parche grande y en uno chico. Con la calle mojada el hierro y la brea brillan más, y los baches se llenan de agua que refleja el cielo.
 import * as THREE from 'three';
-import { Calcos, ponerAsfalto, cuadroEnMuestra, edadCalle } from './asfalto.js';
+import { Calcos, ponerAsfalto, asfaltoOn, edadCalle, EDADES } from './asfalto.js';
+import { patchSurface } from './superficies.js';
 import { patchWet } from './lluvia.js';
 import { patchLamps } from './noche.js';
 import { patchMaterial } from './look.js';
@@ -34,9 +35,9 @@ const BRILLO = /* glsl */ `
 }
 #include <opaque_fragment>`;
 
+const dedo = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches; // celular o tableta
 let _mat = null;
 function lamina(tier) {
-  const dedo = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   const t = new THREE.TextureLoader().load(`./calzada/${tier >= 2 || (tier === 1 && !dedo) ? 'asfalto' : 'asfalto-1k'}.webp`, () => { if (_mat) _mat.visible = true; });
   t.flipY = false;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -48,6 +49,7 @@ export function asfaltoMaterial(tier = 1) {
   if (_mat) return _mat;
   const m = _mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: lamina(tier), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   m.visible = false; // hasta que baje la lámina
+  patchSurface(m, 'calco');
   patchWet(m, true, 0.3);
   patchLamps(m);
   chain(m, (sh) => {
@@ -84,11 +86,13 @@ float gpN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   return m;
 }
 
-export { cuadroEnMuestra, edadCalle };
+const TONOS = EDADES.map((c) => new THREE.Color(c));
+export const tonoCalle = (r) => TONOS[edadCalle(r)];
+export { asfaltoOn };
 // malla de un cuadro del mapa (null si no lleva nada)
 export function mallaAsfalto(ctx) {
   const b = new Calcos();
-  ponerAsfalto(b, { ...ctx, adoquin: pavedTest });
+  ponerAsfalto(b, { ...ctx, celular: dedo, adoquin: pavedTest });
   if (b.empty) return null;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));

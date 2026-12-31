@@ -30,17 +30,8 @@ for (const k in LAMINA) {
 // brillo de cada cosa cuando se moja o le da la luz (asfaltomat.js): 0 asfalto, 1 hierro, 2 brea y aceite, 3 bache (se llena)
 const NADA = 0, HIERRO = 1, BREA = 2, BACHE = 3;
 
-// ---------------- dónde va la muestra ----------------
-// Por ahora solo dos calles: la Avenida Quito en el centro y Bahía de Caráquez en el Batallón del Suburbio.
-// ?asfalto=no lo quita (para comparar) y ?asfalto=todo lo pone en todo el mapa (para medir el caso más pesado).
-const MODO = typeof location !== 'undefined' ? (/[?&]asfalto=(no|todo)\b/.exec(location.search) || [])[1] || '' : 'todo';
-const MUESTRA = [
-  { x0: -860, z0: -130, x1: -640, z1: 330 }, // centro
-  { x0: -6120, z0: 2700, x1: -5560, z1: 3260 }, // Suburbio
-];
-export const asfaltoOn = MODO !== 'no';
-export const enMuestra = (x, z) => MODO === 'todo' || (MODO !== 'no' && MUESTRA.some((b) => x >= b.x0 && x < b.x1 && z >= b.z0 && z < b.z1));
-export const cuadroEnMuestra = (x0, z0, x1, z1) => MODO === 'todo' || (MODO !== 'no' && MUESTRA.some((b) => x1 > b.x0 && x0 < b.x1 && z1 > b.z0 && z0 < b.z1));
+// va en todo el mapa; ?asfalto=no lo quita, para comparar
+export const asfaltoOn = !(typeof location !== 'undefined' && /[?&]asfalto=no\b/.test(location.search));
 
 // ---------------- malla con transparencia por vértice ----------------
 export class Calcos {
@@ -178,6 +169,8 @@ export function receta(r, tier, zona) {
   if (av && r.n && CARGA.test(r.n)) { q.dano = Math.max(q.dano, 0.75); q.parche = Math.max(q.parche, 0.7); q.bache = Math.max(q.bache, 0.4); }
   if (r.t === 'service') { q.tapas *= 0.3; q.parche *= 0.5; q.uso = 0; }
   if (r.t === 'motorway' || r.t === 'trunk') { q.bache *= 0.4; q.tapas *= 0.4; }
+  // losa de puente: no hay tubos debajo ni tierra que se hunda
+  if (r.b) { q.tapas = 0; q.bache = 0; q.mugre *= 0.4; q.dano *= 0.4; q.parche *= 0.35; }
   return q;
 }
 // centros de los carriles: { o, w, s } con s = sentido (1 hacia adelante, -1 de vuelta)
@@ -193,10 +186,12 @@ export function carriles(r) {
 // ctx: { plano, cruces (streets.js), hfn, nivel(x,z) → { tier, zona }, calidad 0..2, adoquin(r) → null | (x,z)→bool,
 //        libre(x,z), dentro(x,z) }
 export function ponerAsfalto(b, ctx) {
-  const { plano, cruces, hfn, calidad } = ctx, cuenta = {};
+  const { plano, cruces, hfn, calidad, celular } = ctx, cuenta = {};
+  // en celular y en calidad baja, menos cosas y sin las huellas del carril, que cubren toda la calle y son lo que más cuesta
+  const den = calidad >= 2 ? 1 : calidad < 1 ? 0.45 : celular ? 0.55 : 0.75, huellas = calidad >= 2 || (calidad === 1 && !celular);
   const N = (k) => { cuenta[k] = (cuenta[k] || 0) + 1; };
   for (const c of plano.calles) {
-    if (!c.prop || !DRIVE.has(c.r.t) || c.r.b) continue;
+    if (!c.prop || !DRIVE.has(c.r.t)) continue;
     const r = c.r, R = new Regla(c, hfn);
     if (R.largo < 6 || r.w < 3) continue;
     const pav = ctx.adoquin ? ctx.adoquin(r) : null, sem = [r.p[0] + c.p[0], r.p[1] + c.p[c.p.length - 1]];
@@ -222,12 +217,10 @@ export function ponerAsfalto(b, ctx) {
     const una = !!(r.o || r.m), carr = carriles(r), y = r.w;
     for (const T of libres) {
       const md = (T.a + T.b) / 2, [mx, , mz] = R.en(md, 0);
-      // por pedazos: una avenida larga puede pasar de un barrio a otro, o entrar y salir de la muestra
+      // por pedazos: una calle larga puede entrar y salir de lo adoquinado o de un lugar hecho a mano
       const L = T.b - T.a, [ux, uz] = R.dir(md);
-      const vale = (d0, d1) => { for (const d of [d0, (d0 + d1) / 2, d1]) { const [x, , z] = R.en(Math.max(0, Math.min(R.largo, d)), 0); if (!enMuestra(x, z) || (pav && pav(x, z)) || (ctx.libre && !ctx.libre(x, z))) return false; } return true; };
-      if (!enMuestra(...((p) => [p[0], p[2]])(R.en(T.a + 0.5, 0))) && !enMuestra(mx, mz) && !enMuestra(...((p) => [p[0], p[2]])(R.en(T.b - 0.5, 0)))) continue;
+      const vale = (d0, d1) => { for (const d of [d0, (d0 + d1) / 2, d1]) { const [x, , z] = R.en(Math.max(0, Math.min(R.largo, d)), 0); if ((pav && pav(x, z)) || (ctx.libre && !ctx.libre(x, z))) return false; } return true; };
       const rnd = azar(sem[0] * 0.37 + md * 1.71, sem[1] * 0.53 + mx * 0.19), { tier, zona } = ctx.nivel(mx, mz), Q = receta(r, tier, zona);
-      const den = calidad >= 2 ? 1 : calidad === 1 ? 0.75 : 0.45; // en el teléfono, menos
       const S = (k, d0, d1, o0, o1, ...m) => { if (vale(d0, d1)) { sello(b, R, k, d0, d1, o0, o1, ...m); N(k); } };
       const Tr = (k, d0, d1, ...m) => { // la tira se recorta a lo que vale, de a 8 m
         let a = null;
@@ -237,11 +230,11 @@ export function ponerAsfalto(b, ctx) {
       const hue = rnd(); // el tono de los parches de esta cuadra
 
       // --- 1. huellas del carril: dos franjas pulidas y el goteo de aceite al medio ---
-      if (Q.uso > 0.15 && calidad > 0) for (const k of carr) Tr('desgaste', T.a, T.b, k.o - Math.min(1.75, k.w * 0.5) * k.s, k.o + Math.min(1.75, k.w * 0.5) * k.s, 24, BLANCO, (0.12 + 0.62 * Q.uso) * (0.7 + 0.5 * rnd()), BREA, rnd(), 3);
+      if (Q.uso > 0.15 && huellas) for (const k of carr) Tr('desgaste', T.a, T.b, k.o - Math.min(1.75, k.w * 0.5) * k.s, k.o + Math.min(1.75, k.w * 0.5) * k.s, 24, BLANCO, (0.12 + 0.62 * Q.uso) * (0.7 + 0.5 * rnd()), BREA, rnd(), 3);
 
       // --- 2. zanja larga de tubería, vuelta a tapar: va por un lado, no por el medio ---
       let zanja = null;
-      if (L > 22 && rnd() < Q.parche * 0.62) {
+      if (L > 22 && !r.b && rnd() < Q.parche * 0.62) {
         const w = 0.8 + rnd() * 0.7, o = (rnd() < 0.5 ? -1 : 1) * (y / 2 - 0.9 - rnd() * Math.max(0.2, y / 2 - 2.4)), a = T.a + rnd() * L * 0.25, e = T.b - rnd() * L * 0.25;
         zanja = { o, w };
         Tr('zanja', a, e, o - w / 2 - 0.08, o + w / 2 + 0.08, 16, gris(rnd() < 0.62 ? 0.115 + rnd() * 0.045 : 0.33 + rnd() * 0.09, 0.012), 0.95, NADA, rnd(), 0.05);
@@ -397,3 +390,5 @@ export function edadCalle(r) {
   for (let i = 0; i < r.n.length; i++) h = (h * 31 + r.n.charCodeAt(i)) >>> 0;
   return 1 + (h % 4);
 }
+// color de la calzada para cada edad: el asfalto viejo es gris claro y el recién tendido, casi negro
+export const EDADES = ['#4c4e52', '#56575a', '#5f5f60', '#686765', '#71706c'];
