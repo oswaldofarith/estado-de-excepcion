@@ -1171,6 +1171,34 @@
   "m_chevrolet_vitara_4x4": {
    "igual_a": "m_chevrolet_vitara"
   },
+  "m_lada_niva": {
+   "version": "Lada Niva VAZ-2121 1600, 1977-1993",
+   "mercado": "Europa (no se encontró una lista de Ecuador)",
+   "lista": "parcial",
+   "nota": "Colores de fábrica del VAZ-2121 que ya se usaban antes de 1993, con sus códigos. Los tonos son los de la muestra en pantalla de Carross; del 456 solo se encontró el nombre. No se encontró una carta de Ecuador.",
+   "fuentes": [
+    "https://www.carross.eu/de/basislack-lada-vaz-niva-m1831",
+    "https://mixprogram.ru/car_models/15-niva-2121-lada/view-colors",
+    "https://mixprogram.ru/colors/lada-746.html",
+    "https://www.carross.eu/de/basislack-lada-vaz-weiss-233-47910c",
+    "https://www.carross.eu/de/basislack-lada-vaz-safari-215-47893c",
+    "https://www.carross.eu/de/basislack-lada-vaz-dark-beigeivory-cream-235-236-47918c",
+    "https://www.carross.eu/de/basislack-lada-vaz-light-olive-green-340-115425c",
+    "https://www.carross.eu/de/basislack-lada-vaz-rubinrot-110-47799c",
+    "https://www.carross.eu/de/basislack-lada-vaz-vishnya-cherryburgundy-red-127-47823c",
+    "https://www.carross.eu/en/paint-lada-vaz-valentina-464-48121c"
+   ],
+   "tonos": [
+    {"nombre": "Blanco grisáceo", "codigo": "233", "hex": "#d2d0c5", "tono": "muestra", "muestra": "https://www.carross.eu/de/basislack-lada-vaz-weiss-233-47910c"},
+    {"nombre": "Safari", "codigo": "215", "hex": "#e4d6c2", "tono": "muestra", "muestra": "https://www.carross.eu/de/basislack-lada-vaz-safari-215-47893c"},
+    {"nombre": "Beige oscuro", "codigo": "235", "hex": "#c0ac89", "tono": "muestra", "muestra": "https://www.carross.eu/de/basislack-lada-vaz-dark-beigeivory-cream-235-236-47918c"},
+    {"nombre": "Verde oliva", "codigo": "340", "hex": "#6f6d42", "tono": "muestra", "muestra": "https://www.carross.eu/de/basislack-lada-vaz-light-olive-green-340-115425c"},
+    {"nombre": "Rubí", "codigo": "110", "hex": "#a03e3d", "tono": "muestra", "muestra": "https://www.carross.eu/de/basislack-lada-vaz-rubinrot-110-47799c"},
+    {"nombre": "Cereza (Vishnya)", "codigo": "127", "hex": "#6a0a0d", "tono": "muestra", "muestra": "https://www.carross.eu/de/basislack-lada-vaz-vishnya-cherryburgundy-red-127-47823c"},
+    {"nombre": "Azul Valentina", "codigo": "464", "hex": "#4c6881", "tono": "muestra", "muestra": "https://www.carross.eu/en/paint-lada-vaz-valentina-464-48121c"},
+    {"nombre": "Azul oscuro", "codigo": "456", "hex": "#1f2b45", "tono": "nombre"}
+   ]
+  },
   "m_suzuki_forsa_1_tuneado": {
    "igual_a": "m_suzuki_forsa_1"
   },

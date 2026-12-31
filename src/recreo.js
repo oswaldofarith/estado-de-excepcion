@@ -296,12 +296,14 @@ export class Recreo {
       const band = Math.floor(((a + bb + c + d) / 4) / 6);
       const col = slope > 0.55 ? C3 : band % 2 ? C1 : C2;
       const nx = (a + d - bb - c) / (2 * ST), nz = (a + bb - c - d) / (2 * ST), l = Math.hypot(nx, 1, nz);
-      const base = b.count;
-      b.vert(x0 + i * ST, a + 0.35, z0 + j * ST, nx / l, 1 / l, nz / l, col);
-      b.vert(x0 + (i + 1) * ST, bb + 0.35, z0 + j * ST, nx / l, 1 / l, nz / l, col);
-      b.vert(x0 + (i + 1) * ST, c + 0.35, z0 + (j + 1) * ST, nx / l, 1 / l, nz / l, col);
-      b.vert(x0 + i * ST, d + 0.35, z0 + (j + 1) * ST, nx / l, 1 / l, nz / l, col);
-      b.quad(base, base + 3, base + 2, base + 1);
+      // a ras del cerro: los mismos vértices (cada 5 m) y la misma diagonal que el suelo de los cuadros (world.js), 6 cm
+      // encima. Con la roca 35 cm más alta que el relieve que se pisa, a los vehículos se les hundían las llantas.
+      const base = b.count, G = ST / 2;
+      for (let v = 0; v <= 2; v++) for (let u = 0; u <= 2; u++) {
+        const x = x0 + i * ST + u * G, z = z0 + j * ST + v * G;
+        b.vert(x, heightAt(x, z) + 0.06, z, nx / l, 1 / l, nz / l, col);
+      }
+      for (const k of [0, 1, 3, 4]) b.quad(base + k + 1, base + k, base + k + 3, base + k + 4);
     }
     let seed = hashStr(Q.k);
     const R = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return seed / 4294967296; };

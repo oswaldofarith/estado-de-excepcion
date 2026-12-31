@@ -78,6 +78,7 @@ jobs:
       fail-fast: false
       matrix:
         size: [pc, tel, acostado]
+        parte: [calles, cerros] # los lugares, repartidos en dos máquinas
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,18 +87,19 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Todos los vehículos (sin navegador)
-        if: matrix.size == 'pc'
+        if: matrix.size == 'pc' && matrix.parte == 'calles'
         run: node pipeline/smoke-probar.mjs && node pipeline/smoke-motor.mjs && node pipeline/smoke-fichas.mjs --tabla
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Probar vehículos en el navegador
-        env: { BASE: "${{ inputs.base || 'http://localhost:4173/' }}" }
+        env: { BASE: "${{ inputs.base || 'http://localhost:4173/' }}", PARTE: "${{ matrix.parte }}" }
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
           mkdir -p capturas
           set -o pipefail
+          if [ $PARTE = cerros ]; then node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-cerros.txt; exit; fi
           m=0; node pipeline/shots-motor.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-motor.txt || m=1
           node pipeline/shots-fichas.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-fichas.txt || m=1
           node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}.txt
@@ -105,7 +107,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-${{ matrix.size }}
+          name: capturas-${{ matrix.size }}-${{ matrix.parte }}
           path: capturas
   guarda:
     needs: check

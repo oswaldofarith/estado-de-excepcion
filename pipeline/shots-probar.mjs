@@ -2,10 +2,11 @@
 // 1440×900 y teléfono 390×844 (y acostado 844×390):
 // 1) con una partida guardada se entra al panel; el botón «Probar» está en los vehículos, también en los fijos, y no en
 //    lo demás; pregunta dónde y si con gente o sin nada;
-// 2) en cada uno de los tres lugares se sale al volante de ese vehículo, en su calle, sin nada encima y de ahí se avanza;
+// 2) en cada lugar (cuatro calles y cuatro cerros sin calle) se sale al volante de ese vehículo, en su calle, sin nada encima y de ahí se avanza;
 // 3) sin nada: ni peatones, ni carros, ni estacionados, y sigue así; con gente: hay de todo;
 // 4) reiniciar, cambiar de lugar y volver al panel, con teclas y con los dedos;
 // 5) la partida guardada, la plata y la búsqueda no cambian; al cerrar el panel el juego vuelve a la partida.
+// Con TIPO=m_lada_niva y PARTE=cerros, ese vehículo en los cinco lugares de lomas.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-probar.mjs capturas [pc|tel|todos]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -22,12 +23,13 @@ const guardada = (page) => page.evaluate(() => { const o = {}; for (let i = 0; i
 const estado = (page) => page.evaluate(() => {
   const g = window.__gye, p = g.player, v = p.vehicle, t = g.traffic, W = g.world, ve = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; };
   const cerca = (r) => t.vehicles.filter((o) => o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < r).length;
-  return { v: v && { tipo: v.type, L: v.t.L, x: v.pos.x, z: v.pos.z, h: v.heading, y: v.y, sp: v.absSpeed, fuel: v.fuel, dmg: v.damage, tapado: W.blocked(v.pos.x, v.pos.z, 1.2) }, calle: document.getElementById('street').textContent, zona: document.getElementById('zone').textContent,
+  return { v: v && { tipo: v.type, L: v.t.L, x: v.pos.x, z: v.pos.z, h: v.heading, y: v.y, sp: v.absSpeed, fuel: v.fuel, dmg: v.damage, up: v.fis ? v.fis.up : null, piso: g.suelo.heightAt(v.pos.x, v.pos.z), agua: !!(W.inWater && W.inWater(v.pos.x, v.pos.z)), tapado: W.blocked(v.pos.x, v.pos.z, 1.2) }, calle: document.getElementById('street').textContent, zona: document.getElementById('zone').textContent,
     carros: t.vehicles.length - 1, junto: v ? cerca(12) : -1, peds: t.peds.length, vacio: !!t.vacio, plata: g.wallet.money, nivel: g.police.level, admin: g.admin.isOpen, pide: g.prueba.isOpen, activa: g.prueba.activa,
     barra: ve('prueba-bar'), partida: ['wallet', 'fuel', 'btn-map', 'btn-job', 'btn-phone', 'job', 'mis', 'alert'].filter(ve), gente3d: t.crowd && t.crowd.list ? t.crowd.list.filter((m) => m.visible && m.count > 0).length : 0 };
 });
-const LUG = { lomas: { calle: /Huerta Rend/i, zona: /Urdesa/i }, narcisa: { calle: /Narcisa/i }, samborondon: { calle: /Samborond/i } };
+const LUG = { lomas: { calle: /Huerta Rend/i, zona: /Urdesa/i }, narcisa: { calle: /Narcisa/i }, samborondon: { calle: /Samborond/i }, mapasingue: { calle: /17B/i } };
 
+const TECLA = { mapasingue: 'Digit4', costa: 'Digit8' };
 async function run(size, o) {
   const tel = !!o.isMobile;
   const ctx = await browser.newContext(o);
@@ -41,14 +43,17 @@ async function run(size, o) {
     const t0 = Date.now();
     const ok = await waitFor(page, () => { const g = window.__gye; return document.getElementById('travel').classList.contains('hidden') && !g.admin.isOpen && g.player.vehicle && g.prueba.v === g.player.vehicle; }, null, 60000);
     const seg = ((Date.now() - t0) / 1000).toFixed(1);
-    const L = LUG[lugar];
-    await waitFor(page, (r) => new RegExp(r, 'i').test(document.getElementById('street').textContent), L.calle.source, 30000); // (sin pantalla el juego va muy lento)
+    const L = LUG[lugar], cerro = !L;
+    if (L) await waitFor(page, (r) => new RegExp(r, 'i').test(document.getElementById('street').textContent), L.calle.source, 30000); // (sin pantalla el juego va muy lento)
     await page.waitForTimeout(2500);
     const s = await estado(page);
     check(size, `${nombre}: sale al volante`, ok && !!s.v && s.barra, `${seg} s, ${s.v && s.v.tipo}`);
-    check(size, `${nombre}: es ese lugar`, L.calle.test(s.calle) && (!L.zona || L.zona.test(s.zona + s.calle)), `${s.calle} · ${s.zona}`);
+    if (cerro) {
+      const lejos = await page.evaluate(() => { const v = window.__gye.player.vehicle, L = window.__gye.prueba.en.L; return [L.id, Math.hypot(v.pos.x - L.p[0], v.pos.z - L.p[1])]; });
+      check(size, `${nombre}: es ese cerro, apoyado y derecho`, lejos[0] === lugar && lejos[1] < 1.5 && Math.abs(s.v.y - s.v.piso) < 0.5 && s.v.up > 0.985 && !s.v.agua, `a ${lejos[1].toFixed(1)} m del punto, altura ${s.v.y.toFixed(1)} en piso de ${s.v.piso.toFixed(1)}, derecho ${s.v.up}`);
+    } else check(size, `${nombre}: es ese lugar`, L.calle.test(s.calle) && (!L.zona || L.zona.test(s.zona + s.calle)), `${s.calle} · ${s.zona}`);
     check(size, `${nombre}: punto despejado, sano y con el tanque lleno`, !!s.v && !s.v.tapado && s.junto === 0 && s.v.dmg === 0 && s.v.fuel > 0.98, `a menos de 12 m: ${s.junto}, daño ${s.v && s.v.dmg}, tanque ${s.v && s.v.fuel}`);
-    if (gente) check(size, `${nombre}: con gente y tráfico`, !s.vacio && s.carros > 0, `${s.carros} vehículos, ${s.peds} personas`);
+    if (gente) check(size, `${nombre}: con gente y tráfico`, !s.vacio && (s.carros > 0 || cerro), `${s.carros} vehículos, ${s.peds} personas`);
     else check(size, `${nombre}: sin nada en la calle`, s.vacio && s.carros === 0 && s.peds === 0 && s.gente3d === 0, `${s.carros} vehículos, ${s.peds} personas, ${s.gente3d} grupos a la vista`);
     check(size, `${nombre}: nada de la partida en pantalla`, s.partida.length === 0, s.partida.join(' '));
     return s;
@@ -75,6 +80,7 @@ async function run(size, o) {
     return s;
   };
   const escoge = async (lugar, gente, boton = true) => {
+    if (!tel && TECLA[lugar]) { await page.keyboard.press(TECLA[lugar]); if (await page.evaluate(() => window.__gye.prueba.gente) !== gente) await page.keyboard.press('ArrowRight'); check(size, `con el número se escoge ${lugar}`, await page.evaluate((l) => window.__gye.prueba.lugar === l, lugar)); }
     if (tel || lugar !== 'narcisa') { await toca(`#probar [data-lugar="${lugar}"]`); await toca(`#probar [data-gente="${gente ? 1 : 0}"]`); }
     else { await page.keyboard.press('Digit2'); if (await page.evaluate(() => window.__gye.prueba.gente) !== gente) await page.keyboard.press('ArrowRight'); }
     const q = await page.evaluate(() => [window.__gye.prueba.lugar, window.__gye.prueba.gente]);
@@ -122,10 +128,21 @@ async function run(size, o) {
   await page.waitForTimeout(500);
   check(size, 'pregunta dónde y con quién', (await estado(page)).pide && await cabe('#probar .caja') && await cabe('#probar [data-si]'));
   const nombres = await page.evaluate(() => [...document.querySelectorAll('#probar [role="radio"] b')].map((b) => b.textContent).join(' | '));
-  check(size, 'los tres lugares y los dos modos', /Lomas de Urdesa \| Narcisa de Jesús \| Vía a Samborondón \| Con gente y tráfico \| Sin nada/.test(nombres), nombres);
+  check(size, 'los ocho lugares y los dos modos', /Lomas de Urdesa \| Narcisa de Jesús \| Vía a Samborondón \| Mapasingue \| Peñón del Río \| Cerro de La Joya \| Cerro Grande \| Vía a la Costa \| Con gente y tráfico \| Sin nada/.test(nombres), nombres);
+  check(size, 'cabe todo sin deslizar', await page.evaluate(() => { const c = document.querySelector('#probar .caja'); return c.scrollHeight <= c.clientHeight + 1; }), await page.evaluate(() => { const c = document.querySelector('#probar .caja'); return `${c.scrollHeight} de ${c.clientHeight}`; }));
+  const corta = await page.evaluate(() => [...document.querySelectorAll('#probar button b, #probar button small')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getClientRects().length > 1 || e.offsetHeight > 48).map((e) => e.textContent));
+  check(size, 'los nombres se leen enteros', !corta.length, corta.join(' / '));
   await shot(page, P('02-pregunta'));
+  if (size === 'tel') { // un teléfono corto: se puede deslizar y «Empezar» no se pierde
+    await page.setViewportSize({ width: 360, height: 600 }); await page.waitForTimeout(400);
+    check(size, 'en un teléfono corto «Empezar» se ve', await cabe('#probar [data-si]') && await cabe('#probar .caja'));
+    await shot(page, P('02-pregunta-corto'));
+    await page.setViewportSize(o.viewport); await page.waitForTimeout(400);
+  }
   await toca('#probar [data-no]');
   check(size, 'cancelar deja en el panel', await page.evaluate(() => window.__gye.admin.isOpen && !window.__gye.prueba.isOpen));
+
+  if (process.env.PARTE === 'cerros') { await cerros(); await final(); return; }
 
   // ---------- Samborondón, sin nada ----------
   await toca('#admin [data-probar]');
@@ -200,8 +217,10 @@ async function run(size, o) {
   s = await sale('chiva en narcisa sin nada', 'narcisa', false);
   await anda('13-chiva', s);
 
+  await final();
   // ---------- la partida, intacta ----------
-  if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');
+  async function final() {
+  if (!await page.evaluate(() => window.__gye.admin.isOpen)) { if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3'); }
   await page.waitForTimeout(1200);
   check(size, 'la partida guardada no cambió', await guardada(page) === antes);
   check(size, 'ningún error en la página', !errors.length, errors.slice(0, 5).join(' / '));
@@ -212,6 +231,46 @@ async function run(size, o) {
   const f = await page.evaluate(() => ({ url: location.search, admin: window.__gye.admin.isOpen, plata: window.__gye.wallet.money, inicio: !document.getElementById('start').classList.contains('hidden') }));
   check(size, 'al cerrar el panel vuelve al inicio, con la partida como estaba', !/admin/.test(f.url) && !f.admin && f.inicio && f.plata === 123.45 && await guardada(page) === antes, JSON.stringify(f));
   await ctx.close();
+  }
+
+  // ---------- los cinco lugares de lomas: cada uno con un vehículo distinto ----------
+  async function cerros() {
+    const LISTA = process.env.TIPO ? ['mapasingue', 'penon', 'joya', 'grande', 'costa'].map((l, i) => [process.env.TIPO, l, i === 0]) : [['m_chevrolet_vitara_4x4', 'costa', false], ['m_chevrolet_aveo', 'penon', true], ['bus_urbano', 'mapasingue', true], ['rig', 'grande', true], ['moto', 'joya', true], ['m_chiva_fiestera', 'costa', true]];
+    let k = 20;
+    for (const [tipo, lugar, gente] of LISTA) {
+      const id = await page.evaluate((t) => { const I = window.__gye.admin.items.filter((i) => i.tab === 'car'), q = (f) => (I.find(f) || {}).id; return q((i) => i.id === t || i.type === t || (i.m && i.m.id === t)) || q((i) => String(i.type || i.id).startsWith(t)) || q((i) => i.id.includes(t)); }, tipo);
+      check(size, `se escoge ${tipo}`, !!id && await pick(id), id);
+      await page.waitForTimeout(1500);
+      await toca('#admin [data-probar]');
+      await page.waitForTimeout(300);
+      await escoge(lugar, gente);
+      let s = await sale(`${tipo} en ${lugar}`, lugar, gente);
+      if (gente) { await page.waitForTimeout(6000); s = await estado(page); console.log(`     [${size}] ${lugar}: ${s.carros} vehículos y ${s.peds} personas alrededor`); }
+      await shot(page, P(`${k}-${lugar}`));
+      const f = await anda(`${k + 1}-${lugar}`, s, 12000);
+      check(size, `${tipo} en ${lugar}: sube sin volcarse`, !!f.v && f.v.up > 0.6, `derecho ${f.v && f.v.up}, daño ${f.v && f.v.dmg}`);
+      // y la subida entera, a paso rápido y con las paredes del mapa: doce segundos a fondo
+      const sube = await page.evaluate(() => { const v = window.__gye.player.vehicle, y0 = v.y, x0 = v.pos.x, z0 = v.pos.z; let up = 1, y1 = y0; for (let i = 0; i < 720; i++) { v.drive(1 / 60, 1, 0, false); up = Math.min(up, v.fis ? v.fis.up : 1); y1 = Math.max(y1, v.y); } return { alto: y1 - y0, up, fin: v.fis ? v.fis.up : 1, m: Math.hypot(v.pos.x - x0, v.pos.z - z0), dmg: v.damage }; });
+      check(size, `${tipo} en ${lugar}: sube la loma y queda sobre sus llantas`, sube.alto > 6 && sube.fin > 0.6 && sube.up > 0.3, `${sube.alto.toFixed(0)} m más arriba en ${sube.m.toFixed(0)} m, lo más ladeado ${sube.up.toFixed(2)}, daño ${sube.dmg.toFixed(2)}`);
+      await page.waitForTimeout(1500);
+      await shot(page, P(`${k + 1}-${lugar}-arriba`));
+      if (!tel) { // de cerca, desde atrás y parado: que las llantas queden sobre el suelo que se ve
+        await page.keyboard.down('Space');
+        await waitFor(page, () => window.__gye.player.vehicle.absSpeed < 0.5, null, 40000);
+        await page.keyboard.press('KeyV');
+        const cerca = await waitFor(page, () => { const g = window.__gye, v = g.player.vehicle, c = g.camera.position; return g.lowView > 0.97 && Math.hypot(c.x - v.pos.x, c.y - v.y, c.z - v.pos.z) < 30; }, null, 60000);
+        check(size, `${tipo} en ${lugar}: la vista detrás del vehículo`, !!cerca);
+        await shot(page, P(`${k + 1}-${lugar}-detras`));
+        await page.keyboard.press('KeyV');
+        await waitFor(page, () => window.__gye.lowView < 0.03, null, 40000);
+        await page.keyboard.up('Space');
+      }
+      k += 2;
+      if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');
+      await page.waitForTimeout(1500);
+      check(size, 'vuelve al panel', await page.evaluate(() => window.__gye.admin.isOpen));
+    }
+  }
 }
 const T = { pc: ['pc', { viewport: { width: 1440, height: 900 } }], tel: ['tel', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], acostado: ['acostado', { viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }] };
 for (const k of cual === 'ambos' ? ['pc', 'tel'] : cual.split(',')) { try { await run(...T[k]); } catch (e) { check(k, 'la prueba terminó', false, String(e).slice(0, 400)); } }

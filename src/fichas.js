@@ -91,6 +91,7 @@ export const REAL = {
   m_ceibo_chongon: ['Chevrolet Tahoe 5.3 V8 gasolina AT 4x4, 2024', 'suvg', 183, 8, 355, 518, 2568, '4', 6.05, 0, 'va'],
   m_vw_escarabajo: ['1300 gasolina MT 44 PS, 1970-1973', 'clasico', 125, 25, 43, 86, 800, 'T', 0, 0, 'a'],
   m_chevrolet_vitara: ['1.6 8v gasolina MT 4x4 3 puertas, 1988-1995', 'clasico', 144, 15, 79, 127, 1020, '4', 0, 0, ''],
+  m_lada_niva: ['VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora, 1977-1993', 'clasico', 132, 23, 78, 120, 1150, '4', 5.5, 58, ''],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
   m_suzuki_forsa_1: ['1.0 G10 gasolina MT, 1986-1988', 'clasico', 145, 15.9, 49, 75, 670, 'D', 0, 0, ''],
   m_kia_pregio: ['2.7 diésel MT, 1997-2004', 'van', 140, 22, 82, 172, 1774, 'T', 0, 0, 'a'],
@@ -140,6 +141,7 @@ const AJUSTE = {
   m_vw_escarabajo: { cg: 40, pend: 42, giro: 4.7 }, // el motor sobre las ruedas que empujan: sube bien
   m_chevrolet_vitara: { cg: 47, pend: 70, giro: 4.3 },
   m_chevrolet_vitara_4x4: { de: 'm_chevrolet_vitara', vmax: 105, kg: 1180, cg: 72, agarre: 0.98, freno: 8.8, pend: 85, giro: 5.2 }, // levantado, con llantas de barro
+  m_lada_niva: { cg: 44, agarre: 1.04, freno: 7.9, pend: 88, giro: 4.7 }, // siempre en las cuatro y con reductora: despacio, trepa casi todo
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
