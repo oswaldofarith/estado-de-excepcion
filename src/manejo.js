@@ -13,7 +13,7 @@ import { handling, bajaSombra } from './actors.js';
 import { fichaDe } from './fichas.js';
 import { tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
-import { pesoDe, golpea } from './masas.js';
+import { pesoDe, golpea, siente, parteDe } from './masas.js';
 import { sinChoque } from './vuelo.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
 
@@ -311,8 +311,9 @@ export class Manejo {
     }
     if (this.calma) return;
     if (carro) golpea(v, contra, carro, this.lado.x, this.lado.z, this.lado.nx, this.lado.nz);
+    const ya = carro && carro * siente(parteDe(pesoDe(v), pesoDe(contra))); // lo que sintió por ese carro
     for (const q of f.golpes) {
-      if (carro && q.dv * 0.9 < carro * 1.3) continue; // es el mismo choque con el carro
+      if (carro && q.dv * 0.9 < ya * 1.3) continue; // es el mismo choque con el carro, y no una pared que había detrás
       const c = borde(v.pos, v.heading, v.t.L, v.t.W, q.nx, q.nz);
       v.bump(q.dv * 0.9, c.x, c.z, q.nx, q.nz);
     }
