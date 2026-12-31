@@ -1,0 +1,931 @@
+{
+ "m_byd_seal": {
+  "version": "Seal AWD 390 kW (ficha BYD México 2024)",
+  "fuentes": [
+   "https://www.byd.com/content/dam/byd-site/mx/product/byd-seal/pc/BYD%20SEAL%20flyer-ES-MX-20240401.pdf"
+  ],
+  "estimado": [],
+  "nota": "Ficha oficial de México; también hay RWD de 150 kW (7,5 s, 1922 kg). No se confirmó qué versión se vende en Ecuador."
+ },
+ "m_byd_sealion": {
+  "version": "Sealion 7 AWD 390 kW",
+  "fuentes": [
+   "https://www.byd.com/ec/car/BYDSealion7",
+   "https://bydauto.com.co/d15383ba702ee533e16643d502a21854.pdf",
+   "https://evkx.net/es/models/byd/sealion_7/sealion_7_excellence/specifications/"
+  ],
+  "estimado": [],
+  "nota": "Vmax y 0-100 de BYD Ecuador, pesos y potencia de BYD Colombia; par combinado y giro de la versión europea equivalente."
+ },
+ "m_byd_tang": {
+  "version": "Tang EV 108,8 kWh AWD 380 kW",
+  "fuentes": [
+   "https://www.byd.com/material/byd-site/co/new-byd-tang/flyer/NEW-BYD-TANG-EV-CO.pdf",
+   "https://www.byd.com/ec/car/newtang"
+  ],
+  "estimado": [],
+  "nota": "Ficha oficial de BYD Colombia; la página de Ecuador confirma batería y tracción."
+ },
+ "m_byd_yuan_plus": {
+  "version": "Yuan Plus 60,48 kWh 150 kW",
+  "fuentes": [
+   "https://www.byd.com/ec/car/yuan-plus",
+   "https://evkx.net/models/byd/atto_3/atto_3/specifications/",
+   "https://www.byd.com/content/dam/byd-site/america-public/flyer/yuan-plus-flyer-en-20230525.pdf"
+  ],
+  "estimado": [],
+  "nota": "Pesos, vmax y giro del Atto 3 equivalente; el folleto BYD para América da 1640/2050 kg sin aclarar la batería."
+ },
+ "m_byd_yuan_pro": {
+  "version": "Yuan Pro 130 kW",
+  "fuentes": [
+   "https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_YuanPro_V2.pdf",
+   "https://assetspwa.liverpool.com.mx/assetsBYD/images/PDP/YuanPro/FICHA_YUAN_PRO.pdf",
+   "https://byd.com/content/dam/byd-site/cl/product-detail/BYD-YUAN-PRO-CHILE.pdf"
+  ],
+  "estimado": [],
+  "nota": "Ficha oficial de Brasil (177 cv métricos = 174 hp); la de México da 1540/1915 kg."
+ },
+ "m_deepal_s05": {
+  "version": "S05 eléctrico 175 kW (E-Max, Colombia)",
+  "fuentes": [
+   "https://www.autocosmos.com.co/catalogo/comparar?v1=170572&v2=170571",
+   "https://www.auto-data.net/es/deepal-s05-56.12-kwh-238hp-electric-53698",
+   "https://evkx.net/es/models/deepal/s05/s05_rwd/specifications/"
+  ],
+  "estimado": [],
+  "nota": "Versión de Colombia; vmax de la misma motorización en auto-data (que da 7,3 s) y giro del S05 RWD europeo."
+ },
+ "m_dongfeng_nammi": {
+  "version": "Nammi 01 / Box 42,3 kWh 70 kW",
+  "fuentes": [
+   "https://evkx.net/models/dongfeng/nammi_box/nammi_box_42.3kwh/specifications/",
+   "https://www.elcarrocolombiano.com/?p=296472",
+   "https://www.autoblog.com.uy/2024/11/prueba-nammi-by-dongfeng-430-423-kwh.html?m=0"
+  ],
+  "estimado": [],
+  "nota": "El peso varía según la fuente: 1324 kg (Uruguay), 1355 (evkx) y 1430 (Colombia)."
+ },
+ "m_dongfeng_vigo": {
+  "version": "Vigo / Nammi 06 E2+ 51,87 kWh",
+  "fuentes": [
+   "https://www.elcarrocolombiano.com/lanzamientos/dongfeng-vigo-colombia-suv-electrica-precio-autonomia-datos/",
+   "https://www.autoblog.com.uy/2026/01/prueba-dongfeng-vigo-e2-5187-kwh.html?m=1",
+   "https://evkx.net/es/models/dongfeng/vigo/vigo_51.87_kwh/specifications/"
+  ],
+  "estimado": [],
+  "nota": "0-100 declarado en la región; Autoblog midió 8,2 s y la versión europea declara 7,8 s."
+ },
+ "m_gac_aion_ut": {
+  "version": "Aion UT 60 kWh 150 kW",
+  "fuentes": [
+   "https://evkx.net/es/models/aion/ut/ut_60_kwh/specifications/",
+   "https://ev-database.org/car/3518/GAC-AION-UT-60-kWh",
+   "https://www.carexpert.com.au/gac/aion-ut/luxury/features-and-specs"
+  ],
+  "estimado": [],
+  "nota": "Versión de exportación; no se halló ficha de Ecuador y existe otra de 100 kW."
+ },
+ "m_gac_aion_v": {
+  "version": "Aion V 75 kWh 150 kW",
+  "fuentes": [
+   "https://www.autocosmos.com.co/catalogo/comparar?v1=170580&v2=170581",
+   "https://ev-database.org/car/3559/GAC-AION-V-75-kWh",
+   "https://www.carexpert.com.au/gac/aion-v/2026-luxury-jsk5foak20251118"
+  ],
+  "estimado": [],
+  "nota": "Peso de la versión australiana (que declara 210 Nm); Colombia y Europa declaran 240 Nm, y Europa 1955 kg con norma UE."
+ },
+ "m_geely_ex2": {
+  "version": "EX2 85 kW",
+  "fuentes": [
+   "https://geely.com.uy/wp-content/uploads/2026/01/Ficha-Tecnica-GEELY-EX2.pdf",
+   "https://www.geely.cl/content/uploads/2026/03/FICHA-TECNICA-EX2.pdf",
+   "https://ev-database.org/car/3700/Geely-EX2-35-kWh"
+  ],
+  "estimado": [],
+  "nota": "Ficha oficial de Uruguay, peso bruto de Chile (que declara 130 km/h) y giro de la versión europea."
+ },
+ "m_geely_ex5": {
+  "version": "EX5 Max 60,22 kWh 160 kW",
+  "fuentes": [
+   "https://www.auto-data.net/en/geely-ex5-max-60.22-kwh-218hp-electric-54718"
+  ],
+  "estimado": [],
+  "nota": "Versión de exportación; 218 cv métricos = 215 hp."
+ },
+ "m_great_wall_ora_5": {
+  "version": "Ora 5 58 kWh 150 kW",
+  "fuentes": [
+   "https://ev-database.org/car/3913/GWM-ORA-5-SUV-58-kWh",
+   "https://www.carexpert.com.au/gwm/ora-5/2026/ultra/features-and-specs"
+  ],
+  "estimado": [],
+  "nota": "Versión de exportación (Europa y Australia); Australia declara 8,0 s."
+ },
+ "m_hyundai_ioniq_5": {
+  "version": "Ioniq 5 72,6 kWh 2WD 160 kW",
+  "fuentes": [
+   "https://www.hyundai.news/newsroom/dam/es/Modelos/20211020_ioniq_5/hyundai-ioniq-5-especificaciones.pdf",
+   "https://hyundai.com.uy/uploads/Ficha-tecnica-Ioniq5.pdf"
+  ],
+  "estimado": [],
+  "nota": "Ficha oficial de España 2021; la versión regional reciente (Uruguay) tiene 225 hp con el mismo par y vmax."
+ },
+ "m_kia_ev2": {
+  "version": "EV2 42,2 kWh 107 kW",
+  "fuentes": [
+   "https://www.auto-data.net/en/kia-ev2-42.2-kwh-146hp-56774"
+  ],
+  "estimado": [],
+  "nota": "Versión europea, no se halló ficha de Ecuador; el peso es el mínimo del rango 1545-1650 kg."
+ },
+ "m_kia_ev5": {
+  "version": "EV5 Air 64,2 kWh 2WD 160 kW",
+  "fuentes": [
+   "https://www.kia.com/content/dam/kwcms/ec/es/files/brochure/Fichas2026/FICHA_EV5_V2.pdf",
+   "https://www.autocosmos.cl/catalogo/comparar?v1=179375&v2=179376",
+   "https://evkx.net/models/kia/ev5/ev5_standard_range/specifications/",
+   "https://www.kia.com/hk/en/showroom/ev5/specification.html"
+  ],
+  "estimado": [],
+  "nota": "Motor y alto de Kia Ecuador; prestaciones de Chile, pesos de la misma versión en evkx y giro de Kia Hong Kong."
+ },
+ "m_omoda_e5": {
+  "version": "Omoda E5 Comfort BEV 150 kW",
+  "fuentes": [
+   "https://www.omodajaecoo.ec/files/Ficha_Tecnica_OMODA-E5.pdf",
+   "https://www.omodajaecoo.cl/wp-content/uploads/2025/03/FICHA-TECNICA-OMODA-E5.pdf",
+   "https://evkx.net/models/omoda/e5/e5/specifications/"
+  ],
+  "estimado": [],
+  "nota": "Ficha oficial de Ecuador, pesos de la oficial de Chile (que declara 7,6 s), vmax y giro de evkx."
+ },
+ "m_hyundai_ioniq_hybrid": {
+  "version": "Ioniq híbrido 1.6 GDI DCT",
+  "fuentes": [
+   "https://www.km77.com/coches/hyundai/ioniq/2020/estandar/hev-klass/ioniq-hibrido-16-gdi-104-kw-141-cv-dct-klass/datos"
+  ],
+  "estimado": [],
+  "nota": "Versión española; 141 cv métricos = 139 hp."
+ },
+ "m_hyundai_sonata": {
+  "version": "Sonata híbrido 2.0 GDI DN8 (2020-2023)",
+  "fuentes": [
+   "https://www.auto-data.net/en/hyundai-sonata-viii-dn8-2.0-gdi-192hp-hybrid-automatic-39356",
+   "https://www.0-60specs.com/hyundai/sonata-0-60-times"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "nm"
+  ],
+  "nota": "0-100 calculado desde el 0-60 mph medido (7,6 a 8,9 s); vmax y par combinado estimados por potencia (motor 188 Nm, eléctrico 205 Nm)."
+ },
+ "m_chery_arrizo_5": {
+  "version": "Arrizo 5 1.5 DVVT CVT",
+  "fuentes": [
+   "https://www.auto-data.net/es/chery-arizzo-5-1.5-dvvt-116hp-cvt-36348",
+   "https://www.autocosmos.com.pe/catalogo/2025/chery/arrizo-5/15l-full/167792",
+   "https://autotest.com.ar/pruebas/chery-arrizo5-1-5-luxury-cvt/",
+   "https://www.autoblog.com.uy/2020/01/prueba-chery-arrizo-5-comfort-15-cvt.html",
+   "https://www.fichacompleta.com.br/carros/chery/arrizo-5-rt-1-5-2021"
+  ],
+  "estimado": [
+   "giro"
+  ],
+  "nota": "Giro tomado del Arrizo 5 turbo de Brasil; el 0-100 es medido por Autotest y la vmax es la declarada para el manual."
+ },
+ "m_chevrolet_aveo": {
+  "version": "Aveo sedán 1.5 manual (2024)",
+  "fuentes": [
+   "https://www.auto-data.net/es/chevrolet-aveo-iii-sedan-1.5-99hp-49447",
+   "https://www.elcarrocolombiano.com/?p=212978"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "0-100 estimado a partir del Yaris sedán 1.5 y el Rio 1.4, de peso y potencia parecidos."
+ },
+ "m_kia_rio": {
+  "version": "Rio sedán 1.4 MPI manual",
+  "fuentes": [
+   "https://www.autocosmos.cl/catalogo/2020/kia/rio-4-c/14l-ex-full/169860",
+   "https://www.auto-data.net/en/kia-rio-iv-sedan-fb-uc-facelift-2020-1.4-kappa-100hp-42186"
+  ],
+  "estimado": [],
+  "nota": "Motor y alto de la versión de Chile; prestaciones y pesos del Rio IV sedán 1.4 equivalente en auto-data."
+ },
+ "m_kia_soluto": {
+  "version": "Soluto 1.4 manual",
+  "fuentes": [
+   "https://www.kia.com/content/dam/kwcms/ec/es/files/brochure/Fichas2026/Ficha_técnica_Kia_Soluto_220726.pdf",
+   "https://www.kia.com/pe/showroom/soluto/specification.html",
+   "https://www.kia.com/la/showroom/soluto/specification.html",
+   "https://kia.com/content/dam/kwcms/ph/en/pdf/2024_Brochures/FA_Soluto_2024.pdf",
+   "https://www.auto-data.net/en/kia-soluto-1.4-kappa-95hp-37941"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "0-100 estimado a partir del Kia Rio 1.4 (12,2 s), algo más pesado y potente."
+ },
+ "m_mazda_3": {
+  "version": "Mazda 3 sedán 2.0 e-Skyactiv G",
+  "fuentes": [
+   "https://www.mazda.com.ec/hubfs/MAZDA/Modelos/MAZDA%203/Fichas-tecnicas/2025/Ficha%20T%C3%A9cnica%20Mazda%203.pdf",
+   "https://www.mazda.com.co/globalassets/fichas-tecnicas-2026/ficha-tecnica-mazda-3-2026.pdf",
+   "https://www.ultimatespecs.com/car-specs/Mazda/135522/Mazda-3-(BP)-Sedan-20-e-SkyActiv-G-150.html"
+  ],
+  "estimado": [
+   "vmax",
+   "a100"
+  ],
+  "nota": "Vmax y 0-100 del sedán europeo 2.0 de 150 cv; el peso es el menor de los tres de la ficha de Colombia (1391-1402 kg)."
+ },
+ "m_renault_logan": {
+  "version": "Logan 1.6 16V manual",
+  "fuentes": [
+   "https://contactos.renault.com.co/catalogos/LOGAN/LOGAN-ebrochure.pdf",
+   "https://www.autocosmos.com.co/catalogo/comparar?v1=170689&v2=170690"
+  ],
+  "estimado": [],
+  "nota": "Catálogo de Renault Colombia; no aclara columnas, así que se asignaron 184 km/h y 11,0 s al manual por ser el más liviano (la otra pareja es 174 y 12,8)."
+ },
+ "m_toyota_yaris": {
+  "version": "Yaris sedán 1.5",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/toyota/yaris/1.5l-sport-mt",
+   "https://www.fichacompleta.com.br/es/carros/toyota/yaris-sedan-xl-1-5-at-2025"
+  ],
+  "estimado": [],
+  "nota": "Motor según Ecuador; prestaciones, peso y giro del sedán CVT de Brasil (peso bruto = peso + carga útil de 420 kg)."
+ },
+ "pol_cerato": {
+  "version": "Cerato sedán 1.6 MPI manual (2018-2022)",
+  "fuentes": [
+   "https://www.autocosmos.com.pe/catalogo/comparar?v1=169340&v2=169339",
+   "https://www.drom.ru/catalog/kia/cerato/g_2018_8408/",
+   "https://autotijd.be/en/specs/kia/cerato/16-dpi-manual-4414"
+  ],
+  "estimado": [],
+  "nota": "Motor y peso de la versión de Perú; prestaciones del mismo 1.6 en Rusia."
+ },
+ "m_chery_tiggo_2_pro": {
+  "version": "1.5 gasolina MT Luxury / 2022",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/chery/tiggo_2_pro/1.5l-luxury-mt",
+   "https://www.lanacion.com.ar/autos/test-drive/como-es-y-como-anda-el-chery-tiggo-2-pro-nid13022024/",
+   "https://www.auto-data.net/es/chery-tiggo-2-pro-facelift-2024-1.5-113hp-cvt-55584"
+  ],
+  "estimado": [],
+  "nota": "Potencia y torque de Ecuador; prestaciones y peso de la prueba argentina (1.5 de 109 CV); peso bruto y giro del 1.5 CVT 2024."
+ },
+ "m_chery_tiggo_4_pro": {
+  "version": "1.5 turbo mild hybrid CVT / 2023",
+  "fuentes": [
+   "https://www.eluniverso.com/patrocinado/chery-presento-al-suv-mas-equipado-de-su-categoria-el-tiggo-4-pro-mild-hybrid/",
+   "https://www.lanacion.com.ar/autos/test-drive/como-anda-el-nuevo-chery-tiggo-4-pro-nid17032023"
+  ],
+  "estimado": [],
+  "nota": "Motor y potencia confirmados para Ecuador; el resto es de la prueba argentina del mismo 1.5 turbo."
+ },
+ "m_chevrolet_groove": {
+  "version": "1.5 gasolina MT LTZ/RS / 2026",
+  "fuentes": [
+   "https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/shared-assets/ft-chevrolet-groove-2026.pdf",
+   "https://www.autoblog.com.uy/2026/03/prueba-chevrolet-groove-15-rs-mt.html",
+   "https://motoreu.com/es/chevrolet-groove-1.5-mpi-data-204101"
+  ],
+  "estimado": [],
+  "nota": "Ficha de Chevrolet Ecuador; 0-100 medido en Uruguay; velocidad y giro (10,7 m, tomado como diámetro) de la versión 2021-23."
+ },
+ "m_chevrolet_spark": {
+  "version": "Spark GT 1.2 gasolina MT / 2013-2019",
+  "fuentes": [
+   "https://renting.rentingcolombia.com/hubfs/(RPN)%20Renting%20Persona%20Natural/Fichas%20tecnicas%20autos%20/Ficha%20tecnica%20Spark%20GT.pdf",
+   "https://www.km77.com/coches/chevrolet/spark/2013/5-puertas/ltz/spark-12-ltz/datos"
+  ],
+  "estimado": [],
+  "nota": "Ficha colombiana del Spark GT; prestaciones y giro del Spark 1.2 LTZ europeo, el mismo auto."
+ },
+ "m_dongfeng_mage": {
+  "version": "1.5 turbo gasolina DCT / 2025-2026",
+  "fuentes": [
+   "https://www.autocosmos.com.pe/catalogo/2026/dongfeng/mage/15t-aut/169042",
+   "https://www.auto.it/marche/dongfeng-dog/modelli/mage-2298/mage-15-t-e2-320t-dct-2132879",
+   "https://www.autohled.cz/a/dongfeng/mage/1-5-turbo-e3-1191402167"
+  ],
+  "estimado": [],
+  "nota": "Versión de Perú; torque y 0-100 de las fichas europeas del mismo motor (la peruana pone 187 Nm, parece errata)."
+ },
+ "m_haval_h6": {
+  "version": "2.0 turbo gasolina DCT 4x4 Supreme / 2021",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/haval/all-new-h6/2.0t_supreme",
+   "https://parabrisas.perfil.com/noticias/test/test-haval-h6-4wd-suv-auto-chino-prueba-de-manejo-review.phtml",
+   "https://www.autocosmos.com.pe/catalogo/2026/haval/h6/new-20l-supreme-4x4-at/169157"
+  ],
+  "estimado": [],
+  "nota": "Potencia y torque de Ecuador; prestaciones y peso aproximado de la prueba argentina del 4x4 (201 hp)."
+ },
+ "m_hyundai_tucson": {
+  "version": "NX4 2.0 gasolina AT 4x2 / 2023-2025",
+  "fuentes": [
+   "https://www.hyundai.cl/content/uploads/ficha-tecnica-tucson-gasolina.pdf",
+   "https://paultan.org/research/hyundai/tucson/nx4/2.0-lite-2024/",
+   "https://auto-data.net/en/hyundai-tucson-iv-g2.0-smartstream-156hp-automatic-45623"
+  ],
+  "estimado": [],
+  "nota": "Versión de Chile; prestaciones de Malasia; peso en el extremo alto del rango 1428-1530 kg de auto-data."
+ },
+ "m_kia_seltos": {
+  "version": "1.5 gasolina / 2026",
+  "fuentes": [
+   "https://www.kia.com/content/dam/kwcms/ec/es/files/brochure/Fichas2026/FICHA_Seltos_ICE.pdf",
+   "https://www.autocarindia.com/car-reviews/kia-seltos-15-petrol-cvt-review-test-drive-416310",
+   "https://www.kia.com/la/showroom/Seltos/specification.html"
+  ],
+  "estimado": [
+   "vmax",
+   "kg"
+  ],
+  "nota": "Velocidad y peso estimados por SUV B de potencia similar (Nissan Kicks 1.6, Chery Tiggo 2 Pro); 0-100 medido en India con CVT."
+ },
+ "m_kia_sportage": {
+  "version": "NQ5 2.0 gasolina AT 4x2 / 2022-2025",
+  "fuentes": [
+   "https://www.autocosmos.cl/catalogo/2025/kia/sportage/20l-lx-gsl-aut/180409",
+   "https://www.auto-data.net/en/compare?carId1=45172",
+   "https://www.kia.com/pe/showroom/new-sportage/specifications.html"
+  ],
+  "estimado": [],
+  "nota": "Versión de Chile y Perú; peso y giro (mínimo de 11,4-12,2 m) de auto-data."
+ },
+ "m_mazda_cx_5": {
+  "version": "2.0 Skyactiv-G AT 4x2",
+  "fuentes": [
+   "https://www.mazda.com.ec/hubfs/MAZDA/MAZDA%20FICHAS%20TECNICAS/MAZDA_CX-5_CATALOGO__FICHA_VF.pdf",
+   "https://www.auto-data.net/es/mazda-cx-5-ii-2.0-skyactiv-g-165hp-awd-automatic-33827"
+  ],
+  "estimado": [],
+  "nota": "Ficha de Mazda Ecuador; prestaciones y giro del 2.0 AWD europeo de 165 CV."
+ },
+ "m_nissan_kicks": {
+  "version": "1.6 gasolina CVT / 2021-2026",
+  "fuentes": [
+   "https://www.autocosmos.com.pe/catalogo/comparar?v1=169557&v2=169556",
+   "https://www.carroclub.com.br/carros/nissan/kicks/ficha-tecnica/26598/nissan-kicks-s-1-6-16v-automatico/"
+  ],
+  "estimado": [],
+  "nota": "Versión de Perú; prestaciones y giro del Kicks 1.6 brasileño."
+ },
+ "m_nissan_x_trail": {
+  "version": "T33 2.5 gasolina CVT 4x4 / 2022-2025",
+  "fuentes": [
+   "https://www.autocosmos.cl/catalogo/2025/nissan/x-trail/25l-exclusive-3row-4x4/179651",
+   "https://www.auto-data.net/en/compare?carId1=46449",
+   "https://sports.yahoo.com/2021-nissan-rogue-ratchets-visual-110000365.html"
+  ],
+  "estimado": [
+   "vmax",
+   "a100"
+  ],
+  "nota": "0-100 deducido del 0-60 mph en 8,2 s del Nissan Rogue 2.5 (mismo auto); velocidad estimada por SUV de potencia similar."
+ },
+ "m_renault_duster": {
+  "version": "II 1.6 gasolina MT 4x2 / 2021-2026",
+  "fuentes": [
+   "https://www.autocosmos.com.pe/catalogo/2026/renault/duster/16l-intens/169664",
+   "https://www.auto-data.net/en/compare&carId1=44306&carId2=&carId3="
+  ],
+  "estimado": [],
+  "nota": "Versión de Perú; prestaciones, peso bruto y giro del mismo 1.6 en auto-data."
+ },
+ "m_suzuki_fronx": {
+  "version": "1.5 gasolina MT / 2023-2025",
+  "fuentes": [
+   "https://www.suzukiauto.co.za/cars/fronx/specs",
+   "https://auto-data.net/en/suzuki-fronx-1.5-dualjet-103hp-mhev-49326",
+   "https://www.citizen.co.za/motoring/suzuki-fronx-long-term-review-test-data"
+  ],
+  "estimado": [],
+  "nota": "Ficha de Suzuki Sudáfrica; peso bruto de la versión híbrida ligera."
+ },
+ "m_suzuki_swift": {
+  "version": "1.2 gasolina MT / 2017-2020",
+  "fuentes": [
+   "https://www.auto-data.net/en/compare?carId1=29727"
+  ],
+  "estimado": [],
+  "nota": "Swift 1.2 K12C de auto-data; no se pudo abrir una ficha de Ecuador."
+ },
+ "m_toyota_corolla_cross": {
+  "version": "1.8 híbrido e-CVT / 2023",
+  "fuentes": [
+   "https://www.fichacompleta.com.br/es/carros/toyota/corolla-cross-xrv-hybrid-1-8-2023"
+  ],
+  "estimado": [],
+  "nota": "Versión de Brasil, 122 CV combinados; el torque es solo del motor a gasolina (el eléctrico da 163 Nm y no se publica el combinado)."
+ },
+ "m_toyota_fortuner": {
+  "version": "2.7 gasolina MT 4x4 / 2019",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/toyota/fortuner/2.7l-4x4-tm",
+   "https://paultan.org/research/toyota/fortuner/an160/2.7-srz-at-4x4-2016/",
+   "https://cararac.com/spec/toyota/fortuner/suv-2015/",
+   "https://yokomotor.com.co/docs/fichas-tecnicas/fortuner.pdf"
+  ],
+  "estimado": [],
+  "nota": "Motor de Ecuador; peso del 2.7 4x4 AT de Malasia; prestaciones del 2.7 AT de tracción trasera."
+ },
+ "m_toyota_raize": {
+  "version": "1.0 turbo gasolina CVT 4x2",
+  "fuentes": [
+   "https://www.toyota.com.bn/car/raize/raize-10t/",
+   "https://www.auto-data.net/en/toyota-raize-1.0i-98hp-cvt-37988",
+   "https://www.autofun.co.id/berita/hasil-uji-akselerasi-0100-kmjam-toyota-raize-lebih-cepat-dari-toyota-corolla-cross-hybrid-nggak-percaya-26855"
+  ],
+  "estimado": [
+   "vmax"
+  ],
+  "nota": "Velocidad estimada por SUV pequeños de potencia similar (Suzuki Fronx 1.5); 0-100 medido en Japón con la versión AWD."
+ },
+ "m_swm_g01": {
+  "version": "1.5 turbo gasolina / 2022",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/SWM/g01",
+   "https://www.auto-data.net/es/swm-g01-1.5t-156hp-53917",
+   "https://www.alvolante.it/listino_auto/swm-g01/1.5_turbo-caratteristiche",
+   "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/swm-motors/g01/1generation/345138/"
+  ],
+  "estimado": [],
+  "nota": "Potencia y torque de Ecuador; prestaciones y peso bruto de la versión europea de 133 CV."
+ },
+ "m_chevrolet_d_max": {
+  "version": "3.0 turbodiésel MT 4x4 cabina doble (Isuzu D-Max 163 CV)",
+  "fuentes": [
+   "https://de.motor1.com/reviews/164775/schicker-arbeiter-isuzu-d-max-30-double-cab-im-test/",
+   "https://www.carexpert.com.au/isuzu/d-max/2013/specs"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "Datos del Isuzu D-Max 3.0 gemelo; 0-100 estimado a partir de pickups diésel de peso y potencia similares."
+ },
+ "m_great_wall_poer": {
+  "version": "2.0 turbodiésel 4x4 / 2025",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/great-wall/poer/4X4_2.0_tm_diesel",
+   "https://gwm.com.pe/media/zxejkb5p/ficha-tecnica-poer-at_compressed.pdf",
+   "https://www.carexpert.com.au/gwm/ute/2022-cannon-2l-utility-4x4-diesel-automatic-jsaafgmw20220401"
+  ],
+  "estimado": [
+   "vmax",
+   "a100"
+  ],
+  "nota": "Motor de Ecuador y pesos de Perú; prestaciones estimadas frente a Isuzu D-Max 3.0 y Toyota Hilux 2.8."
+ },
+ "m_toyota_hilux": {
+  "version": "2.8 turbodiésel AT 4x4 cabina doble / 2020-2024",
+  "fuentes": [
+   "https://www.km77.com/coches/toyota/hilux/2021/doble-cabina/estandar/hilux-doble-cabina-28-204d-4x4-vx/datos",
+   "https://www.auto-data.net/es/toyota-hilux-double-cab-viii-facelift-2024-2.8d-204hp-4x4-53909"
+  ],
+  "estimado": [],
+  "nota": "Ficha europea de la 2.8 de 204 CV; peso bruto en el extremo bajo del rango 3050-3210 kg."
+ },
+ "m_dongfeng_z9": {
+  "version": "2.3 turbodiésel AT 4x4 / 2026",
+  "fuentes": [
+   "https://dongfeng.ec/wp-content/uploads/2026/03/Ficha-Tecnica-All-New-Z9-Diese.pdf",
+   "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/dongfeng/rich-9/1generation/349371/",
+   "https://it.motor1.com/reviews/806980/dongfeng-z9-2026-prova-prezzi/"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "0-100 estimado frente a Toyota Hilux 2.8 y Kia Tasman; la pendiente sale de los 45 grados que publica Dongfeng Ecuador (cifra comercial)."
+ },
+ "m_ford_f_150": {
+  "version": "5.0 V8 gasolina AT 4x4 SuperCrew / 2021-2026",
+  "fuentes": [
+   "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2026/specs/2026_Ford_F150_Specs.pdf",
+   "https://www.auto-data.net/en/ford-f-series-f-150-xiv-supercrew-5.0-ti-vct-v8-400hp-ffv-4x4-automatic-43039",
+   "https://autos.yahoo.com/2018-ford-f-150-5-214000434.html"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "0-100 deducido del 0-60 mph en 5,9 s de la F-150 5.0 4x4 2018; la velocidad (107 mph, limitada) es de esa misma prueba."
+ },
+ "pol_tasman": {
+  "version": "2.2 turbodiésel AT 4x4 / 2026",
+  "fuentes": [
+   "https://www.carexpert.com.au/kia/tasman/2026-s-2-2l-utility-4x4-diesel-automatic-jsgkss8s20250516"
+  ],
+  "estimado": [],
+  "nota": "Versión S de Australia."
+ },
+ "m_ceibo_chongon": {
+  "version": "Chevrolet Tahoe 5.3 V8 gasolina AT 4x4 / 2024",
+  "fuentes": [
+   "https://gmauthority.com/blog/gm/chevrolet/tahoe/2024-chevrolet-tahoe/2024-chevrolet-tahoe-specifications",
+   "https://uk.news.yahoo.com/tested-2021-chevy-tahoe-z71-120000435.html",
+   "https://news.yahoo.com/2017-chevrolet-tahoe-4wd-223600640.html"
+  ],
+  "estimado": [
+   "vmax",
+   "a100"
+  ],
+  "nota": "Velocidad del Tahoe 5.3 4x4 2017 (114 mph, limitada); 0-100 deducido del 0-60 mph en 7,5 s del Tahoe Z71 2021."
+ },
+ "m_vw_escarabajo": {
+  "version": "1300 gasolina MT 44 PS / 1970-1973",
+  "fuentes": [
+   "https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1300-profile-19591",
+   "https://www.auto-data.net/en/volkswagen-kaefer-1300-1.3-11-44hp-8350",
+   "http://www.kfz-tech.de/Engl/Hersteller/VW/VWKaefer13021970.htm",
+   "https://zeperfs.com/fiche10762-vw-1300.htm",
+   "https://www.motorsportmagazine.com/archive/article/march-1966/35/the-vw-1300"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "0-100 deducido del 0-60 mph en 23 s del 1300 de 1966; peso del 1300 de 1965-70."
+ },
+ "m_chevrolet_vitara": {
+  "version": "1.6 8v gasolina MT 4x4 3 puertas / 1988-1995",
+  "fuentes": [
+   "https://www.auto-data.net/es/suzuki-vitara-et-ta-1.6-i-80hp-16428"
+  ],
+  "estimado": [],
+  "nota": "Suzuki Vitara 1.6 de 80 CV, el mismo vehículo."
+ },
+ "m_aymesa_andino": {
+  "version": "1.256 cc gasolina MT 4 velocidades (GM BTV) / 1973-1976",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Bedford_HA",
+   "https://ecuador.patiotuerca.com/blog/andino-el-carro-divino/",
+   "https://curbsideclassic.com/curbside-classics-american/automotive-history-compadre-the-anti-cadillac-for-developing-nations",
+   "https://archive.commercialmotor.com/article/17th-september-1971/43/bigger-engines-for-small-bedfords"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "nm",
+   "kg",
+   "traccion",
+   "alto"
+  ],
+  "nota": "Solo motor y potencia son del Andino; el resto sale de la furgoneta Bedford HA, de la que tomó la mecánica."
+ },
+ "m_suzuki_forsa_1": {
+  "version": "1.0 G10 gasolina MT / 1986-1988",
+  "fuentes": [
+   "https://www.ultimatespecs.com/car-specs/Suzuki/5872/Suzuki-Swift-I-10.html",
+   "https://cars-data.com/en/suzuki/swift/1984-hatchback-7580/1-0-1550--1550"
+  ],
+  "estimado": [],
+  "nota": "Suzuki Swift I 1.0, el mismo auto; otra fuente da 140 km/h y 18,2 s."
+ },
+ "m_kia_pregio": {
+  "version": "2.7 diésel MT / 1997-2004",
+  "fuentes": [
+   "https://www.carsales.com.au/research/kia/pregio/2004/no-badge/39b2bfc6-c59e-4216-ae3e-58ee0ed29743/",
+   "https://en.autogidas.lt/auto-katalogas/kia/pregio/2.7-d-3-van-1997-2003-k37200",
+   "https://paultan.org/research/kia/pregio/ct2/2.7/"
+  ],
+  "estimado": [
+   "a100"
+  ],
+  "nota": "0-100 estimado por peso y potencia; la única cifra hallada (11,3 s) no es creíble para 82 hp y 1.774 kg."
+ },
+ "bus_urbano": {
+  "version": "Mercedes-Benz OF 1721 (153 kW) carrozado urbano de 12 m",
+  "fuentes": [
+   "https://www.kaufmann.cl/wp-content/uploads/2016/10/OF-1721-1.pdf",
+   "https://atm.gob.ec/dcom/CONCURSOS/2025/troncal_3/ESPECIFICACIONES_TECNICAS.pdf",
+   "https://repositorio.uta.edu.ec/bitstream/123456789/37099/1/Tesis%20I.M.%20719%20-%20Ar%c3%a9valo%20Huaca%20Henry%20Alexander.pdf"
+  ],
+  "estimado": [
+   "a100",
+   "kg",
+   "alto",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Chasis de 5020 kg según ficha más unos 4800 kg de carrocería; 80 pasajeros y altura según el pliego de la ATM; giro es la mitad del círculo de 24,4 m; aceleración calculada en vacío."
+ },
+ "metro2": {
+  "version": "Volvo B7R 4x2 (D7E, 213 kW) carrozado alimentador de 12 m",
+  "fuentes": [
+   "https://pdfcoffee.com/volvob7r290hpeuro3ampeuro4ampeuro5-pdf-free.html",
+   "https://atm.gob.ec/dcom/CONCURSOS/2025/troncal_3/ESPECIFICACIONES_TECNICAS.pdf",
+   "https://volvobuses.com/content/dam/volvo-buses/markets/mexico/access/access-euro-5.pdf"
+  ],
+  "estimado": [
+   "a50",
+   "vmax",
+   "kg",
+   "giro",
+   "alto",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Giro tomado del Volvo Access de 12,5 m; 80 pasajeros y altura máxima del pliego de alimentadores de la ATM; peso y velocidad por buses iguales de motor trasero."
+ },
+ "metro": {
+  "version": "Volvo B12M / B340M articulado de 18 m (DH12, 340 hp)",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/Volvo_B12M",
+   "https://atm.gob.ec/dcom/CONCURSOS/2025/troncal_3/ESPECIFICACIONES_TECNICAS.pdf",
+   "https://carris.pt/en/discover/fleet/articulated-buses",
+   "https://www.mercedes-benz-bus.com/gb/en/models/citaro/facts-citaro.pdf"
+  ],
+  "estimado": [
+   "a50",
+   "vmax",
+   "nm",
+   "kg",
+   "alto",
+   "giro",
+   "pendiente",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Peso y giro de articulados equivalentes de 18 m (Citaro G, MAN); peso bruto, 160 pasajeros y pendiente de 25 % son exigencias de la ATM; mueve el eje central."
+ },
+ "m_ford_f_600": {
+  "version": "Ford F-600 1977, V8 361 FT a gasolina, caja de 5 marchas, con cajón de madera",
+  "fuentes": [
+   "https://www.ford-trucks.com/forums/1779782-1977-f600-decode-please.html",
+   "https://mymotorlist.com/engines/ford/ft-v8/",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Peso bruto de 19 200 lb y motor 361 de un F-600 de 1977 descifrado; potencia neta de 1973 del mismo motor; peso con cajón y giro estimados por su distancia entre ejes de unos 4 m."
+ },
+ "m_chiva_fiestera": {
+  "version": "Chiva sobre chasis Ford F-600 (V8 361) con carrocería abierta",
+  "fuentes": [
+   "https://www.ford-trucks.com/forums/1779782-1977-f600-decode-please.html",
+   "https://mymotorlist.com/engines/ford/ft-v8/",
+   "https://www.primicias.ec/noticias/entretenimiento/chivas-fiestas-quito-precios-alquilar-tradiciones/"
+  ],
+  "estimado": [
+   "a50",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "pasajeros",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Mismo chasis del F-600 con unos 1900 kg de carrocería; la prensa habla de unos 30 pasajeros de pie, se usan los 35 pedidos."
+ },
+ "camion": {
+  "version": "Hino GD8JLSA (7,7 L, 247 hp) con furgón",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/hino/gd-gd8jlsa/7.7l-camion",
+   "https://www.hinoperu.com.pe:443/sites/default/files/2023-05/specs-gd-1226.pdf",
+   "https://camiones.suzuval.cl/wp-content/uploads/2025/04/fc1118.pdf",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "pbv",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Peso bruto deducido de la capacidad de 9160 kg en Ecuador más 4055 kg del chasis GD de Perú; furgón de unos 1700 kg; velocidad y giro entre los del Hino FC (121 km/h, 6,8 m) y el GH."
+ },
+ "volqueta": {
+  "version": "Hino GH 1826 / GH8J 4x2 (191 kW) con tolva de 8 m³",
+  "fuentes": [
+   "https://hinoperu.com.pe:443/sites/default/files/2023-05/specs-gh-1826-corto.pdf",
+   "https://camiones.suzuval.cl/wp-content/uploads/2025/04/gh_1826.pdf",
+   "https://jacecuador.com/catalogos/HCF_4181.pdf",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a100",
+   "kg",
+   "carga",
+   "alto",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Chasis de 5695 kg más unos 2400 kg de tolva; con 8 m³ de material mojado en la práctica pasa del peso bruto; la JAC de 8 m³ vendida en Ecuador también es de 18 000 kg."
+ },
+ "mixer": {
+  "version": "Foton Auman 3535 6x4 (350 hp) con tambor de 8 m³",
+  "fuentes": [
+   "https://foton.com.ar/es/wp-content/uploads/2025/03/FT-Foton-Auman-C-3535-Mixer-1.pdf",
+   "https://udtrucks.co.jp/sites/default/files/2022-12/04_New%20Quester_CWE%206x4%20Rigid%20Mixer.PDF",
+   "https://auto-che.com/v/zz/zz5257gjbn3847e1l-263-howo.html",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a50",
+   "vmax",
+   "kg",
+   "carga",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Velocidad y giro del mixer UD Quester 6x4 (que declara 61,3 % de pendiente a 25 t); tara de 9293 kg tomada como chasis más unos 3700 kg de tambor; carga de 8 m³ a 2350 kg/m³."
+ },
+ "tracto": {
+  "version": "Hino SS1EKSA 6x4 (12,9 L, 473 hp) con plataforma y contenedor de 40 pies",
+  "fuentes": [
+   "https://ecuador.patiotuerca.com/autos-nuevos/hino/ss-ss1eksa/12.9l-cabezal",
+   "https://www.truckdeal.com.ph/trucks/hino/700-series/ss1eksa-tractor-head/10-wheeler",
+   "https://www.cnmfrs.com/product/justsuntrucks/40-ft-skeleton-trailer-tri-axle-gvwr-46-ton-tare-weight-6000-kg.html",
+   "https://comt.ca/english/programs/trucking/Stability/UMTRI%20Rollover%20of%20Heavy%20Commercial%20Vehicles%201999.pdf"
+  ],
+  "estimado": [
+   "a100",
+   "kg",
+   "carga",
+   "pbv",
+   "alto",
+   "giro",
+   "kgTracto",
+   "kgContenedorCargado",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "kg es tracto (unos 8800) más plataforma (6000); la carga incluye unos 3800 kg del contenedor; peso bruto de 48 t supuesto como tope legal del conjunto; giro es del tracto solo, el conjunto necesita unos 12,5 m."
+ },
+ "basura": {
+  "version": "Hino GH 1826 4x2 con caja compactadora trasera Heil PT1000 de 20 yd³",
+  "fuentes": [
+   "https://hinoperu.com.pe:443/sites/default/files/2023-05/specs-gh-1826-corto.pdf",
+   "https://camiones.suzuval.cl/wp-content/uploads/2025/04/gh_1826.pdf",
+   "https://heil.com/wp-content/uploads/2021/09/PT1000-brochure-2025.pdf",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a100",
+   "carga",
+   "alto",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Peso sumado: chasis 5695 kg más caja de 5170 kg; altura sumada: caja de 2388 mm sobre un bastidor de unos 1050 mm."
+ },
+ "cisterna": {
+  "version": "Autobomba sobre Freightliner M2 (Cummins L9, 360 hp) con tanque de 1000 galones",
+  "fuentes": [
+   "https://www.piercemfg.com/fire-trucks/stock/freightliner-pumper-40353",
+   "https://www.northstoningtonct.gov/sites/g/files/vyhlif4806/f/uploads/final_draft_2019_tanker_spec_1.pdf",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "nm",
+   "kg",
+   "carga",
+   "pasajeros",
+   "pbv",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Motor, tanque y altura de un Pierce sobre Freightliner; pesos y giro típicos de ese chasis; la carga es 3785 kg de agua más dotación y equipo; una cisterna de bomberos grande se limita a 97 km/h."
+ },
+ "ambulancia": {
+  "version": "Hyundai H350 Cargo L2 2.5 CRDi 150 PS equipado como ambulancia",
+  "fuentes": [
+   "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/hyundai/h350/1generation/326093/",
+   "https://www.ultimatespecs.com/car-specs/Hyundai/133705/Hyundai-H350-Cargo-L2-25-CRDi-150HP.html",
+   "https://www.hyundai.at/media/5684/preisliste-h350.pdf",
+   "https://www.me.psu.edu/sommer/me481/notes_07_04.pdf"
+  ],
+  "estimado": [
+   "a100",
+   "kg",
+   "carga",
+   "pasajeros",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Furgón vacío de 2218 kg más unos 630 kg de equipo; la carga es lo que queda hasta 3500 kg; centro de gravedad subido desde los 698 mm típicos de una van."
+ },
+ "moto_policia": {
+  "version": "Suzuki DR 650 SE (644 cc)",
+  "fuentes": [
+   "https://www.motorcyclespecs.co.za/model/suzu/suzuki_dr650se%2005.htm",
+   "https://www.globalsuzuki.com/motorcycle/smgs/products/2024dr650se",
+   "https://www.motorradundreisen.de/motorraddatenbank/suzuki/dr-650-10427.html",
+   "https://www.cycleworld.com/1996-suzuki-dr650/"
+  ],
+  "estimado": [
+   "a100",
+   "pbv",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "0 a 100 llevado desde los 5,0 s de 0 a 60 mph medidos por Cycle World; otras fuentes dan 140 a 146 km/h de máxima; centro de gravedad lleno contando al piloto."
+ },
+ "moto_civil": {
+  "version": "Shineray XY200GY-5 (200 cc doble propósito)",
+  "fuentes": [
+   "https://auto-che.com/v/xy/xy200gy-5-250-shineray.html",
+   "https://somosmoto.pe/lifan/enduro-cross/xtrial-200-lf200gy-4-2017/oqP/print"
+  ],
+  "estimado": [
+   "a50",
+   "cv",
+   "nm",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Potencia y torque de motos chinas de 200 cc equivalentes (la Lifan LF200GY declara 16,1 hp); centro de gravedad lleno contando al piloto."
+ },
+ "mototaxi": {
+  "version": "Bajaj RE 4S a gasolina (ficha de Ecuador)",
+  "fuentes": [
+   "https://www.bajajauto.com/es-ec/three-wheelers/re-4s-petrol",
+   "https://bajajauto.com/three-wheelers/re/specifications"
+  ],
+  "estimado": [
+   "a50",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Todo de la ficha de Bajaj Ecuador; carga es peso bruto menos vacío y los 4 ocupantes incluyen al chofer; aceleración calculada solo con chofer."
+ },
+ "chocon": {
+  "version": "Carro chocón de pista eléctrica para 2 adultos (1,2 kW)",
+  "fuentes": [
+   "https://zamperla.com/product/bumper-car--adult--indoor",
+   "https://en.yiwugo.com/product/detail/946471017.html",
+   "https://www.sinorides.com/products/fold-up-dodgems-for-sale.html"
+  ],
+  "estimado": [
+   "nm",
+   "pbv",
+   "traccion",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "No llega a 50 km/h: alcanza su máxima de 12,6 km/h en unos 3 s; peso de unos 200 kg de un modelo chino de igual tamaño; gira casi sobre sí mismo."
+ },
+ "circo_casa": {
+  "version": "Motorhome clase C sobre Ford E-450 7.3 V8, tipo Winnebago 25B de 8 m",
+  "fuentes": [
+   "https://www.winnebago.com/models/product/specifications/motorhomes/class-c/minnie-winnie",
+   "https://www.rvguide.com/specs/coachmen/class-c/2026/freelander/26mb-ford.html"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "nm",
+   "kg",
+   "carga",
+   "pasajeros",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Torque del Coachmen Freelander sobre el mismo chasis E-450 (versión de 325 hp); los fabricantes no publican el peso vacío, se usa uno típico de ese largo."
+ },
+ "circo_semi": {
+  "version": "Camión rígido pesado Hino GH 1826 4x2 con carrocería alta de circo",
+  "fuentes": [
+   "https://hinoperu.com.pe:443/sites/default/files/2023-05/specs-gh-1826-corto.pdf",
+   "https://camiones.suzuval.cl/wp-content/uploads/2025/04/gh_1826.pdf",
+   "https://repository.up.ac.za/bitstreams/8654d7d4-b66f-493d-aa1e-6ac056e06513/download"
+  ],
+  "estimado": [
+   "a100",
+   "kg",
+   "carga",
+   "alto",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Chasis de 5695 kg más unos 2800 kg de carrocería; centro de gravedad cargado del camión rígido de carga alta del estudio de Pretoria (2,10 m de masa suspendida)."
+ }
+}

@@ -8,6 +8,7 @@ import { groundY, pisoListo } from './suelo.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz, tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
+import { fichaDe, empuje, enCuesta } from './fichas.js';
 
 const matActor = new THREE.MeshLambertMaterial({ vertexColors: true });
 export { matActor };
@@ -241,6 +242,8 @@ export class Vehicle {
     // el carro del jugador maneja con peso; los patrulleros y los carros sueltos siguen con el modelo simple
     const real = this.driver === 'player';
     const hv = real ? handling(t) : null;
+    // sin Rapier también maneja con su ficha (fichas.js): motor, frenos, agarre, giro y cuestas
+    const fi = real ? fichaDe(this.type, t) : null, latMax = real ? (fi.mu * 9.81) / 0.88 : 0;
     // un motor golpeado rinde menos
     const sick = real ? Math.min(1, Math.max(0, this.damage - 0.5) / 0.38) : 0;
     // destrozado: el motor ya no arranca (se puede seguir girando y frenando mientras rueda);
@@ -255,10 +258,10 @@ export class Vehicle {
       if (this.misT <= 0) { this.misT = 0.12 + Math.random() * 0.45; this.mis = Math.random() < (this.damage - 0.62) * 1.6; }
       if (this.mis && throttle > 0) throttle *= 0.12;
     } else this.mis = false;
-    const max = t.max * (1 - 0.3 * sick), acc = t.acc * (1 - 0.25 * sick);
+    const max = (real ? fi.max : t.max) * (1 - 0.3 * sick), acc = t.acc;
     // el volante no salta: gira rápido hacia donde se pide y vuelve al centro todavía más rápido
     const back = Math.abs(steer) < Math.abs(this.steerIn) || Math.sign(steer) !== Math.sign(this.steerIn);
-    const rate = (back ? 9 : 5.5) * dt * (real ? hv.steerK : 1);
+    const rate = (back ? 9 : 5.5) * dt * (real ? fi.volante : 1);
     this.steerIn += Math.max(-rate, Math.min(rate, steer - this.steerIn));
     const steps = Math.max(1, Math.ceil((this.absSpeed * dt) / 0.45));
     const h = dt / steps;
@@ -273,13 +276,20 @@ export class Vehicle {
       // aceleración y frenos
       if (throttle > 0) {
         if (vf < -0.5) vf += 30 * h * throttle; // frena yendo en reversa
-        else {
+        else if (real) {
+          let a = empuje(fi, vf, max, 1 - 0.25 * sick) * throttle;
+          if (!this.el) {
+            const s = (heightAt(this.pos.x + fx * 2, this.pos.z + fz * 2) - heightAt(this.pos.x - fx * 2, this.pos.z - fz * 2)) / 4, sn = s / Math.hypot(1, s);
+            if (sn > 0.02) a = enCuesta(fi, a, sn, vf, throttle) - 9.81 * sn;
+          }
+          vf += a * h;
+        } else {
           // los eléctricos empujan casi igual desde cero hasta cerca de su máxima
           const fr = Math.max(0, vf) / max;
           vf += acc * throttle * h * (t.ev ? 1 - fr * fr * fr : 1 - fr) * (vf < 4 && !t.ev ? 1.25 : 1);
         }
       } else if (throttle < 0) {
-        if (vf > 0.5) { vf -= 28 * h * -throttle * (real ? hv.brakeK : 1); stopping = vf > 6 && throttle < -0.5; }
+        if (vf > 0.5) { vf -= (real ? fi.frena : 28) * h * -throttle; stopping = vf > 6 && throttle < -0.5; }
         else vf -= t.acc * 0.6 * -throttle * h * (1 + Math.min(0, vf) / 9);
       } else vf -= vf * 0.75 * h + Math.sign(vf) * Math.min(Math.abs(vf), 0.6 * h); // rodadura y freno de motor
       if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 13 * h);
@@ -293,7 +303,7 @@ export class Vehicle {
       const turnK = Math.min(1, sp / 4) / (1 + sp / 26);
       const dir = vf >= 0 ? 1 : -1;
       const hand = brake && sp > 7;
-      let yawWant = (this.steerIn + (real ? this.pull * Math.min(1, sp / 12) : 0)) * t.turn * turnK * dir * (hand ? 1.55 : 1);
+      let yawWant = (this.steerIn + (real ? this.pull * Math.min(1, sp / 12) : 0)) * t.turn * (real ? fi.cierra : 1) * turnK * dir * (hand ? 1.55 : 1);
       if (real) {
         // las llantas no dan para girar más cerrado de lo que aguanta su agarre: a alta velocidad el carro
         // se abre un poco (y si se pasa apenas, la cola se suelta); sin freno de mano, derrapando tiende a
@@ -301,7 +311,7 @@ export class Vehicle {
         if (!hand && sp > 3) {
           // despacio el carro se abre (subviraje) y no se desliza; rápido la cola se suelta un poco
           const k = 0.9 + 0.3 * Math.max(0, Math.min(1, (sp - 18) / 10));
-          const ym = (hv.lat * (this.sliding ? 0.84 : 1) * k) / sp;
+          const ym = (latMax * (this.sliding ? 0.84 : 1) * k) / sp;
           yawWant = Math.max(-ym, Math.min(ym, yawWant));
           if (this.sliding) yawWant += 2.2 * Math.atan2(vl, Math.max(1, sp));
         }
@@ -322,7 +332,7 @@ export class Vehicle {
       if (real) {
         // las llantas aguantan hasta cierto empuje lateral: pasado ese límite el carro se desliza.
         // Frenando fuerte el peso se va adelante y atrás se suelta más fácil.
-        const lim = hv.lat * (hand ? 0.38 : 1) * (this.sliding ? 0.84 : 1) * (stopping ? 0.78 : 1) * h;
+        const lim = latMax * (hand ? 0.38 : 1) * (this.sliding ? 0.84 : 1) * (stopping ? 0.78 : 1) * h;
         if (Math.abs(lost) > lim) { lost = Math.sign(lost) * lim; this.sliding = true; keep = hv.scrub; }
         else if (Math.abs(vl) < 1.2) this.sliding = false;
       }

@@ -87,7 +87,7 @@ jobs:
       - run: npm ci
       - name: Todos los vehículos (sin navegador)
         if: matrix.size == 'pc'
-        run: node pipeline/smoke-probar.mjs && node pipeline/smoke-motor.mjs
+        run: node pipeline/smoke-probar.mjs && node pipeline/smoke-motor.mjs && node pipeline/smoke-fichas.mjs --tabla
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
@@ -99,6 +99,7 @@ jobs:
           mkdir -p capturas
           set -o pipefail
           m=0; node pipeline/shots-motor.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-motor.txt || m=1
+          node pipeline/shots-fichas.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-fichas.txt || m=1
           node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}.txt
           [ $m = 0 ]
       - uses: actions/upload-artifact@v4

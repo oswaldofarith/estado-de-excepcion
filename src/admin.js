@@ -28,6 +28,7 @@ import { STATIONS } from './radio.js';
 import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors, CARGAS } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
+import { PARAMS, claveDe, realDe, realParam, deFabrica, limpiaManejo, valoresDe, fichaDe, ceroA } from './fichas.js';
 import { buildCarBody, buildCarLights, buildCarga } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
@@ -81,7 +82,7 @@ const OTHER_CARS = [
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['moto_policia', 'Moto de la Policía', 'La de los L 911, con su agente encima: da vueltas por la ciudad, en los barrios peligrosos van dos y se suma a las persecuciones'], ['mil_poer', null], ['muni_dmax', null],
   ['moto_civil', 'Moto de calle', 'La misma de la Policía pero de civil, en varios colores: anda en el tráfico con gente del barrio'],
   ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
-  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor', 'Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores'], ['rig_p10', 'Tráiler sin contenedor', 'El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores'],
+  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor', 'Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores'], ['@rig_box20', 'Tráiler con contenedor de 20 pies', 'En los patios de contenedores'], ['@rig_van', 'Tráiler con furgón', 'En los patios de contenedores'], ['rig_p10', 'Tráiler sin contenedor', 'El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
 // los hechos con Tripo van juntos, arriba de los demás, y salen buscando «tripo» o con el botón de la lista
@@ -480,6 +481,8 @@ export class Admin {
       if (frs) { for (const [k] of SECTORES) adminPrefs.setFreq(frs.dataset.freqreset, k, 1); if (this.tab === 'car') this.paintOpts(); else this.paintList(true); this.paintFoot(); return; }
       const trs = e.target.closest('[data-textreset]');
       if (trs) { this.setText(trs.dataset.textreset, null); if (this.tab === 'car') this.paintOpts(); this.paintList(true); return; }
+      const mrs = e.target.closest('[data-manreset]');
+      if (mrs) return this.restableceManejo(mrs.dataset.manreset || null);
       if (e.target.closest('.adm-edit')) {
         const sw3 = e.target.closest('[data-paint]');
         if (sw3) return this.setPaint(sw3.dataset.paint);
@@ -503,12 +506,15 @@ export class Admin {
     // la frecuencia: el número cambia mientras se arrastra y se guarda al soltar
     // el nombre y la descripción se guardan mientras se escribe (la lista se repinta al salir del cuadro)
     this.el.oninput = (e) => {
+      const mk = e.target.closest('input[data-mk]'); if (mk) { const o = mk.closest('.mq').querySelector('output'); if (o) o.textContent = this.manejoTxt(mk.dataset.mk, +mk.value); return; }
       const r = e.target.closest('[data-freq]'); if (r) { const o = r.parentElement.querySelector('output'); if (o) o.textContent = freqLabel(+r.value); return; }
       const t = e.target.closest('[data-text]'); if (t) { this.setText(t.dataset.text, t.value, t); return; }
       // el selector de color abierto: el modelo se va pintando con lo que se ve ahí, sin guardar todavía (tick)
       if (e.target.matches('input[data-coladd]')) this.prueba = e.target.value;
     };
     this.el.onchange = (e) => {
+      const mk = e.target.closest('[data-mk]');
+      if (mk) return this.setManejo(mk.dataset.mk, mk.tagName === 'SELECT' ? mk.value : +mk.value);
       const r = e.target.closest('[data-freq]');
       if (r) { adminPrefs.setFreq(r.dataset.fid, r.dataset.freq, +r.value); this.paintFoot(); this.marcaOpts(); return; }
       // (el nombre ya quedó en la lista mientras se escribía: no se la repinta, para no perder el toque que viene)
@@ -1012,7 +1018,7 @@ export class Admin {
     if (!this.$) return;
     const it = this.sel.car, O = this.$.opts, st = this.optsDe === it ? O.scrollTop : 0;
     this.optsDe = it;
-    this.$.optin.innerHTML = it ? `<div class="cab">${this.cabHtml(it)}</div>${it.toggle || it.own ? this.autoHtml(it) : ''}` : '';
+    this.$.optin.innerHTML = it ? `<div class="cab">${this.cabHtml(it)}</div>${it.toggle || it.own ? this.autoHtml(it) : ''}${this.manejoHtml(it)}` : '';
     this.marcaOpts();
     O.scrollTop = st;
   }
@@ -1023,7 +1029,7 @@ export class Admin {
       ${it.toggle ? `<label class="sale${on ? '' : ' no'}"><span>${on ? 'Sale en la calle' : 'Apagado: no sale'}</span><button class="sw${on ? ' on' : ''}" data-cabsw role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button></label>`
         : ''}
       ${this.onProbar && it.tab === 'car' ? `<button class="probar" data-probar aria-label="Probar ${esc(it.name)}">Probar</button>` : ''}
-      ${it.toggle ? '' : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : it.tab === 'car' ? '. Aquí se lo puede ver y probar.' : '. Aquí solo se lo puede ver.'}</p>`}`;
+      ${it.toggle ? '' : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : it.tab === 'car' ? '. Aquí se lo puede ver, probar y ajustarle el manejo.' : '. Aquí solo se lo puede ver.'}</p>`}`;
   }
   // el vehículo que se ve, con lo que tiene puesto en el visor (color, taxi, carga), para salir a manejarlo
   paraProbar(it = this.cur) {
@@ -1071,6 +1077,58 @@ export class Admin {
       </section>`}
     </div>`;
   }
+  // ---------- cómo se maneja (fichas.js): sus parámetros, con el dato real de cada uno al lado ----------
+  manejoTxt(k, v) {
+    const p = PARAMS.find((q) => q.k === k);
+    if (p.op) return (p.op.find(([o]) => o === v) || ['', ''])[1];
+    return (+v).toLocaleString('es-EC', { minimumFractionDigits: p.d || 0, maximumFractionDigits: p.d || 0 }) + (p.u ? ' ' + p.u : '');
+  }
+  manejoHtml(it) {
+    const t = CAR_TYPES[it.type];
+    if (!t || it.tab !== 'car') return '';
+    const c = claveDe(it.type, t), v = valoresDe(c, t), f0 = deFabrica(c, t), real = realDe(c), f = fichaDe(it.type, t), propio = adminPrefs.manejo(c) || {}, hay = Object.keys(propio).length > 0;
+    const seg = (s) => s.toLocaleString('es-EC', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s', cien = ceroA(f, 100), a = cien ? ['0 a 100 km/h', cien] : f.max * 3.6 > 52 ? ['0 a 50 km/h', ceroA(f, 50)] : null;
+    const datos = [a && a[1] ? `<b>${a[0]}</b> ${seg(a[1])}${cien && real && real.d[3] ? ` (el de verdad, ${seg(real.d[3])})` : ''}` : '', `<b>Peso total</b> ${Math.round(f.masa).toLocaleString('es-EC')} kg con su carga y su gente`].filter(Boolean).join(' · ');
+    const filas = PARAMS.map((p) => {
+      const r = realParam(c, p.k), otro = p.k in propio && v[p.k] !== f0[p.k], id = 'mj-' + p.k;
+      const nota = [r ? `Real: ${this.manejoTxt(p.k, r.v)}${r.est ? ' (estimado)' : ''}` : '', otro ? `de fábrica: ${this.manejoTxt(p.k, f0[p.k])}` : ''].filter(Boolean).join(' · ');
+      return `<div class="mq${otro ? ' otro' : ''}" title="${esc(p.a)}"><label for="${id}">${esc(p.n)}</label>${p.op
+        ? `<select id="${id}" data-mk="${p.k}">${p.op.map(([o, n]) => `<option value="${o}"${o === v[p.k] ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`
+        : `<input id="${id}" type="range" min="${p.min}" max="${p.max}" step="${p.s}" value="${v[p.k]}" data-mk="${p.k}"><output>${this.manejoTxt(p.k, v[p.k])}</output>`}
+        <small>${esc(nota)}</small>${otro ? `<button class="lnk" data-manreset="${p.k}" aria-label="Restablecer ${esc(p.n)}">Restablecer</button>` : ''}</div>`;
+    }).join('');
+    return `<div class="adm-edit man" data-man="${esc(c)}"><section>
+      <div class="ttl"><span>Cómo se maneja</span><button class="lnk" data-manreset=""${hay ? '' : ' hidden'}>Restablecer todo</button></div>
+      <p>${real ? `Sale de la ficha real: ${esc(real.d[0])}.` : 'Todavía sin ficha propia: usa la de su clase.'} Cámbialo y toca Probar para sentirlo.</p>
+      <p class="datos">${datos}</p>
+      <div class="mqs">${filas}</div>
+      <details${this.ayudaMan ? ' open' : ''}><summary>Qué hace cada uno</summary><ul>${PARAMS.map((p) => `<li><b>${esc(p.n)}:</b> ${esc(p.a)}</li>`).join('')}</ul></details>
+    </section></div>`;
+  }
+  paintManejo(k) { // se repinta solo esta parte, y el foco se queda donde estaba
+    const E = this.$ && this.$.optin.querySelector('.adm-edit.man');
+    if (!E || !this.sel.car) return;
+    const d = E.querySelector('details'); this.ayudaMan = !!(d && d.open);
+    E.outerHTML = this.manejoHtml(this.sel.car);
+    const n = k && this.$.optin.querySelector(`[data-mk="${k}"]`);
+    if (n) n.focus({ preventScroll: true });
+  }
+  setManejo(k, v) {
+    const it = this.sel.car, t = it && CAR_TYPES[it.type];
+    if (!t) return;
+    const c = claveDe(it.type, t), n = limpiaManejo(k, v);
+    if (n === null) return this.paintManejo(k);
+    const ok = adminPrefs.setManejo(c, k, n === deFabrica(c, t)[k] ? null : n);
+    this.msg = ok ? '' : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
+    this.paintManejo(k); this.paintFoot(); this.paintMsg(true);
+  }
+  restableceManejo(k) {
+    const it = this.sel.car, t = it && CAR_TYPES[it.type];
+    if (!t) return;
+    const ok = adminPrefs.setManejo(claveDe(it.type, t), k, null);
+    this.msg = ok ? (k ? '' : `${it.name}: volvió a su manejo de fábrica.`) : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
+    this.paintManejo(k); this.paintFoot(); this.paintMsg(true);
+  }
   chipsHtml(it) { return colsOf(it).map((c) => `<span class="chip"><button data-paint="${c}" style="background:${c}" aria-label="${it.own ? 'Ponerle' : 'Ver en'} ${c}"></button></span>`).join(''); }
   // la paleta cambió: se repinta sola, sin tocar el selector de color (puede seguir abierto)
   paintColores() {
@@ -1080,7 +1138,7 @@ export class Admin {
   }
   // marca el color que se ve, el que se puede quitar, y qué «volver» hace falta
   marcaOpts() {
-    const E = this.$ && this.$.optin.querySelector('.adm-edit'), it = this.sel.car;
+    const E = this.$ && this.$.optin.querySelector('.adm-edit.auto'), it = this.sel.car;
     if (!E || !it) return;
     const V = this.view, id = it.m.id, q = (s) => E.querySelector(s), ver = V.taxi ? 'taxi' : V.paint;
     for (const b of E.querySelectorAll('[data-paint]')) {

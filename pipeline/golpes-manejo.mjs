@@ -1,6 +1,6 @@
 // ¿Se vuelca un carro al rozar o golpear una baranda, un muro o un carro parado? Todas las velocidades y ángulos, soltando,
 // acelerando y doblando contra el golpe. Dice cuántas veces quedó de lado y cuánto llegó a ladearse.
-// Uso: node pipeline/golpes-manejo.mjs m_chevrolet_vitara_4x4 m_suzuki_swift     (MAN='{"bajo":0.4}' para probar otros valores)
+// Uso: node pipeline/golpes-manejo.mjs m_chevrolet_vitara_4x4 m_suzuki_swift     (FICHA='{"cg":90}' para probar otros valores)
 import { FisicaCarro, specDe } from '../src/rapierfisica.js';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
 const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
@@ -9,7 +9,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 globalThis.addEventListener ||= () => {};
 const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
-const { CAR_TYPES, handling } = await import('../src/actors.js');
+const { CAR_TYPES, handling } = await import('../src/actors.js'), { arma, claveDe, valoresDe } = await import('../src/fichas.js');
 await import('../src/carmodels.js');
 const DT = 1 / 60, S = [];
 for (let x = -200; x <= 600; x += 3) S.push({ x, y: 6.5, z: 0, tx: 1, tz: 0, alto: 6.5, col: false });
@@ -29,8 +29,9 @@ const CASOS = {
 const MANEJA = { soltando: () => [0, 0], acelerando: () => [1, 0], 'contra el golpe': () => [0.6, 0.8], 'saliendo': () => [0.6, -0.8], volantazos: (x) => [0.7, Math.sin(x * 4) > 0 ? 1 : -1] };
 let mal = 0, todas = 0;
 for (const id of process.argv.slice(2)) {
-  const t = { ...CAR_TYPES[id] }; if (process.env.MAN) t.man = { ...t.man, ...JSON.parse(process.env.MAN) };
-  const s = specDe(t, handling(t)), out = [];
+  const t = { ...CAR_TYPES[id] };
+  const s = specDe(t, handling(t), null, arma(id, t, { ...valoresDe(claveDe(id, t), t), ...JSON.parse(process.env.FICHA || '{}') })), out = [];
+  t.max = s.ficha.max;
   for (const [cn, C] of Object.entries(CASOS)) {
     let n = 0, v = 0, peor = [2], cae = 0;
     for (const h of C.h || [0.08, 0.2, 0.4, 0.7, 1.1]) for (const k of [0.25, 0.45, 0.65, 0.85, 1]) for (const [mn, c] of Object.entries(MANEJA)) {

@@ -10,6 +10,7 @@ import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { spinWheels, animDoors } from './car3d.js';
 import { handling, bajaSombra } from './actors.js';
+import { fichaDe } from './fichas.js';
 import { tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
@@ -50,6 +51,8 @@ export class Manejo {
   antes() {
     if (!this.R || this.apagado) return;
     const v = this.g.player.vehicle || null;
+    // le cambiaron el manejo en el panel: sigue donde está, con lo nuevo
+    if (v && v === this.v && this.f && this.f.s.ficha !== fichaDe(v.type, v.t)) { this.seguro(() => this.rearma()); return; }
     if (v === this.v) return;
     if (this.v) this.soltar();
     if (v) this.seguro(() => this.enganchar(v));
@@ -69,13 +72,24 @@ export class Manejo {
     this.v = v;
     const body = v.mesh.userData.body, ws = body.userData.wheels;
     this.y0 = ws ? ws.map((w) => w.position.y) : null;
-    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws)));
+    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws), fichaDe(v.type, v.t)));
     v.fis = this.f; // traffic.js ya no resuelve sus choques
     v.drive = (dt, t, s, b) => { if (!this.seguro(() => this.maneja(dt, t, s, b))) v.drive(dt, t, s, b); };
     v.sync = () => { this.acomoda(); this.dibuja(); };
     this.caido = 0; this.lean = 0; this.ruta = null;
     this.coloca(v.apoyo && !v.lift ? v.apoyo.y * v.apoyo.k : 0);
     this.dibuja();
+  }
+
+  rearma() {
+    const v = this.v, y = v.y - this.g.elevated.surface(v), steer = v.steerIn;
+    if (this.f) for (const e of this.f.otros.values()) if (e.antes) this.suelta(e);
+    const ws = v.mesh.userData.body.userData.wheels, viejo = this.f;
+    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws), fichaDe(v.type, v.t)));
+    v.fis = this.f;
+    if (viejo && viejo.w) viejo.destruir();
+    this.coloca(Math.max(0, Math.min(0.4, y)));
+    v.steerIn = steer;
   }
 
   soltar() {
@@ -171,7 +185,7 @@ export class Manejo {
 
   // ---------- manejar ----------
   maneja(dt, throttle, steer, brake) {
-    const v = this.v, t = v.t, f = this.f, a = performance.now();
+    const v = this.v, t = v.t, f = this.f, a = performance.now(), fi = f.s.ficha;
     this.acomoda();
     // lo mismo que revisa el manejo de siempre antes de mover el carro: daño, gasolina y volante (actors.js)
     const sick = Math.min(1, Math.max(0, v.damage - 0.5) / 0.38), v0 = v.speed;
@@ -183,7 +197,7 @@ export class Manejo {
       if (v.misT <= 0) { v.misT = 0.12 + Math.random() * 0.45; v.mis = Math.random() < (v.damage - 0.62) * 1.6; }
       if (v.mis && throttle > 0) throttle *= 0.12;
     } else v.mis = false;
-    const back = Math.abs(steer) < Math.abs(v.steerIn) || Math.sign(steer) !== Math.sign(v.steerIn), rate = (back ? 9 : 5.5) * dt * handling(t).steerK;
+    const back = Math.abs(steer) < Math.abs(v.steerIn) || Math.sign(steer) !== Math.sign(v.steerIn), rate = (back ? 9 : 5.5) * dt * fi.volante;
     v.steerIn += Math.max(-rate, Math.min(rate, steer - v.steerIn));
     v.impact = 0;
     tickSuelo(v.pos.x, v.pos.z); // para sentir aceras y bordillos
@@ -192,7 +206,7 @@ export class Manejo {
       const c = v.t.rearCircles || [-2, 1.4], L = Math.max(...c) - Math.min(...c) + v.t.W, m = (Math.max(...c) + Math.min(...c)) / 2, s = v.speed, cx = Math.cos(v.rear.h), cz = Math.sin(v.rear.h);
       f.ponerCola({ x: v.rear.x + cx * m, y: v.y, z: v.rear.z + cz * m, h: v.rear.h, vx: cx * s, vz: cz * s, L, W: v.t.W, H: Math.min(3.4, v.t.H || 3) });
     }
-    f.paso(dt, { gas: throttle, dir: Math.max(-1, Math.min(1, v.steerIn + v.pull * Math.min(1, Math.abs(v0) / 12))), freno: brake, max: t.max * (1 - 0.3 * sick), acc: t.acc * (1 - 0.25 * sick) });
+    f.paso(dt, { gas: throttle, dir: Math.max(-1, Math.min(1, v.steerIn + v.pull * Math.min(1, Math.abs(v0) / 12))), freno: brake, max: fi.max * (1 - 0.3 * sick), k: 1 - 0.25 * sick });
     if (!(Number.isFinite(f.pos.x + f.pos.y + f.pos.z + f.q.w + f.vel.x + f.vel.z))) throw new Error('posición perdida');
     this.escribe();
     v.accel = dt > 0 ? (v.speed - v0) / dt : 0;

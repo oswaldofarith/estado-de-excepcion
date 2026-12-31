@@ -19,6 +19,8 @@ const KIND = {
   taxi: { icon: '🚕', title: 'Taxista', veh: 'un taxi' },
 };
 export const jobKind = (v) => (!v ? null : v.fire ? 'fire' : v.amb ? 'amb' : v.t && v.t.taxi ? 'taxi' : null);
+// nada de esperar al jugador en una cuesta que su vehículo no sube (los más pesados llegan a un 28 %)
+const llano = ([x, z]) => Math.max(Math.abs(heightAt(x + 7, z) - heightAt(x - 7, z)), Math.abs(heightAt(x, z + 7) - heightAt(x, z - 7))) / 14 < 0.24;
 const escapeHTML = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -102,7 +104,7 @@ export class Jobs {
     const p = this.player, k = this.shift, x = p.pos.x, z = p.pos.z;
     let j = null;
     if (k === 'fire') {
-      const sp = pickSpot(this.data, x, z, 300, 1400, true);
+      const sp = pickSpot(this.data, x, z, 300, 1400, true, Math.random, llano);
       if (!sp) return this.endShift('No hay llamadas ahora');
       const d = Math.hypot(sp.fx - x, sp.fz - z);
       j = { kind: k, stage: 'go', sp, tx: sp.fx, tz: sp.fz, dist: d, total: 45 + d / 8, put: 0, fire: 1, people: [] };
@@ -111,7 +113,7 @@ export class Jobs {
       j.maxPay = firePay(d, j.total, j.total);
       this.say(`<b>🚒 ¡Incendio!</b>Una casa se quema en ${escapeHTML(j.where)}, a ${fmtD(d)}. Llega en ${fmtT(j.total)} y detente cerca para apagarlo. Paga hasta ${money$(j.maxPay)}.`, 7);
     } else if (k === 'amb') {
-      const sp = pickSpot(this.data, x, z, 300, 1300, false);
+      const sp = pickSpot(this.data, x, z, 300, 1300, false, Math.random, llano);
       if (!sp) return this.endShift('No hay llamadas ahora');
       const d = Math.hypot(sp.x - x, sp.z - z);
       j = { kind: k, stage: 'pickup', sp, tx: sp.x, tz: sp.z, dist: d, total: 40 + d / 8, bumps: 0, people: [] };
@@ -119,7 +121,7 @@ export class Jobs {
       j.where = this.place(sp);
       this.say(`<b>🚑 Emergencia</b>Una persona necesita ayuda en ${escapeHTML(j.where)}, a ${fmtD(d)}. Recógela antes de ${fmtT(j.total)} y llévala al hospital.`, 7);
     } else {
-      const sp = pickSpot(this.data, x, z, 80, 450, false);
+      const sp = pickSpot(this.data, x, z, 80, 450, false, Math.random, llano);
       if (!sp) return this.endShift('No hay pasajeros ahora');
       const d = Math.hypot(sp.x - x, sp.z - z);
       j = { kind: k, stage: 'pickup', sp, tx: sp.x, tz: sp.z, dist: d, total: 60 + d / 7, bumps: 0, people: [] };
@@ -294,7 +296,7 @@ export class Jobs {
       j.stage = 'deliver';
       this.say(`<b>🚑 Paciente a bordo</b>Llévalo a ${escapeHTML(best.name)}, a ${fmtD(j.dist)}, en menos de ${fmtT(j.total)}. Maneja con cuidado: cada golpe descuenta.`, 6);
     } else {
-      const sp = pickSpot(this.data, j.sp.x, j.sp.z, 600, 2600, false);
+      const sp = pickSpot(this.data, j.sp.x, j.sp.z, 600, 2600, false, Math.random, llano);
       if (!sp) return this.fail('<b>🚕 Sin destino</b>El pasajero cambió de idea.');
       j.tx = sp.x; j.tz = sp.z; j.reach = 16;
       j.destName = this.place(sp);

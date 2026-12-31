@@ -30,6 +30,8 @@ jobs:
         run: node pipeline/smoke-cars.mjs
       - name: Manejo y daño (Node)
         run: node pipeline/smoke-drive.mjs
+      - name: Cada vehículo con su ficha de manejo (Node)
+        run: node pipeline/smoke-fichas.mjs --tabla
       - name: Policía (Node)
         run: node pipeline/smoke-police.mjs
       - run: npm run build

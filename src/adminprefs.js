@@ -21,6 +21,8 @@
 // cambia con el juego andando, se pinta de una vez; sin entrada, el plateado de siempre. Su lista de colores
 // (colors.m_deepal_propio) es solo la paleta de donde se escoge en el panel. Lo que se le había cambiado al Ceibo Estero, el
 // carro que tenía antes (m_ceibo_estero), pasa al de ahora: su color, su paleta y el nombre que se le puso.
+// manejo: { vehículo: { parámetro: valor } } lo cambiado en su ficha de manejo (fichas.js dice cuáles hay y entre qué valores);
+// sin entrada, el de fábrica.
 // sec: 2 marca que las frecuencias son de los ocho sectores de ahora; sin esa marca son de los seis de antes y se
 // pasan a los de ahora (OLD_SECTORS en sectores.js): el Norte de antes vale para el Norte y Samborondón, el Oeste
 // para el Oeste y la vía a la Costa, el Centro para el Centro y el Sur, y la Aurora para el Daule.
@@ -30,7 +32,7 @@ const KEY = 'gye-admin';
 
 const off = new Set();
 let paint = {}; // último color que se vio en el visor, por modelo (solo para el visor)
-let colors = {}, freq = {}, texts = {}, pick = {};
+let colors = {}, freq = {}, texts = {}, pick = {}, manejo = {};
 let own = false; // hay ajustes guardados en este navegador
 let base = null;
 
@@ -48,7 +50,7 @@ function ownNew(o, pre = '') {
   return { [pre + OWN]: v, ...r };
 }
 export function clean(d) {
-  const r = { sec: SEC, off: [], colors: {}, freq: {}, texts: {}, pick: {} };
+  const r = { sec: SEC, off: [], colors: {}, freq: {}, texts: {}, pick: {}, manejo: {} };
   if (!d || typeof d !== 'object') return r;
   d = { ...d, colors: ownNew(d.colors), pick: ownNew(d.pick), texts: ownNew(d.texts, 'nombre:') };
   if (Array.isArray(d.off)) r.off = d.off.filter((k) => typeof k === 'string');
@@ -72,12 +74,19 @@ export function clean(d) {
       const v = typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 600) : '';
       if (v && /^(nombre|desc):[\w-]+$/.test(k)) r.texts[k] = v;
     }
+  if (d.manejo && typeof d.manejo === 'object')
+    for (const [id, m] of Object.entries(d.manejo)) {
+      if (!m || typeof m !== 'object' || !/^\w+$/.test(id)) continue;
+      const o = {};
+      for (const [k, v] of Object.entries(m)) if (/^[a-z]+$/.test(k)) { if (typeof v === 'number' && Number.isFinite(v)) o[k] = v; else if (typeof v === 'string' && /^\w$/.test(v)) o[k] = v; }
+      if (Object.keys(o).length) r.manejo[id] = o;
+    }
   return r;
 }
 function apply(d) {
   off.clear();
   for (const k of d.off) off.add(k);
-  colors = d.colors; freq = d.freq; texts = d.texts; pick = d.pick;
+  colors = d.colors; freq = d.freq; texts = d.texts; pick = d.pick; manejo = d.manejo;
 }
 try {
   const raw = globalThis.localStorage.getItem(KEY);
@@ -93,7 +102,7 @@ const listeners = [];
 const emit = (k, on) => { for (const f of listeners) f(k, on); };
 const emitAll = (was) => {
   for (const k of new Set([...was, ...off])) emit(k, !off.has(k));
-  emit('colors:*', true); emit('freq:*', true); emit('text:*', true); emit('pick:*', true);
+  emit('colors:*', true); emit('freq:*', true); emit('text:*', true); emit('pick:*', true); emit('manejo:*', true);
 };
 export const adminPrefs = {
   isOff: (k) => off.has(k),
@@ -147,6 +156,15 @@ export const adminPrefs = {
     emit('text:' + k, true);
     return ok;
   },
+  // lo cambiado del manejo de un vehículo ({ parámetro: valor }; null: nada, va con lo de fábrica)
+  manejo: (id) => manejo[id] || null,
+  setManejo(id, k, v) { // v null: ese parámetro vuelve al de fábrica; k null: todos
+    if (k == null) delete manejo[id];
+    else if (v == null) { if (manejo[id]) { delete manejo[id][k]; if (!Object.keys(manejo[id]).length) delete manejo[id]; } } else (manejo[id] || (manejo[id] = {}))[k] = v;
+    const ok = store();
+    emit('manejo:' + (id || '*'), true);
+    return ok;
+  },
   onChange(f) { listeners.push(f); },
   // enciende todo lo apagado (los colores y frecuencias quedan)
   reset() { const was = [...off]; off.clear(); const ok = store(); for (const k of was) emit(k, true); return ok; },
@@ -167,11 +185,11 @@ export const adminPrefs = {
     emitAll(was);
   },
   // el JSON para public/admin.json
-  export: () => JSON.stringify({ sec: SEC, off: [...off].sort(), colors, freq, texts, pick }, null, 1),
+  export: () => JSON.stringify({ sec: SEC, off: [...off].sort(), colors, freq, texts, pick, manejo }, null, 1),
 };
 
 function store(mine = true) {
   if (mine) own = true;
-  const d = own ? { own: true, sec: SEC, off: [...off], colors, freq, texts, pick, paint } : { paint };
+  const d = own ? { own: true, sec: SEC, off: [...off], colors, freq, texts, pick, manejo, paint } : { paint };
   try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
 }

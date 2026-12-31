@@ -38,13 +38,13 @@ check('es lento', T.max <= 28 && T.max <= Math.min(...MODELS.filter((q) => q.id 
 // el manejo: lento, se mece y se le va la cola, pero ni a volantazos se vuelca
 {
   const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod; await R.init();
-  const { FisicaCarro, specDe } = await import('../src/rapierfisica.js'), { handling } = await import('../src/actors.js'), { mide, dilo } = await import('./mide-manejo.mjs');
-  const A = CAR_TYPES.m_chevrolet_aveo, s = specDe(T, handling(T)), e = mide(R, T, s), a = mide(R, A, specDe(A, handling(A)));
-  check('más lento que un Aveo, se ladea más y se le va más la cola', e.a60 > a.a60 * 2 && e.max < a.max && e.lad > a.lad * 1.25 && e.mano > a.mano * 1.3, dilo(e));
+  const { FisicaCarro, specDe } = await import('../src/rapierfisica.js'), { handling } = await import('../src/actors.js'), { mide, dilo } = await import('./mide-manejo.mjs'), { fichaDe } = await import('../src/fichas.js');
+  const A = CAR_TYPES.m_chevrolet_aveo, s = specDe(T, handling(T), null, fichaDe(ID, T)), e = mide(R, T, s), a = mide(R, A, specDe(A, handling(A), null, fichaDe('m_chevrolet_aveo', A)));
+  check('más lento que un Aveo, se ladea más y se le va más la cola', e.a60 > a.a60 * 1.6 && e.max < a.max && e.lad > a.lad * 1.25 && e.mano > a.mano * 1.3, dilo(e));
   let peor = 0;
   for (const w of [2, 3, 4, 5, 6, 8]) for (const v of [0.5, 0.95]) for (const bache of [0, 0.06]) {
-    const f = new FisicaCarro(R, { heightAt: (x, z) => bache * Math.sin(x * 0.8) * Math.cos(z * 0.5), muros: () => {}, vias: () => [] }, s); f.poner(0, 0.1, 0, 0, T.max * v, 0);
-    for (let q = 0; q < 6; q += 1 / 60) { f.paso(1 / 60, { gas: 0.8, dir: Math.sin(q * w) > 0 ? 1 : -1, freno: false, max: T.max, acc: T.acc }); peor = Math.max(peor, Math.acos(Math.max(-1, Math.min(1, f.up))) * 57.3); }
+    const f = new FisicaCarro(R, { heightAt: (x, z) => bache * Math.sin(x * 0.8) * Math.cos(z * 0.5), muros: () => {}, vias: () => [] }, s); f.poner(0, 0.1, 0, 0, s.ficha.max * v, 0);
+    for (let q = 0; q < 6; q += 1 / 60) { f.paso(1 / 60, { gas: 0.8, dir: Math.sin(q * w) > 0 ? 1 : -1, freno: false, max: s.ficha.max }); peor = Math.max(peor, Math.acos(Math.max(-1, Math.min(1, f.up))) * 57.3); }
   }
   check('a volantazos, en liso y con baches, no se vuelca', peor < 25, `${peor.toFixed(0)}°`);
 }
