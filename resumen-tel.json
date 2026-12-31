@@ -1,0 +1,86 @@
+[
+  {
+    "file": "tel-suburbio",
+    "cual": "antes",
+    "calls": 118,
+    "triangles": 341661,
+    "texturas": 26,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-suburbio",
+    "cual": "despues",
+    "calls": 117,
+    "triangles": 346008,
+    "texturas": 27,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-flor",
+    "cual": "antes",
+    "calls": 109,
+    "triangles": 377221,
+    "texturas": 25,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-flor",
+    "cual": "despues",
+    "calls": 108,
+    "triangles": 415509,
+    "texturas": 22,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-flor-noche",
+    "cual": "antes",
+    "calls": 99,
+    "triangles": 323368,
+    "texturas": 20,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-flor-noche",
+    "cual": "despues",
+    "calls": 108,
+    "triangles": 345529,
+    "texturas": 20,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-suburbio-lluvia",
+    "cual": "despues",
+    "calls": 122,
+    "triangles": 358698,
+    "texturas": 26,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "media",
+    "errors": []
+  }
+]
