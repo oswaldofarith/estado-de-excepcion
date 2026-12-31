@@ -17,7 +17,7 @@ def carga(path):
         if 'mesh' not in nd: continue
         gi=len(names); names.append(nd['name'])
         for p in j['meshes'][nd['mesh']]['primitives']:
-            v=acc(p['attributes']['POSITION']).astype(np.float64); P.append(v); N.append(acc(p['attributes']['NORMAL']).astype(np.float64))
+            v=acc(p['attributes']['POSITION']).astype(np.float64); P.append(v); N.append(acc(p['attributes']['NORMAL']).astype(np.float64) if 'NORMAL' in p['attributes'] else np.zeros_like(v))
             U.append(acc(p['attributes']['TEXCOORD_0']).astype(np.float64) if 'TEXCOORD_0' in p['attributes'] else np.zeros((len(v),2)))
             t=acc(p['indices']).astype(np.int64).reshape(-1,3)+off; F.append(t); M.append(np.full(len(t),p['material'])); G.append(np.full(len(t),gi)); off+=len(v)
     mats=[]

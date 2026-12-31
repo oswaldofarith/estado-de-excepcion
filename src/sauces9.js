@@ -7,7 +7,7 @@
 // - la explanada entre el parque y el mercado, con piso de cemento, bancas y postes;
 // - el parque del mercado, con juegos para niños y bancas;
 // - la antena de telecomunicaciones que marca el croquis;
-// - la casa esquinera de la manzana R7, villa 1, como en la foto (src/casar7.js).
+// - la casa esquinera de la manzana R7, villa 1, con su peatonal (src/casar7.js).
 // Los parqueaderos y las peatonales se decoran por chunk (world.chunkHooks); la antena, el parque y la explanada se
 // arman al acercarse, como los demás lugares de north.js.
 import * as THREE from 'three';

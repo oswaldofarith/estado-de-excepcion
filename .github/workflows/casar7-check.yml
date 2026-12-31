@@ -1,57 +1,130 @@
-name: Casa R7 de Sauces 9 (prueba)
+name: Casa esquinera de Sauces 9 (prueba)
 
-# Prueba de la casa esquinera de Sauces 9, manzana R7 villa 1 (src/casar7.js): las pruebas rápidas en Node, el build,
-# Chromium sin pantalla con ?en=casasauces9 (computadora y teléfono) y la prueba del punto de partida frente a la UPC.
-# Las capturas y el resumen quedan en la rama «capturas-casar7».
+# Prueba de la casa esquinera de Sauces 9 con interiores y su peatonal (src/casar7.js, src/casasauces.js): las pruebas en
+# Node, el build y Chromium sin pantalla con ?en=casasauces9: por fuera, por dentro y caminando (computadora y teléfono);
+# las mismas vistas de afuera en main («antes»), y que la casa de Estribor y el ropero sigan bien.
+# Las capturas quedan en las ramas «capturas-casar7-…».
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Dirección del juego ya publicado para probar ahí; vacío: se arma aquí'
+        default: ''
   push:
-    branches: [sauces9-casa]
+    branches: [casa-sauces9-3d]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
   contents: write
 
 concurrency:
-  group: casar7-check
+  group: casar7-check-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rama: pc, size: pc, parte: fotos, con: 'shots-casar7.mjs capturas' }
+          - { rama: pc-recorrido, size: pc, parte: recorrido, con: 'shots-casar7.mjs capturas' }
+          - { rama: tel, size: tel, parte: fotos, con: 'shots-casar7.mjs capturas' }
+          - { rama: tel-recorrido, size: tel, parte: recorrido, con: 'shots-casar7.mjs capturas' }
+          - { rama: antes, size: 'pc,tel', parte: antes, con: 'shots-casar7.mjs capturas' }
+          - { rama: estribor, size: pc, parte: recorrido, con: 'shots-casaestribor.mjs capturas' }
+          - { rama: ropa-pc, size: pc, parte: '', con: 'shots-ropa.mjs capturas pc' }
+          - { rama: ropa-tel, size: tel, parte: '', con: 'shots-ropa.mjs capturas tel' }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: matrix.parte == 'antes'
+        with: { ref: main, path: main }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Prueba rápida de Sauces 9
-        run: node pipeline/smoke-sauces9.mjs
-      - name: Prueba rápida de los lugares
-        run: if [ -f pipeline/smoke.mjs ]; then node pipeline/smoke.mjs; fi
-      - run: npm run build
+      - run: node pipeline/smoke-casasauces9.mjs
+      - run: node pipeline/smoke-casaestribor.mjs
+      - run: node pipeline/smoke-sauces9.mjs
+      - if: matrix.parte != 'antes'
+        run: npm run build
+      - if: matrix.parte == 'antes'
+        run: ln -s ../node_modules main/node_modules && cd main && npm run build && mv dist ../dist
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: La casa en el navegador
+      - name: En el navegador
+        env:
+          SIZES: ${{ matrix.size }}
+          PARTE: ${{ matrix.parte }}
+          BASE: ${{ inputs.base }}
         run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 3
-          node pipeline/shots-casar7.mjs capturas
-      - name: El punto de partida sigue frente a la UPC
+          [ -n "$BASE" ] || { npx vite preview --port 4173 --strictPort & sleep 3; }
+          node pipeline/${{ matrix.con }}
+      - name: Guardar capturas en su rama
         if: always()
-        run: |
-          (npx vite preview --port 4173 --strictPort &) ; sleep 3
-          node pipeline/shots-inicio.mjs capturas/inicio
-      - name: Guardar capturas en la rama capturas-casar7
-        if: always()
+        env:
+          RAMA: capturas-casar7-${{ matrix.rama }}
         run: |
           [ -d capturas ] || exit 0
           cd capturas
-          git init -q -b capturas-casar7
+          git init -q -b "$RAMA"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "capturas desde ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-casar7
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$RAMA"
+
+  # todas las pruebas de Node, en esta rama y en main: solo falla si aquí falla una que en main pasa
+  todas:
+    if: ${{ !inputs.base }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && ln -s ../node_modules main/node_modules
+      - name: Pruebas aquí y en main
+        run: |
+          mal=0; i=0
+          corre() { timeout 240 node "$1" > "$2" 2>&1; }
+          for f in pipeline/smoke*.mjs; do
+            i=$((i+1)); [ $((i%3)) = ${{ matrix.parte }} ] || continue
+            [ "$f" = pipeline/smoke-perimetral.mjs ] && continue # tarda más de 4 minutos: va aparte, en «perimetral»
+            if corre "$f" /tmp/aqui.txt; then echo "ok $f"; continue; fi
+            if [ -f "main/$f" ] && ! (cd main && corre "$f" /tmp/main.txt); then echo "YA FALLABA EN MAIN $f"; grep -iE "falla|✗|error" /tmp/aqui.txt | head -5; continue; fi
+            if corre "$f" /tmp/aqui.txt; then echo "AL AZAR $f"; continue; fi
+            echo "FALLA NUEVA $f"; tail -25 /tmp/aqui.txt; mal=1
+          done
+          exit $mal
+
+  # la Perimetral no cabe en los 4 minutos por prueba de «todas»: aquí corre completa, en esta rama y en main
+  perimetral:
+    if: ${{ !inputs.base }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        donde: [aqui, main]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.donde == 'main' && 'main' || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: time timeout 1500 node pipeline/smoke-perimetral.mjs

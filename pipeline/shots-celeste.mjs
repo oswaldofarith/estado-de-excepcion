@@ -237,7 +237,7 @@ for (const size of SIZES) {
         ] };
       });
       // la altura del patio de la casa (casaestribor.js)
-      const hy = await page.evaluate(() => window.__gye.interior.casas[0].y + 0.3);
+      const hy = await page.evaluate(() => window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor').y + 0.3);
       for (const [nm, [x, z], h, ang, tilt, d] of cv.vistas) fs.writeFileSync(`${out}/${size}-casaoasis-${nm}.png`, await view(page, null, ang, tilt, 1, [x, h + hy, z, d, true]));
       // de noche, como la toma nocturna: los bañadores en las lamas y la piedra, los aleros, la luz de adentro y los focos del jardín
       await page.evaluate(() => window.__gye.daynight.skip(10));

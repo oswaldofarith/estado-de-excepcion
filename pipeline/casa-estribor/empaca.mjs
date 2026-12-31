@@ -1,9 +1,9 @@
 // Paso 4: empaca lo horneado (hornea.py) y los mapas (mapas.py) al formato que lee src/casaestribor.js, y lo comprueba.
-// uso: node empaca.mjs <carpeta de hornea.py> <mapas.json de vuelca.py> <public/casas3d>
+// uso: node empaca.mjs <carpeta de hornea.py> <mapas.json de vuelca.py> <public/casas3d> [nombre de la casa]
 // (las dos tiras de texturas que hace vuelca.py van en la misma carpeta que mapas.json)
 import fs from 'node:fs';
 import { encV, decV, encI, decI } from '../jj/codec.mjs';
-const [src, mapas, out] = process.argv.slice(2);
+const [src, mapas, out, casa = 'casa_estribor'] = process.argv.slice(2);
 const b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
 fs.mkdirSync(out, { recursive: true });
 // vecinos juntos: los triángulos que comparten puntos van seguidos y comprimen mejor
@@ -53,7 +53,7 @@ const bits = (s) => { const o = []; let a = 0, n = 0; for (const ch of s) { cons
 const alt = (A) => { const o = []; let p = 0; for (let i = 0; i < A.length;) { let n = 1; while (A[i + n] === A[i]) n++; const d = A[i] - p; vari(o, d < 0 ? -d * 2 - 1 : d * 2); vari(o, n); p = A[i]; i += n; } return Buffer.from(o).toString('base64'); };
 const mp = { x0: M.x0, y0: M.y0, z0: M.z0, nx: M.nx, ny: M.ny, nz: M.nz, giros: M.giros, piezas: M.piezas, lb: bits(M.LB), la: bits(M.LA), hb: alt(M.HB), ha: alt(M.HA), v: bits(M.V) };
 // tres archivos en total (la página de Claude admite pocos): los mapas van con la de lejos, y cada textura con su modelo
-for (const [ver, nom] of [['lejos', 'casa_estribor-lejos'], ['pc', 'casa_estribor'], ['tel', 'casa_estribor-l']]) {
+for (const [ver, nom] of [['lejos', casa + '-lejos'], ['pc', casa], ['tel', casa + '-l']]) {
   const parts = {}, T = [];
   for (const f of fs.readdirSync(src).filter((f) => f.startsWith(ver + '-') && f.endsWith('.json')).sort()) {
     const k = f.slice(ver.length + 1, -5);

@@ -33,7 +33,7 @@ async function closeTalk(page) {
 
 async function shot(page, [, f, t], fov = 62) {
   const data = await page.evaluate(([f, t, fov]) => {
-    const g = window.__gye, c = g.interior.casas[0], T = g.camera.constructor, cam = new T(fov, innerWidth / innerHeight, 0.08, 3000);
+    const g = window.__gye, c = g.interior.casas.find((k) => k.K.f === 'casa_estribor'), T = g.camera.constructor, cam = new T(fov, innerWidth / innerHeight, 0.08, 3000);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
     const P = (p) => { const [x, z] = c.W(p[0], p[2]); return [x, c.y + p[1], z]; };
     cam.position.set(...P(f)); cam.lookAt(...P(t));
@@ -60,19 +60,19 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   await page.waitForTimeout(3000);
   if (await closeTalk(page)) await page.waitForTimeout(800);
   const t0 = Date.now();
-  const casaOk = await waitFor(page, () => { const c = window.__gye.interior.casas[0]; return c && c.lista && c.lejos; }, 90000);
+  const casaOk = await waitFor(page, () => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return c && c.lista && c.lejos; }, 90000);
   check(size, 'se arma la casa', casaOk, `en ${Math.round((Date.now() - t0) / 1000)} s`);
   if (!casaOk) { check(size, 'sin errores en la consola', false, errors.slice(0, 6).join(' | ')); await ctx.close(); continue; }
-  const ini = await page.evaluate(() => { const g = window.__gye, c = g.interior.casas[0], p = g.player.pos; return [c.X(p.x, p.z), c.Z(p.x, p.z)].map((v) => +v.toFixed(1)); });
+  const ini = await page.evaluate(() => { const g = window.__gye, c = g.interior.casas.find((k) => k.K.f === 'casa_estribor'), p = g.player.pos; return [c.X(p.x, p.z), c.Z(p.x, p.z)].map((v) => +v.toFixed(1)); });
   check(size, '?en=casaoasis empieza cerca, afuera de la casa', Math.hypot(ini[0] - 5, ini[1]) < 45 && !(ini[0] > -1.2 && ini[0] < 10.6 && ini[1] < 0 && ini[1] > -32), String(ini));
   // de pie en la vereda, delante del ingreso
   const pon = (x, z, h = 0) => page.evaluate(([x, z, h]) => {
-    const g = window.__gye, c = g.interior.casas[0], p = g.player, [wx, wz] = c.W(x, z);
+    const g = window.__gye, c = g.interior.casas.find((k) => k.K.f === 'casa_estribor'), p = g.player, [wx, wz] = c.W(x, z);
     p.pos.x = wx; p.pos.z = wz; c.capa = h; c.piso_ = c.alto(x, z, h); p.speed = 0;
   }, [x, z, h]);
   await pon(8.4, 3.2);
-  const cerca = await waitFor(page, () => { const c = window.__gye.interior.casas[0]; return c.cerca && c.cerca.visible && c.puertas.length === 13 && !c.lejos.visible; }, 90000);
-  const que = await page.evaluate(() => { const c = window.__gye.interior.casas[0]; return { tri: c.geos && Object.values(c.geos).reduce((a, g) => a + g.index.count / 3, 0), lejos: c.lejos && c.lejos.children.reduce((a, m) => a + m.geometry.index.count / 3, 0), puertas: c.puertas.length }; });
+  const cerca = await waitFor(page, () => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return c.cerca && c.cerca.visible && c.puertas.length === 13 && !c.lejos.visible; }, 90000);
+  const que = await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return { tri: c.geos && Object.values(c.geos).reduce((a, g) => a + g.index.count / 3, 0), lejos: c.lejos && c.lejos.children.reduce((a, m) => a + m.geometry.index.count / 3, 0), puertas: c.puertas.length }; });
   check(size, 'de cerca entra el modelo con interiores', cerca && (tel ? que.tri < 115000 : que.tri > 150000), JSON.stringify(que));
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);
   await page.waitForTimeout(2500);
@@ -90,7 +90,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     // cuánto se dibuja: lejos, en la vereda y adentro
     const pinta = async (n, x, z) => {
       const r = await page.evaluate(([x, z]) => {
-        const g = window.__gye, c = g.interior.casas[0], T = g.camera.constructor, cam = new T(60, innerWidth / innerHeight, 0.3, 1500), [wx, wz] = c.W(x, z), [hx, hz] = c.W(5, -12);
+        const g = window.__gye, c = g.interior.casas.find((k) => k.K.f === 'casa_estribor'), T = g.camera.constructor, cam = new T(60, innerWidth / innerHeight, 0.3, 1500), [wx, wz] = c.W(x, z), [hx, hz] = c.W(5, -12);
         cam.position.set(wx, c.y + 2, wz); cam.lookAt(hx, c.y + 3, hz);
         const s = g.landmarks.north.sites.find((q) => q.key === 'ce-casaoasis'), i = g.renderer.info, ve = [c.cerca.visible, c.lejos.visible];
         const lejos = Math.hypot(x - 5, z + 12) > 90; c.cerca.visible = !lejos; c.lejos.visible = lejos;
@@ -108,7 +108,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   if (PARTE !== 'fotos') {
     // el piloto: cada 30 ms pone rumbo al siguiente punto; camina el juego, con sus teclas o su joystick
     await page.evaluate((tel) => {
-      const g = window.__gye, c = g.interior.casas[0], P = (window.__piloto = { ruta: [], fijo: false, anda: false, traza: [] });
+      const g = window.__gye, c = g.interior.casas.find((k) => k.K.f === 'casa_estribor'), P = (window.__piloto = { ruta: [], fijo: false, anda: false, traza: [] });
       const stick = document.getElementById('stick-zone'), v = g.camera.position.clone();
       let abajo = false;
       const dedo = (tipo, mx, my) => { const r = stick.getBoundingClientRect(), k = 48; stick.dispatchEvent(new PointerEvent(tipo, { pointerId: 77, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + mx * k, clientY: r.top + r.height / 2 - my * k })); };
@@ -129,7 +129,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
         if (!tel && !abajo) { tecla('keydown'); abajo = true; }
       }, 30);
     }, tel);
-    const donde = () => page.evaluate(() => { const g = window.__gye, c = g.interior.casas[0], y = g.interior.yo, p = g.player.pos; return { x: +c.X(p.x, p.z).toFixed(2), z: +c.Z(p.x, p.z).toFixed(2), h: +(y.piso - c.y).toFixed(2), adentro: y.adentro, techo: y.techo, k: g.gente.k, y: +(g.player.mesh.position.y - c.y).toFixed(2), libre: c.libre(c.X(p.x, p.z), c.Z(p.x, p.z)), cam: [+c.X(g.camera.position.x, g.camera.position.z).toFixed(2), +(g.camera.position.y - c.y).toFixed(2), +c.Z(g.camera.position.x, g.camera.position.z).toFixed(2)], tapada: c.voz(c.X(g.camera.position.x, g.camera.position.z), g.camera.position.y - c.y, c.Z(g.camera.position.x, g.camera.position.z)), visto: g.player.mesh.visible }; });
+    const donde = () => page.evaluate(() => { const g = window.__gye, c = g.interior.casas.find((k) => k.K.f === 'casa_estribor'), y = g.interior.yo, p = g.player.pos; return { x: +c.X(p.x, p.z).toFixed(2), z: +c.Z(p.x, p.z).toFixed(2), h: +(y.piso - c.y).toFixed(2), adentro: y.adentro, techo: y.techo, k: g.gente.k, y: +(g.player.mesh.position.y - c.y).toFixed(2), libre: c.libre(c.X(p.x, p.z), c.Z(p.x, p.z)), cam: [+c.X(g.camera.position.x, g.camera.position.z).toFixed(2), +(g.camera.position.y - c.y).toFixed(2), +c.Z(g.camera.position.x, g.camera.position.z).toFixed(2)], tapada: c.voz(c.X(g.camera.position.x, g.camera.position.z), g.camera.position.y - c.y, c.Z(g.camera.position.x, g.camera.position.z)), visto: g.player.mesh.visible }; });
     const ir = async (nombre, ruta, ms = 200000) => {
       const t = Date.now(), [fx, fz] = ruta[ruta.length - 1];
       await page.evaluate((r) => { const P = window.__piloto; P.ruta = r; P.fijo = false; P.traza = []; P.anda = true; }, ruta);
@@ -158,10 +158,10 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await ir('llega al pie de la escalera', [[5.78, -17.26], [5.85, -15.6], [6.22, -15.45]]);
     // la escalera: solo adelante, sin girar
     await page.evaluate(() => { const g = window.__gye, P = window.__piloto; P.ruta = [[6.25, -14.95], [6.3, -14.55]]; P.sigue = true; P.fijo = false; P.anda = true; });
-    const medio = await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas[0]; return y.piso - c.y > 1.9; }, 150000);
+    const medio = await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return y.piso - c.y > 1.9; }, 150000);
     const ae = await donde(); check(size, 'en el caracol se lo ve subir', ae.visto && !ae.tapada, JSON.stringify(ae));
     await foto('escalera');
-    const arriba = medio && await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas[0]; return y.piso - c.y > 3.8; }, 150000);
+    const arriba = medio && await waitFor(page, () => { const y = window.__gye.interior.yo, c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return y.piso - c.y > 3.8; }, 150000);
     await page.evaluate(() => { window.__piloto.sigue = false; window.__piloto.para(); });
     const a1 = await donde(); check(size, 'sube por el caracol solo con «adelante»', arriba && a1.libre, JSON.stringify(a1));
     await page.waitForTimeout(1200); await foto('corredor-alto');
@@ -173,10 +173,10 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     // la vista de arriba, adentro: la casa se abre
     await pon(5.91, -18.5, 1); await page.evaluate(() => window.__gye.setView(false));
     await waitFor(page, () => window.__gye.lowView === 0, 90000); await page.waitForTimeout(tel ? 5000 : 9000);
-    const v2 = await page.evaluate(() => { const c = window.__gye.interior.casas[0]; return { corte: +(c.corte - c.y).toFixed(2), alto: +(window.__gye.camera.position.y - c.y).toFixed(1) }; });
+    const v2 = await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return { corte: +(c.corte - c.y).toFixed(2), alto: +(window.__gye.camera.position.y - c.y).toFixed(1) }; });
     check(size, 'desde arriba se ve el dormitorio (se corta el techo)', v2.corte > 5.5 && v2.corte < 6.8 && v2.alto < 45, JSON.stringify(v2)); await foto('arriba-principal');
-    await pon(5.9, -18.15, 0); await waitFor(page, () => { const c = window.__gye.interior.casas[0]; return c.corte - c.y < 3.3; }, 90000); await page.waitForTimeout(3000);
-    const v3 = await page.evaluate(() => { const c = window.__gye.interior.casas[0]; return +(c.corte - c.y).toFixed(2); });
+    await pon(5.9, -18.15, 0); await waitFor(page, () => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return c.corte - c.y < 3.3; }, 90000); await page.waitForTimeout(3000);
+    const v3 = await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'); return +(c.corte - c.y).toFixed(2); });
     check(size, 'desde arriba se ve la sala', v3 > 2.4 && v3 < 3.4, String(v3)); await foto('arriba-sala');
     await page.evaluate(() => window.__gye.daynight.skip(10)); await page.waitForTimeout(1500); await foto('arriba-sala-noche');
     await page.evaluate(() => window.__gye.setView(true)); await waitFor(page, () => window.__gye.lowView > 0.99, 90000); await page.waitForTimeout(2500); await foto('sala-noche');
@@ -186,7 +186,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await pon(8.92, -10.67); await page.waitForTimeout(600);
     const f = await ir('vuelve a la calle', [[7.69, -8.25], [7.4, -6], [7.91, -4.09], [7.91, 0.31], [7.91, 3]]);
     await page.waitForTimeout(6000);
-    const z1 = await page.evaluate(() => { const c = window.__gye.interior.casas[0], y = window.__gye.interior.yo; return { adentro: y.adentro, corte: c.corte, abiertas: c.puertas.filter((p) => p.k > 0.05).length }; });
+    const z1 = await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_estribor'), y = window.__gye.interior.yo; return { adentro: y.adentro, corte: c.corte, abiertas: c.puertas.filter((p) => p.k > 0.05).length }; });
     check(size, 'afuera, todo vuelve a su sitio y las puertas se cierran', !f.adentro && !z1.adentro && z1.corte > 1e4 && z1.abiertas === 0, JSON.stringify(z1)); await foto('de-vuelta');
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 6).join(' | '));
