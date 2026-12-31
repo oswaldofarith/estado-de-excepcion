@@ -900,7 +900,7 @@ export class World {
         const e = 1.5;
         const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e);
         const nl = Math.hypot(nx, 2 * e, nz);
-        flat.vert(x, hunde ? y - hunde[j * (N + 1) + i] : y, z, nx / nl, (2 * e) / nl, nz / nl, gc, baldio ? -baldio[j * (N + 1) + i] : undefined, baldio ? monte(x, z) : undefined);
+        flat.vert(x, hunde ? y - hunde[j * (N + 1) + i] : y, z, nx / nl, (2 * e) / nl, nz / nl, gc, baldio ? -baldio[j * (N + 1) + i] / 16 : undefined, baldio ? monte(x, z) : undefined);
       }
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const a = base + j * (N + 1) + i;

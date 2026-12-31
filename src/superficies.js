@@ -233,7 +233,7 @@ ${SAMPLE}
   cg = mix(vec3(dot(cg, vec3(0.3, 0.6, 0.1))), cg, 0.88);
   vec3 cf = mix(cm, cg, green);
   if (vGyeTU.x < -0.01) {
-    float bal = smoothstep(0.10, 0.34, -vGyeTU.x + 0.40 * gMed + 0.30 * (gC.g - 0.5));
+    float bal = smoothstep(0.22, 0.50, -vGyeTU.x + 0.40 * gMed + 0.30 * (gC.g - 0.5));
     float mon = smoothstep(0.40, 0.62, vGyeTU.y + 0.75 * gMacro + 0.6 * gMed + 0.22 * (gC.b - 0.5));
     vec3 tie = mix(${lin('#8a7354')}, ${lin('#b9a27e')}, clamp(0.5 - 0.9 * gMacro + 1.1 * gMed, 0.0, 1.0));
     tie *= 1.0 + 0.42 * (gC.r - 0.5) + 0.30 * (gC.g - 0.5);

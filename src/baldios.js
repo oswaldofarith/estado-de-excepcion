@@ -50,12 +50,12 @@ export function tupido(x, z, q = 1) {
 
 // ---------------------------------------------------------------- el piso
 // El suelo de un cuadro plano: cuadritos de 5 m donde cambia algo y cuadros grandes (hasta 20 m) donde todo es igual.
-// cual(q, r) dice si el punto es baldío; devuelve cuántos triángulos puso.
+// cual[r·41 + q] dice cuánto de baldío tiene el punto (0…16, de Baldios.puntos); devuelve cuántos triángulos puso.
 export function sueloBaldio(b, x0, z0, cual, color) {
   const id = new Int32Array(W * W).fill(-1), t0 = b.idx.length;
   const v = (q, r) => {
     const k = r * W + q;
-    if (id[k] < 0) { const x = x0 + q * S, z = z0 + r * S; id[k] = b.vert(x, 0, z, 0, 1, 0, color, cual[k] ? -1 : 0, cual[k] ? monte(x, z) : 0.5); }
+    if (id[k] < 0) { const x = x0 + q * S, z = z0 + r * S; id[k] = b.vert(x, 0, z, 0, 1, 0, color, -cual[k] / 16, cual[k] ? monte(x, z) : 0.5); }
     return id[k];
   };
   const parte = (q, r, l) => {
@@ -208,17 +208,20 @@ export class Baldios {
     const u = x / S, v = z / S, i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j;
     return (this.punto(i, j) * (1 - s) + this.punto(i + 1, j) * s) * (1 - t) + (this.punto(i, j + 1) * (1 - s) + this.punto(i + 1, j + 1) * s) * t;
   }
-  // los 41×41 puntos de un cuadro (los del borde son del vecino), o null si no tiene nada
+  // los 41×41 puntos de un cuadro, de 0 (nada) a 16 (todo baldío), o null si no tiene nada. Cada punto lleva algo de sus
+  // vecinos (1-2-1 a lo largo y a lo ancho): así un lindero en diagonal sale parejo y no como una sierra
   puntos(i, j, fuera) {
     if (!this.data) return null;
-    const a = this.bits(i, j), d = this.bits(i + 1, j), e = this.bits(i, j + 1), f = this.bits(i + 1, j + 1);
-    if (!a && !d && !e && !f) return null;
-    const out = new Uint8Array(W * W);
+    let hay = false;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.bits(i + a, j + b)) hay = true;
+    if (!hay) return null;
+    const M = N + 3, u = new Uint8Array(M * M), h = new Uint8Array(M * M), out = new Uint8Array(W * W), g0 = i * N - 1, h0 = j * N - 1;
+    for (let r = 0; r < M; r++) for (let q = 0; q < M; q++) if (this.punto(g0 + q, h0 + r) && !fuera((g0 + q) * S, (h0 + r) * S)) u[r * M + q] = 1;
+    for (let r = 0; r < M; r++) for (let q = 1; q < M - 1; q++) { const k = r * M + q; h[k] = u[k - 1] + 2 * u[k] + u[k + 1]; }
     let n = 0;
     for (let r = 0; r <= N; r++) for (let q = 0; q <= N; q++) {
-      const b = r < N ? (q < N ? a : d) : q < N ? e : f;
-      if (!b || !b[(r % N) * N + (q % N)] || fuera(i * C + q * S, j * C + r * S)) continue;
-      out[r * W + q] = 1; n++;
+      const k = (r + 1) * M + q + 1, v = h[k - M] + 2 * h[k] + h[k + M];
+      if (v) { out[r * W + q] = v; n++; }
     }
     return n ? out : null;
   }
