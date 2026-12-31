@@ -3,6 +3,7 @@
 // Es un sonido aparte del de la partida, que mientras tanto queda en pausa: aquí no hay calle, lluvia, llantas ni radio.
 import { CityAudio } from './audio.js';
 import { CAR_TYPES } from './actors.js';
+import { fichaDe, empuje } from './fichas.js';
 
 const CLAVE = 'gye-admin-sonido', RALENTI = 0.14;
 // un carro parado casi no suena entre todo lo del juego; aquí está solo y se lo oye de cerca
@@ -59,12 +60,12 @@ export class Motor {
     if (!tipo) this.suelta();
     if (tipo && !this.v && (this.espera -= dt) <= 0) {
       const t = CAR_TYPES[tipo];
-      if (t) this.v = { t, type: tipo, absSpeed: 0, throttle: 0, damage: 0 };
+      if (t) this.v = { t, type: tipo, driver: 'player', absSpeed: 0, throttle: 0, damage: 0 };
     }
     const v = this.v, a = this.a;
     if (v) {
-      const M = v.t.max || 30;
-      if (this.pisa) { v.throttle = 1; v.rpm = undefined; v.absSpeed = Math.min(M * 0.97, v.absSpeed + (v.t.acc || 8) * (1 - (v.absSpeed / M) ** 2) * dt); } // sube de cambios como al salir en el juego
+      const fi = fichaDe(v.type, v.t), M = fi.max; // con su ficha, como al manejarlo
+      if (this.pisa) { v.throttle = 1; v.rpm = undefined; v.absSpeed = Math.min(M * 0.97, v.absSpeed + empuje(fi, v.absSpeed) * dt); } // sube de cambios como al salir en el juego
       else {
         const k = Math.exp(-dt * 2.6);
         v.throttle = 0; v.absSpeed = v.absSpeed < 0.05 ? 0 : v.absSpeed * k;

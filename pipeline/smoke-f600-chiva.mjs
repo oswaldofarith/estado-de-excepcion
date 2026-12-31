@@ -19,7 +19,7 @@ const { adminPrefs } = await import('../src/adminprefs.js');
 const { canPaint, fuelSpec } = await import('../src/economy.js');
 const { boardSpec } = await import('../src/subir.js');
 const { buildCarBody, buildCarLights } = await import('../src/carbody.js');
-const { specDe } = await import('../src/rapierfisica.js');
+const { specDe } = await import('../src/rapierfisica.js'), { fichaDe } = await import('../src/fichas.js'), { vuelca } = await import('./mide-manejo.mjs');
 const { mide, dilo } = await import('./mide-manejo.mjs');
 const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
@@ -47,8 +47,9 @@ for (const [ID, nom, kbMax] of [['m_ford_f_600', 'Ford F-600', 1300], ['m_chiva_
   // el chofer cabe en su cabina: el asiento entre el piso y el techo de la puerta
   const Q = caja(d.parts.doorR.pos), B = boardSpec(T, { hx: Q[1][0], len: Q[1][0] - Q[0][0], y0: Q[0][1], y1: Q[1][1], d: Q[1][2] }); check(`${nom}: el chofer queda dentro de la cabina`, B.big && B.seat.y - B.floor > 0.4 && B.seat.y + 0.88 < Q[1][1] + 0.1 && B.seat.x > Q[0][0] && B.seat.x < Q[1][0] && B.floor < Q[0][1] + 0.12, B);
   check(`${nom}: tanque de camión, a diésel`, fuelSpec({ t: T }).cap === 30 && fuelSpec({ t: T }).diesel);
-  const m = (S[ID] = mide(R, T, specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]])))); console.log('     ' + dilo(m));
-  check(`${nom}: pesada, y no se vuelca en una curva normal`, m.up > 0.9 && m.lad > 3 && m.lad < 12 && m.a60 > 5 && m.max < 85 && m.frena > 9);
+  const m = (S[ID] = mide(R, T, specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]]), fichaDe(ID, T)))); console.log('     ' + dilo(m));
+  const s = specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]]), fichaDe(ID, T));
+  check(`${nom}: pesada, y a paso de calle no se vuelca ni con todo el volante`, !vuelca(R, s, 30) && !vuelca(R, s, 45) && m.a60 > 4.8 && m.max < 100 && m.frena > 9, dilo(m));
 }
 check('la chiva es más lenta y se ladea más que la F-600', S.m_chiva_fiestera.a60 > S.m_ford_f_600.a60 && S.m_chiva_fiestera.lad > S.m_ford_f_600.lad);
 // la pintura

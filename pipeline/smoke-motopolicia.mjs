@@ -20,7 +20,7 @@ const { ponUmo, cargaUmo } = await import('../src/umo3d.js');
 const { ID, SPEC, PUNO, DIR, posaPolicia, horneaPolicia, preparaModelo, updateMotosPolicia } = await import('../src/motopolicia.js');
 const { palma } = await import('../src/peatonpose.js');
 const { PatrolCar } = await import('../src/police.js');
-const { specDe } = await import('../src/rapierfisica.js');
+const { specDe } = await import('../src/rapierfisica.js'), { fichaDe } = await import('../src/fichas.js');
 const { quieto, poseEnMoto, sigueManubrio, sientaEnMoto, specDeMoto } = await import('../src/enmoto.js');
 const T = CAR_TYPES[ID], j = lee(`carros3d/${ID}.json`), d = decode(j), nt = (k) => d.parts[k].idx.length / 3;
 const caja = (p) => { const a = [9e9, 9e9, 9e9], b = [-9e9, -9e9, -9e9]; for (let i = 0; i < p.length; i++) { a[i % 3] = Math.min(a[i % 3], p[i]); b[i % 3] = Math.max(b[i % 3], p[i]); } return [a, b]; };
@@ -144,7 +144,7 @@ check('la rueda de adelante gira con la horquilla', eje.distanceTo(ejeD) < 1e-6 
 }
 // ---------- la física ----------
 {
-  const c = specDe(T, { yawK: 10, brakeK: 1, lat: 10 }, j.wheel.pos.map((p) => [p[0], p[2]]));
+  const c = specDe(T, { yawK: 10, brakeK: 1, lat: 10 }, j.wheel.pos.map((p) => [p[0], p[2]]), fichaDe('moto_policia', T));
   check('Rapier la recibe con ancho entre ruedas', JSON.stringify(c).indexOf('null') < 0, Object.keys(c).join());
 }
 check('ni más rápida que un patrullero ni más lenta que una moto', T.max <= 35 && T.max > 31, `${T.max} m/s`);

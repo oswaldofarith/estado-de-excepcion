@@ -11,6 +11,7 @@
 // Los volúmenes (0 a 100) se guardan en este navegador ('gye-volumen') y se cambian en Opciones.
 import { esMovil } from './equipo.js';
 import { Ambiente } from './ambiente.js';
+import { maxDe } from './fichas.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
@@ -417,7 +418,7 @@ export class CityAudio {
 
     // ---- motor ----
     if (vehicle) {
-      const sp = vehicle.absSpeed, max = vehicle.t.max;
+      const sp = vehicle.absSpeed, max = maxDe(vehicle);
       // seis cambios: con el pie suave pasa de cambio temprano (motor tranquilo, como un carro
       // moderno); pisando a fondo estira cada cambio
       const snd = vehicle.t.snd || { p: vehicle.type === 'pickup' ? 0.7 : 1, rough: 0 }, marchas = snd.marchas || 6; // (carmodels.js, sound)
