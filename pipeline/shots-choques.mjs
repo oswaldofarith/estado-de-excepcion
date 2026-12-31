@@ -45,8 +45,8 @@ await E(() => {
   };
   // los de la prueba van derecho hasta que chocan; después, como cualquiera
   const ia = T.updateAI.bind(T), pol = g.police.drivePatrol.bind(g.police);
-  const recto = (v, dt) => { v.vel.x = v.fijo.x; v.vel.z = v.fijo.z; v.pos.x += v.fijo.x * dt; v.pos.z += v.fijo.z * dt; v.sync(); };
-  T.updateAI = (v, dt, p) => { if (v.fijo) { if (!v.golpeado) return recto(v, dt); if (!v.ai.edge) { v.vel.x *= 0.98; v.vel.z *= 0.98; v.integrate(dt); v.sync(); return; } } return ia(v, dt, p); };
+  const recto = (v, dt) => { v.vel.x = v.fijo.x; v.vel.z = v.fijo.z; v.pos.x += v.fijo.x * dt; v.pos.z += v.fijo.z * dt; v.sync(); return true; };
+  T.updateAI = (v, dt, p) => { if (v.fijo) { if (!v.golpeado) return recto(v, dt); if (!v.ai.edge) { v.vel.x *= 0.98; v.vel.z *= 0.98; v.integrate(dt); v.sync(); return true; } } return ia(v, dt, p); };
   g.police.drivePatrol = (v, dt, p) => { if (v.fijo) { if (!v.golpeado) recto(v, dt); return; } return pol(v, dt, p); };
   H.salen = 0; const adopta = T.adoptPed.bind(T); T.adoptPed = (o) => { const r = adopta(o); if (r) H.salen++; return r; };
   const V = g.ownCar.constructor;
@@ -55,7 +55,7 @@ await E(() => {
   // a: metros por la calle desde el punto de la prueba; l: hacia un lado; giro: respecto a la calle
   H.pon = (k, a, l, giro, vel, quien) => {
     const h = H.h0, c = Math.cos(h), s = Math.sin(h), hv = h + giro, x = H.x + c * a - s * l, z = H.z + s * a + c * l;
-    const v = k === 'pol' ? new (g.police.cars.concat(T.vehicles).map((q) => q.constructor).find((q) => q !== V) || V)(g.world, x, z, hv, 'moto') : new V(g.world, H.id(k), x, z, hv);
+    const v = k === 'pol' ? policia(x, z, hv) : new V(g.world, H.id(k), x, z, hv);
     v.willBurn = false; v.driver = quien; v.ai = { speed: vel, stuck: 0 };
     v.vel.x = Math.cos(hv) * vel; v.vel.z = Math.sin(hv) * vel;
     if (quien !== 'player') v.fijo = { x: v.vel.x, z: v.vel.z };
@@ -63,6 +63,8 @@ await E(() => {
     T.addVehicle(v); v.sync();
     return v;
   };
+  // la moto de la Policía la pone la policía misma, donde pueda, y de ahí se trae a la prueba
+  const policia = (x, z, h) => { let c = null; for (let i = 0; i < 400 && !c; i++) { const n = g.police.cars.length; g.police.spawnPatrol(H.x, H.z, 'cruise', 'moto'); if (g.police.cars.length > n) c = g.police.cars[g.police.cars.length - 1]; } if (!c) throw new Error('no salió la moto de la Policía'); T.vehicles.splice(T.vehicles.indexOf(c), 1); c.pos.x = x; c.pos.z = z; c.heading = h; c.el = null; c.lift = 0; return c; };
   H.sube = (v) => { if (P.vehicle) P.vehicle.driver = null; v.driver = 'player'; P.vehicle = v; P.mesh.visible = false; P.pos.x = v.pos.x; P.pos.z = v.pos.z; };
   H.duerme = (ms) => new Promise((r) => setTimeout(r, ms));
   H.corre = async (seg, f) => { for (let i = 0; i < Math.round(seg * 60); i++) { window.__tick(); if (f && f(i / 60)) return i / 60; if (i % 40 === 39) await H.duerme(3); } return seg; };
@@ -72,8 +74,10 @@ await E(() => {
     const c = Math.cos(H.h0), s = Math.sin(H.h0), gy = g.suelo.heightAt(o.x, o.z), el = g.renderer.domElement;
     cam.clearViewOffset(); cam.fov = fov; cam.aspect = el.width / el.height; cam.near = 0.2; cam.updateProjectionMatrix();
     cam.position.set(o.x + c * a - s * l, gy + y, o.z + s * a + c * l); cam.lookAt(o.x, gy + 1.1, o.z); cam.updateMatrixWorld();
-    T.p3d.emite(cam); T.crowd.flush(0);
-    g.renderer.render(g.look.scene, cam);
+    const C = g.camera, p0 = C.position.clone(), q0 = C.quaternion.clone(), f0 = C.fov;
+    C.position.copy(cam.position); C.quaternion.copy(cam.quaternion); C.fov = fov; C.updateProjectionMatrix(); C.updateMatrixWorld();
+    T.p3d.emite(C); T.crowd.flush(0); R();
+    C.position.copy(p0); C.quaternion.copy(q0); C.fov = f0; C.updateProjectionMatrix(); C.updateMatrixWorld();
     const q = document.createElement('canvas'), W = w || Math.min(960, el.width); q.width = W; q.height = Math.round((W * el.height) / el.width / 2) * 2;
     q.getContext('2d').drawImage(el, 0, 0, q.width, q.height);
     return q.toDataURL('image/jpeg', 0.86);
@@ -94,7 +98,7 @@ if (parte === 'choques') {
     const A = H.pon(o.a, 0, 0, 0, 0, 'player'); H.sube(A); H.solo(A); await H.corre(0.8);
     const c = Math.cos(H.h0), s = Math.sin(H.h0), D = A.t.L / 2 + 14;
     const B = H.pon(o.b, D + (o.gb === 0 ? 0 : (o.vb || 0) * 0.5), o.l || 0, o.gb ?? Math.PI, o.vb || 0, o.quienB || 'ai');
-    if (o.b === 'pol') { g.police.cars.push(B); B.par = !!o.par; }
+    if (o.b === 'pol') B.par = !!o.par;
     await H.duerme(400);
     A.vel.x = c * o.va; A.vel.z = s * o.va; H.p.t = 0.5;
     const r = { a: A.type, b: B.type, impA: 0, impB: 0, sube: 0, fotos: [], sano: true }, gente0 = H.salen; let n = 0, tocado = 0, foco = null;
@@ -130,7 +134,7 @@ if (parte === 'choques') {
   check('tu moto contra el costado de un Spark parado: sano y sin trabarse', r.sano && r.jugadorSano && !r.lanza, r);
   { const q = await E(async () => { const H = window.__h, g = window.__gye, P = g.player, A = window.__A; if (P.vehicle) return { arriba: true }; if (!A.vuelo || A.vuelo.f > 0 || A.dead) return { noSePuede: true }; P.pos.x = A.pos.x + 1.2; P.pos.z = A.pos.z; await H.corre(3); P.toggleCar(); await H.corre(5); return { subio: P.vehicle === A, vuelo: !!A.vuelo }; }); check('la moto tirada se levanta al subirse otra vez', q.arriba || q.noSePuede || (q.subio && !q.vuelo), q); }
   r = await choque({ a: 'bus_urbano', b: 'pol', va: 13, vb: 8, l: 0.3, par: true, quienB: 'police', cam: lado, seg: 4 }); saca('bus-policia', r);
-  check('bus contra la moto de la Policía', r.danoA < 0.01 && r.sano && (r.b !== 'moto_policia' || (r.sube > 1 && r.policias === 2)), r);
+  check('bus contra la moto de la Policía', r.danoA < 0.01 && r.sano && r.b === 'moto_policia' && r.sube > 1 && r.policias === 2, r);
   r = await choque({ a: 'chevrolet_spark', b: 'bus_urbano', va: 14, vb: 9, l: 0.4, mira: 'A', cada: tel ? 0 : 5, max: 30, cam: lado, seg: 3 }); saca('spark-bus', r);
   check('un Spark contra un bus: el Spark se lleva el golpe', r.impA > 4 * r.impB && r.danoA > 0.05 && r.danoB < 0.01 && r.sano, r);
   // el interruptor de Admin («Daño de los vehículos») apagado: se guarda y se vuelve a entrar

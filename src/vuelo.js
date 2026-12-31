@@ -61,7 +61,7 @@ function recibe(T, v, q, player) {
   if (v.vuelo && (v.vuelo.f > 0 || v.vuelo.st === 'aire')) return;
   const vuela = q.dv >= 7 && razon >= 2.8;
   if (v.fis) { // la que lleva el jugador
-    if (vuela && player.vehicle === v && esMoto(v.t)) { tumbaJugador(T, v, q, player); lanza(v, q, razon, true); }
+    if (vuela && q.dv >= 8.5 && player.vehicle === v && esMoto(v.t)) { tumbaJugador(T, v, q, player); lanza(v, q, razon, true); }
     return;
   }
   const solos = v.driver !== 'player' && q.o.driver !== 'player';
