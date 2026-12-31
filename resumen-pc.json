@@ -1,0 +1,38 @@
+[
+  {
+    "file": "pc-suburbio",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 43,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-suburbio",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 39,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-suburbio-lluvia",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 42,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
