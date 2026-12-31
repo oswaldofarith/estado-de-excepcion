@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_lada_niva (m_lada_niva)",
+   "ok": true,
+   "extra": "{\"id\":\"m_lada_niva\",\"y\":0.1,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.2,\"vm\":39.7,\"giro\":0.46,\"y1\":0.1,\"s\":1.03,\"resto\":0,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_lada_niva": {
+   "id": "m_lada_niva",
+   "y": 0.10310572385787964,
+   "quieto": 0.00020196894978145687,
+   "d0": 0,
+   "con": true,
+   "a": 2.2,
+   "vm": 39.70492733403293,
+   "giro": 0.46196151481924336,
+   "y1": 0.10239571332931519,
+   "s": 1.0333333333333334,
+   "resto": 0.0036873842572825105,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}
