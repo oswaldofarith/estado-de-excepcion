@@ -1,0 +1,50 @@
+[
+  {
+    "file": "baja-penon",
+    "cual": "antes",
+    "calls": 53,
+    "triangles": 218733,
+    "texturas": 13,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": null,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-penon",
+    "cual": "despues",
+    "calls": 55,
+    "triangles": 220111,
+    "texturas": 15,
+    "mallas": 3,
+    "tri": 2950,
+    "gomas": null,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-joya",
+    "cual": "antes",
+    "calls": 27,
+    "triangles": 178230,
+    "texturas": 8,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": null,
+    "calidad": "baja",
+    "errors": []
+  },
+  {
+    "file": "baja-joya",
+    "cual": "despues",
+    "calls": 33,
+    "triangles": 185162,
+    "texturas": 10,
+    "mallas": 4,
+    "tri": 3360,
+    "gomas": null,
+    "calidad": "baja",
+    "errors": []
+  }
+]
