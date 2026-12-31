@@ -253,6 +253,13 @@ async function run(size, o) {
       check(size, `${tipo} en ${lugar}: sube la loma`, sube.alto > 6 && sube.up > 0.6, `${sube.alto.toFixed(0)} m más arriba en ${sube.m.toFixed(0)} m, lo más ladeado ${sube.up.toFixed(2)}, daño ${sube.dmg.toFixed(2)}`);
       await page.waitForTimeout(1500);
       await shot(page, P(`${k + 1}-${lugar}-arriba`));
+      if (!tel) { // de cerca, desde atrás: que las llantas queden sobre el suelo que se ve
+        await page.keyboard.press('KeyV');
+        await page.waitForTimeout(3500);
+        await shot(page, P(`${k + 1}-${lugar}-detras`));
+        await page.keyboard.press('KeyV');
+        await page.waitForTimeout(500);
+      }
       k += 2;
       if (tel) await page.tap('#prueba-bar [data-n="3"]'); else await page.keyboard.press('Digit3');
       await page.waitForTimeout(1500);
