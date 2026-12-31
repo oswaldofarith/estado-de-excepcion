@@ -1,7 +1,7 @@
 // Capturas del antes y el después de las calles de asfalto (asfalto.js, asfaltomat.js, skid.js) desde el mismo sitio, en
 // un Chromium sin pantalla (WebGL por software), y cuánto cuesta en cuadros por segundo.
 // Uso: BASE=http://localhost:4173/ [MAIN=http://localhost:4174/] node pipeline/shots-asfalto.mjs carpeta pc|tel|baja
-// SOLO=quito,suburbio limita los lugares; AB=1 mide la fluidez contra main (MAIN).
+// SOLO=quito,suburbio limita los lugares; con AB=1 solo mide la fluidez contra main (MAIN).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -18,8 +18,8 @@ const DIA = 'cielo=despejado&lluvia=no', solo = (process.env.SOLO || '').split('
 const QUITO = [{ n: 'altura', cam: [-731.5, 2.4, 78], look: [-744, 0, 116] }, { n: 'cruce', cam: [-716, 3.2, 100], look: [-752, 0, 124] }, { n: 'arriba', cam: [-742, 34, 116], look: [-742, 0, 111] }];
 const SUB = [{ n: 'altura', cam: [-5971.5, 2.4, 3130.5], look: [-5954, 0, 3114] }, { n: 'cerca', cam: [-5963, 1.9, 3125], look: [-5957.5, 0, 3118] }, { n: 'arriba', cam: [-5959, 30, 3123], look: [-5959, 0, 3118] }];
 const spots = [
-  { key: 'quito', q: `en=-734,92&hora=15.5&${DIA}`, vistas: ['juego', ...QUITO], par: true, tel: true, baja: true },
-  { key: 'suburbio', q: `en=-5964,3122&hora=15.5&${DIA}`, vistas: ['juego', ...SUB], par: true, tel: true, baja: true },
+  { key: 'quito', q: `en=-734,92&hora=11&${DIA}`, vistas: ['juego', ...QUITO], par: true, tel: true, baja: true },
+  { key: 'suburbio', q: `en=-5964,3122&hora=11&${DIA}`, vistas: ['juego', ...SUB], par: true, tel: true, baja: true },
   { key: 'quito-lluvia', q: 'en=-734,92&hora=16&lluvia=si', vistas: QUITO.slice(0, 2) },
   { key: 'suburbio-mojado', q: 'en=-5964,3122&hora=16&lluvia=mojado', vistas: SUB.slice(0, 2), tel: true },
   { key: 'quito-noche', q: 'en=-734,92&hora=21&cielo=despejado&lluvia=no', vistas: QUITO.slice(0, 2) },
@@ -51,10 +51,11 @@ async function abre(size, url, errors = []) {
   await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
   return { ctx, page, errors };
 }
+const sinHud = (page) => page.addStyleTag({ content: '#hud, #hud *, #touch, #touch * { visibility: hidden !important; } #attrib, #attrib * { visibility: visible !important; }' });
 const mideFps = (page, ms) => page.evaluate((ms) => new Promise((res) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t > ms) res(Math.round((n * 100000) / (performance.now() - t)) / 100); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms);
 const dato = (page) => page.evaluate(() => { const g = window.__gye, r = g.renderer.info; let mallas = 0, tri = 0; g.scene.traverse((o) => { if (o.name === 'asfalto') { mallas++; tri += o.geometry.index.count / 3; } }); return { calls: r.render.calls, triangles: r.render.triangles, texturas: r.memory.textures, mallas, tri, gomas: g.skids ? g.skids.usados : null, calidad: g.look ? g.look.name : '-' }; });
 
-if (!process.env.SOLOAB) for (const size of sizes) {
+if (!process.env.AB) for (const size of sizes) {
   for (const spot of spots) {
     if (solo.length && !solo.includes(spot.key)) continue;
     if (size.name !== 'pc' && !spot[size.name]) continue;
@@ -66,6 +67,7 @@ if (!process.env.SOLOAB) for (const size of sizes) {
         const d = await dato(page);
         for (const v of spot.vistas) {
           const n = typeof v === 'string' ? v : v.n;
+          if (n !== 'juego') await sinHud(page);
           await setCam(page, v);
           await page.waitForTimeout(n === 'juego' ? 500 : 1500);
           await page.screenshot({ path: `${out}/${file}-${n}-${cual}.jpg`, type: 'jpeg', quality: 90 });
@@ -81,9 +83,9 @@ if (!process.env.SOLOAB) for (const size of sizes) {
   if ((!solo.length || solo.includes('frenazo')) && size.name === 'pc') {
     const errors = [];
     try {
-      const { ctx, page } = await abre(size, `${base}?en=-722,55&hora=15.5&${DIA}&${size.q}`, errors);
+      const { ctx, page } = await abre(size, `${base}?en=-722,55&hora=11&${DIA}&${size.q}`, errors);
       const n0 = await page.evaluate(() => { const g = window.__gye; window.__t = 0; const u = g.skids.update.bind(g.skids); g.skids.update = (dt, ...a) => { window.__t += dt; u(dt, ...a); }; return g.skids.usados; });
-      await page.waitForFunction(() => window.__t > 40, null, { timeout: 600000 });
+      await page.waitForFunction(() => window.__t > 12, null, { timeout: 600000 });
       const solas = await page.evaluate(() => ({ tramos: window.__gye.skids.usados, seg: window.__t }));
       const puesto = await page.evaluate(() => {
         const g = window.__gye, p = g.player, v = g.ownCar; if (!v) return false;
@@ -100,6 +102,7 @@ if (!process.env.SOLOAB) for (const size of sizes) {
       const fin = await page.evaluate(() => { const g = window.__gye, v = g.player.vehicle; return v ? { x: v.pos.x, z: v.pos.z, h: v.heading, i: g.skids.i } : null; });
       if (fin) {
         const fx = Math.cos(fin.h), fz = Math.sin(fin.h);
+        await sinHud(page);
         await setCam(page, { cam: [fin.x - fx * 15 + fz * 1.5, 2.4, fin.z - fz * 15 - fx * 1.5], look: [fin.x, 0, fin.z] }); await page.waitForTimeout(1500);
         await page.screenshot({ path: `${out}/pc-frenazo-altura-despues.jpg`, type: 'jpeg', quality: 90 });
         await setCam(page, { cam: [fin.x - fx * 6, 26, fin.z - fz * 6 + 4], look: [fin.x - fx * 6, 0, fin.z - fz * 6] }); await page.waitForTimeout(1500);
@@ -111,7 +114,7 @@ if (!process.env.SOLOAB) for (const size of sizes) {
     console.log(JSON.stringify(report.at(-1)));
   }
 }
-if (process.env.AB) for (const size of sizes) for (const [key, q] of [['quito', `en=-734,92&hora=15.5&${DIA}`], ['suburbio', `en=-5964,3122&hora=15.5&${DIA}`]]) {
+if (process.env.AB) for (const size of sizes) for (const [key, q] of ([['quito', `en=-734,92&hora=11&${DIA}`], ['suburbio', `en=-5964,3122&hora=11&${DIA}`]])) {
   const row = { ab: size.name, key }, vs = { main: main && `${main}?${q}`, muestra: `${base}?${q}`, todo: `${base}?${q}&asfalto=todo` };
   for (let k = 0; k < 3; k++) for (const [n, u] of Object.entries(vs)) {
     if (!u) continue;

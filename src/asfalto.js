@@ -388,3 +388,12 @@ function arco(b, R, d, o, rnd, vale) {
     for (let i = 0; i < n; i++) { const q = base + i * 2; b.idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
   }
 }
+
+// edad del asfalto de una calle, de 0 (recién tendido, oscuro) a 4 (viejo, gris claro). Sale del nombre, para que sea la
+// misma en todos los cuadros del mapa; en las calles sin nombre, intermedia.
+export function edadCalle(r) {
+  if (!r.n) return 2;
+  let h = 7;
+  for (let i = 0; i < r.n.length; i++) h = (h * 31 + r.n.charCodeAt(i)) >>> 0;
+  return 1 + (h % 4);
+}

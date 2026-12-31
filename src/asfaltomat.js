@@ -3,7 +3,7 @@
 // de las nubes, lo mojado y los faroles. Además, con la calle mojada el hierro brilla más, la brea también, y los baches
 // se llenan de agua que refleja el cielo.
 import * as THREE from 'three';
-import { Calcos, ponerAsfalto, cuadroEnMuestra } from './asfalto.js';
+import { Calcos, ponerAsfalto, cuadroEnMuestra, edadCalle } from './asfalto.js';
 import { patchSurface } from './superficies.js';
 import { patchWet } from './lluvia.js';
 import { patchLamps } from './noche.js';
@@ -84,7 +84,7 @@ float gpN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   return m;
 }
 
-export { cuadroEnMuestra };
+export { cuadroEnMuestra, edadCalle };
 // malla de un cuadro del mapa (null si no lleva nada)
 export function mallaAsfalto(ctx) {
   const b = new Calcos();
