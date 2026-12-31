@@ -1,0 +1,148 @@
+{
+ "parte": "ruta-metro",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":94.33,\"len\":1007.64,\"d\":11.78,\"avance\":0.99,\"dentro\":true,\"dano\":0.03,\"muerto\":false,\"el\":null,\"x\":583.22,\"z\":-772.16,\"sano\":true,\"level\":0,\"choques\":21,\"fuerte\":3,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3198.33,\"d\":119.99,\"avance\":0.88,\"dentro\":true,\"dano\":0.03,\"muerto\":false,\"el\":null,\"x\":326.35,\"z\":-1641.94,\"sano\":true,\"level\":0,\"choques\":56,\"fuerte\":3,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2267.51,\"d\":759.34,\"avance\":0.66,\"dentro\":true,\"dano\":0.09,\"muerto\":false,\"el\":\"Túnel Cerro del Carmen\",\"x\":132.41,\"z\":-822.96,\"sano\":true,\"level\":0,\"choques\":113,\"fuerte\":5,\"atasco\":13,\"vuelco\":0,\"arreglos\":0,\"duros\":[[8.1,13.1,0.04,\"metro2_T1:ai:11\",159,-1119]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1037.27,\"d\":666,\"avance\":0.04,\"dentro\":true,\"dano\":0.21,\"muerto\":false,\"el\":\"Túnel Cerro del Carmen\",\"x\":134.33,\"z\":-781.73,\"sano\":true,\"level\":0,\"choques\":160,\"fuerte\":5,\"atasco\":48,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 94.33333333333333,
+   "len": 1007.6444702148438,
+   "d": 11.775558808523286,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.03,
+   "muerto": false,
+   "el": null,
+   "x": 583.2164486954881,
+   "z": -772.1647160307231,
+   "sano": true,
+   "level": 0,
+   "choques": 21,
+   "fuerte": 3,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 200,
+   "len": 3198.334716796875,
+   "d": 119.98637616321506,
+   "avance": 0.8781630740393627,
+   "dentro": true,
+   "dano": 0.03,
+   "muerto": false,
+   "el": null,
+   "x": 326.34521885208454,
+   "z": -1641.938550633329,
+   "sano": true,
+   "level": 0,
+   "choques": 56,
+   "fuerte": 3,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 200,
+   "len": 2267.5126953125,
+   "d": 759.3407487658272,
+   "avance": 0.6587301587301587,
+   "dentro": true,
+   "dano": 0.09,
+   "muerto": false,
+   "el": "Túnel Cerro del Carmen",
+   "x": 132.4135081340618,
+   "z": -822.9585801962733,
+   "sano": true,
+   "level": 0,
+   "choques": 113,
+   "fuerte": 5,
+   "atasco": 13,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     8.1,
+     13.1,
+     0.04,
+     "metro2_T1:ai:11",
+     159,
+     -1119
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 200,
+   "len": 1037.27294921875,
+   "d": 666.0001313059851,
+   "avance": 0.037463976945244955,
+   "dentro": true,
+   "dano": 0.21,
+   "muerto": false,
+   "el": "Túnel Cerro del Carmen",
+   "x": 134.32842577563588,
+   "z": -781.7280097261317,
+   "sano": true,
+   "level": 0,
+   "choques": 160,
+   "fuerte": 5,
+   "atasco": 48,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 694.3333333333333,
+   "m": 7510.764831542969,
+   "kmh": 38.94203561241674
+  }
+ }
+}
