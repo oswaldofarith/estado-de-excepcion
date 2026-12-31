@@ -7,6 +7,7 @@
 // a la vez) y todo el humo y las chispas se dibujan con dos llamadas.
 import * as THREE from 'three';
 import { headMat, tailMat } from './fx.js';
+import { levanta } from './vuelo.js';
 import { adminPrefs } from './adminprefs.js';
 
 const MAX_DENTED = 12; // carros abollados con geometría propia a la vez (el del jugador siempre entra)
@@ -572,6 +573,7 @@ export class Damage {
 
   // el carro sale de la escena: se libera su copia abollada y se vuelve a la geometría compartida
   release(v) {
+    levanta(v);
     const body = v.mesh && v.mesh.userData.body;
     if (!body) return;
     const ud = body.userData;

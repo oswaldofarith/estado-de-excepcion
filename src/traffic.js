@@ -33,6 +33,7 @@ import { Peatones3D } from './peatones3d.js';
 import { taxista, cualquiera } from './personaje.js';
 import { Esquiva, largoAtras, otroPiso, caja, cajasDe, tocan } from './esquiva.js';
 import { pesoDe, golpea } from './masas.js';
+import { cuadro as vuelos, sinChoque, vuelaPeaton } from './vuelo.js';
 import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado, costado } from './bocacalle.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
@@ -583,6 +584,7 @@ export class Traffic {
     const y = () => heightAt(p.pos.x, p.pos.z) + (this.world.pisoY ? this.world.pisoY(p.pos.x, p.pos.z) : 0);
     if (p.down > 0) {
       p.down -= dt; this.poses.corta(p);
+      if (p.lanza) vuelaPeaton(this, p, dt); // iba en una moto y salió despedido
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1);
       return;
     }
@@ -717,10 +719,11 @@ export class Traffic {
     this.timer -= dt;
     if (this.timer <= 0) { this.timer = 0.35; this.detalles(px, pz); }
     for (const v of this.vehicles) {
-      if (v.driver === null && v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
+      if (v.driver === null && !v.vuelo && v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
       if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);
     }
     this.resolveCarCollisions();
+    vuelos(this, dt, player); // motos que salen volando o quedan aplastadas
   }
   // saca de la calle todo lo que no sea el vehículo de la prueba; al volver con gente, la ciudad se llena de una vez
   ponVacio(on, deja) {
@@ -802,13 +805,14 @@ export class Traffic {
         if (this.esquiva) this.esquiva.patrulla(v, dt, player); // la patrulla de ronda también rodea lo que está parado
       } else if (v.driver === null) {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
-        else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
+        else if (v.vuelo) { /* tumbada: la mueve vuelo.js */ } else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
         else if (v.apoyo && !v.apoyo.en && !v.el && pisoListo(v.pos.x, v.pos.z)) v.sync(); // ya se sabe qué calle hay debajo: se apoya en ella
       }
       // las puertas que se abren al subir o bajar, también en un carro quieto (que no pasa por sync)
       if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);
     }
     this.resolveCarCollisions();
+    vuelos(this, dt, player); // motos que salen volando o quedan aplastadas
     if (this.fight) this.fight.beginPeds();
     this.poses.cuadro(dt, player);
     for (let i = this.peds.length - 1; i >= 0; i--) {
@@ -921,7 +925,7 @@ export class Traffic {
     for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
       const a = vs[i], b = vs[j];
       const dd = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
-      if (dd > a.t.L / 2 + b.t.L / 2 + (a.rear || b.rear ? 15 : 1) || Math.abs(a.y - b.y) > 2) continue;
+      if (dd > a.t.L / 2 + b.t.L / 2 + (a.rear || b.rear ? 15 : 1) || Math.abs(a.y - b.y) > 2 || ((a.vuelo || b.vuelo) && sinChoque(a, b))) continue;
       const ca = a._cp, cb = b._cp;
       let touched = false;
       for (let ia = 0; ia < ca.length; ia += 2) for (let ib = 0; ib < cb.length; ib += 2) {

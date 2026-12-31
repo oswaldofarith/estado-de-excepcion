@@ -1465,6 +1465,7 @@ function frame(now) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
     if (sk > shake) { shake = sk; if (pv.hit) shakeDir.set(pv.hit.nx, pv.hit.nz); else shakeDir.set(0, 0); }
   }
+  if (pv && pv.brinco) { shake = Math.max(shake, 0.9); shakeDir.set(0, 0); pv.brinco = 0; } // le pasó por encima a una moto
   damage.update(dt, traffic.vehicles, player); // abolladuras, luces rotas, chispas y humo
   if (!enPrueba) jobs.update(dt, player); // trabajos de bombero, ambulancia y taxi (J)
   if (!enPrueba) saveGame.update(dt); // guardado automático de la partida

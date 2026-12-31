@@ -6,6 +6,7 @@
 // lado del obstáculo y se comprueba que en ningún punto toca un carro parado, a una persona, un edificio ni la vereda;
 // si sirve, se recorre tal cual, frenando si algo se cruza. Se arma como mucho una por cuadro.
 import { graph } from './graph.js';
+import { noEstorba } from './vuelo.js';
 
 const PASO = 0.5; // metros entre puntos de la huella
 const LARGO = 95; // hasta dónde se mira la calle por delante (Camino)
@@ -18,7 +19,9 @@ const nada = () => {};
 export const carril = (e) => (e.oneway ? 0 : Math.max(1.6, e.w * 0.25));
 
 // el puente y la calle de abajo son pisos distintos; en una rampa empinada el de adelante va más alto y es el mismo piso
+// (y una moto que va por el aire o que ya quedó aplastada tampoco le estorba a nadie)
 export const otroPiso = (a, b) => {
+  if (b.vuelo && noEstorba(a, b)) return true;
   const d = Math.abs(a.y - b.y);
   return d >= 2 && d >= 2 + 0.1 * Math.min(20, Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z));
 };

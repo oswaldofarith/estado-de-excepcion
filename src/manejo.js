@@ -14,6 +14,7 @@ import { fichaDe } from './fichas.js';
 import { tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
 import { pesoDe, golpea } from './masas.js';
+import { sinChoque } from './vuelo.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
 
 const nada = () => {};
@@ -260,8 +261,8 @@ export class Manejo {
   cercanos() {
     const v = this.v, l = [];
     for (const o of this.g.traffic.vehicles) {
-      if (o === v || Math.abs(o.pos.x - v.pos.x) > 45 || Math.abs(o.pos.z - v.pos.z) > 45 || Math.abs(o.y - v.y) > 3) continue;
-      const art = o.t.art || o.metro, H = Math.min(3.4, o.t.H || 1.5);
+      if (o === v || Math.abs(o.pos.x - v.pos.x) > 45 || Math.abs(o.pos.z - v.pos.z) > 45 || Math.abs(o.y - v.y) > 3 || sinChoque(o, v)) continue;
+      const art = o.t.art || o.metro, H = o.vuelo ? 0.9 : Math.min(3.4, o.t.H || 1.5);
       if (!o._rid) o._rid = ++ids;
       let L = o.t.L;
       if (o.t.art && o.t.circles) L = Math.min(L, 2 * (Math.max(...o.t.circles) + o.t.W / 2 + 0.05));

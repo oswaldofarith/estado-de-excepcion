@@ -180,6 +180,7 @@ function disposeTree(o) {
 export class Police {
   constructor(scene, world, traffic, landmarks, lowSpec) {
     this.scene = scene; this.world = world; this.traffic = traffic; this.lm = landmarks; this.lowSpec = lowSpec;
+    traffic.agente = makeOfficer; // el que sale despedido de su moto (vuelo.js)
     this.posts = [];
     this.cars = []; // patrulleros con conductor de la policía
     this.level = 0;

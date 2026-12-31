@@ -23,5 +23,7 @@ export const aplasta = (v, otro) => (esLigera(v) ? cla(Math.log2(otro / pesoDe(v
 
 // anota en `a` el choque contra `b` (n: hacia dónde empujó a `a`); masaB: si no es la de siempre (el bus parado en el andén)
 export function golpea(a, b, choque, x, z, nx, nz, masaB = pesoDe(b)) {
-  a.bump(choque * siente(parteDe(pesoDe(a), masaB)), x, z, nx, nz, choque, aplasta(a, masaB));
+  const parte = parteDe(pesoDe(a), masaB), dv = choque * parte;
+  a.bump(choque * siente(parte), x, z, nx, nz, choque, aplasta(a, masaB));
+  if (dv > 3 && !(a.tumbo && a.tumbo.dv >= dv)) a.tumbo = { dv, nx, nz, o: b }; // ¿lo tumbó? (vuelo.js)
 }
