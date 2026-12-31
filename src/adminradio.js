@@ -1,17 +1,18 @@
 // Pestaña Radio del panel de administración (admin.js): por emisora, frases y diálogos propios para los locutores,
 // las del juego (oírlas y callarlas), cada cuánto salen, el nombre de cada locutor y canciones subidas desde el
-// aparato. Todo queda en este navegador (radioprefs.js) y el carro lo toca de una vez (radio.js). Como la página del
-// juego es fija, para que lo oigan todos se baja un paquete .zip y se pone en public/radio (pipeline/radio-paquete.mjs).
+// aparato. El carro lo toca de una vez (radio.js, radioprefs.js) y, con la llave del juego puesta, se guarda solo para que
+// lo oigan todos (globales.js). El paquete .zip es un respaldo y sirve para pasarlo a otro aparato.
 import { STATIONS, pickVoices, utter } from './radio.js';
 import { talkGroups, HUECOS, Talker } from './radio-talk.js';
 import { radioPrefs, FREQS, huella, MAX_TXT, MAX_LINES, MAX_NAME, MAX_TITLE } from './radioprefs.js';
 import { decode, gainFor } from './radioaudio.js';
 import { zip, unzip, songFile } from './radiozip.js';
+import { G, puede } from './globales.js';
 
 export const MAX_MB = 25, MAX_MIN = 12, PART_MB = 28; // un archivo adjunto de la app admite 30 MB
 const PAGINA = 'oswaldofarith.github.io/estado-de-excepcion';
 const MIME = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac', webm: 'audio/webm' };
-const SECS = [['f', '🎙️', 'Frases'], ['d', '💬', 'Diálogos'], ['s', '🎵', 'Canciones'], ['p', '📦', 'Llevar al juego']];
+const SECS = [['f', '🎙️', 'Frases'], ['d', '💬', 'Diálogos'], ['s', '🎵', 'Canciones'], ['p', '📦', 'Respaldo']];
 const WHO = { A: 'Locutor 1', B: 'Locutor 2', C: 'Oyente' };
 const NO_STORE = 'Este navegador no deja guardar: el cambio vale hasta que cierres el juego.';
 
@@ -86,7 +87,7 @@ export class RadioPanel {
     </section>
     ${this.modo(v)}
     <section><h3>Tus frases <small>${v.f.length}</small></h3>
-      ${v.f.length ? v.f.map((q) => `<div class="rad-row${f.id === q.id ? ' cur' : ''}"><div class="txt"><small>${esc(this.who(q.v))}${q.base ? ' · ya está en el juego' : ''}</small>${esc(q.t)}</div>${this.acciones(q, 'f')}</div>`).join('') : '<p class="rad-nada">Todavía no hay. Lo que agregues sale entre las frases del juego.</p>'}
+      ${v.f.length ? v.f.map((q) => `<div class="rad-row${f.id === q.id ? ' cur' : ''}"><div class="txt"><small>${esc(this.who(q.v))}${q.base ? ' · ya la oyen todos' : ''}</small>${esc(q.t)}</div>${this.acciones(q, 'f')}</div>`).join('') : '<p class="rad-nada">Todavía no hay. Lo que agregues sale entre las frases del juego.</p>'}
     </section>
     <section class="rad-card"><h3>Nombres de los locutores</h3>
       <div class="rad-two">${['A', 'B'].map((k) => `<label>${WHO[k]}<input type="text" data-name="${k}" maxlength="${MAX_NAME}" value="${esc(v.n[k] || '')}" placeholder="Sin nombre"></label>`).join('')}</div>
@@ -134,15 +135,15 @@ export class RadioPanel {
     return `<section class="rad-card">
       <h3>Subir canciones <small>${esc(this.station().name)}</small></h3>
       <label class="rad-up${this.busy ? ' busy' : ''}"><input type="file" data-files multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"${this.busy ? ' disabled' : ''}><span>${this.busy ? esc(this.busy) : `🎵 Escoger canciones${this.isTouch ? '' : ' o soltarlas aquí'}`}</span></label>
-      <p class="rad-nota">MP3, M4A, OGG, WAV o FLAC de hasta ${MAX_MB} MB y ${MAX_MIN} minutos cada una. Se guardan en este ${this.isTouch ? 'teléfono' : 'navegador'} y suenan solo aquí${am ? '; en esta emisora van entre las noticias' : ''}. Para el juego público, usa canciones tuyas o con permiso de su dueño.</p>
-      ${enMarco() ? `<p class="rad-nota ojo">Desde esta página no se puede bajar el paquete para ponerlas en el juego. Para eso, súbelas en ${PAGINA}.</p>` : ''}
+      <p class="rad-nota">MP3, M4A, OGG, WAV o FLAC de hasta ${MAX_MB} MB y ${MAX_MIN} minutos cada una. ${G.llave ? 'Al subirlas las oyen todos los jugadores' : 'Sin la llave del juego, suenan solo aquí'}${am ? '; en esta emisora van entre las noticias' : ''}. Usa canciones tuyas o con permiso de su dueño.</p>
+      ${puede ? '' : `<p class="rad-nota ojo">Desde esta página las canciones no llegan a los demás. Para eso, súbelas en el Admin de ${PAGINA}.</p>`}
     </section>
     ${v.songs.length && !am ? `<section class="rad-card"><h3>Qué suena en ${esc(this.station().name)}</h3><div class="rad-seg" role="group" aria-label="Qué suena">${[['mezcla', 'Mezcladas con las del juego'], ['solo', 'Solo las mías']].map(([k, t]) => `<button data-smode="${k}" class="${v.sm === k ? 'on' : ''}" aria-pressed="${v.sm === k}">${t}</button>`).join('')}</div></section>` : ''}
     <section><h3>Tus canciones en esta emisora <small>${v.songs.length}</small></h3>
       ${v.songs.length ? v.songs.map((s) => `<div class="rad-song" data-song="${s.id}">
         <button class="ply" data-splay="${s.id}" aria-label="${this.playing === s.id ? 'Parar' : 'Escuchar'}">${this.playing === s.id ? '⏹' : '▶'}</button>
         <div class="dat"><input type="text" data-stt="${s.id}" maxlength="${MAX_TITLE}" value="${esc(s.t)}" placeholder="Título" aria-label="Título"><input type="text" data-sta="${s.id}" maxlength="${MAX_TITLE}" value="${esc(s.a)}" placeholder="Artista" aria-label="Artista"></div>
-        <div class="pie"><small>${mmss(s.dur)}${s.size ? ' · ' + mb(s.size) : ''}${s.base ? ' · ya está en el juego' : ''}</small>
+        <div class="pie"><small>${mmss(s.dur)}${s.size ? ' · ' + mb(s.size) : ''}${s.base ? ' · ya la oyen todos' : ''}</small>
           <label>Emisora <select data-sst="${s.id}">${STATIONS.map((q) => `<option value="${q.id}"${q.id === s.st ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label>${this.borrar('s:' + s.id)}</div>
       </div>`).join('') : '<p class="rad-nada">Todavía no hay. El locutor las presenta con el título y el artista que pongas.</p>'}
     </section>`;
@@ -150,12 +151,13 @@ export class RadioPanel {
 
   llevar() {
     const all = STATIONS.reduce((a, s) => { const v = radioPrefs.view(s.id); a.f += v.f.filter((q) => !q.base).length; a.d += v.d.filter((q) => !q.base).length; return a; }, { f: 0, d: 0 });
-    const songs = radioPrefs.songs, peso = songs.reduce((a, s) => a + s.size, 0), hay = radioPrefs.count > 0, marco = enMarco();
-    return `<section class="rad-card"><h3>Lo que tienes en este ${this.isTouch ? 'teléfono' : 'navegador'}</h3>
-      <p><b>${plural(all.f, 'frase', 'frases')}</b>, <b>${plural(all.d, 'diálogo', 'diálogos')}</b> y <b>${plural(songs.length, 'canción', 'canciones')}</b>${songs.length ? ` (${mb(peso)})` : ''}. Solo tú lo oyes, en esta página y en este aparato.</p></section>
-    <section class="rad-card"><h3>Para que lo oigan todos</h3>
-      <p>Baja el paquete y mándaselo a Claude en el chat para que lo ponga en el juego.</p>
-      ${marco ? `<p class="rad-nota ojo">Esta página no deja bajar archivos. Baja el paquete desde ${PAGINA}, con lo que hayas subido allá. Las frases sí se pueden copiar aquí.</p>` : ''}
+    const songs = radioPrefs.songs, peso = songs.reduce((a, s) => a + s.size, 0), todo = radioPrefs.exportAll(), hay = todo.songs.length > 0 || Object.keys(todo.st).length > 0, marco = enMarco();
+    const nada = !all.f && !all.d && !songs.length;
+    return `<section class="rad-card"><h3>${nada ? 'La radio de todos' : 'Lo que solo oyes tú'}</h3>
+      ${nada ? '<p>Todo lo que ves en esta pestaña ya lo oyen todos los jugadores.</p>' : `<p><b>${plural(all.f, 'frase', 'frases')}</b>, <b>${plural(all.d, 'diálogo', 'diálogos')}</b> y <b>${plural(songs.length, 'canción', 'canciones')}</b>${songs.length ? ` (${mb(peso)})` : ''} que todavía no se guardan para todos. Arriba dice qué falta.</p>`}</section>
+    <section class="rad-card"><h3>Guardar un respaldo</h3>
+      <p>El paquete trae toda la radio agregada, con sus canciones.</p>
+      ${marco ? `<p class="rad-nota ojo">Esta página no deja bajar archivos. Las frases sí se pueden copiar.</p>` : ''}
       <div class="rad-btns">${marco ? '' : `<button class="pri" data-pack${hay && !this.busy ? '' : ' disabled'}>${this.busy ? esc(this.busy) : '📦 Bajar el paquete'}</button>`}<button data-copyt${hay ? '' : ' disabled'}>📋 Copiar solo las frases</button></div>
       ${this.parts && this.parts.length > 1 ? `<p class="rad-nota">Son ${this.parts.length} partes, para que cada una quepa en el chat:</p><div class="rad-btns">${this.parts.map((p, i) => `<button data-part="${i}">Parte ${i + 1} · ${mb(p.size)}</button>`).join('')}</div>` : ''}
       <textarea class="rad-in-t hidden" data-json rows="4" readonly aria-label="Tus frases en texto"></textarea>
@@ -163,9 +165,9 @@ export class RadioPanel {
     <section class="rad-card"><h3>Traer un paquete</h3>
       <p>Abre aquí un paquete bajado en otro aparato, o recupera el tuyo si el navegador borró sus datos.</p>
       <label class="rad-up${this.busy ? ' busy' : ''}"><input type="file" data-import multiple accept=".zip,.json,application/zip,application/json"${this.busy ? ' disabled' : ''}><span>📂 Abrir un paquete</span></label></section>
-    ${hay || radioPrefs.songs.length ? `<section class="rad-card"><h3>Empezar de cero</h3><div class="rad-btns">${this.borrarTodo()}</div></section>` : ''}`;
+    ${radioPrefs.count || radioPrefs.pendientes ? `<section class="rad-card"><h3>Volver a la radio de todos</h3><div class="rad-btns">${this.borrarTodo()}</div></section>` : ''}`;
   }
-  borrarTodo() { return `<button data-del="todo:x" class="${this.sure === 'todo:x' ? 'sure' : ''}">${this.sure === 'todo:x' ? '¿Seguro? Se borra lo que agregaste aquí' : '🗑 Borrar lo que agregué'}</button>`; }
+  borrarTodo() { return `<button data-del="todo:x" class="${this.sure === 'todo:x' ? 'sure' : ''}">${this.sure === 'todo:x' ? '¿Seguro? Se borra lo que solo oyes tú' : '🗑 Borrar lo que no está guardado para todos'}</button>`; }
 
   // ---------- escuchar ----------
   quiet() {
@@ -312,7 +314,7 @@ export class RadioPanel {
   async del(k) {
     const [kind, id] = k.split(':');
     this.quiet();
-    if (kind === 'todo') { this.parts = null; const ok = await radioPrefs.reset(); this.nueva(); this.saved(ok, 'La radio quedó como viene en el juego.'); }
+    if (kind === 'todo') { this.parts = null; const ok = await radioPrefs.reset(); this.nueva(); this.saved(ok, 'La radio quedó como la oyen todos.'); }
     else if (kind === 's') { await radioPrefs.removeSong(id); this.say('Canción borrada.'); }
     else { this.saved(radioPrefs.remove(this.st, kind, id), kind === 'f' ? 'Frase borrada.' : 'Diálogo borrado.'); if (this.fr.id === id || this.di.id === id) this.nueva(); }
     this.paint();
@@ -361,7 +363,7 @@ export class RadioPanel {
     if (this.busy) return;
     this.quiet(); this.parts = null; this.work('Preparando…');
     try {
-      const d = radioPrefs.export(), files = [], sin = [];
+      const d = radioPrefs.exportAll(), files = [], sin = [];
       delete d.gone;
       for (const s of d.songs) {
         const b = await radioPrefs.audio(s).catch(() => null);
@@ -386,12 +388,12 @@ export class RadioPanel {
     setTimeout(() => URL.revokeObjectURL(u), 60e3);
   }
   async copyText() {
-    const d = radioPrefs.export(); delete d.gone; delete d.songs;
+    const d = radioPrefs.exportAll(); delete d.gone; delete d.songs;
     const t = JSON.stringify(d);
-    try { await navigator.clipboard.writeText(t); this.say('Copiado: pégalo en el chat con Claude.'); } catch {
+    try { await navigator.clipboard.writeText(t); this.say('Copiado.'); } catch {
       const j = this.el.querySelector('[data-json]');
       j.classList.remove('hidden'); j.value = t; j.focus(); j.select();
-      this.say('Copia el texto de abajo y pégalo en el chat con Claude.');
+      this.say('Copia el texto de abajo.');
     }
   }
   async importar(files) {

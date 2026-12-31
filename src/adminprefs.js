@@ -2,10 +2,14 @@
 // carro en la calle y la frecuencia de cada carro por sector (sectores.js). Solo depende de sectores.js (que no
 // importa nada), para que lo lean carmodels.js, crowd.js, north.js y landmarks.js sin importarse entre ellos.
 //
-// De dónde salen: el juego trae unos ajustes para todos los jugadores (public/admin.json, que se lee al cargar,
-// antes de armar la ciudad). Lo que se cambia en el panel se guarda en este navegador (localStorage 'gye-admin')
-// y manda sobre esos mientras exista; «Volver a los del juego» lo borra. «Copiar ajustes» da el JSON para
-// reemplazar public/admin.json, y así valen para todos.
+// De dónde salen: valen los globales, los mismos para todos los jugadores (globales.js los lee al cargar y cada
+// tanto, y los guarda cuando quien arma el juego cambia algo en el panel con su llave puesta). Si no se pueden leer,
+// los que vienen con el juego (public/admin.json). «rev» dice cuál copia es más nueva; 0 = nadie ha guardado todavía.
+// Lo que se cambia en el panel y aún no se guarda para todos queda en este navegador (localStorage 'gye-admin') y
+// solo se ve en esa visita. En la siguiente mandan los globales y esos cambios quedan aparte ('gye-admin-antes')
+// para guardarlos o descartarlos en el panel: nunca tapan lo global. Mientras rev sea 0, lo de este navegador sigue
+// valiendo aquí, como antes de que los ajustes fueran globales.
+// Un ajuste nuevo del panel va en datos() y en clean(): con eso ya es global.
 //
 // Las claves de apagado: 'car:<modelo>' (m_chevrolet_aveo…), 'ped:<tipo>' (man, woman, teen, old, kid),
 // 'p3d:<modelo>' (los peatones con modelo 3D propio, peatones3d.js), 'site:<lugar>' (los que arma north.js al acercarse), 'lm:<lugar>' (los fijos de landmarks.js) y
@@ -27,14 +31,18 @@
 // pasan a los de ahora (OLD_SECTORS en sectores.js): el Norte de antes vale para el Norte y Samborondón, el Oeste
 // para el Oeste y la vía a la Costa, el Centro para el Centro y el Sur, y la Aurora para el Daule.
 import { OLD_SECTORS } from './sectores.js';
+import { cambios, pon, cuantos } from './ajustes-mezcla.js';
 
-const KEY = 'gye-admin';
+const KEY = 'gye-admin', KEY_ANTES = 'gye-admin-antes';
 
 const off = new Set();
 let paint = {}; // último color que se vio en el visor, por modelo (solo para el visor)
 let colors = {}, freq = {}, texts = {}, pick = {}, manejo = {};
-let own = false; // hay ajustes guardados en este navegador
-let base = null;
+let own = false; // hay cambios de este navegador que no se han guardado para todos
+let base = null, rev = 0;
+let desde = null; // los ajustes sobre los que se hicieron esos cambios (null: sobre nada)
+let sesion = false; // se cambió algo en esta visita
+let viejos = false; // lo de este navegador viene de antes y falta que quien arma el juego diga si se guarda para todos
 
 const HEX = /^#[0-9a-f]{6}$/;
 const SEC = 2;
@@ -94,16 +102,25 @@ try {
     const d = JSON.parse(raw);
     if (d && d.paint && typeof d.paint === 'object') paint = d.paint;
     // lo de antes de este cambio solo guardaba lo apagado y el color del visor
-    if (d && (d.own || (Array.isArray(d.off) && d.off.length))) { own = true; apply(clean(d)); }
+    if (d && (d.own || (Array.isArray(d.off) && d.off.length))) { own = viejos = true; apply(clean(d)); if (d.desde) desde = clean(d.desde); }
   }
 } catch { /* sin almacenamiento o dato roto: los ajustes del juego */ }
 
-const listeners = [];
+const listeners = [], ediciones = [];
 const emit = (k, on) => { for (const f of listeners) f(k, on); };
-const emitAll = (was) => {
-  for (const k of new Set([...was, ...off])) emit(k, !off.has(k));
-  emit('colors:*', true); emit('freq:*', true); emit('text:*', true); emit('pick:*', true); emit('manejo:*', true);
-};
+// todos los ajustes en un objeto: es lo que se guarda, se copia y se compara
+const datos = () => JSON.parse(JSON.stringify({ sec: SEC, off: [...off].sort(), colors, freq, texts, pick, manejo }));
+// avisa solo de lo que cambió (un aviso de más vuelve a armar edificios o suelta cachés sin necesidad)
+function avisa(antes) {
+  const a = new Set(antes.off), d = datos();
+  for (const k of new Set([...a, ...off])) if (a.has(k) !== off.has(k)) emit(k, !off.has(k));
+  for (const [k, n] of [['colors', 'colors:*'], ['freq', 'freq:*'], ['texts', 'text:*'], ['pick', 'pick:*'], ['manejo', 'manejo:*']])
+    if (JSON.stringify(antes[k]) !== JSON.stringify(d[k])) emit(n, true);
+}
+const leeAntes = () => { try { const d = JSON.parse(localStorage.getItem(KEY_ANTES)); return d && d.cambios && cuantos(d.cambios) ? d.cambios : null; } catch { return null; } };
+function dejaAntes(c) {
+  try { if (c && cuantos(c)) localStorage.setItem(KEY_ANTES, JSON.stringify({ cambios: c })); else localStorage.removeItem(KEY_ANTES); return true; } catch { return false; }
+}
 export const adminPrefs = {
   isOff: (k) => off.has(k),
   get count() { return off.size; },
@@ -168,28 +185,60 @@ export const adminPrefs = {
   onChange(f) { listeners.push(f); },
   // enciende todo lo apagado (los colores y frecuencias quedan)
   reset() { const was = [...off]; off.clear(); const ok = store(); for (const k of was) emit(k, true); return ok; },
-  // los ajustes que trae el juego (public/admin.json); mandan si este navegador no tiene los suyos
+
+  // ---------- los globales ----------
+  get rev() { return rev; },
+  get viejos() { return own && viejos; },
+  confirma() { viejos = false; sesion = true; },
+  // llegan los ajustes que valen para todos ({ rev, …ajustes }). Una copia más vieja que la que ya se tiene no cuenta.
   setBase(d) {
-    base = clean(d);
-    if (own) return;
-    const was = new Set(off);
-    apply(clean(base));
-    emitAll(was);
+    const r = Math.max(0, Math.floor(+(d && d.rev)) || 0), n = clean(d), a = datos();
+    if (r < rev) return false;
+    const c = own ? cambios(desde, a) : null;
+    rev = r; base = n;
+    if (own && !rev) return true; // nadie ha guardado para todos: sigue valiendo lo de este navegador
+    if (own && sesion) { desde = n; apply(clean(pon(n, c))); own = cuantos(cambios(n, datos())) > 0; store(false); } // se está ajustando: sus cambios van encima
+    else {
+      const listo = !own || dejaAntes({ ...leeAntes(), ...c }); // si no caben aparte, se quedan donde estaban para la próxima
+      own = viejos = false; apply(clean(n)); if (c && listo) store(false);
+    }
+    avisa(a);
+    return true;
   },
-  // borra lo de este navegador y vuelve a los ajustes del juego
+  // descarta lo que no se ha guardado para todos y vuelve a los globales
   useBase() {
-    const was = new Set(off);
-    own = false;
+    const a = datos();
+    own = sesion = viejos = false; desde = null;
     apply(clean(base || {}));
     store(false);
-    emitAll(was);
+    avisa(a);
   },
-  // el JSON para public/admin.json
-  export: () => JSON.stringify({ sec: SEC, off: [...off].sort(), colors, freq, texts, pick, manejo }, null, 1),
+  // lo que falta guardar para todos (cambios de ajustes-mezcla.js)
+  pendiente: () => (own ? cambios(desde, datos()) : {}),
+  datos,
+  // ya se guardaron para todos: d son los globales nuevos; foto, lo que había aquí al empezar a guardar
+  guardado(d, foto) {
+    const a = datos(), c = cambios(foto, a), n = clean(d);
+    rev = Math.max(rev, Math.floor(+d.rev) || 0); base = n; desde = n;
+    apply(clean(pon(n, c)));
+    own = cuantos(cambios(n, datos())) > 0; viejos = false;
+    store(false);
+    avisa(a);
+  },
+  // los cambios de otra visita que nunca se guardaron para todos: ponerlos (quedan por guardar) o descartarlos
+  antes: leeAntes,
+  poneCambios(c) { const a = datos(); apply(clean(pon(a, c))); const ok = store(); avisa(a); return ok; },
+  olvidaAntes: () => dejaAntes(null),
+  onEdit(f) { ediciones.push(f); },
+  // el JSON de los ajustes, de respaldo
+  export: () => JSON.stringify(datos(), null, 1),
 };
 
 function store(mine = true) {
-  if (mine) own = true;
-  const d = own ? { own: true, sec: SEC, off: [...off], colors, freq, texts, pick, manejo, paint } : { paint };
-  try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
+  if (mine) { if (!own) desde = base; own = true; sesion = true; }
+  const d = own ? { own: true, ...datos(), paint, ...(desde && rev ? { desde } : {}) } : { paint };
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { ok = false; }
+  if (mine) for (const f of ediciones) f();
+  return ok;
 }

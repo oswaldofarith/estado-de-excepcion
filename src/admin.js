@@ -4,7 +4,9 @@
 // colores con que sale (agregar con el selector, quitar) y la frecuencia con que sale en cada sector (sectores.js).
 // A la gente se le pone cuánta camina en cada sector y cuánto sale cada tipo de persona en cada uno; en la pestaña
 // Lugares se cambia la descripción que se abre al tocar el aviso de cada lugar. El juego lo respeta.
-// Se guarda en este navegador y se puede copiar para que valga para todos (adminprefs.js, public/admin.json).
+// Lo que se cambia vale para todos los jugadores si está puesta la llave del juego; sin ella, solo lo ve quien lo cambia
+// (globales.js; la franja de arriba, que lo dice y lo guarda, es de adminglobal.js). Todo ajuste nuevo tiene que ser global:
+// se agrega en datos() y clean() de adminprefs.js y nunca en un localStorage aparte.
 // La pestaña Vehículos va distinta: la lista a la derecha, el modelo girando a la izquierda y, debajo de él, las opciones
 // del que se escogió (.adm-opts: nombre, colores, frecuencia y si sale). En el celular de pie el modelo queda arriba y
 // debajo se pasa de las opciones a la lista con dos botones (.adm-seg; la clase «ver-opts» dice cuál se ve).
@@ -23,6 +25,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
 import { RadioPanel } from './adminradio.js';
+import { Franja } from './adminglobal.js';
+import { G } from './globales.js';
 import { radioPrefs } from './radioprefs.js';
 import { STATIONS } from './radio.js';
 import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors, CARGAS } from './carmodels.js';
@@ -139,6 +143,8 @@ export class Admin {
     this.el = document.getElementById('admin');
     this.hooks = new Map(); // id → función original del gancho (para verlo aparte)
     addEventListener('keydown', (e) => this.key(e), true);
+    G.onChange(() => { if (this.isOpen && this.franja) { this.franja.paint(); this.paintFoot(); } });
+    G.llega = () => { if (this.isOpen) this.refresca(); };
     if (motor) {
       addEventListener('keyup', (e) => { if (e.code === 'ArrowUp') motor.pisa = false; else if (e.code === 'KeyH') motor.pito = false; else if (e.code === 'Space' || e.code === 'Enter') motor.suelta(); this.paintMotor(); }, true);
       addEventListener('blur', () => { motor.suelta(); this.paintMotor(); });
@@ -285,6 +291,7 @@ export class Admin {
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
+    if (this.franja) this.franja.fin();
     this.el.classList.add('hidden');
     this.stopViewer();
     if (this.motor) this.motor.apaga();
@@ -292,8 +299,18 @@ export class Admin {
     if (this.onClose) this.onClose();
   }
 
+  // los ajustes cambiaron por fuera de los botones del panel (se descartaron, o llegó lo guardado desde otro aparato)
+  refresca() {
+    this.refreshTexts(); this.lastShown = this.optsDe = null;
+    if (this.tab !== 'rad') this.show(this.cur, false); else if (this.radio) this.radio.paint();
+    this.paintList(true); this.paintHead(); this.paintFoot();
+  }
+
   key(e) {
     if (!this.isOpen) return;
+    // con la ventana de la llave encima, el teclado es de ella
+    if (this.franja && this.franja.abierta) { e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); this.franja.cierra(); } return; }
+    if (e.target && e.target.closest && e.target.closest('.adm-glob') && e.code !== 'Escape') { e.stopImmediatePropagation(); return; }
     const typing = e.target && e.target.tagName === 'INPUT' && e.target.type === 'search';
     // escribiendo un nombre o una descripción: Esc solo sale del cuadro de texto
     if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text'))) {
@@ -445,7 +462,7 @@ export class Admin {
           <div class="adm-secs hidden" role="group" aria-label="Secciones de Personas"></div>
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
-            <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
+            <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los de todos</button></div>
             <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<span class="solo-otros"><kbd>↑</kbd><kbd>↓</kbd> escoger</span><span class="solo-autos"><kbd>←</kbd><kbd>→</kbd> escoger · <kbd>↑</kbd> acelerar · <kbd>H</kbd> pito · <kbd>P</kbd> probar</span> · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
@@ -456,6 +473,7 @@ export class Admin {
     this.$.motor = q('.adm-motor'); this.engancheMotor();
     this.$.secs = q('.adm-secs'); this.$.radio = q('.adm-radio');
     this.$.opts = q('.adm-opts'); this.$.optin = q('.adm-optin'); this.$.optmsg = q('.adm-optmsg'); this.$.chip = q('.adm-chip'); this.$.seg = q('.adm-seg');
+    this.franja = new Franja(this.el, () => this.refresca());
     this.optsDe = null;
     this.verOpts(false); // en el celular de pie se empieza por la lista
     this.$.list.addEventListener('toggle', (e) => { if (e.target.matches('details.adm-rules')) this.reglas = e.target.open; }, true);
@@ -466,7 +484,7 @@ export class Admin {
       if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
       if (e.target.closest('[data-tripo]')) { this.filter = this.$.search.value = this.soloTripo() ? '' : 'Tripo'; this.paintList(); return; }
       if (e.target.closest('[data-copy]')) return this.copySettings();
-      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.refreshTexts(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = this.optsDe = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
+      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.msg = 'Volvieron los ajustes que ven todos.'; this.refresca(); this.franja.paint(); this.paintMsg(); return; }
       const ver = e.target.closest('[data-ver]');
       if (ver) return this.verOpts(ver.dataset.ver === 'opts');
       if (e.target.closest('[data-cabsw]')) return this.toggle(this.cur);
@@ -1279,7 +1297,7 @@ export class Admin {
       if (ok) { this.msg = 'Ajustes copiados.'; this.paintMsg(); }
       return;
     }
-    this.msg = 'Ajustes copiados: pégalos en public/admin.json para que valgan para todos.';
+    this.msg = 'Ajustes copiados: sirven de respaldo.';
     this.paintMsg();
   }
 

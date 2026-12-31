@@ -1,0 +1,72 @@
+name: Ajustes globales de Admin (prueba)
+
+# Prueba de que lo que se cambia en Admin vale para todos (src/globales.js): en Chromium sin pantalla contra una rama de
+# prueba de este repositorio, y de que el panel y la radio de siempre siguen igual. Capturas en «capturas-admin-global».
+on:
+  workflow_dispatch:
+  push:
+    branches: [admin-global]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: admin-global-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { parte: pc, cmd: 'node pipeline/shots-globales.mjs capturas pc' }
+          - { parte: tel, cmd: 'node pipeline/shots-globales.mjs capturas tel' }
+          - { parte: radio-pc, cmd: 'node pipeline/shots-radio-admin.mjs capturas pc' }
+          - { parte: radio-tel, cmd: 'node pipeline/shots-radio-admin.mjs capturas tel' }
+          - { parte: admin, cmd: 'node pipeline/shots-admin.mjs capturas' }
+          - { parte: vehiculos, cmd: 'node pipeline/shots-vehiculos.mjs capturas' }
+          - { parte: fichas, cmd: 'node pipeline/shots-fichas.mjs capturas' }
+          # todas las pruebas de Node del juego; cada registro queda con las capturas
+          - { parte: node, cmd: 'mkdir -p capturas; ls pipeline/smoke*.mjs | xargs -P 4 -I{} sh -c "timeout 600 node {} > capturas/\$(basename {}).log 2>&1 && echo ok {} || { echo FALLA {}; exit 1; }"' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pruebas en Node
+        run: node pipeline/smoke-globales.mjs && node pipeline/smoke-radio-admin.mjs
+      - run: npm run build
+      - name: Chromium y ffmpeg (para fabricar el audio de prueba)
+        run: |
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: En el navegador
+        env: { LLAVE: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          ${{ matrix.cmd }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'c-${{ matrix.parte }}', path: capturas, if-no-files-found: ignore }
+  capturas:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas }
+      - name: Guardar capturas en la rama capturas-admin-global
+        run: |
+          cd capturas
+          git init -q -b capturas-admin-global
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-admin-global
