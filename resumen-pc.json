@@ -1,0 +1,50 @@
+[
+  {
+    "file": "pc-joya",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 33,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-joya",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 34,
+    "mallas": 4,
+    "tri": 3360,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-joya-mojado",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 34,
+    "mallas": 4,
+    "tri": 3360,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-joya-noche",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 36,
+    "mallas": 4,
+    "tri": 3360,
+    "gomas": null,
+    "calidad": "alta",
+    "errors": []
+  }
+]
