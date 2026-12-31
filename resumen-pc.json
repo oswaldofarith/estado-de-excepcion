@@ -1,0 +1,110 @@
+[
+  {
+    "ab": "pc",
+    "key": "quito",
+    "main": [
+      {
+        "con": 1161,
+        "sin": 1158,
+        "mallas": 0,
+        "llamadas": 171,
+        "triangulos": 524818
+      },
+      {
+        "con": 1164,
+        "sin": 1164,
+        "mallas": 0,
+        "llamadas": 174,
+        "triangulos": 535872
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 1416,
+        "sin": 1163,
+        "mallas": 17,
+        "llamadas": 170,
+        "triangulos": 534436
+      },
+      {
+        "con": 1415,
+        "sin": 1162,
+        "mallas": 17,
+        "llamadas": 167,
+        "triangulos": 535629
+      }
+    ]
+  },
+  {
+    "ab": "pc",
+    "key": "suburbio",
+    "main": [
+      {
+        "con": 882,
+        "sin": 882,
+        "mallas": 0,
+        "llamadas": 155,
+        "triangulos": 366261
+      },
+      {
+        "con": 877,
+        "sin": 875,
+        "mallas": 0,
+        "llamadas": 145,
+        "triangulos": 375282
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 1021,
+        "sin": 869,
+        "mallas": 15,
+        "llamadas": 147,
+        "triangulos": 335926
+      },
+      {
+        "con": 1030,
+        "sin": 878,
+        "mallas": 15,
+        "llamadas": 151,
+        "triangulos": 341586
+      }
+    ]
+  },
+  {
+    "ab": "pc",
+    "key": "tierra",
+    "main": [
+      {
+        "con": 662,
+        "sin": 617,
+        "mallas": 3,
+        "llamadas": 99,
+        "triangulos": 238806
+      },
+      {
+        "con": 677,
+        "sin": 624,
+        "mallas": 3,
+        "llamadas": 104,
+        "triangulos": 252325
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 790,
+        "sin": 643,
+        "mallas": 10,
+        "llamadas": 104,
+        "triangulos": 267164
+      },
+      {
+        "con": 785,
+        "sin": 643,
+        "mallas": 10,
+        "llamadas": 109,
+        "triangulos": 280195
+      }
+    ]
+  }
+]
