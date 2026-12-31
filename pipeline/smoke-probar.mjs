@@ -78,7 +78,7 @@ const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
 const { handling } = await import('../src/actors.js'), { specDe, FisicaCarro } = await import('../src/rapierfisica.js'), { fichaDe } = await import('../src/fichas.js');
 const env = { heightAt, muros: () => {}, vias: () => [] }, DT = 1 / 60;
-const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
+const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
 check('ocho lugares, con nombre propio cada uno', LUGARES.length === 8 && new Set(LUGARES.map((l) => l.id)).size === 8 && new Set(LUGARES.map((l) => l.name)).size === 8);
 const SUBE = { mapasingue: 0.24, penon: 0.18, joya: 0.25, grande: 0.25, costa: 0.4 }; // lo mínimo que tiene su subida
 for (const L of LUGARES) {
@@ -110,15 +110,15 @@ for (const L of LUGARES) {
     if (roda > 0.4 || up < 0.985 || min < 0.75 || d < 60 || alto - y0 < 4) no.push(`${id}: rueda ${roda.toFixed(2)} m, derecho ${up.toFixed(3)}, el más ladeado ${min.toFixed(2)}, ${d.toFixed(0)} m, sube ${(alto - y0).toFixed(0)}`);
     hizo.push((alto - y0).toFixed(0));
   }
-  if (L.monte) { // y dieciséis segundos a fondo sin soltar ni girar: un 4x4 llega mucho más arriba, y tiene que seguir sobre sus llantas
-    const id = 'm_chevrolet_vitara_4x4', t = CAR_TYPES[id], f = new FisicaCarro(R, env, specDe(t, handling(t), null, fichaDe(id, t))), k = { dir: 0, max: f.s.ficha.max, freno: false };
+  if (L.monte) for (const id of ['m_chevrolet_vitara_4x4', 'm_lada_niva']) { // y dieciséis segundos a fondo sin soltar ni girar: un 4x4 llega mucho más arriba, y tiene que seguir sobre sus llantas
+    const t = CAR_TYPES[id], f = new FisicaCarro(R, env, specDe(t, handling(t), null, fichaDe(id, t))), k = { dir: 0, max: f.s.ficha.max, freno: false };
     f.poner(p.x, heightAt(p.x, p.z), p.z, p.h, 0, 0);
     let min = 1; const y0 = f.pos.y;
     for (let i = 0; i < 60 * 16; i++) { f.paso(DT, { ...k, gas: 1 }); min = Math.min(min, f.up); }
-    check(`${L.name}: a fondo hasta lo alto no se vuelca`, min > 0.65, `el más ladeado ${min.toFixed(2)}, sube ${(f.pos.y - y0).toFixed(0)} m`);
+    check(`${L.name}: ${t.name || id} a fondo hasta lo alto no se vuelca`, min > 0.65, `el más ladeado ${min.toFixed(2)}, sube ${(f.pos.y - y0).toFixed(0)} m`);
     f.destruir();
   }
-  check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 8 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
+  check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 9 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
 }
 console.log(bad ? `${bad} fallas` : 'todo bien');
 process.exit(bad ? 1 : 0);

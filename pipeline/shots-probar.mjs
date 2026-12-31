@@ -6,6 +6,7 @@
 // 3) sin nada: ni peatones, ni carros, ni estacionados, y sigue así; con gente: hay de todo;
 // 4) reiniciar, cambiar de lugar y volver al panel, con teclas y con los dedos;
 // 5) la partida guardada, la plata y la búsqueda no cambian; al cerrar el panel el juego vuelve a la partida.
+// Con TIPO=m_lada_niva y PARTE=cerros, ese vehículo en los cinco lugares de lomas.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-probar.mjs capturas [pc|tel|todos]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -234,7 +235,7 @@ async function run(size, o) {
 
   // ---------- los cinco lugares de lomas: cada uno con un vehículo distinto ----------
   async function cerros() {
-    const LISTA = [['m_chevrolet_vitara_4x4', 'costa', false], ['m_chevrolet_aveo', 'penon', true], ['bus_urbano', 'mapasingue', true], ['rig', 'grande', true], ['moto', 'joya', true], ['m_chiva_fiestera', 'costa', true]];
+    const LISTA = process.env.TIPO ? ['mapasingue', 'penon', 'joya', 'grande', 'costa'].map((l, i) => [process.env.TIPO, l, i === 0]) : [['m_chevrolet_vitara_4x4', 'costa', false], ['m_chevrolet_aveo', 'penon', true], ['bus_urbano', 'mapasingue', true], ['rig', 'grande', true], ['moto', 'joya', true], ['m_chiva_fiestera', 'costa', true]];
     let k = 20;
     for (const [tipo, lugar, gente] of LISTA) {
       const id = await page.evaluate((t) => { const I = window.__gye.admin.items.filter((i) => i.tab === 'car'), q = (f) => (I.find(f) || {}).id; return q((i) => i.id === t || i.type === t || (i.m && i.m.id === t)) || q((i) => String(i.type || i.id).startsWith(t)) || q((i) => i.id.includes(t)); }, tipo);
