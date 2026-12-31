@@ -1,0 +1,38 @@
+[
+  {
+    "file": "pc-loma",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 15,
+    "tri": 72008,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-centro-todo",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 39,
+    "mallas": 15,
+    "tri": 23894,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-urbanizacion",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 38,
+    "mallas": 14,
+    "tri": 14798,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
