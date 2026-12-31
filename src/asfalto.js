@@ -237,7 +237,7 @@ export function ponerAsfalto(b, ctx) {
       const hue = rnd(); // el tono de los parches de esta cuadra
 
       // --- 1. huellas del carril: dos franjas pulidas y el goteo de aceite al medio ---
-      if (Q.uso > 0.15) for (const k of carr) Tr('desgaste', T.a, T.b, k.o - Math.min(1.75, k.w * 0.5) * k.s, k.o + Math.min(1.75, k.w * 0.5) * k.s, 24, BLANCO, (0.12 + 0.62 * Q.uso) * (0.7 + 0.5 * rnd()), BREA, rnd(), 3);
+      if (Q.uso > 0.15 && calidad > 0) for (const k of carr) Tr('desgaste', T.a, T.b, k.o - Math.min(1.75, k.w * 0.5) * k.s, k.o + Math.min(1.75, k.w * 0.5) * k.s, 24, BLANCO, (0.12 + 0.62 * Q.uso) * (0.7 + 0.5 * rnd()), BREA, rnd(), 3);
 
       // --- 2. zanja larga de tubería, vuelta a tapar: va por un lado, no por el medio ---
       let zanja = null;

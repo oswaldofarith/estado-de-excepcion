@@ -69,7 +69,7 @@ if (!process.env.AB) for (const size of sizes) {
           if (n !== 'juego') await sinHud(page);
           await setCam(page, v);
           await page.waitForTimeout(n === 'juego' ? 500 : 1500);
-          await page.screenshot({ path: `${out}/${file}-${n}-${cual}.jpg`, type: 'jpeg', quality: 90 });
+          await page.screenshot({ path: `${out}/${file}-${n}-${cual}.jpg`, type: 'jpeg', quality: 90, timeout: 120000 });
         }
         // ¿parpadea? dos cuadros con la cámara movida unos centímetros
         report.push({ file, cual, ...d, errors });
@@ -103,9 +103,9 @@ if (!process.env.AB) for (const size of sizes) {
         const fx = Math.cos(fin.h), fz = Math.sin(fin.h);
         await sinHud(page);
         await setCam(page, { cam: [fin.x - fx * 15 + fz * 1.5, 2.4, fin.z - fz * 15 - fx * 1.5], look: [fin.x, 0, fin.z] }); await page.waitForTimeout(1500);
-        await page.screenshot({ path: `${out}/pc-frenazo-altura-despues.jpg`, type: 'jpeg', quality: 90 });
+        await page.screenshot({ path: `${out}/pc-frenazo-altura-despues.jpg`, type: 'jpeg', quality: 90, timeout: 120000 });
         await setCam(page, { cam: [fin.x - fx * 6, 26, fin.z - fz * 6 + 4], look: [fin.x - fx * 6, 0, fin.z - fz * 6] }); await page.waitForTimeout(1500);
-        await page.screenshot({ path: `${out}/pc-frenazo-arriba-despues.jpg`, type: 'jpeg', quality: 90 });
+        await page.screenshot({ path: `${out}/pc-frenazo-arriba-despues.jpg`, type: 'jpeg', quality: 90, timeout: 120000 });
       }
       report.push({ file: 'pc-frenazo', puesto, n0, solas, i0, fin, errors });
       await ctx.close();

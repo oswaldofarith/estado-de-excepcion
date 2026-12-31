@@ -1,10 +1,9 @@
 // Material de los detalles del asfalto (asfalto.js) y de la pintura gastada. Una sola lámina (public/calzada) y una sola
-// malla por cuadro del mapa: cuesta una llamada de dibujo por cuadro. Recibe lo mismo que la calzada: el grano, la sombra
-// de las nubes, lo mojado y los faroles. Además, con la calle mojada el hierro brilla más, la brea también, y los baches
+// malla por cuadro del mapa: cuesta una llamada de dibujo por cuadro. Recibe la sombra de las nubes, lo mojado y los
+// faroles, como la calzada; el grano ya viene dibujado en la lámina. Además, con la calle mojada el hierro brilla más, la brea también, y los baches
 // se llenan de agua que refleja el cielo.
 import * as THREE from 'three';
 import { Calcos, ponerAsfalto, cuadroEnMuestra, edadCalle } from './asfalto.js';
-import { patchSurface } from './superficies.js';
 import { patchWet } from './lluvia.js';
 import { patchLamps } from './noche.js';
 import { patchMaterial } from './look.js';
@@ -49,13 +48,14 @@ export function asfaltoMaterial(tier = 1) {
   if (_mat) return _mat;
   const m = _mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: lamina(tier), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   m.visible = false; // hasta que baje la lámina
-  patchSurface(m, 'road');
   patchWet(m, true, 0.3);
   patchLamps(m);
   chain(m, (sh) => {
     sh.vertexShader = 'attribute vec3 aCalco;\nvarying vec3 vCalco;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCalco = aCalco;');
-    sh.fragmentShader = 'varying vec3 vCalco;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', BRILLO);
-  }, 'gye-asfalto-1');
+    sh.fragmentShader = 'varying vec3 vCalco;\n' + sh.fragmentShader
+      .replace('#include <alphatest_fragment>', 'if (diffuseColor.a < 0.035) discard; // lo que no se ve no se ilumina: es más de un tercio de la lámina\n#include <alphatest_fragment>')
+      .replace('#include <opaque_fragment>', BRILLO);
+  }, 'gye-asfalto-2');
   patchMaterial(m);
   return m;
 }
