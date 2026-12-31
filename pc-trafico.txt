@@ -1,0 +1,4 @@
+ok    tráfico normal: ninguna moto se cae sola, y por choques muy pocas {"caidas":["moto_policia 8.1 m_great_wall_ora_5:ai:7.5"],"motos":11,"mayor":27,"malos":0,"rapido":52.56,"s":240,"danados":0}
+ok    con una moto tirada en el carril, los demás siguen pasando {"seg":120,"tirada":true,"pasan":9,"llegaron":9,"peorEspera":0,"aplastada":0}
+ok    sin errores en la página 
+todo bien
