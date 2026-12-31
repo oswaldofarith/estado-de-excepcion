@@ -1,0 +1,45 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "salieron varios modelos y en varios tonos",
+   "ok": true,
+   "extra": "23"
+  },
+  {
+   "n": "cada uno en un tono de fábrica suyo",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "salieron": {
+   "m_chery_tiggo_2_pro Gris": 1,
+   "m_suzuki_swift Premium Silver": 1,
+   "m_ceibo_chongon Midnight Blue": 2,
+   "m_byd_yuan_pro Skiing White": 3,
+   "m_chevrolet_d_max Negro": 1,
+   "m_chevrolet_vitara_4x4 Charcoal Gray": 1,
+   "m_hyundai_sonata Shimmering Silver Pearl": 1,
+   "m_great_wall_ora_5 Plateado": 1,
+   "m_vw_escarabajo VW Blue": 1,
+   "m_hyundai_ioniq_hybrid Phoenix Orange": 1,
+   "m_chevrolet_vitara_4x4 Fantasy Black": 1,
+   "m_ceibo_chongon Dark Ash": 1,
+   "m_ford_f_150 Iconic Silver": 1,
+   "m_renault_logan Beige Duna": 1,
+   "m_byd_yuan_pro Time Gray": 2,
+   "m_ford_f_150 Stone Gray": 1,
+   "m_dongfeng_z9 Naranjo": 1,
+   "m_toyota_hilux Gris oscuro metalizado": 1,
+   "m_haval_h6 Ayers Grey": 1
+  }
+ },
+ "fallas": 0
+}
