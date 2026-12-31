@@ -20,6 +20,7 @@ import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './street
 import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
+import { esTierra, mallaTierra } from './tierramat.js';
 
 const DATA = './data/';
 const COL = {
@@ -931,7 +932,9 @@ export class World {
     // pintadas (carriles, centro, bordes, cebras) las pone streets.js
     dibujarCalzadas(plano, flat, roads, CALZADA);
     addPavingRemates(paving, plano, (r) => calzadaY(r) + 0.006, hfn, pavedTest);
+    const tierra = ground.filter(esTierra); // caminos de tierra con huellas de llanta (tierra.js)
     for (const r of ground) {
+      if (tierra.includes(r)) continue;
       if (DRIVE.has(r.t)) {
         // regeneración urbana: adoquines encima del asfalto (adoquin.js)
         const pv = pavedTest(r);
@@ -1055,6 +1058,7 @@ export class World {
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
+    if (tierra.length) { const m = mallaTierra(tierra, { plano, hfn, flat, calidad: this.facadeQ, libre: (x, z) => !this.isExcluded(x, z) }); if (m) group.add(m); }
     if (d.mg) mangroveGround(flat, d.mg, x0, z0, (x, z) => this.isExcluded(x, z), hfn || (() => 0));
     // hojarasca del bosque de los cerros donde el cuadro es plano (en los cerros ya va en el color del suelo)
     if (!hilly && !drapedAreas.length) this.bosque.ground(flat, ch.key, x0, z0, (x, z) => this.isExcluded(x, z));
