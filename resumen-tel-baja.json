@@ -1,0 +1,218 @@
+[
+  {
+    "ab": "tel",
+    "key": "quito",
+    "main": [
+      {
+        "con": 425,
+        "sin": 424,
+        "mallas": 0,
+        "llamadas": 137,
+        "triangulos": 539234
+      },
+      {
+        "con": 428,
+        "sin": 422,
+        "mallas": 0,
+        "llamadas": 137,
+        "triangulos": 556516
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 438,
+        "sin": 428,
+        "mallas": 17,
+        "llamadas": 134,
+        "triangulos": 545935
+      },
+      {
+        "con": 438,
+        "sin": 426,
+        "mallas": 17,
+        "llamadas": 134,
+        "triangulos": 558618
+      }
+    ]
+  },
+  {
+    "ab": "tel",
+    "key": "suburbio",
+    "main": [
+      {
+        "con": 337,
+        "sin": 340,
+        "mallas": 0,
+        "llamadas": 134,
+        "triangulos": 345534
+      },
+      {
+        "con": 339,
+        "sin": 341,
+        "mallas": 0,
+        "llamadas": 123,
+        "triangulos": 343619
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 363,
+        "sin": 339,
+        "mallas": 15,
+        "llamadas": 128,
+        "triangulos": 346378
+      },
+      {
+        "con": 364,
+        "sin": 344,
+        "mallas": 15,
+        "llamadas": 129,
+        "triangulos": 336648
+      }
+    ]
+  },
+  {
+    "ab": "tel",
+    "key": "tierra",
+    "main": [
+      {
+        "con": 247,
+        "sin": 232,
+        "mallas": 3,
+        "llamadas": 65,
+        "triangulos": 216787
+      },
+      {
+        "con": 246,
+        "sin": 233,
+        "mallas": 3,
+        "llamadas": 65,
+        "triangulos": 213674
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 252,
+        "sin": 233,
+        "mallas": 10,
+        "llamadas": 63,
+        "triangulos": 220682
+      },
+      {
+        "con": 251,
+        "sin": 237,
+        "mallas": 10,
+        "llamadas": 66,
+        "triangulos": 229317
+      }
+    ]
+  },
+  {
+    "ab": "baja",
+    "key": "quito",
+    "main": [
+      {
+        "con": 309,
+        "sin": 308,
+        "mallas": 0,
+        "llamadas": 108,
+        "triangulos": 331954
+      },
+      {
+        "con": 311,
+        "sin": 309,
+        "mallas": 0,
+        "llamadas": 109,
+        "triangulos": 326533
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 321,
+        "sin": 313,
+        "mallas": 17,
+        "llamadas": 106,
+        "triangulos": 324830
+      },
+      {
+        "con": 325,
+        "sin": 317,
+        "mallas": 17,
+        "llamadas": 112,
+        "triangulos": 345814
+      }
+    ]
+  },
+  {
+    "ab": "baja",
+    "key": "suburbio",
+    "main": [
+      {
+        "con": 253,
+        "sin": 256,
+        "mallas": 0,
+        "llamadas": 99,
+        "triangulos": 230670
+      },
+      {
+        "con": 254,
+        "sin": 256,
+        "mallas": 0,
+        "llamadas": 107,
+        "triangulos": 229486
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 280,
+        "sin": 257,
+        "mallas": 15,
+        "llamadas": 110,
+        "triangulos": 246279
+      },
+      {
+        "con": 274,
+        "sin": 265,
+        "mallas": 15,
+        "llamadas": 108,
+        "triangulos": 237582
+      }
+    ]
+  },
+  {
+    "ab": "baja",
+    "key": "tierra",
+    "main": [
+      {
+        "con": 175,
+        "sin": 164,
+        "mallas": 3,
+        "llamadas": 45,
+        "triangulos": 145645
+      },
+      {
+        "con": 175,
+        "sin": 167,
+        "mallas": 3,
+        "llamadas": 46,
+        "triangulos": 147987
+      }
+    ],
+    "nuevo": [
+      {
+        "con": 178,
+        "sin": 166,
+        "mallas": 10,
+        "llamadas": 47,
+        "triangulos": 139805
+      },
+      {
+        "con": 174,
+        "sin": 163,
+        "mallas": 10,
+        "llamadas": 45,
+        "triangulos": 143907
+      }
+    ]
+  }
+]
