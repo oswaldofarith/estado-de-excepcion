@@ -1,0 +1,50 @@
+[
+  {
+    "file": "pc-duran",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 35,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-duran",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 34,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-norte",
+    "cual": "antes",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 41,
+    "mallas": 0,
+    "tri": 0,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-norte",
+    "cual": "despues",
+    "calls": 1,
+    "triangles": 1,
+    "texturas": 45,
+    "mallas": 4,
+    "tri": 272,
+    "gomas": 0,
+    "calidad": "alta",
+    "errors": []
+  }
+]
