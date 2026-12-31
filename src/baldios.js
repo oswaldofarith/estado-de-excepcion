@@ -21,7 +21,7 @@ const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453
 const suave = (t) => t * t * (3 - 2 * t);
 const paso = (a, b, v) => suave(Math.max(0, Math.min(1, (v - a) / (b - a))));
 
-// qué tan enmontado está un sitio (0,26 casi pelado … 0,82 tupido): cambia despacio, cada lote tiene lo suyo
+// qué tan enmontado está un sitio (0,2 casi pelado … 0,88 tupido): cambia despacio, cada lote tiene lo suyo
 // (se guarda en una rejilla de 20 m, los cuadros grandes del piso, para que empalmen sin raya)
 const rejilla = new Map(), R0 = 20;
 function nudo(i, j) {
@@ -40,12 +40,12 @@ function nudoDe(x, z) {
     const h = (a, b) => hash2(a * 1.7 + k, b * 2.3);
     return (h(i, j) * (1 - s) + h(i + 1, j) * s) * (1 - t) + (h(i, j + 1) * (1 - s) + h(i + 1, j + 1) * s) * t;
   };
-  return 0.26 + 0.56 * (0.34 * hash2(x * 0.17 + 1.3, z * 0.23) + 0.4 * f(70, 3.1) + 0.26 * f(260, 7.7));
+  return 0.2 + 0.68 * (0.46 * hash2(x * 0.17 + 1.3, z * 0.23) + 0.32 * f(70, 3.1) + 0.22 * f(260, 7.7));
 }
 // cuánta maleza hay en un punto (0 tierra pelada, 1 cerrado): la misma cuenta que hace el sombreador
 export function tupido(x, z, q = 1) {
   const [g, m] = tonosSuelo(x, z, q);
-  return paso(0.4, 0.62, monte(x, z) + 0.75 * g + 0.85 * m);
+  return paso(0.4, 0.62, monte(x, z) + 0.75 * g + 0.6 * m);
 }
 
 // ---------------------------------------------------------------- el piso
@@ -151,7 +151,7 @@ function material(uni) {
 }
 
 // por calidad (baja, media, alta): hasta dónde hay matas (m), hasta dónde llevan detalle y cuántas caben por lado en 10 m
-const NIVEL = [{ r: 22, cerca: 0, n: 4 }, { r: 38, cerca: 12, n: 6 }, { r: 60, cerca: 22, n: 8 }];
+const NIVEL = [{ r: 22, cerca: 0, n: 4 }, { r: 38, cerca: 12, n: 6 }, { r: 52, cerca: 15, n: 8 }];
 const CELDA = 10;
 const VERDES = ['#5f7340', '#6d7f45', '#7f8a4c', '#566a3a', '#8b9152'].map((h) => new THREE.Color(h));
 const SECAS = ['#b5a468', '#a3955c', '#c0ae78'].map((h) => new THREE.Color(h));
