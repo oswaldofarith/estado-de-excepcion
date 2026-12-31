@@ -1,0 +1,165 @@
+{
+ "parte": "ruta-metro",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":74.15,\"len\":1007.64,\"d\":11.81,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.21,\"z\":-772.13,\"sano\":true,\"level\":0,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1299,\"n\":4450,\"pico\":120.6}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3191.76,\"d\":102.04,\"avance\":0.87,\"dentro\":true,\"dano\":0.02,\"muerto\":false,\"el\":null,\"x\":305.89,\"z\":-1620.79,\"sano\":true,\"level\":5,\"choques\":40,\"fuerte\":2,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[8.5,15.4,0.02,\"muni_dmax:police:17\",-27,-1430]],\"golpe\":0,\"ms\":4251,\"n\":16452,\"pico\":120.6}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":72.92,\"len\":2289.34,\"d\":1239.83,\"avance\":0.33,\"dentro\":false,\"dano\":0.04,\"muerto\":false,\"el\":null,\"x\":503.87,\"z\":-1405.8,\"sano\":true,\"level\":0,\"choques\":53,\"fuerte\":4,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[9.2,15.4,0.03,\"\",522,-1682],[9,9.2,0.04,\"\",504,-1406]],\"golpe\":0,\"ms\":5194.2,\"n\":20828,\"pico\":120.6}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":147.78,\"len\":1796.95,\"d\":1385.61,\"avance\":0,\"dentro\":false,\"dano\":0.08,\"muerto\":false,\"el\":null,\"x\":501.12,\"z\":-1406.72,\"sano\":true,\"level\":0,\"choques\":78,\"fuerte\":5,\"atasco\":27,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":7492,\"n\":29696,\"pico\":120.6}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 74.15,
+   "len": 1007.6444702148438,
+   "d": 11.810769946258157,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.212158203125,
+   "z": -772.1280517578125,
+   "sano": true,
+   "level": 0,
+   "choques": 1,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1299.0000000036089,
+   "n": 4450,
+   "pico": 120.59999999997672
+  },
+  "2": {
+   "s": 200,
+   "len": 3191.7578125,
+   "d": 102.0410300130457,
+   "avance": 0.8685446009389671,
+   "dentro": true,
+   "dano": 0.02,
+   "muerto": false,
+   "el": null,
+   "x": 305.89471435546875,
+   "z": -1620.7908935546875,
+   "sano": true,
+   "level": 5,
+   "choques": 40,
+   "fuerte": 2,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     8.5,
+     15.4,
+     0.02,
+     "muni_dmax:police:17",
+     -27,
+     -1430
+    ]
+   ],
+   "golpe": 0,
+   "ms": 4251.000000002794,
+   "n": 16452,
+   "pico": 120.59999999997672
+  },
+  "3": {
+   "s": 72.91666666666667,
+   "len": 2289.335205078125,
+   "d": 1239.8331936478446,
+   "avance": 0.3328964613368283,
+   "dentro": false,
+   "dano": 0.04,
+   "muerto": false,
+   "el": null,
+   "x": 503.87420654296875,
+   "z": -1405.804443359375,
+   "sano": true,
+   "level": 0,
+   "choques": 53,
+   "fuerte": 4,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     9.2,
+     15.4,
+     0.03,
+     "",
+     522,
+     -1682
+    ],
+    [
+     9,
+     9.2,
+     0.04,
+     "",
+     504,
+     -1406
+    ]
+   ],
+   "golpe": 0,
+   "ms": 5194.2000000053085,
+   "n": 20828,
+   "pico": 120.59999999997672
+  },
+  "4": {
+   "s": 147.78333333333333,
+   "len": 1796.945068359375,
+   "d": 1385.6113406155769,
+   "avance": 0,
+   "dentro": false,
+   "dano": 0.08,
+   "muerto": false,
+   "el": null,
+   "x": 501.11712646484375,
+   "z": -1406.722900390625,
+   "sano": true,
+   "level": 0,
+   "choques": 78,
+   "fuerte": 5,
+   "atasco": 27,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 7491.999999999767,
+   "n": 29696,
+   "pico": 120.59999999997672
+  },
+  "total": {
+   "s": 494.85,
+   "m": 8285.682556152344,
+   "kmh": 60.27777549186306
+  }
+ }
+}
