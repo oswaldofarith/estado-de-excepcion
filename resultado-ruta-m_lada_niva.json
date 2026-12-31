@@ -1,0 +1,206 @@
+{
+ "parte": "ruta-m_lada_niva",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":66.38,\"len\":1007.64,\"d\":11.78,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.24,\"z\":-772.18,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1320.9,\"n\":3984,\"pico\":100}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3191.43,\"d\":534.55,\"avance\":0.69,\"dentro\":true,\"dano\":0.4,\"muerto\":false,\"el\":null,\"x\":-189.93,\"z\":-1405.92,\"sano\":true,\"level\":0,\"choques\":44,\"fuerte\":17,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.7,16.2,0.25,\"m_lada_niva:ai:0\",-578,-948],[12,11.1,0.33,\"m_lada_niva:ai:0\",-634,-1123],[11.9,10.9,0.37,\"m_lada_niva:ai:0\",-627,-1180],[10.2,10.6,0.4,\"m_lada_niva:ai:0\",-609,-1216]],\"golpe\":0,\"ms\":4557.1,\"n\":15986,\"pico\":100}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":158.32,\"len\":2352.86,\"d\":11.9,\"avance\":0.99,\"dentro\":true,\"dano\":0.47,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.2,\"z\":-885.93,\"sano\":true,\"level\":0,\"choques\":51,\"fuerte\":19,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[[11.8,10.5,0.44,\"m_renault_logan:ai:0\",-589,-922],[9.8,9.1,0.47,\"m_great_wall_ora_5:ai:0\",-594,-881]],\"golpe\":0,\"ms\":6680.6,\"n\":25486,\"pico\":100}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":95.82,\"len\":1129.96,\"d\":11.88,\"avance\":0.99,\"dentro\":true,\"dano\":0.57,\"muerto\":false,\"el\":null,\"x\":-307,\"z\":-274.58,\"sano\":true,\"level\":0,\"choques\":81,\"fuerte\":23,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.4,11,0.53,\"m_suzuki_swift:ai:0\",-554,-329],[11.9,15.2,0.57,\"m_suzuki_swift:ai:0\",-523,-321]],\"golpe\":0,\"ms\":7932.2,\"n\":31238,\"pico\":100}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 66.38333333333334,
+   "len": 1007.6444702148438,
+   "d": 11.777060414064417,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.2352294921875,
+   "z": -772.1769409179688,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1320.8999999998196,
+   "n": 3984,
+   "pico": 100
+  },
+  "2": {
+   "s": 200,
+   "len": 3191.434814453125,
+   "d": 534.547822541333,
+   "avance": 0.6929577464788732,
+   "dentro": true,
+   "dano": 0.4,
+   "muerto": false,
+   "el": null,
+   "x": -189.9255828857422,
+   "z": -1405.920166015625,
+   "sano": true,
+   "level": 0,
+   "choques": 44,
+   "fuerte": 17,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.7,
+     16.2,
+     0.25,
+     "m_lada_niva:ai:0",
+     -578,
+     -948
+    ],
+    [
+     12,
+     11.1,
+     0.33,
+     "m_lada_niva:ai:0",
+     -634,
+     -1123
+    ],
+    [
+     11.9,
+     10.9,
+     0.37,
+     "m_lada_niva:ai:0",
+     -627,
+     -1180
+    ],
+    [
+     10.2,
+     10.6,
+     0.4,
+     "m_lada_niva:ai:0",
+     -609,
+     -1216
+    ]
+   ],
+   "golpe": 0,
+   "ms": 4557.100000004779,
+   "n": 15986,
+   "pico": 100
+  },
+  "3": {
+   "s": 158.31666666666666,
+   "len": 2352.856689453125,
+   "d": 11.895694030965181,
+   "avance": 0.9936224489795918,
+   "dentro": true,
+   "dano": 0.47,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.197998046875,
+   "z": -885.9269409179688,
+   "sano": true,
+   "level": 0,
+   "choques": 51,
+   "fuerte": 19,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     11.8,
+     10.5,
+     0.44,
+     "m_renault_logan:ai:0",
+     -589,
+     -922
+    ],
+    [
+     9.8,
+     9.1,
+     0.47,
+     "m_great_wall_ora_5:ai:0",
+     -594,
+     -881
+    ]
+   ],
+   "golpe": 0,
+   "ms": 6680.600000003615,
+   "n": 25486,
+   "pico": 100
+  },
+  "4": {
+   "s": 95.81666666666666,
+   "len": 1129.9622802734375,
+   "d": 11.881336422734904,
+   "avance": 0.9867021276595744,
+   "dentro": true,
+   "dano": 0.57,
+   "muerto": false,
+   "el": null,
+   "x": -307.00433349609375,
+   "z": -274.5787353515625,
+   "sano": true,
+   "level": 0,
+   "choques": 81,
+   "fuerte": 23,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.4,
+     11,
+     0.53,
+     "m_suzuki_swift:ai:0",
+     -554,
+     -329
+    ],
+    [
+     11.9,
+     15.2,
+     0.57,
+     "m_suzuki_swift:ai:0",
+     -523,
+     -321
+    ]
+   ],
+   "golpe": 0,
+   "ms": 7932.200000002951,
+   "n": 31238,
+   "pico": 100
+  },
+  "total": {
+   "s": 520.5166666666667,
+   "m": 7681.898254394531,
+   "kmh": 53.129583521155865
+  }
+ }
+}
