@@ -1,0 +1,54 @@
+{
+ "parte": "calle",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "salieron varios modelos y en varios tonos",
+   "ok": true,
+   "extra": "30"
+  },
+  {
+   "n": "cada uno en un tono de fábrica suyo",
+   "ok": false,
+   "extra": "[[\"m_recolector\",\"\",\"anda\",null]]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "salieron": {
+   "m_hyundai_tucson Amazon Gray": 1,
+   "m_byd_yuan_pro Milky Gray-green": 2,
+   "m_chevrolet_aveo Summit White": 1,
+   "m_renault_logan Rojo Fuego": 1,
+   "m_chevrolet_aveo Cosmic Silver": 1,
+   "m_hyundai_tucson Pine Green mate": 1,
+   "m_chevrolet_spark Summit White": 1,
+   "m_haval_h6 Hamilton White": 2,
+   "m_chevrolet_d_max Azul": 1,
+   "m_renault_logan Blanco Glacial": 1,
+   "m_suzuki_forsa_1 Bright Blue": 1,
+   "m_recolector ": 1,
+   "m_chevrolet_spark Denim": 1,
+   "m_chevrolet_d_max Blanco": 2,
+   "m_vw_escarabajo Sea Sand": 1,
+   "m_renault_duster Rojo Fuego": 1,
+   "m_swm_g01 Negro Buffon": 2,
+   "m_suzuki_forsa_1_tuneado Light Brown": 1,
+   "m_byd_yuan_pro Skiing White": 1,
+   "m_deepal_s05 Ganymede Grey": 1,
+   "m_chery_tiggo_2_pro Gris": 1,
+   "m_deepal_s05 Deep Space Black": 1,
+   "m_swm_g01 Blanco Rossi": 1,
+   "m_ford_f_150 Carbonized Gray": 1,
+   "m_great_wall_ora_5 Blanco Marfil": 1,
+   "m_deepal_s05 Mercury Silver": 1
+  }
+ },
+ "fallas": 1
+}
