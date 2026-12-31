@@ -151,7 +151,7 @@ function material(uni) {
 }
 
 // por calidad (baja, media, alta): hasta dónde hay matas (m), hasta dónde llevan detalle y cuántas caben por lado en 10 m
-const NIVEL = [{ r: 22, cerca: 0, n: 4 }, { r: 38, cerca: 12, n: 6 }, { r: 52, cerca: 15, n: 8 }];
+const NIVEL = [{ r: 22, cerca: 0, n: 4 }, { r: 38, cerca: 12, n: 6 }, { r: 46, cerca: 14, n: 7 }];
 const CELDA = 10;
 const VERDES = ['#5f7340', '#6d7f45', '#7f8a4c', '#566a3a', '#8b9152'].map((h) => new THREE.Color(h));
 const SECAS = ['#b5a468', '#a3955c', '#c0ae78'].map((h) => new THREE.Color(h));
