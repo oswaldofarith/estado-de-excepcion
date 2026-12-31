@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Vitara\",\"sub\":\"SUV\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eef1ec\",\"chips\":18,\"calle\":[\"#2e2e30\",\"#525457\",\"#8a2b31\",\"#8fa3b1\",\"#eef1ec\",\"#384456\",\"#2d6f68\",\"#49886a\",\"#bb2120\",\"#29314f\",\"#4f6b5e\",\"#1f1e1f\",\"#f9cd36\",\"#9c2524\",\"#405472\",\"#b6b2a9\",\"#bdbbb5\",\"#772e34\"],\"sale\":91}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Vitara\",\"sub\":\"SUV\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eef1ec\",\"chips\":18,\"calle\":[\"#2e2e30\",\"#525457\",\"#8a2b31\",\"#8fa3b1\",\"#eef1ec\",\"#384456\",\"#2d6f68\",\"#49886a\",\"#bb2120\",\"#29314f\",\"#4f6b5e\",\"#1f1e1f\",\"#f9cd36\",\"#9c2524\",\"#405472\",\"#b6b2a9\",\"#bdbbb5\",\"#772e34\"],\"sale\":91}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#1f1e1f\",\"#29314f\",\"#2d6f68\",\"#2e2e30\",\"#384456\",\"#405472\",\"#49886a\",\"#4f6b5e\",\"#525457\",\"#772e34\",\"#8a2b31\",\"#8fa3b1\",\"#9c2524\",\"#b6b2a9\",\"#bb2120\",\"#bdbbb5\",\"#e8e4d8\",\"#eef1ec\",\"#f9cd36\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
