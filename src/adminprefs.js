@@ -12,7 +12,7 @@
 // 'hook:<edificio>' (los edificios del mapa que se reemplazan por uno hecho a mano), y las reglas del juego:
 // 'juego:persecucion' (la policía y los militares te persiguen), 'juego:dano' (los choques dañan los carros),
 // 'juego:lluvia' (llueve) y 'juego:diaynoche' (el reloj avanza; apagado, siempre de día).
-// colors: { modelo: ['#rrggbb', …] } (sin entrada: los colores de siempre); freq: { modelo: { sector: veces } }
+// colors: { modelo: ['#rrggbb', …] } (sin entrada: los de fábrica, colores.js); freq: { modelo: { sector: veces } }
 // (sin entrada: 1; 0 = no sale en ese sector). La gente usa la misma tabla: 'ped:<tipo>' (cuánto sale cada tipo de
 // persona en cada sector) y 'ped:*' (cuánta gente camina en ese sector).
 // texts: { clave: texto } los textos cambiados: 'nombre:<modelo>' (el nombre del carro que se ve al subirse) y
@@ -26,6 +26,8 @@
 // sec: 2 marca que las frecuencias son de los ocho sectores de ahora; sin esa marca son de los seis de antes y se
 // pasan a los de ahora (OLD_SECTORS en sectores.js): el Norte de antes vale para el Norte y Samborondón, el Oeste
 // para el Oeste y la vía a la Costa, el Centro para el Centro y el Sur, y la Aurora para el Daule.
+// pal: 2 marca que las listas de colores se armaron sobre los de fábrica; las de antes partían de la paleta inventada que tenían
+// todos, así que se sueltan y el modelo sale en los suyos (quedan copiadas en 'gye-admin-colores-antes').
 import { OLD_SECTORS } from './sectores.js';
 
 const KEY = 'gye-admin';
@@ -37,7 +39,8 @@ let own = false; // hay ajustes guardados en este navegador
 let base = null;
 
 const HEX = /^#[0-9a-f]{6}$/;
-const SEC = 2;
+const SEC = 2, PAL = 2;
+const sinPaletaVieja = (d) => (d && d.colors && d.pal !== PAL ? { ...d, colors: {} } : d);
 function oldToNew(s) {
   const o = {};
   for (const [k, v] of Object.entries(s)) for (const n of OLD_SECTORS[k] || []) if (o[n] == null || k === 'aurora') o[n] = v;
@@ -94,7 +97,11 @@ try {
     const d = JSON.parse(raw);
     if (d && d.paint && typeof d.paint === 'object') paint = d.paint;
     // lo de antes de este cambio solo guardaba lo apagado y el color del visor
-    if (d && (d.own || (Array.isArray(d.off) && d.off.length))) { own = true; apply(clean(d)); }
+    if (d && (d.own || (Array.isArray(d.off) && d.off.length))) {
+      own = true;
+      apply(clean(sinPaletaVieja(d)));
+      if (d.pal !== PAL && d.colors && Object.keys(d.colors).length) { try { globalThis.localStorage.setItem(KEY + '-colores-antes', JSON.stringify(d.colors)); } catch { /* sin copia */ } }
+    }
   }
 } catch { /* sin almacenamiento o dato roto: los ajustes del juego */ }
 
@@ -118,7 +125,7 @@ export const adminPrefs = {
     emit(k, on);
     return ok;
   },
-  // colores con que sale el modelo en la calle (null: los de siempre)
+  // colores con que sale el modelo en la calle (null: los de fábrica)
   colors: (id) => colors[id] || null,
   setColors(id, list) {
     const v = list ? clean({ colors: { [id]: list } }).colors[id] : null;
@@ -170,7 +177,7 @@ export const adminPrefs = {
   reset() { const was = [...off]; off.clear(); const ok = store(); for (const k of was) emit(k, true); return ok; },
   // los ajustes que trae el juego (public/admin.json); mandan si este navegador no tiene los suyos
   setBase(d) {
-    base = clean(d);
+    base = clean(sinPaletaVieja(d));
     if (own) return;
     const was = new Set(off);
     apply(clean(base));
@@ -185,11 +192,11 @@ export const adminPrefs = {
     emitAll(was);
   },
   // el JSON para public/admin.json
-  export: () => JSON.stringify({ sec: SEC, off: [...off].sort(), colors, freq, texts, pick, manejo }, null, 1),
+  export: () => JSON.stringify({ sec: SEC, pal: PAL, off: [...off].sort(), colors, freq, texts, pick, manejo }, null, 1),
 };
 
 function store(mine = true) {
   if (mine) own = true;
-  const d = own ? { own: true, sec: SEC, off: [...off], colors, freq, texts, pick, manejo, paint } : { paint };
+  const d = own ? { own: true, sec: SEC, pal: PAL, off: [...off], colors, freq, texts, pick, manejo, paint } : { paint };
   try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
 }

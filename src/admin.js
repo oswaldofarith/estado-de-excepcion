@@ -25,6 +25,7 @@ import { adminPrefs } from './adminprefs.js';
 import { RadioPanel } from './adminradio.js';
 import { radioPrefs } from './radioprefs.js';
 import { STATIONS } from './radio.js';
+import { nombreColor } from './colores.js';
 import { MODELS, DETAILED, TAXI, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors, carColors, CARGAS } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
@@ -96,7 +97,7 @@ const PEOPLE = {
   old: ['Adulto mayor', 'Camina más despacio y un poco encorvado; sombrero de paja o pelo canoso.'],
   kid: ['Niño o niña', 'Muchos con uniforme de escuela y mochila.'],
 };
-// el color de fábrica de los modelos del tráfico en el visor
+// el color del visor para lo que no trae los suyos
 const DEFAULT_PAINT = '#b9bec3';
 // la paleta de la ficha: la del carro del personaje es de donde se escoge su color
 const colsOf = (it) => (it.own ? ownColors() : carColors(it.m.id));
@@ -1066,8 +1067,8 @@ export class Admin {
         <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre ${own ? 'de tu carro' : 'del carro'}" autocomplete="off" spellcheck="false" enterkeyhint="done">
       </section>
       ${it.m.o.sinPintar ? '<section><div class="ttl"><span>Color</span></div><p>Sale siempre con su propia pintura.</p></section>' : `<section class="col">
-        <div class="ttl"><span>${own ? 'Color' : 'Colores en la calle'}</span>${volver('data-colreset', own ? 'Volver al plateado' : 'Volver a los de siempre')}</div>
-        <p>${own ? 'Toca uno y tu carro queda de ese color en el juego.' : 'Toca uno para verlo. En la calle sale con uno de estos, al azar.'}</p>
+        <div class="ttl"><span>${own ? 'Color' : 'Colores en la calle'}</span>${volver('data-colreset', own ? 'Volver al plateado' : 'Volver a los de fábrica')}</div>
+        <p>${own ? 'Toca uno y tu carro queda de ese color en el juego.' : 'Toca uno para verlo. En la calle sale con uno de estos, al azar.'} <b class="cual"></b></p>
         <div class="cols"><span class="chips">${this.chipsHtml(it)}</span>${it.m.o.tx && !own ? '<button class="taxi" data-paint="taxi" aria-label="Ver de taxi">TAXI</button>' : ''}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
         <button class="quitar" data-colrm=""><i></i><span>Quitar este color</span></button>
       </section>`}
@@ -1129,7 +1130,7 @@ export class Admin {
     this.msg = ok ? (k ? '' : `${it.name}: volvió a su manejo de fábrica.`) : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
     this.paintManejo(k); this.paintFoot(); this.paintMsg(true);
   }
-  chipsHtml(it) { return colsOf(it).map((c) => `<span class="chip"><button data-paint="${c}" style="background:${c}" aria-label="${it.own ? 'Ponerle' : 'Ver en'} ${c}"></button></span>`).join(''); }
+  chipsHtml(it) { return colsOf(it).map((c) => { const n = esc(nombreColor(it.m.id, c) || c); return `<span class="chip"><button data-paint="${c}" style="background:${c}" title="${n}" aria-label="${it.own ? 'Ponerle' : 'Ver en'} ${n}"></button></span>`; }).join(''); }
   // la paleta cambió: se repinta sola, sin tocar el selector de color (puede seguir abierto)
   paintColores() {
     const c = this.$ && this.$.optin.querySelector('.chips');
@@ -1150,6 +1151,7 @@ export class Admin {
     if (it.m.o.sinPintar) return;
     const x = q('.quitar'), cols = colsOf(it), hay = !V.taxi && cols.includes(V.paint) && cols.length > 1;
     x.disabled = !hay; x.dataset.colrm = hay ? V.paint : ''; x.firstElementChild.style.background = V.taxi ? TAXI : V.paint;
+    q('.cual').textContent = V.taxi ? '' : nombreColor(id, V.paint);
     q('[data-colreset]').hidden = !adminPrefs.colors(id) && !(it.own && adminPrefs.pick(id));
   }
   // el selector de color abierto pinta el modelo sin guardar; al escoger (o al tocar otra cosa) vuelve lo que había

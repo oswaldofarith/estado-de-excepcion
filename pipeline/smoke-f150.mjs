@@ -1,5 +1,5 @@
 // Prueba en Node de la Ford F-150 (src/carmodels.js, pipeline/ford-f150): mide lo que debe, trae cuatro ruedas y dos puertas,
-// es liviana, sale en el tráfico con los colores de siempre y no se parquea en puestos donde no cabe.
+// es liviana, sale en el tráfico con sus colores de fábrica y no se parquea en puestos donde no cabe.
 // Uso: node pipeline/smoke-f150.mjs
 import fs from 'node:fs';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });

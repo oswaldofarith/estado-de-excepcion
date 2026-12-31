@@ -1,5 +1,5 @@
 // Prueba en Node del Renault Logan (src/carmodels.js, pipeline/renault-logan): mide lo que debe, trae cuatro ruedas y dos puertas, es
-// liviano y sale en el tráfico y en los parqueos con los colores de siempre; y su taxi: la misma malla con otro dibujo, llantas de acero y
+// liviano y sale en el tráfico y en los parqueos con sus colores de fábrica; y su taxi: la misma malla con otro dibujo, llantas de acero y
 // copete, siempre amarillo, mezclado con los demás taxis de la calle.
 // Uso: node pipeline/smoke-logan.mjs
 import fs from 'node:fs';

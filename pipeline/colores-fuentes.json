@@ -1,0 +1,1181 @@
+{
+ "_": "De dónde sale cada lista de src/colores.js. lista: completa o parcial, según lo que mostraba la fuente. tono, de dónde sale el color en pantalla: publicado (una página da el valor), muestra (medido en la muestra de pintura con ese código o nombre y ajustado a la luz del juego), foto (medido en una foto oficial del carro) o nombre (aproximado por cómo se llama: no se encontró una muestra que sirviera) y lámina (de la lámina del juego). Las marcas casi nunca publican el valor exacto en pantalla: lo exacto son los nombres, los códigos y qué tonos trae cada modelo.",
+ "modelos": {
+  "m_deepal_s05": {
+   "version": "Deepal S05 EV/REEV, 2025-2026",
+   "mercado": "Europe (Spain/UK official); Mexico REEV list matches generically",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.changaneurope.com/uk/models/changan-deepal-s05",
+    "https://www.changaneurope.com/Portals/3/adam/ContentBlocks/vMcHgOXYC06VGo1vhCdQhQ/Path/Changan_Deepal_S05_Price_List.pdf",
+    "https://www.changaneurope.com/Portals/8/adam/ContentBlocks/SzVNa9LztkOYzJViIorC8Q/Path/deepal_s05_ficha_tecnica (1).pdf",
+    "https://my-car.mx/auto/changan-deepal-s05/version/reev"
+   ],
+   "tonos": [
+    {"nombre": "Mercury Silver", "hex": "#c5cacf", "tono": "nombre"},
+    {"nombre": "Ganymede Grey", "hex": "#6f7175", "tono": "foto", "muestra": "https://www.changaneurope.com/Portals/0/adam/VehicleManagement/jcXr5Srgk0iD3vgYxUKIaA/Images/S05_Exterior_GreyA.png"},
+    {"nombre": "Deep Space Black", "hex": "#1c2024", "tono": "foto", "muestra": "https://www.changaneurope.com/Portals/0/adam/VehicleManagement/xMvMwr6VdUq_Kl7DATu9Kg/Images/S05_Exterior_BlackA.png"},
+    {"nombre": "Moonlight White", "hex": "#edeeef", "tono": "foto", "muestra": "https://www.changaneurope.com/Portals/0/adam/VehicleManagement/R7YzCWCmWkKDn5gyw9iNhA/Images/S05_Exterior_WhiteA.png"},
+    {"nombre": "Andromeda Blue", "hex": "#4f738f", "tono": "foto", "muestra": "https://www.changaneurope.com/Portals/0/adam/VehicleManagement/fSunjrj8EESCZ4NDYhrxNQ/Images/S05_Exterior_BlueA.png"}
+   ]
+  },
+  "m_byd_yuan_pro": {
+   "version": "Yuan Pro EV, 2024-2025",
+   "mercado": "Chile/Mexico/Uruguay flyers",
+   "lista": "completa",
+   "fuentes": [
+    "https://byd.com/content/dam/byd-site/cl/product-detail/BYD-YUAN-PRO-CHILE.pdf",
+    "https://assetspwa.liverpool.com.mx/assetsBYD/images/PDP/YuanPro/FICHA_YUAN_PRO.pdf",
+    "https://byd.com.uy/wp-content/uploads/2024/08/BYD-YUAN-PRO-Flyer-ES-CL_Nueva_version.pdf",
+    "https://www.carwow.co.uk/byd/atto-2/colours"
+   ],
+   "tonos": [
+    {"nombre": "Milky Gray-green", "hex": "#a9b3a6", "tono": "nombre"},
+    {"nombre": "Time Gray", "hex": "#7d8184", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=byd&filter%5Bcolour%5D=Metallic+-+Time+grey&filter%5Bmodel_review_slug%5D=atto-2-2025"},
+    {"nombre": "Skiing White", "hex": "#edeeee", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=byd&filter%5Bcolour%5D=Additional+metallic+-+Skiing+white&filter%5Bmodel_review_slug%5D=atto-2-2025"},
+    {"nombre": "Malachite Darkcyan", "hex": "#2f5557", "tono": "nombre"}
+   ]
+  },
+  "m_dongfeng_z9": {
+   "version": "DFSK/Dongfeng Z9, Chile launch October 2025",
+   "mercado": "Chile",
+   "lista": "completa",
+   "fuentes": [
+    "https://noticias.autocosmos.cl/2025/10/09/dfsk-z9-en-chile-la-alternativa-para-los-viudos-de-la-nissan-navara",
+    "https://www.zigwheels.ae/new-cars/dongfeng/z9/colors"
+   ],
+   "tonos": [
+    {"nombre": "Negro", "hex": "#16171a", "tono": "nombre"},
+    {"nombre": "Blanco", "hex": "#eceeee", "tono": "nombre"},
+    {"nombre": "Gris oscuro", "hex": "#55585c", "tono": "nombre"},
+    {"nombre": "Dorado", "hex": "#b09a72", "tono": "nombre"},
+    {"nombre": "Naranjo", "hex": "#c65d10", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/123/2452/dongfeng-z9-color-275714.jpg?tr=w-930"}
+   ]
+  },
+  "m_byd_seal": {
+   "version": "Seal, 2024 (list not split by AWD/RWD)",
+   "mercado": "Mexico",
+   "lista": "completa",
+   "fuentes": [
+    "https://assetspwa.liverpool.com.mx/assetsBYD/images/PDP/Seal/Seal.pdf",
+    "https://www.byd.com/content/dam/byd-site/mx/product/byd-seal/pc/BYD%20SEAL%20flyer-ES-MX-20240401.pdf",
+    "https://www.byd.com/material/byd-site/hk/product/seal/pc/pdf/BYD%20SEAL%20brochure.pdf",
+    "https://www.autocarindia.com/cars/byd/seal/colours"
+   ],
+   "tonos": [
+    {"nombre": "Glacier Blue", "hex": "#9fb9c6", "tono": "nombre"},
+    {"nombre": "Atlantis Grey", "hex": "#4a5f78", "tono": "foto", "muestra": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250826112929_BYD_Seal_Atlantis_Gray.jpg"},
+    {"nombre": "Bright White", "hex": "#eceef1", "tono": "foto", "muestra": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250826112940_BYD_Seal_Aurora_White.jpg"},
+    {"nombre": "Cosmos Black", "hex": "#1c1f25", "tono": "foto", "muestra": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250826112919_BYD_Seal_Cosmos_Black.jpg"},
+    {"nombre": "Courtyard Green", "hex": "#3f4f47", "tono": "nombre"},
+    {"nombre": "Rosemary Grey", "hex": "#798188", "tono": "foto", "muestra": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250826112951_BYD_Seal_Shark_Grey.jpg"}
+   ]
+  },
+  "m_byd_sealion": {
+   "version": "Sealion 7, 2025-2026",
+   "mercado": "Australia/India (global)",
+   "lista": "completa",
+   "fuentes": [
+    "https://bydautomotive.com.au/brochures/BYD-SEALION-7-2026.pdf",
+    "https://cardekho.com/byd/sealion-7/colors",
+    "https://www.greendrive-accessories.com/en/products/1703/-byd-sealion-7-bodywork-touch-up-pen.html"
+   ],
+   "tonos": [
+    {"nombre": "Atlantis Grey", "hex": "#4a5f78", "tono": "nombre"},
+    {"nombre": "Aurora White", "hex": "#ebeef1", "tono": "foto", "muestra": "https://stimg.cardekho.com/images/car-images/930x620/BYD/Sealion-7/12273/1739793581236/223_White_829aa8.jpg?tr=w-898"},
+    {"nombre": "Cosmos Black", "hex": "#15171a", "tono": "nombre"},
+    {"nombre": "Shark Grey", "hex": "#767c7e", "tono": "nombre"}
+   ]
+  },
+  "m_byd_tang": {
+   "version": "New Tang EV, 108.8 kWh",
+   "mercado": "Colombia / Latin America flyer",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.byd.com/material/byd-site/co/new-byd-tang/flyer/NEW-BYD-TANG-EV-CO.pdf",
+    "https://www.byd.com/content/dam/byd-site/america-public/flyer/new-tang-2022-en-eu-20230801.pdf",
+    "https://byd.com/content/dam/byd-site/cl/product-detail/BYD-TANG-EV-CL.pdf",
+    "https://carplus.se/wp-content/uploads/2025/01/BYD_produktblad_TANG.pdf",
+    "https://www.byd.com/ec/car/tang"
+   ],
+   "tonos": [
+    {"nombre": "Snow White", "hex": "#edeeee", "tono": "foto", "muestra": "https://www.byd.com/material/byd-site/eu/product/tang-2024/xl/Tang2024-exterior-04-white-xl.jpg"},
+    {"nombre": "Mountain Grey", "hex": "#5e636b", "tono": "foto", "muestra": "https://www.byd.com/material/byd-site/eu/product/tang-2024/xl/Tang2024-exterior-04-grey-xl.jpg"},
+    {"nombre": "Silver Sand Black", "hex": "#20222a", "tono": "foto", "muestra": "https://www.byd.com/material/byd-site/eu/product/tang-2024/xl/Tang2024-exterior-04-black-xl.jpg"},
+    {"nombre": "Emperor Red", "hex": "#7d1a20", "tono": "nombre"},
+    {"nombre": "Aurora Blue", "hex": "#27466f", "tono": "nombre"}
+   ]
+  },
+  "m_byd_yuan_plus": {
+   "version": "Yuan Plus EV, flyer dated 2023-05",
+   "mercado": "Latin America",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.byd.com/content/dam/byd-site/america-public/flyer/yuan-plus-flyer-en-20230525.pdf",
+    "https://www.greendrive-accessories.com/en/products/1706/-byd-atto-3-bodywork-touch-up-pen.html"
+   ],
+   "tonos": [
+    {"nombre": "Surfing Blue", "hex": "#246d9b", "tono": "foto", "muestra": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250610095404_BYD_Atto_3_Surf_Blue%5B1%5D.png?w=256&q=75&fm=auto"},
+    {"nombre": "Skiing White", "hex": "#edeeef", "tono": "foto", "muestra": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250610095432_BYD_Atto_3_Ski_White%5B1%5D.png?w=256&q=75&fm=auto"},
+    {"nombre": "Climbing Grey", "hex": "#7b8083", "tono": "nombre"},
+    {"nombre": "Freerunning Red", "hex": "#a81e26", "tono": "nombre"},
+    {"nombre": "Adventuring Green", "hex": "#4b5c50", "tono": "nombre"}
+   ]
+  },
+  "m_dongfeng_nammi": {
+   "version": "Dongfeng Box (Nammi 01) E2/E3, 2025-2026",
+   "mercado": "Colombia",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.dongfengcorautosandino.com/sites/default/files/2025-11/Ficha%20Tecnica-v2.pdf",
+    "https://www.dongfengcorautosandino.com/sites/default/files/2026-03/Digital_Ficha%20Tecnica-Marzo.pdf",
+    "https://www.elcarrocolombiano.com/lanzamientos/dongfeng-box-colombia-carro-electrico-da-mucho-a-bajos-precios/",
+    "https://www.motor.es/noticias/dongfeng-box-novedades-gama-2025107039.html"
+   ],
+   "tonos": [
+    {"nombre": "Blanco", "hex": "#eef0ee", "tono": "nombre"},
+    {"nombre": "Plata", "hex": "#b9bcbe", "tono": "nombre"},
+    {"nombre": "Azul", "hex": "#8fb4cc", "tono": "nombre"},
+    {"nombre": "Rojo", "hex": "#b3262b", "tono": "nombre"},
+    {"nombre": "Violeta", "hex": "#a79bc0", "tono": "nombre"},
+    {"nombre": "Rosa", "hex": "#dcb5b4", "tono": "nombre"}
+   ]
+  },
+  "m_dongfeng_vigo": {
+   "version": "Dongfeng Vigo EV, 2026",
+   "mercado": "Malaysia names; Colombia cross-check",
+   "lista": "completa",
+   "fuentes": [
+    "https://paultan.org/2026/02/05/dongfeng-vigo-ev-launched-in-malaysia-atto-2-rival-with-51-87-kwh-battery-471-km-cltc-rm100k-otr/",
+    "https://www.elcarrocolombiano.com/lanzamientos/dongfeng-vigo-colombia-suv-electrica-precio-autonomia-datos/",
+    "https://www.zigwheels.ae/new-cars/dongfeng/vigo/colors"
+   ],
+   "tonos": [
+    {"nombre": "Arctic White", "hex": "#eceeed", "tono": "nombre"},
+    {"nombre": "Titanium Silver", "hex": "#a3a6aa", "tono": "nombre"},
+    {"nombre": "Sandstone Beige", "hex": "#b5a688", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/123/2470/dongfeng-vigo-color-497399.jpg?tr=w-930"},
+    {"nombre": "Mosswood Green", "hex": "#5e6c57", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/123/2470/dongfeng-vigo-color-529879.jpg?tr=w-930"},
+    {"nombre": "Canyon Orange", "hex": "#c95729", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/123/2470/dongfeng-vigo-color-957575.jpg?tr=w-930"},
+    {"nombre": "Cyber Black", "hex": "#17181a", "tono": "nombre"}
+   ]
+  },
+  "m_dongfeng_mage": {
+   "version": "Dongfeng Mage, 2026",
+   "mercado": "Colombia",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.dongfengcorautosandino.com/sites/default/files/2026-07/FT%20Mage.pdf",
+    "https://www.elcarrocolombiano.com/lanzamientos/dongfeng-mage-suv-hibrida-colombia-precio-caracteristicas/",
+    "https://www.zigwheels.ae/new-cars/dongfeng/mage-phev/colors"
+   ],
+   "tonos": [
+    {"nombre": "Blanco", "hex": "#efefef", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/123/2471/dongfeng-mage-phev-color-379159.jpg?tr=w-930"},
+    {"nombre": "Negro", "hex": "#17181a", "tono": "nombre"},
+    {"nombre": "Plata", "hex": "#b3b6b9", "tono": "nombre"},
+    {"nombre": "Azul", "hex": "#2f4f73", "tono": "nombre"}
+   ]
+  },
+  "m_swm_g01": {
+   "version": "SWM G01, 2021 facelift (nearest to 2022)",
+   "mercado": "Spain",
+   "lista": "parcial",
+   "nota": "Nombres de la galería de una revista española de la G01 2021; no hay lista del fabricante a la vista. El azul grisáceo de la lámina del juego no está en ella.",
+   "fuentes": [
+    "https://www.km77.com/coches/swm/g01/2021/estandar/imagenes/exteriores-g01",
+    "https://www.km77.com/coches/swm/g01/2021/estandar/imagenes/exteriores-g01-f",
+    "https://www.km77.com/coches/swm/g01/2021/estandar/imagenes/listado-completo"
+   ],
+   "tonos": [
+    {"nombre": "Blanco Rossi", "hex": "#ebeef0", "tono": "foto", "muestra": "https://imagenes.km77.com/fotos/bbtcontent/clippingnew/KM7KPH20211117_0089/full.jpg"},
+    {"nombre": "Negro Buffon", "hex": "#10171d", "tono": "foto", "muestra": "https://imagenes.km77.com/fotos/bbtcontent/clippingnew/KM7KPH20211117_0083/full.jpg"},
+    {"nombre": "Rojo Totti", "hex": "#a2181f", "tono": "foto", "muestra": "https://imagenes.km77.com/fotos/bbtcontent/clippingnew/KM7KPH20211117_0065/full.jpg"},
+    {"nombre": "Azul Baggio", "hex": "#0459a5", "tono": "foto", "muestra": "https://imagenes.km77.com/fotos/bbtcontent/clippingnew/KM7KPH20211111_0004/full.jpg"}
+   ]
+  },
+  "m_great_wall_ora_5": {
+   "version": "Ora 5 electric SUV, 2026",
+   "mercado": "Colombia",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.elcarrocolombiano.com/lanzamientos/gwm-ora-5-suv-electrica-colombia-precios-versiones-caracteristicas/",
+    "https://media.adtorqueedge.com/new-cars/gwmhaval-aus/brochures/gwm-ora-5-brochure.pdf",
+    "https://www.carwow.es/gwm/ora-5/colores",
+    "https://carnewschina.com/2025/09/25/gwm-officially-unveils-ora-5-compact-electric-suv-for-the-chinese-market"
+   ],
+   "tonos": [
+    {"nombre": "Azul Eléctrico", "hex": "#3f9fb8", "tono": "nombre"},
+    {"nombre": "Fucsia", "hex": "#c9607f", "tono": "nombre"},
+    {"nombre": "Amarillo", "hex": "#e3cf6a", "tono": "nombre"},
+    {"nombre": "Verde Esmeralda", "hex": "#2f5d50", "tono": "nombre"},
+    {"nombre": "Blanco Polar", "hex": "#eeefef", "tono": "nombre"},
+    {"nombre": "Plateado", "hex": "#b9bcbf", "tono": "nombre"},
+    {"nombre": "Gris Mate", "hex": "#6b6e71", "tono": "nombre"},
+    {"nombre": "Blanco Marfil", "hex": "#e6e0d0", "tono": "nombre"}
+   ]
+  },
+  "m_haval_h6": {
+   "version": "H6 3rd generation (B01), 2021-2024, before the facelift",
+   "mercado": "Australia/New Zealand (six of seven also in UAE)",
+   "lista": "completa",
+   "nota": "Tonos tomados de una página que los publica (menos dos).",
+   "fuentes": [
+    "https://media.adtorqueedge.com/new-cars/gwmhaval-aus/h6/brochure.pdf",
+    "https://resource.digitaldealer.com.au/pdf/32596583666865fba1288c461781938.pdf",
+    "https://www.zigwheels.ae/new-cars/haval/h6-2024-2025/images",
+    "https://www.pakwheels.com/new-cars/haval/h6/2021-2025/photos"
+   ],
+   "tonos": [
+    {"nombre": "Hamilton White", "codigo": "9C", "hex": "#e9e9eb", "tono": "publicado"},
+    {"nombre": "Ayers Grey", "hex": "#52525a", "tono": "publicado"},
+    {"nombre": "Golden Black", "hex": "#2d2d2f", "tono": "publicado"},
+    {"nombre": "Burgundy Red", "hex": "#6e0f1f", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/83/1116/haval-h6-color-862834.jpg?tr=w-930"},
+    {"nombre": "Blue Sapphire", "hex": "#1d48a9", "tono": "publicado"},
+    {"nombre": "Energy Green", "hex": "#6bb3af", "tono": "publicado"},
+    {"nombre": "Crayon Grey", "hex": "#8f9395", "tono": "nombre"}
+   ]
+  },
+  "m_chery_tiggo_2_pro": {
+   "version": "Tiggo 2 Pro, 2021-2022 launch version",
+   "mercado": "Chile",
+   "lista": "completa",
+   "fuentes": [
+    "https://noticias.autocosmos.cl/2021/07/09/chery-tiggo-2-pro-en-chile-actualizando-un-super-ventas",
+    "https://www.zigwheels.ph/new-cars/chery/tiggo-2-pro-2021-2023/colors"
+   ],
+   "tonos": [
+    {"nombre": "Rojo", "hex": "#b3161c", "tono": "nombre"},
+    {"nombre": "Grafito", "hex": "#4a4d50", "tono": "nombre"},
+    {"nombre": "Blanco", "hex": "#eeefee", "tono": "nombre"},
+    {"nombre": "Negro", "hex": "#17181a", "tono": "nombre"},
+    {"nombre": "Gris", "hex": "#85898c", "tono": "nombre"},
+    {"nombre": "Naranjo", "hex": "#d9591c", "tono": "nombre"},
+    {"nombre": "Turquesa", "hex": "#3d9ca6", "tono": "nombre"}
+   ]
+  },
+  "m_chery_tiggo_4_pro": {
+   "version": "Tiggo 4 Pro, first version (about 2021-2024)",
+   "mercado": "South Africa",
+   "lista": "parcial",
+   "nota": "Lista de un portal de concesionarios de Sudáfrica, de la primera versión; no se encontró la de Latinoamérica.",
+   "fuentes": [
+    "https://www.autotrader.co.za/cars/news-and-advice/buying-a-car/chery-tiggo-4-pro-colours-and-price-guide/10753",
+    "https://www.zigwheels.co.id/en/mobil-baru/chery/tiggo-4-pro/gambar/",
+    "https://noticias.autocosmos.cl/2025/08/16/chery-tiggo-4-pro-max-2026-en-chile-con-mejoras-en-diseno-equipamiento-y-seguridad",
+    "https://www.elcarrocolombiano.com/?p=296079"
+   ],
+   "tonos": [
+    {"nombre": "Blanco", "hex": "#eceef0", "tono": "foto", "muestra": "https://img.autotrader.co.za/19678610/Fit640x480"},
+    {"nombre": "Rojo", "hex": "#a6242d", "tono": "foto", "muestra": "https://img.autotrader.co.za/19678614/Fit640x480"},
+    {"nombre": "Gris", "hex": "#5e6977", "tono": "foto", "muestra": "https://img.autotrader.co.za/19678627/Fit640x480"},
+    {"nombre": "Arena", "hex": "#a5a4a0", "tono": "foto", "muestra": "https://img.autotrader.co.za/19678637/Fit640x480"},
+    {"nombre": "Negro", "hex": "#1e1f22", "tono": "foto", "muestra": "https://img.autotrader.co.za/19678642/Fit640x480"},
+    {"nombre": "Azul", "hex": "#305e88", "tono": "foto", "muestra": "https://img.autotrader.co.za/19678649/Fit640x480"}
+   ]
+  },
+  "m_chery_arrizo_5": {
+   "version": "Arrizo 5, year not stated on the page",
+   "mercado": "UAE",
+   "lista": "completa",
+   "nota": "Una sola fuente, que publica casi todos los tonos.",
+   "fuentes": [
+    "https://www.zigwheels.ae/new-cars/chery/arrizo-5/colors"
+   ],
+   "tonos": [
+    {"nombre": "Carbon Crystal Black", "hex": "#060b0b", "tono": "publicado"},
+    {"nombre": "Khaki White", "hex": "#eeeeed", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/90/2460/chery-arrizo-5-color-455203.jpg?tr=w-930"},
+    {"nombre": "Phantom Grey", "hex": "#6e6e6e", "tono": "publicado"},
+    {"nombre": "Jewel Red", "hex": "#a7060f", "tono": "publicado"},
+    {"nombre": "Nasdaq Silver", "hex": "#b5b8be", "tono": "publicado"},
+    {"nombre": "Rhine Blue", "hex": "#1e3b6c", "tono": "publicado"}
+   ]
+  },
+  "m_great_wall_poer": {
+   "version": "Poer, spec sheet 2024 (pre-facelift)",
+   "mercado": "Chile",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.gwm.cl/media/pmmmninz/ficha-te-cnica-poer-24_1601.pdf",
+    "https://www.zigwheels.ph/car-feature-stories/check-out-the-ph-spec-gwm-cannons-5-colors",
+    "https://a.storyblok.com/f/256395/x/2e1c1dad6e/cannon_brochure_au.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Blanco", "hex": "#edeeee", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/112/1862/gwm-poer-color-715729.jpg?tr=w-930"},
+    {"nombre": "Negro", "hex": "#222325", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/112/1862/gwm-poer-color-924377.jpg?tr=w-930"},
+    {"nombre": "Plata", "hex": "#b4b7ba", "tono": "nombre"},
+    {"nombre": "Gris", "hex": "#838589", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/112/1862/gwm-poer-color-744151.jpg?tr=w-930"},
+    {"nombre": "Rojo", "hex": "#9c1a20", "tono": "nombre"},
+    {"nombre": "Azul", "hex": "#1e4aa4", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/112/1862/gwm-poer-color-155000.jpg?tr=w-930"},
+    {"nombre": "Naranjo", "hex": "#cf5a1e", "tono": "nombre"}
+   ]
+  },
+  "m_gac_aion_ut": {
+   "version": "Aion UT, 2025-2027",
+   "mercado": "Colombia (official names from Australia/Philippines)",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.elcarrocolombiano.com/?p=321214",
+    "https://www.carsguide.com.au/gac/aion-ut",
+    "https://www.gacgroup.com/en-ph/news/article/big-car-energy--gac-philippines-debuts-the-all-new-aion-ut-ev-hatchback-171",
+    "https://www.zigwheels.ae/new-cars/gac/aion-ut/colors"
+   ],
+   "tonos": [
+    {"nombre": "Champs-Elysees Beige", "hex": "#d8ccb8", "tono": "nombre"},
+    {"nombre": "Twilight Lavender", "hex": "#b3a6bf", "tono": "nombre"},
+    {"nombre": "Rococo White", "hex": "#eeeeea", "tono": "nombre"},
+    {"nombre": "Seine Silver", "hex": "#b9bcc0", "tono": "nombre"},
+    {"nombre": "Cosmo Black", "hex": "#18191b", "tono": "nombre"},
+    {"nombre": "Classic Crimson", "hex": "#8f1d27", "tono": "nombre"},
+    {"nombre": "Emerald Green", "hex": "#386768", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/84/2310/gac-aion-ut-color-488740.jpg?tr=w-930"}
+   ]
+  },
+  "m_gac_aion_v": {
+   "version": "Aion V 2nd generation, 2024-2026",
+   "mercado": "Indonesia",
+   "lista": "completa",
+   "nota": "Una sola fuente, de Indonesia.",
+   "fuentes": [
+    "https://www.zigwheels.co.id/en/mobil-baru/gac/aion-v/gambar/"
+   ],
+   "tonos": [
+    {"nombre": "Arctic White", "hex": "#eeefef", "tono": "nombre"},
+    {"nombre": "Night Shadow Black", "hex": "#17181b", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/84/2319/gac-aion-v-color-648449.jpg?tr=w-930"},
+    {"nombre": "Holographic Silver", "hex": "#b4b7bc", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/84/2319/gac-aion-v-color-668099.jpg?tr=w-930"},
+    {"nombre": "Sea Fluorescent Gray", "hex": "#8d9697", "tono": "nombre"},
+    {"nombre": "Galaxy Blue", "hex": "#314665", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/84/2319/gac-aion-v-color-695182.jpg?tr=w-930"},
+    {"nombre": "Sunset Orange", "hex": "#c9622f", "tono": "nombre"},
+    {"nombre": "Wilderness Sand", "hex": "#b8a88c", "tono": "nombre"}
+   ]
+  },
+  "m_geely_ex2": {
+   "version": "EX2 (Xingyuan), 2026",
+   "mercado": "Colombia list confirmed against the Philippines; Nova Pink from Australia",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.elcarrocolombiano.com/lanzamientos/geely-ex2-colombia-precio-y-datos-carro-electrico-asequible-mas-vendido-ya-esta-aqui/",
+    "https://www.zigwheels.ph/new-cars/geely/ex2/colors",
+    "https://www.carwow.co.uk/geely/ex2/colours",
+    "https://thedriven.io/wp-content/uploads/2026/08/Geely-EX2_Specification-Guide-1.pdf",
+    "https://www.theclinic.cl/2026/03/09/hatchback-electrico-urbano/",
+    "https://www.informabtl.com/asi-luce-la-geely-ex2-precio-ficha-tecnica-versiones-y-colores/3/"
+   ],
+   "tonos": [
+    {"nombre": "Moon White", "hex": "#eeeeed", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=geely&filter%5Bcolour%5D=Solid+-+Mist+white&filter%5Bmodel_review_slug%5D=ex2-2026"},
+    {"nombre": "Star Silver", "hex": "#bec1c5", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=geely&filter%5Bcolour%5D=Metallic+two+tone+-+Moonstone+silver+with+black+roof&filter%5Bmodel_review_slug%5D=ex2-2026"},
+    {"nombre": "Comet Gray", "hex": "#65696d", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=geely&filter%5Bcolour%5D=Metallic+-+Magnetic+grey&filter%5Bmodel_review_slug%5D=ex2-2026"},
+    {"nombre": "Nebula Beige", "hex": "#cbbfaf", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=geely&filter%5Bcolour%5D=Metallic+two+tone+-+Sandstone+beige+with+black+roof&filter%5Bmodel_review_slug%5D=ex2-2026"},
+    {"nombre": "Aurora Green", "hex": "#a7b293", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=geely&filter%5Bcolour%5D=Metallic+-+Pistachio+green&filter%5Bmodel_review_slug%5D=ex2-2026"},
+    {"nombre": "Nova Pink", "hex": "#dcb5b8", "tono": "nombre"}
+   ]
+  },
+  "m_geely_ex5": {
+   "version": "EX5 electric, 2025",
+   "mercado": "Australia",
+   "lista": "completa",
+   "fuentes": [
+    "https://resource.digitaldealer.com.au/pdf/170215834367b2cde233d6d543706180.pdf",
+    "https://www.zigwheels.ae/car-news/geely-ex5-color-options-explained-which-shade-matches-your-style",
+    "https://www.oto.com/en/mobil-baru/geely/ex5/warna",
+    "https://www.zigwheels.ae/new-cars/geely/ex5/images"
+   ],
+   "tonos": [
+    {"nombre": "Arctic White", "hex": "#edeef0", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/92/2275/geely-ex5-color-371392.jpg?tr=w-930"},
+    {"nombre": "Shadow Black", "hex": "#191a1d", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/92/2275/geely-ex5-color-966948.jpg?tr=w-930"},
+    {"nombre": "Volcanic Grey", "hex": "#64686f", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/92/2275/geely-ex5-color-971632.jpg?tr=w-930"},
+    {"nombre": "Moonlit Silver", "hex": "#a0a9b1", "tono": "foto", "muestra": "https://imagecdn.zigwheels.ae/large/gallery/color/92/2275/geely-ex5-color-403029.jpg?tr=w-930"},
+    {"nombre": "Aquatic Green", "hex": "#7fa9a3", "tono": "nombre"}
+   ]
+  },
+  "m_omoda_e5": {
+   "version": "Omoda E5, 2024-2025 (before the restyling)",
+   "mercado": "United Kingdom",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.carwow.co.uk/omoda/omoda-e5/colours",
+    "https://media.adtorqueedge.com/new-cars/omoda-jaecoo-nz/omoda-e5/omoda-e5-brochure.pdf",
+    "https://www.elcarrocolombiano.com/?p=310577",
+    "https://www.carwow.es/omoda/e5/colores"
+   ],
+   "tonos": [
+    {"nombre": "Selenite White", "hex": "#eeeeed", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=omoda&filter%5Bcolour%5D=Metallic+-+Selenite+white&filter%5Bmodel_review_slug%5D=omoda-e5-2024"},
+    {"nombre": "Galena Silver", "hex": "#a5a7aa", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=omoda&filter%5Bcolour%5D=Metallic+-+Galena+Silver&filter%5Bmodel_review_slug%5D=omoda-e5-2024"},
+    {"nombre": "Tourmaline Grey", "hex": "#5e6062", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=omoda&filter%5Bcolour%5D=Special+metallic+-+Tourmaline+grey&filter%5Bmodel_review_slug%5D=omoda-e5-2024"},
+    {"nombre": "Obsidian Black", "hex": "#1a1b1a", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=omoda&filter%5Bcolour%5D=Special+metallic+-+Obsidian+black&filter%5Bmodel_review_slug%5D=omoda-e5-2024"},
+    {"nombre": "Garnet Red", "hex": "#a61922", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=omoda&filter%5Bcolour%5D=Special+metallic+-+Garnet+red&filter%5Bmodel_review_slug%5D=omoda-e5-2024"},
+    {"nombre": "Jade Green", "hex": "#5b776e", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bangle%5D=side&filter%5Bbrand_slug%5D=omoda&filter%5Bcolour%5D=Special+metallic+-+Jade+Green&filter%5Bmodel_review_slug%5D=omoda-e5-2024"},
+    {"nombre": "Aquamarine Blue", "hex": "#3f6d8c", "tono": "nombre"}
+   ]
+  },
+  "m_hyundai_tucson": {
+   "version": "Tucson NX4 (2022+), facelift and pre-facelift",
+   "mercado": "Ecuador (facelift); Egypt general-export (pre-facelift)",
+   "lista": "parcial",
+   "fuentes": [
+    "https://www.hyundai.com.ec/static/media/nuevo-tucson-brochure.190dcfd753f6ad6db0b5.pdf",
+    "https://hyundai.cl/content/uploads/brochure-nx4-fl-k2-gen-lhd-spanish-32p-compressed.pdf",
+    "https://hyundai-egypt.net/wp-content/uploads/2021/09/Tucson-NX4-Brochure-amended.pdf",
+    "https://www.hyundaicolombia.co/fichas/reciente/FT-TUCSON-NX4.pdf",
+    "https://paintscratch.com/touch_up_paint/Hyundai/2022-Hyundai-Tucson.html",
+    "https://www.automotivetouchup.com/touch-up-paint/hyundai/2022/tucson/",
+    "https://www.automotivetouchup.com/touch-up-paint/hyundai/2025/tucson/"
+   ],
+   "tonos": [
+    {"nombre": "Creamy White Pearl", "codigo": "TW3", "hex": "#f3f4ef", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5664590.jpg"},
+    {"nombre": "Shimmering Silver", "codigo": "R2T", "hex": "#b1b3b6", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100747128.jpg"},
+    {"nombre": "Titan Gray", "codigo": "R4G", "hex": "#5c5d60", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101635808.jpg"},
+    {"nombre": "Amazon Gray", "codigo": "A5G", "hex": "#555957", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101303538.jpg"},
+    {"nombre": "Cashmere Bronze", "codigo": "NA7", "hex": "#716a60", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_109395203.jpg"},
+    {"nombre": "Ultimate Red", "codigo": "R2P", "hex": "#87272d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107122696.jpg"},
+    {"nombre": "Ocean Indigo Pearl", "codigo": "PS8", "hex": "#2f3541", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101821526.jpg"},
+    {"nombre": "Phantom Black Pearl", "codigo": "TCM", "hex": "#262628", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4830054.jpg"},
+    {"nombre": "Pine Green mate", "codigo": "RB2", "hex": "#4a504c", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_109024719.jpg"}
+   ]
+  },
+  "m_hyundai_sonata": {
+   "version": "Sonata Hybrid DN8, model years 2021-2023",
+   "mercado": "United States",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.cars.com/research/hyundai-sonata_hybrid-2021/specs/416759/",
+    "https://www.cars.com/research/hyundai-sonata_hybrid-2022/specs",
+    "https://www.cars.com/research/hyundai-sonata_hybrid-2023/specs",
+    "https://www.automotivetouchup.com/touch-up-paint/hyundai/2021/sonata",
+    "https://www.automotivetouchup.com/touch-up-paint/hyundai/2023/sonata",
+    "https://www.automotivetouchup.com/touch-up-paint/hyundai/2022/sonata-hybrid",
+    "https://paintscratch.com/touch_up_paint/Hyundai/2022-Hyundai-Tucson.html"
+   ],
+   "tonos": [
+    {"nombre": "Oxford Blue", "codigo": "XB2", "hex": "#323744", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100688307.jpg"},
+    {"nombre": "Hyper White", "codigo": "WC9/WW2/TW3", "hex": "#f3f6f3", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5664590.jpg"},
+    {"nombre": "Nocturne Black", "codigo": "NB9/P5B", "hex": "#26272a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1587885.jpg"},
+    {"nombre": "Shimmering Silver Pearl", "codigo": "R2T", "hex": "#b1b3b6", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100747128.jpg"},
+    {"nombre": "Portofino Gray", "codigo": "T2G", "hex": "#4d4f53", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100804928.jpg"},
+    {"nombre": "Hampton Gray", "codigo": "NT2", "hex": "#7f7d78", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100766330.jpg"},
+    {"nombre": "Calypso Red", "codigo": "Y2E", "hex": "#96262a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100773828.jpg"},
+    {"nombre": "Curated Silver", "codigo": "R9S", "hex": "#919597", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107066704.jpg"},
+    {"nombre": "Carbon Blue", "codigo": "XB9", "hex": "#383d46", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107067781.jpg"},
+    {"nombre": "Ultimate Red", "codigo": "R2P", "hex": "#87272d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107122696.jpg"},
+    {"nombre": "Abyss Black Pearl", "codigo": "A2B", "hex": "#242426", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101866452.jpg"},
+    {"nombre": "Serenity White", "codigo": "W6H", "hex": "#f7f8f3", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108839827.jpg"}
+   ]
+  },
+  "m_hyundai_ioniq_hybrid": {
+   "version": "Ioniq Hybrid AE, pre-facelift (2017-2018)",
+   "mercado": "UK (June 2017 hybrid list) and Canada (2018)",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.howardsgroup.co.uk/assets/media/hyundai_ioniq_brochure13062017-111824.pdf",
+    "https://www.hyundaicanada.com/-/media/hyundai/showroom/2018/ioniq-hybrid/brochure/english/2018-ioniq-en.pdf",
+    "https://automotivetouchup.com/touch-up-paint/hyundai/2018/ioniq",
+    "https://paintscratch.com/touch_up_paint/Hyundai/2018-Hyundai-Ioniq.html",
+    "https://www.cars.com/research/hyundai-ioniq_hybrid-2018/specs"
+   ],
+   "tonos": [
+    {"nombre": "Polar White", "codigo": "WAW", "hex": "#f1f2f1", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1577851.jpg"},
+    {"nombre": "Platinum Silver", "codigo": "T8S", "hex": "#c9cacd", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1332346.jpg"},
+    {"nombre": "Iron Grey", "codigo": "YT3", "hex": "#5a5f64", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100362875.jpg"},
+    {"nombre": "Phantom Black", "hex": "#262628", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4830054.jpg"},
+    {"nombre": "Phoenix Orange", "codigo": "RY9", "hex": "#ab452e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1297468.jpg"},
+    {"nombre": "Marina Blue", "codigo": "N4B", "hex": "#2c6798", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100949689.jpg"},
+    {"nombre": "Demitasse Brown", "codigo": "RB4", "hex": "#483d38", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1400231.jpg"},
+    {"nombre": "Fiery Red", "codigo": "PR2", "hex": "#96282e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105827149.jpg"},
+    {"nombre": "Aurora Silver", "codigo": "TS7", "hex": "#9da6a9", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105620171.jpg"}
+   ]
+  },
+  "m_kia_pregio": {
+   "version": "Pregio van; list published for the 2005 Pregio (nearest documented to 1997-2004)",
+   "mercado": "Global paint-code catalogue",
+   "lista": "parcial",
+   "nota": "Una sola fuente, un catálogo de pinturas de retoque de la Pregio 2005. Se dejó fuera el Vivid Yellow. En la calle casi todas salen blancas.",
+   "fuentes": [
+    "https://www.automotivetouchup.com/touch-up-paint/kia/2005/pregio"
+   ],
+   "tonos": [
+    {"nombre": "Clear White", "codigo": "UD", "hex": "#eff0eb", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4290793.jpg"},
+    {"nombre": "Silver Metallic", "codigo": "3C", "hex": "#c2c3c4", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5262218.jpg"},
+    {"nombre": "Olive Green Metallic", "codigo": "5C", "hex": "#4d5249", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100846048.jpg"},
+    {"nombre": "Grass Green Metallic", "codigo": "5G", "hex": "#405548", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5267319.jpg"},
+    {"nombre": "Clear Silver Metallic", "codigo": "6C", "hex": "#bcc1c4", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100278648.jpg"},
+    {"nombre": "Purplish Gray Metallic", "codigo": "6P", "hex": "#666973", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105619837.jpg"},
+    {"nombre": "Misty Blue", "codigo": "BM", "hex": "#769fc0", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4096794.jpg"},
+    {"nombre": "Desert Beige Metallic", "codigo": "D2", "hex": "#baa787", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100392861.jpg"},
+    {"nombre": "Silky Beige Metallic", "codigo": "D3", "hex": "#c4baab", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100518279.jpg"},
+    {"nombre": "Cocoa Brown Metallic", "codigo": "F8", "hex": "#6f6156", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105623576.jpg"},
+    {"nombre": "Dark Emerald Green Metallic", "codigo": "G6", "hex": "#2c4a48", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100724960.jpg"},
+    {"nombre": "Crystal White", "codigo": "UC", "hex": "#f5f5ed", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100615491.jpg"},
+    {"nombre": "Medium Gray Metallic", "codigo": "V7", "hex": "#7e8083", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105618518.jpg"}
+   ]
+  },
+  "m_hyundai_ioniq_5": {
+   "version": "Ioniq 5 (undated Hyundai Ecuador sheet, within 2022-2025)",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.hyundai.com.ec/static/media/ioniq5.pdf",
+    "https://www.automotivetouchup.com/touch-up-paint/hyundai/2025/ioniq-5",
+    "https://www.autopadre.com/colors/hyundai-ioniq-5",
+    "https://www.hyundaicolombia.co/fichas/reciente/FT-IONIQ-5-EV-POWER.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Abyss Black", "codigo": "A2B", "hex": "#242426", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101866452.jpg"},
+    {"nombre": "Plateado", "codigo": "SK8", "hex": "#b5b6b4", "tono": "nombre"},
+    {"nombre": "Digital Teal Green Pearl", "codigo": "M9U", "hex": "#47595a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_102244991.jpg"},
+    {"nombre": "Atlas White", "codigo": "SAW", "hex": "#f4f4f2", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100778329.jpg"},
+    {"nombre": "Shooting Star mate", "codigo": "T5R", "hex": "#6b6c70", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100393346.jpg"},
+    {"nombre": "Lucid Blue Pearl", "codigo": "U3P", "hex": "#2c3b52", "tono": "nombre"},
+    {"nombre": "Gravity Gold mate", "codigo": "W3T", "hex": "#b9b3a9", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107292361.jpg"},
+    {"nombre": "Ecotronic Gray Pearl", "codigo": "PE2", "hex": "#55585c", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107326145.jpg"},
+    {"nombre": "Cyber Gray", "codigo": "C5G", "hex": "#8b8d8c", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101622545.jpg"},
+    {"nombre": "Atlas White mate", "codigo": "WAM", "hex": "#eff1ef", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108631252.jpg"}
+   ]
+  },
+  "m_kia_ev2": {
+   "version": "EV2 (2026, MY27 assets)",
+   "mercado": "Europe",
+   "lista": "completa",
+   "nota": "No se vende en Latinoamérica: es la lista de Europa.",
+   "fuentes": [
+    "https://www.kia.com/eu/new-cars/ev2/discover3/"
+   ],
+   "tonos": [
+    {"nombre": "Magma Red", "codigo": "ARD", "hex": "#7d2226", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/ARD_magma_red_0000.jpg"},
+    {"nombre": "Morning Haze", "codigo": "DM8", "hex": "#868e88", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/DM8_morning_haze_0000.jpg"},
+    {"nombre": "Frost Blue", "codigo": "EBU", "hex": "#7d8f99", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/EBU_frost_blue_0000.jpg"},
+    {"nombre": "Penta Metal", "codigo": "H8G", "hex": "#424347", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/H8G_dark_penta_metal_0000.jpg"},
+    {"nombre": "Deluxe White", "codigo": "HW2", "hex": "#dedfda", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/HW2_deluxe_white_0000.jpg"},
+    {"nombre": "Ivory Silver mate", "codigo": "IS4", "hex": "#b0afa5", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/IS4_ivory_silver_matte_0000.jpg"},
+    {"nombre": "Wolf Gray", "codigo": "WAF", "hex": "#888d8e", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/WAF_wolf_gray_0000.jpg"},
+    {"nombre": "Black Pearl", "codigo": "1K", "hex": "#0e0e0e", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/1K_black_pearl_0000.jpg"},
+    {"nombre": "Cassa White", "codigo": "WD", "hex": "#ecede8", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/WD_casa_white_0000.jpg"},
+    {"nombre": "Vanilla Blossom", "codigo": "L3Y", "hex": "#dbc599", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/kme/global/en/assets/360vr/ev2/my27/L3Y-vanilla_blossom_0000.jpg"}
+   ]
+  },
+  "m_kia_ev5": {
+   "version": "EV5 (MY25)",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.kia.com/ec/showroom/ev5-ocv-25my/features.html",
+    "https://www.automotivetouchup.com/touch-up-paint/kia/2025/ev5/",
+    "https://www.kia.com/content/dam/kwp/kr/ko/vehicles/pdf/en_brochure/en_catalog_ev5.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Snow White Pearl", "codigo": "SWP", "hex": "#e6e6e5", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Snow-White-Pearl.jpg"},
+    {"nombre": "Starry Night Black", "codigo": "ABP", "hex": "#17181a", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Starry-Night-Black.jpg"},
+    {"nombre": "Frost Blue", "codigo": "EBB", "hex": "#748d98", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Frost-Blue.jpg"},
+    {"nombre": "Iceberg Green", "codigo": "IEG", "hex": "#80928f", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Iceberg-Green.jpg"},
+    {"nombre": "Magma Red", "codigo": "CR5", "hex": "#801e23", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Magma-Red.jpg"},
+    {"nombre": "Shale Grey", "codigo": "EBD", "hex": "#656668", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Shale-Gray.jpg"},
+    {"nombre": "Ivory Silver", "codigo": "ISG", "hex": "#c7c5bd", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Ivory-Silver.jpg"},
+    {"nombre": "Iceberg Green mate", "codigo": "IEB", "hex": "#758582", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Iceberg-Green_Matt.jpg"},
+    {"nombre": "Ivory Silver mate", "codigo": "ISM", "hex": "#c3c1ba", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/EV5-ovc-25my/Features/360vr/ext/color-chip/Ivory-Silver_Matt.jpg"}
+   ]
+  },
+  "m_kia_rio": {
+   "version": "Rio sedan 4th generation (YB), MY2023",
+   "mercado": "Mexico",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.kia.com/mx/shopping-tools/build-your-own.color.UBsd.LX.html",
+    "https://paintscratch.com/touch_up_paint/Kia/2021-Kia-Rio.html",
+    "https://www.automotivetouchup.com/touch-up-paint/kia/2020/rio",
+    "https://www.kia.com/content/dam/kwcms/ph/en/pdf/Rio%204-door-brochure.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Clear White", "codigo": "UD", "hex": "#f2f2f1", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/soul/byo/PT_Clear_White.gif"},
+    {"nombre": "Aurora Black Pearl", "codigo": "ABP", "hex": "#111318", "tono": "nombre"},
+    {"nombre": "Sporty Blue", "codigo": "SPB", "hex": "#085fac", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/2021/rio-sd/configura/pantones/Sporty-Blue.gif"},
+    {"nombre": "Iron Grey", "hex": "#737578", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/seltos/pantones_ex/Pantone_2_Iron-Grey.gif"},
+    {"nombre": "Fiery Red", "codigo": "R4R", "hex": "#ac1822", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/k3/configura/exterior-color/Pantone_Fiery-Red.gif"},
+    {"nombre": "Snow White Pearl", "codigo": "SWP", "hex": "#e3e2de", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/rio_hatchback/rio_2017/configure/pantone/7_Snow_white_Pearl.gif"},
+    {"nombre": "Smoke Blue", "codigo": "EU3", "hex": "#3d4b58", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/rio_hatchback/rio_2017/configure/pantone/6_Smoke_Blue.gif"},
+    {"nombre": "Azure Blue", "codigo": "B2R", "hex": "#1644a2", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/k3/configura/exterior-color/Pantone_Azure-Blue.gif"},
+    {"nombre": "Silky Silver", "codigo": "4SS", "hex": "#aeb0b1", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/rio_hatchback/rio_2017/configure/pantone/5_Silky_Silver.gif"}
+   ]
+  },
+  "m_kia_seltos": {
+   "version": "Seltos SP3, new generation (MY27)",
+   "mercado": "Aruba / Kia Latin America-Caribbean regional site",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.kia.com/aw/showroom/seltos-2027.html",
+    "https://www.kia.com/mx/shopping-tools/build-your-own.color.SP3.SX.html",
+    "https://www.autocarindia.com/cars/kia/seltos/colours",
+    "https://www.midtownkia.com/2027-kia-seltos-colors.htm"
+   ],
+   "tonos": [
+    {"nombre": "Clear White", "codigo": "UD", "hex": "#e8e8ea", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Clear_White_UD.jpg"},
+    {"nombre": "Snow White Pearl", "codigo": "SWP", "hex": "#e9e8ea", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Snow_White_Pearl_SWP.jpg"},
+    {"nombre": "Aurora Black Pearl", "codigo": "ABP", "hex": "#0b0d0e", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Aurora_Black_Pearl_ABP.jpg"},
+    {"nombre": "Steel Gray", "codigo": "KLG", "hex": "#7f8284", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Steel_Gray_KLG.jpg"},
+    {"nombre": "Pale Gray", "codigo": "APG", "hex": "#9b9fa4", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Pale_Gray_APG.jpg"},
+    {"nombre": "Volcanic Sand Brown", "codigo": "BN4", "hex": "#6c625c", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Volcanic_Sand_Brown_BN4.jpg"},
+    {"nombre": "Denim Blue", "codigo": "DN8", "hex": "#39516c", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Denim_Blue_DN8.jpg"},
+    {"nombre": "Tan Beige", "codigo": "TAM", "hex": "#ad9e80", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Tan_Beige_TAM.jpg"},
+    {"nombre": "Interstellar Gray", "codigo": "AGT", "hex": "#3c3e40", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Interstellar_Gray_AGT.jpg"},
+    {"nombre": "Gravity Blue", "codigo": "B4U", "hex": "#1c273a", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Seltos-SP3-27my/Features/360vr/ext/colorchip/colorchip_Gravity_Blue_B4U.jpg"}
+   ]
+  },
+  "m_kia_soluto": {
+   "version": "Soluto AB (sheet dated 2025-10)",
+   "mercado": "Colombia, names from Chile",
+   "lista": "completa",
+   "fuentes": [
+    "https://cdn.kia.com.co/25_10_Ficha_Tecnica_Soluto_AB_v_1_0_0831d26e57.pdf",
+    "https://www.chileautos.cl/noticias/detalle/soluto-el-sedan-que-llega-a-completar-el-lineup-de-kia--16475/",
+    "https://automotivetouchup.com/touch-up-paint/kia/2023/soluto",
+    "https://kia.com/content/dam/kwcms/ph/en/pdf/2024_Brochures/FA_Soluto_2024.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Winter White", "codigo": "UD", "hex": "#eff0eb", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4290793.jpg"},
+    {"nombre": "Aurora Black", "codigo": "ABP", "hex": "#262729", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5357073.jpg"},
+    {"nombre": "Titanium Silver", "codigo": "IM", "hex": "#898a88", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767696.jpg"},
+    {"nombre": "Persian Red", "codigo": "H3R", "hex": "#a01c22", "tono": "nombre"},
+    {"nombre": "Egyptian Blue", "codigo": "DU3", "hex": "#2c446b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105211935.jpg"}
+   ]
+  },
+  "m_kia_sportage": {
+   "version": "Sportage NQ5 (MY22 onward)",
+   "mercado": "Costa Rica / Kia Latin America regional site, plus Mexico",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.kia.com/cr/showroom/new-sportage/features.html",
+    "https://www.kia.com/mx/shopping-tools/build-your-own.color.NQ5.SXL-TA.html",
+    "https://www.kia.com/mx/shopping-tools/build-your-own.color.NQ5_HEV.SXL-TA.html",
+    "https://www.paintscratch.com/touch_up_paint/Kia/2023-Kia-Sportage.html",
+    "https://www.kia.com/content/dam/kwcms/kw/en/pdf/2023/NQ5e_23MY_ME_LHD_eng.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Snow White Pearl", "codigo": "SWP", "hex": "#ececea", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Glacial-white-pearl-swp.gif"},
+    {"nombre": "Steel Gray", "codigo": "KLG", "hex": "#888c8d", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Steel-gray-KLG.gif"},
+    {"nombre": "Shadow Matt Gray", "codigo": "MGG", "hex": "#515357", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Shadow-matt-gray-MGG.gif"},
+    {"nombre": "Gravity Gray", "codigo": "KDG", "hex": "#46484c", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Gravity-gray-KDG.gif"},
+    {"nombre": "Fusion Black", "codigo": "FSB", "hex": "#161717", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Fusion-black-FSB.gif"},
+    {"nombre": "Dawning Red", "codigo": "DWR", "hex": "#7d1113", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Dawning-red-DWR.gif"},
+    {"nombre": "Vesta Blue", "codigo": "BB2", "hex": "#1b2e48", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/Vesta-blue-BB2.gif"},
+    {"nombre": "Jungle Wood Green", "codigo": "JUG", "hex": "#4a5342", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/gt/en/images/showroom/Sportage-NQ5-22My/Features/360vr/color-chip/jungle-wood-green-jug.jpg"},
+    {"nombre": "Wolf Gray", "codigo": "C7S", "hex": "#878c8f", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/2023/sorento-2023/configura/wolf-gray.png"},
+    {"nombre": "Heritage Blue", "hex": "#384f62", "tono": "muestra", "muestra": "https://www.kia.com/content/dam/kwcms/mx/es/images/showroom/sportage_hev_config/Pantone_Heritage-Blue.gif"}
+   ]
+  },
+  "m_chevrolet_aveo": {
+   "version": "Aveo T250 sedan, model year 2010 (nearest documented version of the 'Family/Emotion')",
+   "mercado": "United States (no Ecuador/Colombia list found)",
+   "lista": "parcial",
+   "nota": "No se encontró la lista de Ecuador ni de Colombia: es la del Aveo sedán 2010 de Estados Unidos.",
+   "fuentes": [
+    "https://www.autopadre.com/colors/chevrolet-aveo",
+    "https://www.automotivetouchup.com/touch-up-paint/chevrolet/2010/aveo",
+    "https://www.c3carecarcenter.com/blog/colores-disponibles-aveo/",
+    "https://chevrolet.com.gt/wp-content/uploads/2018/12/Aveo.pdf",
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/2010-Chevrolet-Aveo.html"
+   ],
+   "tonos": [
+    {"nombre": "Black Granite", "hex": "#363739", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5109169.jpg"},
+    {"nombre": "Bright Blue", "hex": "#1f4a94", "tono": "nombre"},
+    {"nombre": "Cosmic Silver", "hex": "#bdbec0", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767900.jpg"},
+    {"nombre": "Glacier Blue", "hex": "#a9b8c2", "tono": "nombre"},
+    {"nombre": "Medium Gray", "hex": "#656769", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5355531.jpg"},
+    {"nombre": "Sport Red", "hex": "#7f1a22", "tono": "nombre"},
+    {"nombre": "Summer Yellow", "hex": "#f4ba29", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5085024.jpg"},
+    {"nombre": "Summit White", "hex": "#eff0ed", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4346165.jpg"},
+    {"nombre": "Victory Red", "codigo": "GCN / WA9260", "hex": "#a81e20", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100300012.jpg"},
+    {"nombre": "Wintergreen", "hex": "#8fa596", "tono": "nombre"}
+   ]
+  },
+  "m_chevrolet_spark": {
+   "version": "Spark GT (M300): 2 Colombian names plus the US M300 lists for 2013 and 2015",
+   "mercado": "Colombia + United States (fallback); no Ecuador list found",
+   "lista": "parcial",
+   "nota": "Rojo Velvet y Azul Noruega son los únicos que una fuente colombiana le da al Spark GT; el resto es la lista del mismo carro en Estados Unidos, 2013 a 2015. Se dejaron fuera Techno Pink, Lime y Grape Ice.",
+   "fuentes": [
+    "https://www.c3carecarcenter.com/blog/chevrolet-spark-colores/",
+    "https://blog.consumerguide.com/techno-pink-to-lemonade-the-many-colors-of-the-2013-chevrolet-spark/",
+    "https://www.cars.com/research/chevrolet-spark-2013/specs/348504/",
+    "https://www.cars.com/research/chevrolet-spark-2015/specs/365902",
+    "https://www.automotivetouchup.com/touch-up-paint/chevrolet/2013/spark",
+    "https://www.automotivetouchup.com/touch-up-paint/chevrolet/2015/spark"
+   ],
+   "tonos": [
+    {"nombre": "Rojo Velvet", "codigo": "GCS", "hex": "#7d2631", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101116861.jpg"},
+    {"nombre": "Azul Noruega", "hex": "#2a4a78", "tono": "nombre"},
+    {"nombre": "Summit White", "codigo": "GAZ", "hex": "#f0f1ee", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4346165.jpg"},
+    {"nombre": "Silver Ice", "codigo": "GAN", "hex": "#bdbec0", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767900.jpg"},
+    {"nombre": "Black Granite", "codigo": "GAR", "hex": "#343537", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5109169.jpg"},
+    {"nombre": "Salsa", "codigo": "GGE", "hex": "#b51b20", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4265945.jpg"},
+    {"nombre": "Denim", "codigo": "GUC", "hex": "#5c85b2", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100416513.jpg"},
+    {"nombre": "Jalapeno", "codigo": "GJT", "hex": "#a9b75b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4809507.jpg"},
+    {"nombre": "Lemonade", "codigo": "GUD", "hex": "#f5e08a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5276560.jpg"}
+   ]
+  },
+  "m_chevrolet_d_max": {
+   "version": "D-Max Hi Ride, Ecuador-built",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "nota": "Los seis colores son los que publica la prensa de Ecuador, sin códigos; el tono se tomó del color de Isuzu con ese nombre.",
+   "fuentes": [
+    "https://www.primicias.ec/nota_comercial/autos/garage/novedades/dmax-hi-ride-un-producto-hecho-en-ecuador-que-amplia-el-portafolio-de-camionetas-de-chevrolet",
+    "https://renting.rentingcolombia.com/hubfs/(RPN)%20Renting%20Persona%20Natural/Fichas%20tecnicas%20autos%20/Fichas%20t%C3%A9cnicas%20Marzo%202019/Ficha%20tecnica%20D-max.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Blanco", "hex": "#ecf0ef", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5355930.jpg"},
+    {"nombre": "Plata", "hex": "#afb0b4", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107069363.jpg"},
+    {"nombre": "Negro", "hex": "#2b2c2e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5355915.jpg"},
+    {"nombre": "Plomo", "hex": "#5b6165", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108373054.jpg"},
+    {"nombre": "Vino", "hex": "#6a2931", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100292466.jpg"},
+    {"nombre": "Azul", "hex": "#31476f", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107260647.jpg"}
+   ]
+  },
+  "m_ford_f_150": {
+   "version": "F-150 14th generation, model years 2021-2026, all colours combined",
+   "mercado": "United States",
+   "lista": "completa",
+   "nota": "Colores de los años modelo 2021 a 2023 juntos, sin los de la Raptor: ningún año los trajo todos a la vez.",
+   "fuentes": [
+    "https://www.buildpriceoption.com/ford-f150-paint-codes/",
+    "https://www.cjponyparts.com/resources/f150-paint-codes",
+    "https://www.cjponyparts.com/resources/2021-ford-f150-colors",
+    "https://www.cjponyparts.com/resources/2026-f150-colors"
+   ],
+   "tonos": [
+    {"nombre": "Agate Black", "codigo": "UM", "hex": "#191a1b", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-agate-black.jpg"},
+    {"nombre": "Antimatter Blue", "codigo": "HX", "hex": "#222e48", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-antimatter-blue.jpg"},
+    {"nombre": "Atlas Blue", "codigo": "B3", "hex": "#005c91", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/atlas-blue-metallic-f150.jpg"},
+    {"nombre": "Carbonized Gray", "codigo": "M7", "hex": "#535457", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-carbonized-gray.jpg"},
+    {"nombre": "Guard", "codigo": "HN", "hex": "#394438", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-guard.jpg"},
+    {"nombre": "Iconic Silver", "codigo": "JS", "hex": "#b4b6b9", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-iconic-silver.jpg"},
+    {"nombre": "Kodiak Brown", "codigo": "J1", "hex": "#482b21", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-kodiak-brown.jpg"},
+    {"nombre": "Lead Foot", "codigo": "JX", "hex": "#756e70", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-lead-foot.jpg"},
+    {"nombre": "Oxford White", "codigo": "YZ", "hex": "#edeeee", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-oxford-white.jpg"},
+    {"nombre": "Race Red", "codigo": "PQ", "hex": "#c40f1a", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-race-red.jpg"},
+    {"nombre": "Rapid Red", "codigo": "D4", "hex": "#90081b", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-rapid-red.jpg"},
+    {"nombre": "Smoked Quartz", "codigo": "TQ", "hex": "#434045", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-smoked-quartz.jpg"},
+    {"nombre": "Space White", "codigo": "A3", "hex": "#efeeec", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-space-white.jpg"},
+    {"nombre": "Star White", "codigo": "AZ", "hex": "#f0f0ed", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-star-white-metallic.jpg"},
+    {"nombre": "Stone Gray", "codigo": "D1", "hex": "#897b73", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-stone-gray.jpg"},
+    {"nombre": "Velocity Blue", "codigo": "G1", "hex": "#006baf", "tono": "foto", "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-velocity-blue.jpg"}
+   ]
+  },
+  "m_renault_logan": {
+   "version": "Logan 2nd generation, Colombia catalogue",
+   "mercado": "Colombia",
+   "lista": "completa",
+   "fuentes": [
+    "https://contactos.renault.com.co/catalogos/LOGAN/LOGAN-ebrochure.pdf",
+    "https://cdn.group.renault.com/ren/ar/catalogos/logan/_ebrochure.pdf",
+    "https://cdn.group.renault.com/ren/mx/mex/personal-cars/catalogo/2022/LOGAN_CATALOGO_ESP.pdf",
+    "https://www.c3carecarcenter.com/blog/renault-logan-colores-disponibles/"
+   ],
+   "tonos": [
+    {"nombre": "Negro Nacarado", "hex": "#17181a", "tono": "nombre"},
+    {"nombre": "Blanco Glacial", "hex": "#f1f2f1", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/renault-white-369.jpg"},
+    {"nombre": "Rojo Fuego", "hex": "#963536", "tono": "foto", "muestra": "https://www.paintscratch.com/img/renault/pen/rouge-flame-nnp.jpg"},
+    {"nombre": "Gris Cassiopée", "hex": "#67686a", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/renault-medium-gray-kng.jpg"},
+    {"nombre": "Gris Estrella", "hex": "#bdbfbe", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/renault-gray-ted69.jpg"},
+    {"nombre": "Beige Duna", "hex": "#b3a68f", "tono": "nombre"}
+   ]
+  },
+  "m_renault_duster": {
+   "version": "Nueva Duster (II), model year 2022",
+   "mercado": "Colombia",
+   "lista": "completa",
+   "fuentes": [
+    "https://renting.rentingcolombia.com/hubfs/(RPN)%20Renting%20Persona%20Natural/(RPN)%20Carros%202021/Fichas%20mayo%20carros%20fuera%20de%20estanque/DUSTER-ebrochure.pdf",
+    "https://cdn.group.renault.com/ren/ar/catalogos/nuevo-duster/DUSTER_FEB2023.pdf",
+    "https://cdn.group.renault.com/ren/mx/pdf/catalogos_2023/Catalogo-%20Duster-2023.pdf.asset.pdf/6d7f9fa9f0.pdf",
+    "https://contactos.renault.com.co/catalogos/DUSTER/DUSTER-ebrochure.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Marrón Visón", "hex": "#54443b", "tono": "nombre"},
+    {"nombre": "Blanco Glaciar", "hex": "#f1f2f1", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/renault-white-369.jpg"},
+    {"nombre": "Beige Duna", "hex": "#b3a68f", "tono": "nombre"},
+    {"nombre": "Gris Cassiopée", "hex": "#67686a", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/renault-medium-gray-kng.jpg"},
+    {"nombre": "Gris Estrella", "hex": "#bdbfbe", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/renault-gray-ted69.jpg"},
+    {"nombre": "Rojo Fuego", "hex": "#963536", "tono": "foto", "muestra": "https://www.paintscratch.com/img/renault/pen/rouge-flame-nnp.jpg"}
+   ]
+  },
+  "m_suzuki_swift": {
+   "version": "Swift 3rd gen AZ (2017-2024), Chile launch 2017",
+   "mercado": "Chile",
+   "lista": "parcial",
+   "nota": "La prensa chilena da seis nombres comunes; se emparejaron con los tonos de fábrica de Suzuki de esos años.",
+   "fuentes": [
+    "https://noticias.autocosmos.cl/2017/07/19/suzuki-swift-2017-en-chile-completamente-nuevo",
+    "https://noticias.coches.com/suzuki-swift-2021",
+    "https://www.automotivetouchup.com/touch-up-paint/suzuki/2020/swift/",
+    "https://www.suzuki.com.pe/media/dzlj02no/ficha-tecnica_suzuki-pe_swift-smart-hybrid.pdf",
+    "https://www.suzuki.com.ar/media/xn2fcu14/suzuki_swift_hibrido_ficha_web.pdf",
+    "https://suzukilavilla.com/imagenes/modelos/2/ficha-tecnica/suzuki-ficha-tecnica-swift-boostergreen_1719332868823.pdf",
+    "https://www.automotivetouchup.com/touch-up-paint/suzuki/2024/swift/",
+    "https://noticias.autocosmos.cl/2024/12/13/suzuki-swift-2025-en-chile-mejor-en-todos-los-aspectos",
+    "https://www.carwow.es/suzuki/swift/colores",
+    "https://ecuador.patiotuerca.com/vehicle/autos-suzuki-swift-quito-2024/2003383"
+   ],
+   "tonos": [
+    {"nombre": "Premium Silver", "codigo": "ZNC", "hex": "#a1a4a4", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5355604.jpg"},
+    {"nombre": "Blanco", "hex": "#f1f0ed", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1244053.jpg"},
+    {"nombre": "Super Black Pearl", "codigo": "ZMV", "hex": "#27282a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5355293.jpg"},
+    {"nombre": "Mineral Gray", "codigo": "ZMW", "hex": "#5d6062", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100483271.jpg"},
+    {"nombre": "Speedy Blue", "codigo": "ZWG", "hex": "#295f9e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100286584.jpg"},
+    {"nombre": "Burning Red Pearl", "codigo": "ZWP", "hex": "#9e262b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100491130.jpg"}
+   ]
+  },
+  "m_chevrolet_groove": {
+   "version": "Groove 2026",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/shared-assets/ft-chevrolet-groove-2026.pdf",
+    "https://www.primicias.ec/nota_comercial/autos/actualidad/all-new-chevrolet-groove-un-suv-vanguardista-que-no-admite-competencia",
+    "https://chevrolet.com.gt/wp-content/uploads/2018/11/Ficha-Tecnica-Groove-2023.pdf",
+    "https://noticias.autocosmos.cl/2025/10/24/chevrolet-inicia-la-venta-en-chile-del-nuevo-groove-2026"
+   ],
+   "tonos": [
+    {"nombre": "Blanco Metálico", "hex": "#eef0ef", "tono": "nombre"},
+    {"nombre": "Negro Metálico", "hex": "#18191b", "tono": "nombre"},
+    {"nombre": "Rojo Metálico", "hex": "#97181f", "tono": "nombre"},
+    {"nombre": "Plomo Metálico", "hex": "#5e6266", "tono": "nombre"}
+   ]
+  },
+  "m_suzuki_fronx": {
+   "version": "Fronx 2025",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "fuentes": [
+    "https://suzukiecuador.com/wp-content/uploads/2025/03/FICHA-TECNICA-Fronx_2025.pdf",
+    "https://suzuki.com.py/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBaGNEIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--5c8780db2b5833ac555ca9fc548180b176e71f01/Ficha%20Tecnica%20Fronx_Enero%202026.pdf",
+    "https://www.carsguide.com.au/suzuki/fronx/colours",
+    "https://www.cardekho.com/maruti/fronx/opulent-red-color"
+   ],
+   "tonos": [
+    {"nombre": "Plomo", "hex": "#5a5e63", "tono": "nombre"},
+    {"nombre": "Negro", "hex": "#16181d", "tono": "nombre"},
+    {"nombre": "Plata", "hex": "#b6b9bb", "tono": "nombre"},
+    {"nombre": "Blanco", "hex": "#f0f1ef", "tono": "nombre"},
+    {"nombre": "Azul", "hex": "#1f3f73", "tono": "nombre"},
+    {"nombre": "Vino", "hex": "#8d1116", "tono": "foto", "muestra": "https://stimg.cardekho.com/images/car-images/930x620/Maruti/FRONX/9243/1674108445763/226_opulent-red_ee4641.jpg"}
+   ]
+  },
+  "m_ceibo_chongon": {
+   "version": "Reference: Chevrolet Tahoe 2024 (the Ceibo Chongon is fictional)",
+   "mercado": "United States",
+   "lista": "completa",
+   "nota": "Es un diseño inventado del juego: toma los colores de la Chevrolet Tahoe 2024, la camioneta real que más se le parece.",
+   "fuentes": [
+    "https://www.finneganchevybuickgmc.com/2024-chevy-tahoe-colors",
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/2024-Chevrolet-Tahoe.html",
+    "https://www.automotivetouchup.com/touch-up-paint/chevrolet/2024/tahoe",
+    "https://gmauthority.com/blog/?p=932132",
+    "https://www.cars.com/research/chevrolet-tahoe-2024/specs"
+   ],
+   "tonos": [
+    {"nombre": "Negro", "codigo": "GBA", "hex": "#1d1d1d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4166522.jpg"},
+    {"nombre": "Dark Ash", "codigo": "G6M", "hex": "#47484c", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101574629.jpg"},
+    {"nombre": "Empire Beige", "codigo": "GJW", "hex": "#beb5a9", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100454719.jpg"},
+    {"nombre": "Iridescent Pearl Tricoat", "codigo": "G1W", "hex": "#e2e3df", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1487707.jpg"},
+    {"nombre": "Midnight Blue", "codigo": "GLU", "hex": "#2e333f", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1271442.jpg"},
+    {"nombre": "Radiant Red Tintcoat", "codigo": "GNT", "hex": "#792529", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_102427866.jpg"},
+    {"nombre": "Silver Sage", "codigo": "G6N", "hex": "#8d938a", "tono": "nombre"},
+    {"nombre": "Sterling Gray", "codigo": "GXD", "hex": "#8a8f91", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_102227293.jpg"},
+    {"nombre": "Summit White", "codigo": "GAZ", "hex": "#f0f1ee", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4346165.jpg"}
+   ]
+  },
+  "m_toyota_hilux": {
+   "version": "8th gen; brochure Nov 2023 (range incl. Cabina Simple DX)",
+   "mercado": "Argentina + Honduras (same 5 colours); Ecuador list not found",
+   "lista": "completa",
+   "nota": "Los códigos se dedujeron emparejando los nombres con las listas de Nueva Zelanda y Sudáfrica.",
+   "fuentes": [
+    "https://www.centromotorsa.com.ar/wp-content/uploads/2017/01/TOYOTA_HILUX_triptico_LG-NOV-23-WEB.pdf",
+    "https://toyotahonduras.com/asset/pdf/descargar-folleto/folleto-hilux.pdf",
+    "https://www.toyota.co.nz/globalassets/brochures/2021/hilux-range-03-21-web.pdf",
+    "https://webportal.motuscorp.co.za/api/assets/toyota/a45ae1c4-4e86-4a88-b8e9-97dfc212bda4",
+    "https://www.toyota.com.gt/vehiculo/toyota-hilux-guatemala"
+   ],
+   "tonos": [
+    {"nombre": "Súper blanco", "codigo": "040", "hex": "#edeeee", "tono": "foto", "muestra": "https://www.toyota.com.gt/img/2026/Modelos/PICK%20UP/HILUX/GALERIA%20DE%20COLORES/PC/Render-_0005_Hilux-White.png"},
+    {"nombre": "Plata metalizado", "codigo": "1D6", "hex": "#afb1b1", "tono": "foto", "muestra": "https://www.toyota.com.gt/img/2026/Modelos/PICK%20UP/HILUX/GALERIA%20DE%20COLORES/PC/Render-_0000_Hilux-Silver.png"},
+    {"nombre": "Gris oscuro metalizado", "codigo": "1G3", "hex": "#565758", "tono": "foto", "muestra": "https://www.toyota.com.gt/img/2026/Modelos/PICK%20UP/HILUX/GALERIA%20DE%20COLORES/PC/Render-_0003_Hilux-Metallic-Grey.png"},
+    {"nombre": "Negro mica", "codigo": "218", "hex": "#1c1d1e", "tono": "foto", "muestra": "https://www.toyota.com.gt/img/2026/Modelos/PICK%20UP/HILUX/GALERIA%20DE%20COLORES/PC/Render-_0004_Hilux-Black.png"},
+    {"nombre": "Rojo metalizado", "codigo": "3T6", "hex": "#ab121f", "tono": "foto", "muestra": "https://www.toyota.com.gt/img/2026/Modelos/PICK%20UP/HILUX/GALERIA%20DE%20COLORES/PC/Render-_0001_Hilux-Red.png"}
+   ]
+  },
+  "m_toyota_corolla_cross": {
+   "version": "Corolla Cross, brochure year not stated",
+   "mercado": "Uruguay; Ecuador list not found",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.toyota.com.uy/pdf/COROLLACROSS.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Blanco Perlado", "hex": "#eef0ed", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1556378.jpg"},
+    {"nombre": "Gris Plata", "hex": "#a4a5a8", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100440625.jpg"},
+    {"nombre": "Gris Oscuro", "hex": "#5b5d5d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5051447.jpg"},
+    {"nombre": "Negro Mica", "hex": "#28292b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767409.jpg"},
+    {"nombre": "Rojo Mica", "hex": "#8d2831", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4884459.jpg"},
+    {"nombre": "Azul Metalizado", "hex": "#354157", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1422740.jpg"}
+   ]
+  },
+  "m_toyota_fortuner": {
+   "version": "Fortuner; Honduras leaflet (year not stated), cross-checked with Paraguay Diamond 2025",
+   "mercado": "Honduras + Paraguay; Ecuador list not found",
+   "lista": "completa",
+   "fuentes": [
+    "https://toyotahonduras.com/asset/pdf/descargar-folleto/folleto-fortuner.pdf",
+    "https://www.toyota.com.py/pdf/Fortuner_Diamond_2025.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Blanco Perla", "hex": "#f1f2ec", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_947572.jpg"},
+    {"nombre": "Silver Metálico", "hex": "#abafb2", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767764.jpg"},
+    {"nombre": "Gris Metálico", "hex": "#5b5d5d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5051447.jpg"},
+    {"nombre": "Negro Mica", "hex": "#28292b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767409.jpg"},
+    {"nombre": "Café Mica", "hex": "#3e3532", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5779394.jpg"}
+   ]
+  },
+  "m_toyota_raize": {
+   "version": "Raize, leaflet year not stated",
+   "mercado": "Guatemala; Ecuador list not found",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.toyota.com.gt/leaflet/LEAFLET_WEB_RAIZE.pdf",
+    "https://www.zigwheels.ph/car-feature-stories/toyota-raize-comprehensive-colors"
+   ],
+   "tonos": [
+    {"nombre": "Blanco perla", "codigo": "W25", "hex": "#eff2f0", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100533497.jpg"},
+    {"nombre": "Plateado metálico", "codigo": "S28", "hex": "#b7bcbf", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4060036.jpg"},
+    {"nombre": "Gris metálico", "codigo": "1G3", "hex": "#5b5d5d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5051447.jpg"},
+    {"nombre": "Negro", "codigo": "X13", "hex": "#1f1f20", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107069595.jpg"},
+    {"nombre": "Rojo", "codigo": "R40", "hex": "#b71e1f", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100374541.jpg"},
+    {"nombre": "Turquesa", "codigo": "B86", "hex": "#2c9cad", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100612051.jpg"},
+    {"nombre": "Amarillo con negro", "codigo": "XK1", "hex": "#e2c21c", "tono": "nombre"}
+   ]
+  },
+  "m_toyota_yaris": {
+   "version": "Yaris sedan, leaflet year not stated; cross-checked with Peru 2025",
+   "mercado": "Guatemala; Ecuador list not found",
+   "lista": "completa",
+   "fuentes": [
+    "https://toyota.com.gt/leaflet/LEAFLET_YARIS_SEDAN_WEB.pdf",
+    "https://www.toyotaperu.com.pe/sites/default/files/2025-09/catalogo-2025-yaris.pdf",
+    "https://www.automotivetouchup.com/touch-up-paint/toyota/2023/all-models"
+   ],
+   "tonos": [
+    {"nombre": "Blanco Perla", "codigo": "089", "hex": "#eef0ed", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1556378.jpg"},
+    {"nombre": "Plata", "codigo": "1K0", "hex": "#a3a4a7", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100440625.jpg"},
+    {"nombre": "Gris Metálico", "codigo": "S44", "hex": "#565a5e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_106601344.jpg"},
+    {"nombre": "Negro Mica", "codigo": "218", "hex": "#28292b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5767409.jpg"},
+    {"nombre": "Rojo Mica Metálico", "codigo": "3R3", "hex": "#8e2932", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4884459.jpg"},
+    {"nombre": "Rojo", "codigo": "R77", "hex": "#ad1f22", "tono": "nombre"}
+   ]
+  },
+  "m_mazda_3": {
+   "version": "Mazda 3 (4th gen), 2025 sheet and current model page",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.mazda.com.ec/hubfs/MAZDA/Modelos/MAZDA%203/Fichas-tecnicas/2025/Ficha%20T%C3%A9cnica%20Mazda%203.pdf",
+    "https://www.mazda.com.ec/vehiculo/mazda-3",
+    "https://www.carwow.es/mazda/mazda3/colores",
+    "https://www.automotivetouchup.com/touch-up-paint/mazda/2021/mazda3"
+   ],
+   "tonos": [
+    {"nombre": "Soul Red Crystal", "codigo": "46V", "hex": "#8c272e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100776263.jpg"},
+    {"nombre": "Snowflake White Pearl", "codigo": "25D", "hex": "#f4f4f1", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_2886774.jpg"},
+    {"nombre": "Jet Black", "codigo": "41W", "hex": "#29292c", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5427159.jpg"},
+    {"nombre": "Machine Grey", "codigo": "46G", "hex": "#4a4c4d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107029029.jpg"},
+    {"nombre": "Deep Crystal Blue", "codigo": "42M", "hex": "#2e3442", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5507055.jpg"},
+    {"nombre": "Ceramic", "codigo": "47A", "hex": "#cacdcc", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100379297.jpg"},
+    {"nombre": "Polymetal Grey", "codigo": "47C", "hex": "#636b72", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100496201.jpg"},
+    {"nombre": "Platinum Quartz", "codigo": "47S", "hex": "#bab4ac", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100891123.jpg"},
+    {"nombre": "Arctic White", "codigo": "A4D", "hex": "#f5f6f1", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4131159.jpg"}
+   ]
+  },
+  "m_mazda_cx_5": {
+   "version": "KF, 2025 sheet",
+   "mercado": "Ecuador",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.mazda.com.ec/hubfs/MAZDA/Modelos/CX-5/Fichas-tecnicas/2025/Ficha%20T%C3%A9cnica%20Mazda%20CX-5.pdf",
+    "https://paintscratch.com/touch_up_paint/Mazda/2022-Mazda-CX-5.html",
+    "https://www.dipyourcar.com/es/collections/mazda-oem-car-paint",
+    "https://www.mazda.mx/siteassets/descargables-2024/mazda-cx-5/ficha-tecnica/ficha-tecnica-mazda-cx-5-2024-v01.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Soul Red Crystal", "codigo": "46V", "hex": "#8c272e", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100776263.jpg"},
+    {"nombre": "Rhodium White", "codigo": "51K", "hex": "#e3e4df", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108380597.jpg"},
+    {"nombre": "Jet Black", "codigo": "41W", "hex": "#29292c", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5427159.jpg"},
+    {"nombre": "Machine Grey", "codigo": "46G", "hex": "#4a4c4d", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_107029029.jpg"},
+    {"nombre": "Polymetal Gray", "codigo": "47C", "hex": "#636b72", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100496201.jpg"},
+    {"nombre": "Sonic Silver", "codigo": "45P", "hex": "#acb1b5", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100347658.jpg"},
+    {"nombre": "Platinum Quartz", "codigo": "47S", "hex": "#bab4ac", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100891123.jpg"},
+    {"nombre": "Zircon Sand", "hex": "#8b8069", "tono": "nombre"},
+    {"nombre": "Deep Crystal Blue", "codigo": "42M", "hex": "#2e3442", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5507055.jpg"}
+   ]
+  },
+  "m_nissan_kicks": {
+   "version": "P15, 2023",
+   "mercado": "Mexico, cross-checked with Argentina MY23; Ecuador list not found",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.autocom.mx/static/agency-go-virtual/Nissan/Kicks/2023/nissan-2023-kicks-catalogo.pdf",
+    "https://www.nissan.com.ar/content/dam/Nissan/ar/brochures/Nissan%20Kicks%20MY23%20-%20Brochure%20-%2031-05-2023.pdf"
+   ],
+   "tonos": [
+    {"nombre": "Blanco Perlado", "hex": "#f3f3ec", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4646814.jpg"},
+    {"nombre": "Plata", "hex": "#c2c4c7", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100278597.jpg"},
+    {"nombre": "Gris Oxford", "hex": "#656869", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5168321.jpg"},
+    {"nombre": "Gris Volcánico", "hex": "#6d6e6e", "tono": "nombre"},
+    {"nombre": "Negro", "hex": "#292a2a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100947108.jpg"},
+    {"nombre": "Rojo Burdeos", "hex": "#83262b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_105622034.jpg"},
+    {"nombre": "Azul Zafiro", "hex": "#2f4464", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100284986.jpg"},
+    {"nombre": "Naranja Solar", "hex": "#b6602f", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_1351777.jpg"}
+   ]
+  },
+  "m_nissan_x_trail": {
+   "version": "X-Trail e-POWER T33, model year 2027",
+   "mercado": "Colombia",
+   "lista": "completa",
+   "fuentes": [
+    "https://www.elcarrocolombiano.com/novedades/nissan-x-trail-e-power-2027-colombia-precios-versiones/",
+    "https://www.carwow.co.uk/nissan/x-trail/colours",
+    "https://ant-llc.co.jp/car/color_code/nissan/x-trail",
+    "https://www.automotivetouchup.com/touch-up-paint/nissan/2023/rogue"
+   ],
+   "tonos": [
+    {"nombre": "Gris Cerámico", "codigo": "KBY", "hex": "#818588", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=nissan&filter%5Bcolour%5D=Pearl+-+Ceramic+grey&filter%5Bmodel_review_slug%5D=x-trail-2023"},
+    {"nombre": "Plata Champagne", "hex": "#b1aa9d", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=nissan&filter%5Bcolour%5D=Metallic+-+Champagne+silver&filter%5Bmodel_review_slug%5D=x-trail-2023"},
+    {"nombre": "Blanco Perlado", "codigo": "QAB", "hex": "#eeeeed", "tono": "foto", "muestra": "https://deals.carwow.co.uk/image?filter%5Bbrand_slug%5D=nissan&filter%5Bcolour%5D=Pearl+-+Pearl+white&filter%5Bmodel_review_slug%5D=x-trail-2023"},
+    {"nombre": "Gris Perlado", "hex": "#54575a", "tono": "nombre"},
+    {"nombre": "Rojo Perlado", "codigo": "NBL", "hex": "#7a262b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_102208006.jpg"},
+    {"nombre": "Azul Opalo", "hex": "#2c5068", "tono": "nombre"}
+   ]
+  },
+  "m_vw_escarabajo": {
+   "version": "Volkswagen Beetle (Type 1) 1300 sedan, model years 1965-1967",
+   "mercado": "US/global charts (no Ecuador list found)",
+   "lista": "completa",
+   "nota": "Cartas de los modelos 1965 a 1967, con sus códigos L; no hay una de Ecuador.",
+   "fuentes": [
+    "https://mamotorworks.com/vw/knowledgelibrary/exterior/decoding-vw-beetle-paint-colors-codes",
+    "https://mamotorworks.com/production/Website/VW/NewsLetterArchive/vwBeetleColors.pdf",
+    "https://kewerland.blogspot.com/2011/07/beetle-paint-colors-and-codes.html",
+    "https://www.automotivetouchup.com/touch-up-paint/volkswagen/1965",
+    "https://www.automotivetouchup.com/touch-up-paint/volkswagen/1966",
+    "https://www.automotivetouchup.com/touch-up-paint/volkswagen/1967",
+    "https://paintscratch.com/touch_up_paint/Volkswagen/1967-Volkswagen-Sedan.html",
+    "https://www.paintscratch.com/touch_up_paint/Volkswagen/1966-Volkswagen-Convertible.html",
+    "https://www.thesamba.com/vw/forum/viewtopic.php?p=10453753"
+   ],
+   "tonos": [
+    {"nombre": "Negro", "codigo": "L41", "hex": "#141414", "tono": "nombre"},
+    {"nombre": "Ruby Red", "codigo": "L456", "hex": "#812527", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4971725.jpg"},
+    {"nombre": "Pearl White", "codigo": "L87", "hex": "#efeee7", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/volkswagen-pearl-white-l87.jpg"},
+    {"nombre": "Sea Blue", "codigo": "L360", "hex": "#255163", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4960045.jpg"},
+    {"nombre": "Bahama Blue", "codigo": "L519", "hex": "#82a9af", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/volkswagen-bahama-blue-l519.jpg"},
+    {"nombre": "Java Green", "codigo": "L518", "hex": "#306443", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/volkswagen-java-green-l518.jpg"},
+    {"nombre": "Panama Beige", "codigo": "L572", "hex": "#b6b395", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/volkswagen-panama-beige-l572.jpg"},
+    {"nombre": "Fontana Grey", "codigo": "L595", "hex": "#b6b7ab", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4982850.jpg"},
+    {"nombre": "Sea Sand", "codigo": "L568", "hex": "#bbb29b", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/volkswagen-sea-sand-anamite-l568.jpg"},
+    {"nombre": "Yukon Yellow", "codigo": "L1009", "hex": "#d3c13a", "tono": "foto", "muestra": "https://www.paintscratch.com/img/paint/v2/volkswagen-yukon-yellow-l1009.jpg"},
+    {"nombre": "Lotus White", "codigo": "L282", "hex": "#f1ead3", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4971596.jpg"},
+    {"nombre": "VW Blue", "codigo": "L633", "hex": "#2f4361", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4964333.jpg"},
+    {"nombre": "Savanna Beige", "codigo": "L620", "hex": "#bfaf8f", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4975572.jpg"},
+    {"nombre": "Zenith Blue", "codigo": "L639", "hex": "#8ba8b4", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4964334.jpg"}
+   ]
+  },
+  "m_chevrolet_vitara": {
+   "version": "Suzuki Sidekick / Geo Tracker (1st gen Vitara) 1989-1998, nearest documented version",
+   "mercado": "USA (no Ecuador, Colombia or Escudo colour list found)",
+   "lista": "parcial",
+   "nota": "No se encontró la lista de Ecuador, de Colombia ni del Escudo: es la del Suzuki Sidekick de Estados Unidos, 1989 a 1995, que no separa el de tres puertas.",
+   "fuentes": [
+    "https://www.automotivetouchup.com/touch-up-paint/suzuki/1989/sidekick",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1990/sidekick",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1992/sidekick",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1993/sidekick",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1994/sidekick",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1995/sidekick",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1996/sidekick",
+    "https://www.paintscratch.com/touch_up_paint/Suzuki/1996-Suzuki-Sidekick.html",
+    "https://www.paintscratch.com/touch_up_paint/Suzuki/1997-Suzuki-Sidekick.html",
+    "https://www.paintscratch.com/touch_up_paint/Suzuki/1998-Suzuki-Sidekick.html",
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/1989-Chevrolet-Geo-Tracker.html",
+    "https://www.automotivetouchup.com/touch-up-paint/suzuki/1998/vitara",
+    "https://ecuador.patiotuerca.com/vehicle/autos-chevrolet-vitara-3p-quito-1991/1998046"
+   ],
+   "tonos": [
+    {"nombre": "Superior White", "codigo": "26U", "hex": "#eef1ec", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100374565.jpg"},
+    {"nombre": "Apple Red", "codigo": "37V", "hex": "#9c2524", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4947112.jpg"},
+    {"nombre": "Flash Red", "codigo": "15P", "hex": "#bb2120", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108801558.jpg"},
+    {"nombre": "Pearl Red", "codigo": "OFT", "hex": "#8a2b31", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101147502.jpg"},
+    {"nombre": "Dark Blue", "codigo": "OAA", "hex": "#384456", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_109412448.jpg"},
+    {"nombre": "Frosty Blue", "codigo": "38C", "hex": "#8fa3b1", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100935675.jpg"},
+    {"nombre": "Charcoal Gray", "codigo": "38B", "hex": "#525457", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_109420030.jpg"},
+    {"nombre": "Platinum", "codigo": "ODE", "hex": "#bdbbb5", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108760978.jpg"},
+    {"nombre": "Midnight Black", "codigo": "ODG", "hex": "#2e2e30", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108791691.jpg"},
+    {"nombre": "Fantasy Black", "codigo": "07B", "hex": "#1f1e1f", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4025226.jpg"},
+    {"nombre": "Loire Green", "codigo": "24T", "hex": "#4f6b5e", "tono": "nombre"},
+    {"nombre": "Flash Yellow", "codigo": "1HG", "hex": "#f9cd36", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108732700.jpg"},
+    {"nombre": "Deep Blue Pearl", "codigo": "1FG", "hex": "#29314f", "tono": "nombre"},
+    {"nombre": "Crimson Red", "codigo": "1VB", "hex": "#772e34", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_108738675.jpg"},
+    {"nombre": "Bermuda Green", "codigo": "1ZB", "hex": "#2d6f68", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4942803.jpg"},
+    {"nombre": "Warm Silver", "codigo": "Y26", "hex": "#b6b2a9", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4480070.jpg"},
+    {"nombre": "Scuba Blue", "codigo": "Y29", "hex": "#405472", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4603677.jpg"},
+    {"nombre": "Calypso Green", "codigo": "Y32", "hex": "#49886a", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_109394388.jpg"}
+   ]
+  },
+  "m_suzuki_forsa_1": {
+   "version": "Suzuki Cultus/SA310 Mk1 sold as Chevrolet Sprint, 1985-1988 (nearest documented version of Forsa 1)",
+   "mercado": "USA (no Ecuador list found)",
+   "lista": "parcial",
+   "nota": "No se encontró la lista de Ecuador: es la del mismo carro vendido como Chevrolet Sprint en Estados Unidos, 1985 a 1988.",
+   "fuentes": [
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/1985-Chevrolet-Sprint.html",
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/1986-Chevrolet-Sprint.html",
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/1987-Chevrolet-Sprint.html",
+    "https://paintscratch.com/touch_up_paint/Chevrolet/1988-Chevrolet-Sprint.html",
+    "https://www.paintscratch.com/touch_up_paint/Suzuki/1986-Suzuki-All-Models.html",
+    "https://paintscratch.com/touch_up_paint/Suzuki/1983-Suzuki-All-Models.html",
+    "https://www.automotivetouchup.com/touch-up-paint/suzuki/1984/all-models",
+    "https://automotivetouchup.com/touch-up-paint/suzuki/1986/all-models"
+   ],
+   "tonos": [
+    {"nombre": "Cameo White", "codigo": "11", "hex": "#ecebe3", "tono": "nombre"},
+    {"nombre": "Silver", "codigo": "13", "hex": "#b4b7b9", "tono": "nombre"},
+    {"nombre": "Medium Dark Royal Blue", "codigo": "27", "hex": "#27406e", "tono": "nombre"},
+    {"nombre": "Spectra Red", "codigo": "35", "hex": "#b5181c", "tono": "nombre"},
+    {"nombre": "Light Chestnut", "codigo": "58", "hex": "#94745a", "tono": "nombre"},
+    {"nombre": "Crimson Maple", "codigo": "72", "hex": "#6e2329", "tono": "nombre"},
+    {"nombre": "Rojo", "codigo": "16V", "hex": "#b8181d", "tono": "nombre"},
+    {"nombre": "Blanco", "codigo": "17A", "hex": "#efeee5", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4094207.jpg"},
+    {"nombre": "Crystal Silver", "codigo": "18J", "hex": "#b9bcbe", "tono": "nombre"},
+    {"nombre": "Light Brown", "codigo": "19R", "hex": "#ad9b89", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_5240534.jpg"},
+    {"nombre": "Medium Royal Blue", "codigo": "39Z", "hex": "#3f557b", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_101953338.jpg"},
+    {"nombre": "Rojo 19N", "codigo": "19N", "hex": "#b0151b", "tono": "nombre"},
+    {"nombre": "Blanco 26U", "codigo": "26U", "hex": "#eef1ec", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_100374565.jpg"},
+    {"nombre": "Silver 27N", "codigo": "27N", "hex": "#bbbdbf", "tono": "muestra", "muestra": "https://www.automotivetouchup.com/images/color-chips/chip_4206490.jpg"},
+    {"nombre": "Bright Blue", "codigo": "27P", "hex": "#2a62a5", "tono": "nombre"}
+   ]
+  },
+  "m_aymesa_andino": {
+   "version": "Aymesa Andino (GM BTV), 1970s",
+   "mercado": "Ecuador",
+   "lista": "parcial",
+   "nota": "No se encontró ninguna carta de colores de Aymesa: solo el recuerdo, en un blog, de una blanca con rayas. Va con el gris carbón de la lámina del juego.",
+   "fuentes": [
+    "http://autosecuador.blogspot.com/2009/09/programas-para-tu-computadora.html"
+   ],
+   "tonos": [
+    {"nombre": "Gris carbón", "hex": "#2e3135", "tono": "lámina"}
+   ]
+  },
+  "m_chevrolet_vitara_4x4": {
+   "igual_a": "m_chevrolet_vitara"
+  },
+  "m_suzuki_forsa_1_tuneado": {
+   "igual_a": "m_suzuki_forsa_1"
+  },
+  "m_deepal_propio": {
+   "igual_a": "m_deepal_s05"
+  }
+ }
+}

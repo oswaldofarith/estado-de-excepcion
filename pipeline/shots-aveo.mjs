@@ -220,7 +220,7 @@ J.toggle(); await H.corre(1); const j = J.job; S.turno = J.shift; S.pide = j && 
     const m = g.admin.model, b = m && (m.children[0].userData.body || m.children[0]); return { n, cur: g.admin.cur && g.admin.cur.name, sub: it.sub, grupo: it.group, dibujo: !!(b && b.material.map), pintura: g.admin.view.paint, chips: document.querySelectorAll('#admin [data-paint]').length, taxi: !!document.querySelector('#admin [data-paint="taxi"]'), calle: g.admin.sampleColors(ID, 200), sale: g.admin.sample(4000, 0, 0).count[ID] || 0 };
   }, AV);
   check('sale una vez, con su modelo y entre los hechos con Tripo', r.n === 1 && r.dibujo && /Tripo/.test(r.grupo), r);
-  check('sale a la calle en los colores de siempre', r.calle.length > 5 && r.sale > 20, r);
+  check('sale a la calle en sus colores de fábrica', r.calle.length > 3 && r.sale > 20, r);
   await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/${pre}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
   const mapa = () => E(() => { const m = window.__gye.admin.model, b = m.children[0].userData.body || m.children[0]; return { u: b.material.map && b.material.map.uuid, n: b.geometry.attributes.position.count }; });
   const a = await mapa(); await page.locator('#admin [data-paint="taxi"]').first().dispatchEvent('click'); await page.waitForTimeout(9000); const b = await mapa();
