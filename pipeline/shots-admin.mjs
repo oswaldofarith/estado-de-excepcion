@@ -136,12 +136,12 @@ async function run(size, phone) {
   // colores en la calle y frecuencia por sector, debajo del modelo
   const ed = `#admin .adm-edit[data-edit="${model}"]`;
   check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 4 && [...e.querySelectorAll('.chip button')].every((b) => b.title && !/#/.test(b.title)) && e.querySelectorAll('[data-freq]').length === 8; }, ed));
-  const n0 = await page.evaluate((s) => document.querySelectorAll(s + ' .chip').length, ed);
+  const nCol = await page.evaluate((s) => document.querySelectorAll(s + ' .chip').length, ed);
   await page.evaluate((s) => { const i = document.querySelector(s + ' input[data-coladd]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, ed);
   await loaded(page);
   await page.waitForTimeout(500);
   let cs = (await stored(page)).colors || {};
-  check(size, 'agregar un color con el selector', (cs[model] || []).includes('#00a86b') && (cs[model] || []).length === n0 + 1, JSON.stringify(cs[model]));
+  check(size, 'agregar un color con el selector', (cs[model] || []).includes('#00a86b') && (cs[model] || []).length === nCol + 1, JSON.stringify(cs[model]));
   // se toca el primero y se lo quita
   const first = await page.evaluate((s) => document.querySelector(s + ' .chip [data-paint]').dataset.paint, ed);
   for (const xs of [`${ed} [data-paint="${first}"]`, `${ed} [data-colrm="${first}"]`]) {
@@ -151,7 +151,7 @@ async function run(size, phone) {
   }
   await page.waitForTimeout(400);
   cs = (await stored(page)).colors || {};
-  check(size, 'quitar un color', !(cs[model] || []).includes(first) && (cs[model] || []).length === n0, first);
+  check(size, 'quitar un color', !(cs[model] || []).includes(first) && (cs[model] || []).length === nCol, first);
   const streetCols = await page.evaluate((m) => window.__gye.admin.sampleColors(m, 600), model);
   check(size, 'los carros de la calle salen solo con sus colores', streetCols.includes('#00a86b') && !streetCols.includes(first) && streetCols.every((c) => cs[model].includes(c)), `${streetCols.length} colores`);
   // frecuencia: nunca en el Centro, cuatro veces en el Norte

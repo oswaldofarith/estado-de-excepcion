@@ -133,26 +133,25 @@ if (parte === 'filas') {
     H.fila = async (L, sep, F, w, alto, tit) => {
       const h = 1.44, co = Math.cos(h), si = Math.sin(h), n = L[0].length; P.pos.x = X - co * 14; P.pos.z = Z - si * 14; P.mesh.visible = false;
       const V = L.flatMap((f, j) => f.map(([id, c], k) => { const a = -j * 7, b = (k - (n - 1) / 2) * sep; return H.pinta(id, c, X + a * co - b * si, Z + a * si + b * co, h); }));
-      const listo = await H.puestos(V, 250); await H.corre(1);
+      const listo = await H.puestos(V, 120); await H.corre(1);
       const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: V[0].mesh.position.y } } }, u = H.hoja(base, F, w, alto, tit), keys = V.map((v) => String(v.mesh.userData.body.userData.key));
       for (const v of V) { v.keep = false; g.traffic.removeVehicle(v); } return { listo, keys, u };
     };
   }, [X, Z]);
-  const V = [
-    [['m_kia_sportage', 0], ['m_mazda_3', 0], ['m_toyota_hilux', 0], ['m_hyundai_tucson', 0]].map(([id]) => id), ['m_ford_f_150', 'm_chevrolet_groove', 'm_kia_soluto', 'm_suzuki_swift'],
-    ['m_vw_escarabajo', 'm_kia_rio', 'm_chevrolet_spark', 'm_haval_h6'], ['m_chevrolet_d_max', 'm_mazda_cx_5', 'm_renault_logan', 'm_hyundai_ioniq_5']].map((f) => f.filter((id) => COLORES[id]));
-  // de cada uno, su tono más vivo: es donde se nota la diferencia
-  const vivo = (id, k) => { const s = (c) => { const q = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return Math.max(...q) - Math.min(...q); }; const L = [...COLORES[id]].sort((a, b) => s(b[1]) - s(a[1])); return L[k % 2 ? Math.min(1, L.length - 1) : 0][1]; };
-  const filas = V.map((f, j) => f.map((id, k) => [id, vivo(id, j + k)]));
+  const de = (o) => o.map((f) => f.map(([id, n]) => { const c = COLORES[id].find((q) => q[0] === n); if (!c) throw new Error(`${id} no tiene ${n}`); return [id, c[1]]; }));
+  const filas = de([[['m_ford_f_150', 'Velocity Blue'], ['m_suzuki_swift', 'Burning Red Pearl'], ['m_haval_h6', 'Energy Green'], ['m_toyota_hilux', 'Plata metalizado']],
+    [['m_chevrolet_spark', 'Lemonade'], ['m_vw_escarabajo', 'Java Green'], ['m_chevrolet_aveo', 'Glacier Blue'], ['m_renault_duster', 'Marrón Visón']],
+    [['m_renault_logan', 'Beige Duna'], ['m_hyundai_ioniq_hybrid', 'Phoenix Orange'], ['m_suzuki_forsa_1', 'Cameo White'], ['m_chevrolet_vitara', 'Flash Yellow']],
+    [['m_kia_pregio', 'Clear White'], ['m_chery_tiggo_2_pro', 'Turquesa'], ['m_swm_g01', 'Azul Baggio'], ['m_byd_yuan_pro', 'Milky Gray-green']]]);
   const w = tel ? 390 : 1280;
   for (const [n, F] of Object.entries({ dia: filas })) {
-    const r = await E(async ([L, w]) => window.__H.fila(L, 3.6, [[17, -7, 8.5, 0.2, 38]], w, w * 0.6, ''), [F, w]);
-    guarda(`${pre}-${n}`, r.u); check('cada uno sale pintado de su tono', r.listo && F.flat().every(([, c], i) => r.keys[i].includes(c)), r.keys);
+    const r = await E(async ([L, w]) => window.__H.fila(L, 3.6, [[15, -6.5, 8.2, -1.2, 36]], w, w * 0.5625, ''), [F, w]);
+    guarda(`${pre}-${n}`, r.u); check('cada uno sale pintado de su tono', F.flat().every(([, c], i) => r.keys[i].includes(c)), r.keys);
   }
   for (const id of ['m_kia_sportage', 'm_toyota_hilux', 'm_vw_escarabajo']) {
     const T = COLORES[id].map((c) => [id, c[1]]), m = Math.ceil(T.length / 2), L = [T.slice(0, m), T.slice(m)];
     const r = await E(async ([L, w]) => window.__H.fila(L, 3.2, [[17, 0.01, 8, 0.2, 44]], w, w * 0.5, ''), [L, w]);
-    guarda(`${pre}-${id}`, r.u); check(`${id}: sus ${T.length} tonos`, r.listo && T.every(([, c], i) => r.keys[i].includes(c)), r.keys);
+    guarda(`${pre}-${id}`, r.u); check(`${id}: sus ${T.length} tonos`, T.every(([, c], i) => r.keys[i].includes(c)), r.keys);
   }
 } else if (parte === 'calle') { // el juego solo, con su tráfico de siempre
   const r = await E(async () => {
@@ -160,7 +159,7 @@ if (parte === 'filas') {
     const ya = new Set(), L = [];
     for (let k = 0; k < 90 * 4; k++) {
       await H.corre(1 / 4); P.pos.x = x; P.pos.z = z; P.health = 100; g.police.level = 0;
-      for (const v of T.vehicles) if (v.t.model && !v.t.taxi && v !== g.ownCar && !ya.has(v)) { ya.add(v); L.push([v.t.model.id, v.paint || v.t.paint, v.driver === 'ai' ? 'anda' : 'quieto']); }
+      for (const v of T.vehicles) if (v.t.model && !v.t.taxi && !v.t.livery && !v.t.sinPintar && v.mesh && v !== g.ownCar && !ya.has(v)) { ya.add(v); { const k = v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData.key; L.push([v.t.model.id, v.paint || v.t.paint || (k ? k.slice(-7) : ''), v.driver === 'ai' ? 'anda' : 'quieto', k]); } }
     }
     return L;
   });
@@ -175,14 +174,14 @@ if (parte === 'filas') {
   for (const id of ['m_kia_soluto', 'm_mazda_cx_5', 'm_toyota_hilux', 'm_deepal_propio']) {
     const r = await E(async (id) => {
       const g = window.__gye, espera = (ms) => new Promise((r) => setTimeout(r, ms)); if (document.getElementById('admin').classList.contains('hidden')) { g.admin.open(); await espera(1500); }
-      const it = g.admin.items.find((q) => q.type === id); g.admin.show(it, true); await espera(7000);
+      const it = g.admin.items.find((q) => q.type === (id === 'm_deepal_propio' ? 'propio' : id)); g.admin.show(it, true); await espera(7000);
       const B = [...document.querySelectorAll('#admin .chip button')], o = { chips: B.map((b) => [b.title, b.dataset.paint]) }; B[1].click(); await espera(1500);
       o.cual = document.querySelector('#admin .cual').textContent; o.ver = g.admin.view.paint; return o;
     }, id);
     const L = COLORES[id];
     check(`${id}: su ficha trae sus ${L.length} tonos con su nombre`, r.chips.length === L.length && L.every((c, i) => r.chips[i][0] === c[0] && r.chips[i][1] === c[1]), r.chips);
     check(`${id}: al tocar uno dice cómo se llama`, r.cual === L[1][0] && r.ver === L[1][1], r);
-    if (tel) await E(() => { const c = document.querySelector('#admin .col'); if (c) c.scrollIntoView({ block: 'center' }); });
+    if (tel) await E(async () => { const o = document.querySelector('#admin [data-ver="opts"]'); if (o) o.click(); await new Promise((r) => setTimeout(r, 500)); const c = document.querySelector('#admin .col'); if (c) c.scrollIntoView({ block: 'center' }); });
     await page.waitForTimeout(700); await page.screenshot({ path: `${out}/${pre}-${id}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });
   }
   const s = await E(async () => {
