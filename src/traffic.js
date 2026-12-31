@@ -227,7 +227,7 @@ export class Traffic {
     for (const e of edgesNear(px, pz, 230)) if (e.drive && this.popular(e) && Math.hypot((e.a.x + e.b.x) / 2 - px, (e.a.z + e.b.z) / 2 - pz) < 230) metros += e.len;
     if (!metros) return 0;
     let hay = 0;
-    for (const v of this.vehicles) if (v.driver === 'ai' && v.t.group === 'mototaxi') hay++;
+    for (const v of this.vehicles) if ((v.driver === 'ai' || v.vuelo) && v.t.group === 'mototaxi') hay++;
     return Math.max(0, cupoMototaxis(this.maxCars * this.density().car * this.scale, metros) - hay);
   }
 

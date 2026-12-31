@@ -408,16 +408,17 @@ if (parte === 'hoy') {
       window.__sube(v); window.__solo(); window.__arregla(v); window.__pon(v, 53, -565, h); window.__p.piloto = null; window.__p.t = 0; await window.__corre(0.6);
       let o = null, vo = 0, ho = h; const L = v.t.L / 2 + 2.6;
       if (contra !== 'pared') { ho = contra === 'de frente' ? h + Math.PI : contra === 'costado' ? h + Math.PI / 2 : h; vo = contra === 'de frente' ? 8 : contra === 'por atrás' ? V * 0.5 : 0; const D = contra === 'por atrás' ? L + 2 : contra === 'de frente' ? L + 7 : L + 3; o = window.__nuevo('sedan', v.pos.x + fx * D, v.pos.z + fz * D, ho); }
-      v.vel.x = fx * V; v.vel.z = fz * V; let imp = 0, n = 0, sum = 0, ant = V, a = 0, v1 = 0, t1 = 0;
+      v.vel.x = fx * V; v.vel.z = fz * V; let imp = 0, n = 0, sum = 0, ant = V, a = 0, v1 = 0, t1 = 0, cae = false;
       const x0 = o && o.pos.x, z0 = o && o.pos.z;
       window.__p.piloto = (v) => { if (v.impact > 1) { n++; sum += v.impact; if (v.impact > imp) imp = v.impact; } else if (!n) ant = v.absSpeed; if (o && !n) { o.vel.x = Math.cos(ho) * vo; o.vel.z = Math.sin(ho) * vo; } return { t: !n ? Math.max(0, Math.min(1, V - v.absSpeed + 0.2)) : 0, s: 0, b: false }; };
-      await window.__corre(contra === 'pared' ? 14 : 4, () => { if (n && !t1) t1 = 1; if (t1 && t1++ === 12) v1 = v.speed; return t1 > 100; });
+      await window.__corre(contra === 'pared' ? 14 : 4, () => { if (g.player.vehicle !== v && !cae) { cae = true; imp = v.impact; n++; } if (n && !t1) t1 = 1; if (t1 && t1++ === 12) v1 = v.speed; return t1 > 100; });
       window.__p.piloto = null;
-      const z = { a: ant * 3.6, imp, n, dano: v.damage, otro: o ? o.damage : null, v1: v1 * 3.6, movio: o ? Math.hypot(o.pos.x - x0, o.pos.z - z0) : null };
+      const z = { a: ant * 3.6, imp, n, cae, dano: v.damage, otro: o ? o.damage : null, v1: v1 * 3.6, movio: o ? Math.hypot(o.pos.x - x0, o.pos.z - z0) : null };
       if (o) g.traffic.removeVehicle(o); if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); } return z;
     }, [tipo, contra, kmh, H0]);
     res.medidas[`${tipo} ${contra} ${kmh}`] = r;
-    check(`${tipo} ${contra} ${kmh}`, r.n > 0 && r.dano < 1, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(3) : x)));
+    // un bus casi no siente a un carro despacio (basta con que lo haya movido); de la moto te caes si el golpe es fuerte
+    check(`${tipo} ${contra} ${kmh}`, (r.n > 0 || r.movio > 1) && (r.dano < 1 || r.cae), JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(3) : x)));
   }
 } else if (parte.startsWith('trabajos')) {
   // taxi, ambulancia y bomberos completos: el piloto maneja por las calles, para donde toca y cobra

@@ -68,8 +68,9 @@ function recibe(T, v, q, player) {
     if (vuela && q.dv >= 8.5 && player.vehicle === v && esMoto(v.t)) { tumbaJugador(T, v, q, player); lanza(v, q, razon, true); }
     return;
   }
-  const solos = v.driver !== 'player' && q.o.driver !== 'player';
-  if (!vuela && !(razon >= 1.2 ? q.dv >= (solos && v.driver ? 5 : 3.2) : q.dv >= 8)) return;
+  // los topes de siempre entre el tráfico, en las esquinas sin semáforo, no riegan motos por la calle: ahí hace falta un choque de verdad
+  if (v.driver === 'ai' && q.o.driver === 'ai' && q.dv < 9) return;
+  if (!vuela && !(razon >= 1.2 ? q.dv >= (v.driver && q.o.driver !== 'player' ? 5 : 3.2) : q.dv >= 8)) return;
   if (v.driver) { gente(T, v, q, vuela); v.driver = null; v.ai = null; }
   lanza(v, q, razon, vuela);
 }
