@@ -1,0 +1,22 @@
+{
+ "parte": "vias-7",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 111",
+   "ok": false,
+   "extra": "{\"i\":111,\"n\":\"Benjamín Carrión Mora\",\"id\":\"propio\",\"dir\":-1,\"L\":187.6,\"s\":13.62,\"seg\":38.8,\"d\":30.63,\"en\":1,\"dy\":0.21,\"v\":64.88,\"choques\":8,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":[0,false],\"duros\":[[30.8,18,0.88,\"mil_poer:police:6\",-3130,-4862]],\"x\":-3131.15,\"z\":-4858.47,\"dano\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
