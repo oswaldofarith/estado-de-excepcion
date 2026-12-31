@@ -1,0 +1,60 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "salieron varios modelos y en varios tonos",
+   "ok": true,
+   "extra": "38"
+  },
+  {
+   "n": "cada uno en un tono de fábrica suyo",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "salieron": {
+   "m_dongfeng_z9 Blanco": 1,
+   "m_chevrolet_aveo Glacier Blue": 1,
+   "m_haval_h6 Crayon Grey": 1,
+   "m_swm_g01 Blanco Rossi": 1,
+   "m_hyundai_tucson Amazon Gray": 1,
+   "m_hyundai_ioniq_hybrid Platinum Silver": 1,
+   "m_ford_f_150 Lead Foot": 1,
+   "m_ford_f_600 #c4302a": 4,
+   "m_renault_logan Blanco Glacial": 1,
+   "m_dongfeng_z9 Dorado": 1,
+   "m_chevrolet_d_max Blanco": 1,
+   "m_vw_escarabajo Ruby Red": 1,
+   "m_deepal_s05 Moonlight White": 1,
+   "m_chevrolet_aveo Summit White": 1,
+   "m_suzuki_swift Premium Silver": 1,
+   "m_ford_f_150 Space White": 1,
+   "m_ford_f_150 Iconic Silver": 1,
+   "m_ford_f_150 Race Red": 1,
+   "m_vw_escarabajo Fontana Grey": 1,
+   "m_vw_escarabajo Panama Beige": 1,
+   "m_great_wall_ora_5 Blanco Polar": 1,
+   "m_chevrolet_aveo Summer Yellow": 2,
+   "m_hyundai_tucson Cashmere Bronze": 1,
+   "m_chevrolet_d_max Plata": 2,
+   "m_ford_f_150 Smoked Quartz": 1,
+   "m_toyota_hilux Negro mica": 2,
+   "m_chevrolet_spark Summit White": 1,
+   "m_suzuki_swift Blanco": 1,
+   "m_chevrolet_vitara_4x4 Flash Yellow": 1,
+   "m_renault_logan Gris Cassiopée": 1,
+   "m_ceibo_chongon Summit White": 1,
+   "m_toyota_hilux Gris oscuro metalizado": 1
+  }
+ },
+ "fallas": 0
+}
