@@ -1,0 +1,48 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre los hechos con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Toyota Hilux\",\"sub\":\"Camioneta · diésel · de una cabina: vacía o con cajas, víveres o plátanos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#edeeee\",\"chips\":5,\"calle\":[\"#ab121f\",\"#565758\",\"#1c1d1e\",\"#afb1b1\",\"#edeeee\"],\"sale\":150}"
+  },
+  {
+   "n": "sale a la calle en sus colores de fábrica",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Toyota Hilux\",\"sub\":\"Camioneta · diésel · de una cabina: vacía o con cajas, víveres o plátanos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#edeeee\",\"chips\":5,\"calle\":[\"#ab121f\",\"#565758\",\"#1c1d1e\",\"#afb1b1\",\"#edeeee\"],\"sale\":150}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#1c1d1e\",\"#565758\",\"#ab121f\",\"#afb1b1\",\"#e8e4d8\",\"#edeeee\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: cajas",
+   "ok": true,
+   "extra": "{\"carga\":\"cajas\",\"hay\":true,\"dibujo\":true,\"boton\":\"📦 Con cajas\"}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: viveres",
+   "ok": true,
+   "extra": "{\"carga\":\"viveres\",\"hay\":true,\"dibujo\":true,\"boton\":\"📦 Con víveres\"}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: platanos",
+   "ok": true,
+   "extra": "{\"carga\":\"platanos\",\"hay\":true,\"dibujo\":true,\"boton\":\"📦 Con plátanos verdes\"}"
+  },
+  {
+   "n": "el botón «Carga» la muestra: vacia",
+   "ok": true,
+   "extra": "{\"carga\":\"\",\"hay\":false,\"dibujo\":false,\"boton\":\"📦 Vacía\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
