@@ -135,12 +135,13 @@ async function run(size, phone) {
 
   // colores en la calle y frecuencia por sector, debajo del modelo
   const ed = `#admin .adm-edit[data-edit="${model}"]`;
-  check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 10 && e.querySelectorAll('[data-freq]').length === 8; }, ed));
+  check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 4 && [...e.querySelectorAll('.chip button')].every((b) => b.title && !/#/.test(b.title)) && e.querySelectorAll('[data-freq]').length === 8; }, ed));
+  const n0 = await page.evaluate((s) => document.querySelectorAll(s + ' .chip').length, ed);
   await page.evaluate((s) => { const i = document.querySelector(s + ' input[data-coladd]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, ed);
   await loaded(page);
   await page.waitForTimeout(500);
   let cs = (await stored(page)).colors || {};
-  check(size, 'agregar un color con el selector', (cs[model] || []).includes('#00a86b') && (cs[model] || []).length === 14, JSON.stringify(cs[model]));
+  check(size, 'agregar un color con el selector', (cs[model] || []).includes('#00a86b') && (cs[model] || []).length === n0 + 1, JSON.stringify(cs[model]));
   // se toca el primero y se lo quita
   const first = await page.evaluate((s) => document.querySelector(s + ' .chip [data-paint]').dataset.paint, ed);
   for (const xs of [`${ed} [data-paint="${first}"]`, `${ed} [data-colrm="${first}"]`]) {
@@ -150,7 +151,7 @@ async function run(size, phone) {
   }
   await page.waitForTimeout(400);
   cs = (await stored(page)).colors || {};
-  check(size, 'quitar un color', !(cs[model] || []).includes(first) && (cs[model] || []).length === 13, first);
+  check(size, 'quitar un color', !(cs[model] || []).includes(first) && (cs[model] || []).length === n0, first);
   const streetCols = await page.evaluate((m) => window.__gye.admin.sampleColors(m, 600), model);
   check(size, 'los carros de la calle salen solo con sus colores', streetCols.includes('#00a86b') && !streetCols.includes(first) && streetCols.every((c) => cs[model].includes(c)), `${streetCols.length} colores`);
   // frecuencia: nunca en el Centro, cuatro veces en el Norte
@@ -388,7 +389,7 @@ async function run(size, phone) {
   // el carro del personaje: su nombre y su color, que se le pone en el juego
   check(size, 'escoger tu carro', await pick(page, 'veh:propio', phone));
   const own = '#admin .adm-edit[data-edit="m_deepal_propio"]';
-  check(size, 'debajo de tu carro están su nombre y sus colores', await page.evaluate((s2) => { const e = document.querySelector(s2); return !!e && !!e.querySelector('input[data-text="nombre:m_deepal_propio"]') && e.querySelectorAll('.chip').length >= 10 && !e.querySelector('[data-freq]'); }, own));
+  check(size, 'debajo de tu carro están su nombre y sus colores', await page.evaluate((s2) => { const e = document.querySelector(s2); return !!e && !!e.querySelector('input[data-text="nombre:m_deepal_propio"]') && e.querySelectorAll('.chip').length === 5 && !e.querySelector('[data-freq]'); }, own));
   await typeIn(`${own} input[data-text="nombre:m_deepal_propio"]`, 'Mi Nave');
   const col = await page.evaluate((s2) => document.querySelectorAll(s2 + ' [data-paint]')[3].dataset.paint, own);
   await tap(`${own} [data-paint="${col}"]`);
@@ -480,7 +481,7 @@ async function run(size, phone) {
   await page.waitForTimeout(400);
   const st4 = await stored(page);
   const back = await page.evaluate((m) => ({ cols: window.__gye.admin.sampleColors(m, 300).length, n: window.__gye.admin.sample(2000, 0, 0).count[m] || 0 }), carModel);
-  check(size, '«Volver a los del juego» borra lo de este navegador', hasBase && !st4.own && !st4.colors && back.cols > 5 && back.n > 0, JSON.stringify(back));
+  check(size, '«Volver a los del juego» borra lo de este navegador', hasBase && !st4.own && !st4.colors && back.cols > 3 && back.n > 0, JSON.stringify(back));
   if (phone) await page.tap('#admin [data-close]'); else await page.keyboard.press('Escape');
   await page.waitForTimeout(800);
   check(size, 'el juego sigue al cerrar', !(await adminOpen(page)) && (await page.evaluate(() => document.getElementById('start').classList.contains('hidden'))));

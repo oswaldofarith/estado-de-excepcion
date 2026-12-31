@@ -52,6 +52,8 @@ jobs:
         run: if [ -f pipeline/smoke-historial.mjs ]; then node pipeline/smoke-historial.mjs; fi
       - name: Prueba rápida de la ruta al destino
         run: if [ -f pipeline/smoke-ruta.mjs ]; then node pipeline/build-routes.mjs && node pipeline/smoke-ruta.mjs; fi
+      - name: Prueba rápida de los colores de fábrica
+        run: if [ -f pipeline/smoke-colores.mjs ]; then node pipeline/smoke-colores.mjs; fi
       - run: npm run build
       - name: Relieve en base64 para donde no se sirve .bin
         run: node -e "const fs=require('fs');fs.writeFileSync('dist/data/terrain.bin.json',JSON.stringify({b64:fs.readFileSync('dist/data/terrain.bin').toString('base64')}))"

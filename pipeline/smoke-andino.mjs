@@ -15,7 +15,7 @@ const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder
 await MeshoptDecoder.ready;
 const { decode, detailedBody } = await import('../src/car3d.js');
 const { CAR_TYPES } = await import('../src/actors.js');
-const { DETAILED, MODELS, randomModelType, parkedTypes, pickPaint, carColors, PAINT_LIST } = await import('../src/carmodels.js');
+const { DETAILED, MODELS, randomModelType, parkedTypes, pickPaint, carColors } = await import('../src/carmodels.js');
 const { adminPrefs } = await import('../src/adminprefs.js');
 const nt = (d, k) => (d.parts[k] ? d.parts[k].idx.length / 3 : 0);
 const caja = (p) => { const a = [9e9, 9e9, 9e9], b = [-9e9, -9e9, -9e9]; for (let i = 0; i < p.length; i++) { a[i % 3] = Math.min(a[i % 3], p[i]); b[i % 3] = Math.max(b[i % 3], p[i]); } return [a, b]; };
@@ -37,7 +37,7 @@ check('es muy rara de ver: menos de uno de cada cien carros, pero sale', n > N /
 check('entre las estacionadas no va', !parkedTypes(18).some((t) => CAR_TYPES[t].model.id === ID));
 const cols = () => { const s = new Set(); for (let i = 0; i < 300; i++) s.add(pickPaint(Math.random, ID)); return [...s].sort().join(); };
 check('de fábrica, gris carbón', cols() === CARBON && carColors(ID).join() === CARBON);
-check('los demás siguen con los colores de siempre', carColors('m_chevrolet_spark') === PAINT_LIST && new Set(Array.from({ length: 900 }, () => pickPaint(Math.random, 'm_chevrolet_spark'))).size > 6);
+check('los demás salen en los suyos', carColors('m_chevrolet_spark').length > 6 && !carColors('m_chevrolet_spark').includes(CARBON) && new Set(Array.from({ length: 900 }, () => pickPaint(Math.random, 'm_chevrolet_spark'))).size > 6);
 const pone = Object.keys(adminPrefs).find((k) => /^setColors$/i.test(k));
 if (pone) { adminPrefs[pone](ID, ['#e8e4d8']); check('en el panel se le escoge otro', cols() === '#e8e4d8'); adminPrefs[pone](ID, null); check('y vuelve al de fábrica', cols() === CARBON); } else check('el panel puede cambiar los colores', false, Object.keys(adminPrefs).join());
 check('las estacionadas llevan su color', parkedTypes(18).every((t) => /^#/.test(CAR_TYPES[t].paint)));

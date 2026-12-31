@@ -58,11 +58,6 @@ export function canPaint(v) {
   return true;
 }
 
-export const PAINTS = [
-  ['Rojo', '#b3261e'], ['Negro', '#1b1d22'], ['Blanco', '#f1f1ec'], ['Azul', '#1f4fa3'],
-  ['Plateado', '#c5cacf'], ['Verde', '#2f7d4f'], ['Vino', '#6d1f2f'],
-];
-
 export const round2 = (n) => Math.round(n * 100) / 100;
 export const money$ = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

@@ -11,6 +11,7 @@ import { buildCarBody, buildCarLights, buildCarga, LIVERY } from './carbody.js';
 import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { adminPrefs } from './adminprefs.js';
+import { COLORES } from './colores.js';
 import { sectorOf } from './sectores.js';
 
 // silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina (con «cs», de una sola cabina)
@@ -22,7 +23,7 @@ const LIST = [
   ['BYD Sealion', 'u', 4.83, 1.93, 1.62, 1.1, { e: 1, max: 46, acc: 14, coupe: 1 }],
   ['BYD Tang', 'x', 4.97, 1.95, 1.75, 0.7, { e: 1, max: 45, acc: 13, mass: 1.5 }],
   ['BYD Yuan Plus', 'u', 4.46, 1.88, 1.62, 1.4, { e: 1, max: 42, acc: 12 }],
-  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11, lejos: 1, cols: ['#437d9d', '#e9eae6', '#1b1c1f', '#7d838a', '#b9bec3', '#56695f'] }], // su modelo, hecho de la lámina de Oswaldo (pipeline/byd-yuan-pro)
+  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/byd-yuan-pro)
   ['Deepal S05', 'u', 4.62, 1.90, 1.60, 0.5, { e: 1, max: 42, acc: 12, coupe: 1 }],
   ['Dongfeng Nammi', 'h', 4.02, 1.81, 1.57, 0.6, { e: 1, max: 36, acc: 10.5 }],
   ['Dongfeng Vigo', 'u', 4.03, 1.81, 1.57, 0.5, { e: 1, max: 36, acc: 10.5 }],
@@ -81,37 +82,35 @@ const LIST = [
   ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 3.0, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
   // La Kia Pregio, la furgoneta de las busetas y los expresos, hecha con la lámina de Oswaldo (pipeline/kia-pregio). Casi siempre
   // blanca; la amarilla de los expresos escolares es otro tipo (expreso.js).
-  ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, van: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6, cols: ['#f3f3f0', '#f3f3f0', '#f3f3f0', '#f3f3f0', '#c4c8cb', '#1f3a68', '#c9bc9c'] }],
-  // La SWM G01, hecha con la lámina de Oswaldo (pipeline/swm-g01). Sale con el azul grisáceo de la lámina o con uno de los de siempre.
-  ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1, cols: ['#708598', '#e9eae6', '#1b1c1f', '#606368', '#b4b8bb', '#a81c22'] }],
+  ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, van: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6 }],
+  // La SWM G01, hecha con la lámina de Oswaldo (pipeline/swm-g01).
+  ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1 }],
   // ---- el pichirilo ----
   // El VW Escarabajo de los sesenta, hecho con la lámina de Oswaldo (pipeline/vw-escarabajo). Motor atrás, enfriado por aire, y baúl adelante:
   // lento, blando, con el peso y el empuje en la cola y su propio ruido. Con el cg más alto se vuelca a volantazos (smoke-escarabajo.mjs).
   ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
     man: { peso: -0.2, cg: 0.32, traccion: 0, delante: 1.02, atras: 0.92, agarre: 0.78, freno: 0.75, estab: 0.4, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
-    cols: ['#86b4c9', '#86b4c9', '#ece7d6', '#c9bc9c', '#a8382c', '#5f8f7b', '#3c5f8a', '#d9b13b', '#1b1c1f'], note: 'el «pichirilo»: motor atrás y baúl adelante' }],
+    note: 'el «pichirilo»: motor atrás y baúl adelante' }],
   // El Chevrolet Vitara de tres puertas, hecho con las dos láminas de Oswaldo (pipeline/chevrolet-vitara). El de calle es corto y
   // alto: cierra mucho la curva y se ladea. El 4x4 extremo va levantado, con llantas de lodo de 37 pulgadas: lento de volante,
   // blando de suspensión, agarra menos en el asfalto y frena más largo, pero pasa por encima de todo. Los dos con prueba en
   // pipeline/prueba-rapier.mjs (que no se vuelquen solos) y pipeline/golpes-manejo.mjs (ni contra una baranda: con bajo más alto
   // que el centro de masa se montan en ella): si se cambia algo de man, se cambia también en la primera.
-  ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { p: 1.12, rough: 0.12, brillo: 1.1 }, cols: ['#24503a', '#24503a', '#e9eae6', '#8f1d22', '#1f3a68', '#b4b8bb', '#1b1c1f'],
+  ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { p: 1.12, rough: 0.12, brillo: 1.1 },
     man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.32 } }],
-  ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, cols: ['#24503a'], note: 'versión extrema, con llantas de 37 pulgadas',
+  ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, note: 'versión extrema, con llantas de 37 pulgadas',
     man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.4 } }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
-  // Siempre sale con el gris carbón de la lámina, a menos que en el panel se le escojan otros colores.
-  ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, cols: ['#2e3135'], note: 'clásica ecuatoriana de 1972, de una cabina' }],
+  // Siempre sale con el gris carbón de la lámina (no se encontró su carta de colores), a menos que en el panel se le escojan otros.
+  ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, note: 'clásica ecuatoriana de 1972, de una cabina' }],
   // El Suzuki Forsa 1 de los ochenta, con la lámina de Oswaldo (pipeline/suzuki-forsa): diminuto, liviano y ágil, de poca punta,
   // y se inclina en las curvas. El tuneado es bajo, duro y pegado al piso, corre mucho más y el escape truena; se ve bastante menos.
   ['Suzuki Forsa 1', 'h', 3.585, 1.545, 1.35, 2.0, { tiny: 1, lejos: 1, max: 28, acc: 10.5, mass: 0.52, note: 'clásico de 1983 a 1988, liviano y ágil',
-    cols: ['#e6dcc0', '#e6dcc0', '#f3f3f0', '#f3f3f0', '#b9bec3', '#6d7378', '#a51f24', '#2f6fb0', '#c9a227'],
     man: { agarre: 0.75, giro: 1.25, volante: 1.3, inercia: 0.7, rolido: 3, resorte: 0.55, traccion: 1.4, peso: 0.1, cg: 0.3, r: 0.28 },
     snd: { p: 1.45, rough: 0.3, vol: 0.85, aire: 0.6, marchas: 5 } }],
   ['Suzuki Forsa 1 tuneado', 'h', 3.585, 1.6, 1.30, 0.5, { tiny: 1, raro: 1, lejos: 1, max: 41, acc: 17, mass: 0.55, note: 'el Forsa 1 bajo, con alerón y escape grande',
-    cols: ['#b3151b', '#b3151b', '#f3f3f0', '#16181b', '#d46a1f', '#2f6fb0', '#c9a227'],
     man: { agarre: 1.1, giro: 1.12, volante: 1.35, inercia: 0.7, freno: 1.15, rolido: 0.4, resorte: 1.8, comprime: 2, rebota: 2, subida: 0.09, traccion: 1.3, peso: 0.1, cg: 0.22, r: 0.288, bajo: 0.22 },
     snd: { p: 1.12, rough: 0.55, vol: 1.35, brillo: 1.25, aire: 1.8, marchas: 5, petardeo: 1 } }],
   // ---- diseño propio del juego ----
@@ -121,29 +120,25 @@ const LIST = [
   ['Ceibo Chongón', 'x', 5.30, 2.02, 1.94, 0.8, { v8: 1, max: 37, acc: 13.5, mass: 1.7, note: 'diseño propio de tres filas: abre puertas, capó y compuerta' }],
 ];
 
-// colores de Guayaquil: blanco, negro, gris y plateado casi dos tercios; el resto, rojo, azules y algo más
-const PAINT = [
-  ['#f3f3f0', 22], ['#16181b', 15], ['#6d7378', 14], ['#b9bec3', 15],
-  ['#a51f24', 8], ['#1f3a68', 6], ['#2f6fb0', 4], ['#5a1a2a', 4], ['#c9bc9c', 3],
-  ['#7a2f12', 2], ['#2c5a3a', 2], ['#d46a1f', 2], ['#3d4f5e', 3],
-];
-const PAINT_SUM = PAINT.reduce((s, p) => s + p[1], 0);
-// los colores propios de un modelo: los que se le escogieron en el panel de administración o los que trae de fábrica (cols)
-const propios = (id) => (!(CAR_TYPES[id] && CAR_TYPES[id].sinPintar) && adminPrefs.colors(id)) || (CAR_TYPES[id] && CAR_TYPES[id].model && CAR_TYPES[id].model.o.cols) || null;
-export const carColors = (id) => { const p = propios(id); return p ? [...new Set(p)] : PAINT_LIST; }; // (uno repetido en cols sale más veces)
-// id: el modelo; si tiene colores propios, sale con uno de esos
-function pickPaint(rnd, id) {
-  const own = id && propios(id);
-  if (own) return own[Math.floor(rnd() * own.length)];
-  let r = rnd() * PAINT_SUM;
-  for (const [c, w] of PAINT) if ((r -= w) < 0) return c;
-  return PAINT[0][0];
+// Los colores con que puede salir un modelo: los que se le escogieron en el panel de administración, los de la fábrica (colores.js)
+// o los de su lámina (cols: la F-600 y la chiva). Cada uno con su peso: cuántas veces sale.
+const GRIS = [['', '#b9bec3']];
+function paleta(id) {
+  const t = CAR_TYPES[id], suyos = !(t && t.sinPintar) && adminPrefs.colors(id);
+  if (suyos) return suyos.map((c) => ['', c]);
+  return COLORES[id] || (t && t.model && t.model.o.cols && t.model.o.cols.map((c) => ['', c])) || GRIS;
+}
+export const carColors = (id) => paleta(id).map((c) => c[1]);
+// un color para un carro de la calle
+export function pickPaint(rnd, id) {
+  const P = paleta(id);
+  let r = rnd() * P.reduce((s, c) => s + (c[2] || 1), 0);
+  for (const c of P) if ((r -= c[2] || 1) < 0) return c[1];
+  return P[0][1];
 }
 export const TAXI = '#f6c90e';
-export const PAINT_LIST = PAINT.map((p) => p[0]);
-export { pickPaint };
-// el carro propio del personaje: un Deepal S05 (más abajo) en un plateado claro y frío
-export const MERCURY_SILVER = '#c5cacf';
+// el carro propio del personaje: un Deepal S05 (más abajo) en su plateado de fábrica, claro y frío
+export const MERCURY_SILVER = COLORES.m_deepal_s05[0][1];
 
 // manejo de base por silueta
 const BASE = {
@@ -239,8 +234,8 @@ export const OWN_ID = OWN_MODEL.id;
 // short: «Deepal», como lo nombran los avisos («Tu Deepal está al lado»); con un nombre puesto en el panel, ese nombre
 export const ownName = (short = false) => adminPrefs.text('nombre:' + OWN_ID) || (short ? 'Deepal' : OWN_MODEL.name);
 export const ownPaint = () => adminPrefs.pick(OWN_ID) || MERCURY_SILVER;
-// la paleta de donde se escoge su color en el panel (sin cambiar: el plateado y los colores de la calle)
-export const ownColors = () => adminPrefs.colors(OWN_ID) || [MERCURY_SILVER, ...PAINT_LIST.filter((c) => c !== MERCURY_SILVER)];
+// la paleta de donde se escoge su color en el panel (sin cambiar: los de fábrica del S05)
+export const ownColors = () => carColors(OWN_ID);
 // las camionetas blancas de las empresas (las de CNEL en La Garzota): parked.js, type 'blanca'
 for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer'].entries()) {
   if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };
