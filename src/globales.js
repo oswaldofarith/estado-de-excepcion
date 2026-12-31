@@ -179,7 +179,7 @@ export async function guarda() {
       doc.radio.songs = doc.radio.songs.filter((s) => s.file); // la que se acaba de agregar va en la próxima
       try {
         await api(k, 'contents/ajustes.json', { method: 'PUT', headers: JSN, body: JSON.stringify({ message: 'Ajustes desde Admin', branch: RAMA, sha, content: await b64(new Blob([JSON.stringify(doc, null, 1)])) }) });
-      } catch (e) { if ((e.status === 409 || e.status === 422) && i < 3) continue; throw e; } // alguien guardó en ese momento: se lee y se intenta otra vez
+      } catch (e) { if ((e.status === 409 || e.status === 422) && i < 4) { await new Promise((f) => setTimeout(f, 700 * (i + 1))); continue; } throw e; } // alguien guardó en ese momento: se lee y se intenta otra vez
       adminPrefs.guardado({ rev: doc.rev, ...doc.admin }, foto);
       radioPrefs.guardado(doc.radio, doc.rev);
       deja(COPIA, JSON.stringify(doc));

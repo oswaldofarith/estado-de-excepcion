@@ -42,7 +42,8 @@ async function gente(nombre, ls = null) {
     ve: () => page.evaluate(() => { const { adminPrefs: a, radioPrefs: r } = window.__gye, v = r.view('salsa'); return { off: a.isOff('car:m_kia_rio'), col: a.colors('m_chevrolet_aveo'), manejo: a.manejo('m_chevrolet_aveo'), nombre: a.text('nombre:m_chevrolet_aveo'), pick: a.pick('m_deepal_propio'), freq: a.freq('ped:*', 'norte'), frase: v.f.map((q) => q.t), songs: v.songs.map((q) => q.t), own: a.own, rev: a.rev }; }) };
   return P;
 }
-const llego = (v) => v.off && v.col && v.col[0] === '#112233' && v.manejo && v.manejo.vmax === 200 && v.nombre === 'Mi Aveo de prueba' && v.pick === '#aa0000' && v.freq === 2 && v.frase.includes('Hola desde Admin');
+let vmax = 200;
+const llego = (v) => v.off && v.col && v.col[0] === '#112233' && v.manejo && v.manejo.vmax === vmax && v.nombre === 'Mi Aveo de prueba' && v.pick === '#aa0000' && v.freq === 2 && v.frase.includes('Hola desde Admin');
 
 try {
   const dueno = await gente('dueño', {
@@ -118,6 +119,7 @@ try {
   const si = await dueno.espera(/✓ Guardado para todos/), d4 = await doc(), h = await dueno.page.evaluate(() => location.hash);
   check('y con su sí queda para todos', si && (d4.admin.colors.m_renault_logan || [])[0] === '#abcdef' && !h, JSON.stringify([await dueno.franja(), d4.admin.colors, d4.rev, h.slice(0, 20), await dueno.page.evaluate(() => [window.__gye.adminPrefs.pendiente(), window.__gye.adminPrefs.rev])]));
   await dueno.shot('11-enlace-guardado');
+  vmax = 40; // el enlace trajo también lo que había cambiado el extraño, y el dueño lo aceptó entero
 
   // ---------- cuánto tarda en llegar a quien ya está jugando ----------
   const live = await jugando.page.waitForFunction(() => window.__gye.adminPrefs.isOff('car:m_kia_rio'), null, { timeout: 600000, polling: 1000 }).then(() => true, () => false);
