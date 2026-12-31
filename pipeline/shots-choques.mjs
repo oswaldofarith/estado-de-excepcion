@@ -147,12 +147,13 @@ if (parte === 'choques') {
 } else {
   // un rato de tráfico normal: cuántas motos se caen solas, y una tirada en medio de la calle
   const r = await E(async () => {
-    const g = window.__gye, H = window.__h, P = g.player, T = g.traffic, o = { caidas: [], motos: 0, mayor: 0, malos: 0, rapido: 0, s: 0 }, vistas = new Set(), cae = new Set();
+    const g = window.__gye, H = window.__h, P = g.player, T = g.traffic, o = { caidas: [], motos: 0, mayor: 0, malos: 0, rapido: 0, s: 0 }, vistas = new Set(), cae = new Set(), iba = new Map();
     const t0 = performance.now();
     o.s = await H.corre(240, () => {
       for (const v of T.vehicles) {
         if (/moto/.test(v.type)) vistas.add(v);
-        if (v.vuelo && !cae.has(v)) { cae.add(v); o.caidas.push(v.type); }
+        if (v.vuelo && !cae.has(v)) { cae.add(v); o.caidas.push([v.type, +(iba.get(v) || 0).toFixed(1), ...T.vehicles.filter((q) => q !== v && Math.hypot(q.pos.x - v.pos.x, q.pos.z - v.pos.z) < (q.t.L + v.t.L) / 2 + 1.5).map((q) => `${q.type}:${q.driver}:${(iba.get(q) || 0).toFixed(1)}`)].join(' ')); } // a cuánto iba, y con quién
+        iba.set(v, v.absSpeed);
         if (!H.sano(v) && Math.abs(v.lift || 0) < 0.5 && !v.el) o.malos++;
         o.rapido = Math.max(o.rapido, v.absSpeed * 3.6);
       }
