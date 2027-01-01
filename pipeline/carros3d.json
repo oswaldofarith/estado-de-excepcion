@@ -62,6 +62,14 @@
    "author": "Estado de Excepción",
    "license": "propio",
    "url": ""
+  },
+  {
+   "id": "m_toyota_land_cruiser_fj40",
+   "file": "(no se convierte: lo arma pipeline/land-cruiser-fj40)",
+   "title": "Toyota Land Cruiser FJ40 de los años setenta (hecho para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
   }
  ]
 }

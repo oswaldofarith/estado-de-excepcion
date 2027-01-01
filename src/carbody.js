@@ -67,6 +67,8 @@ const D = {
     forma: { H: 1.86, cl: 0.5, faceLo: 0.66, belt: 1.32, hoodFront: 1.18, noseTop: 1.08, deckY: 1.32, xf: 0.82, roofF: 0.22, roofR: -1.45, xr: -1.6, fxw: 1.167, rxw: -1.05, r: 0.47 } },
   'Lada Niva': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', clad: 1,
     forma: { belt: 1.02, hoodFront: 0.98, noseTop: 0.93, deckY: 1.02, xf: 0.62, roofF: 0.12, roofR: -1.3, xr: -1.72, fxw: 1.165, rxw: -1.043, r: 0.343 } },
+  'Toyota Land Cruiser FJ40': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', flares: 1,
+    forma: { cl: 0.42, belt: 1.27, hoodFront: 1.08, noseTop: 1.0, deckY: 1.27, xf: 0.52, roofF: 0.34, roofR: -1.5, xr: -1.66, fxw: 1.297, rxw: -0.988, r: 0.3785 } },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },

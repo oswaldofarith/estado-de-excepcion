@@ -1199,6 +1199,23 @@
     {"nombre": "Azul oscuro", "codigo": "456", "hex": "#1f2b45", "tono": "nombre"}
    ]
   },
+  "m_toyota_land_cruiser_fj40": {
+   "version": "Toyota Land Cruiser FJ40, 1975-1978",
+   "mercado": "Estados Unidos (no se encontró una lista de Ecuador)",
+   "lista": "parcial",
+   "nota": "Colores de fábrica con su código. Los tonos se midieron en las muestras de PaintScratch (1976 y 1978) y, el 857, en la de Carross. El beige es el de la lámina de Oswaldo, un poco más amarillo que la muestra del 416 (#aa9880). La muestra del 653, verde oliva, salía café y no se usó. El techo, el marco de los faros y los aros van en blanco hueso en todos.",
+   "fuentes": ["https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html", "https://www.paintscratch.com/touch_up_paint/Toyota/1978-Toyota-Landcruiser.html", "https://forum.ih8mud.com/threads/fj40-color-code-chart.93601/page-2", "https://www.carross.eu"],
+   "tonos": [
+    {"nombre": "Beige duna", "codigo": "416", "hex": "#c0a880", "tono": "lámina"},
+    {"nombre": "Blanco Cygnus", "codigo": "012", "hex": "#e6e6e6", "tono": "muestra", "muestra": "https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html"},
+    {"nombre": "Rojo Freeborn", "codigo": "309", "hex": "#ca5152", "tono": "muestra", "muestra": "https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html"},
+    {"nombre": "Verde rústico", "codigo": "621", "hex": "#8ab694", "tono": "muestra", "muestra": "https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html"},
+    {"nombre": "Azul cielo", "codigo": "854", "hex": "#5284a5", "tono": "muestra", "muestra": "https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html"},
+    {"nombre": "Amarillo mostaza", "codigo": "532", "hex": "#c3b551", "tono": "muestra", "muestra": "https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html"},
+    {"nombre": "Cobre metálico", "codigo": "474", "hex": "#8e5252", "tono": "muestra", "muestra": "https://www.paintscratch.com/touch_up_paint/Toyota/1976-Toyota-Landcruiser.html"},
+    {"nombre": "Azul Nordic", "codigo": "857", "hex": "#004161", "tono": "muestra", "muestra": "https://www.carross.eu"}
+   ]
+  },
   "m_suzuki_forsa_1_tuneado": {
    "igual_a": "m_suzuki_forsa_1"
   },
