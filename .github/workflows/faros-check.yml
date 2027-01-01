@@ -1,11 +1,11 @@
 name: Faros de noche (prueba)
 
-# La luz de los faros sobre la calle (src/haz.js): capturas y medidas de antes (main) y después, en computadora y teléfono,
+# La luz de los faros sobre la calle y a quién alumbra (src/haz.js, src/faros.js): capturas y medidas de antes (main) y después, en computadora y teléfono,
 # seco y mojado, y las pruebas rápidas del juego. No publica nada: las capturas quedan en ramas «capturas-faros-…».
 on:
   workflow_dispatch:
   push:
-    branches: [faros-sin-corte]
+    branches: [faros-sin-corte, faros-alumbran]
 
 permissions:
   contents: write
@@ -67,6 +67,11 @@ jobs:
         piso: [seco, mojado]
         include:
           - { size: pc, fase: despues, piso: choques } # las pruebas de choques de siempre: un solo faro roto, de noche
+          - { size: pc, fase: antes, piso: alumbran } # a quién alumbran (src/faros.js): el tanquero, carros, motos y personas
+          - { size: pc, fase: despues, piso: alumbran }
+          - { size: tel, fase: antes, piso: alumbran }
+          - { size: tel, fase: despues, piso: alumbran }
+          - { size: pc, fase: despues, piso: alumbran-mojado }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,6 +84,10 @@ jobs:
           python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
           sleep 2
           if [ "${{ matrix.piso }}" = choques ]; then node pipeline/shots-drive.mjs capturas; exit; fi
+          case "${{ matrix.piso }}" in
+            alumbran) node pipeline/shots-alumbran.mjs capturas ${{ matrix.size }} ${{ matrix.fase }} seco; exit;;
+            alumbran-mojado) node pipeline/shots-alumbran.mjs capturas ${{ matrix.size }} ${{ matrix.fase }} mojado; exit;;
+          esac
           node pipeline/shots-faros.mjs capturas ${{ matrix.size }} ${{ matrix.fase }} ${{ matrix.piso }}
       - name: Guardar capturas en su rama
         if: always()

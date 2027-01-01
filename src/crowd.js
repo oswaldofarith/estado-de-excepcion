@@ -488,6 +488,7 @@ export class Crowd {
       this.parts[name] = m;
     }
     this.list = [this.body, ...Object.values(this.parts)];
+    for (const m of this.list) m.userData.recibeFaros = true; // look.js: los faros de los carros los alumbran
     // el material de las piezas también se libera con crowd.mat.dispose() (admin.js)
     const d = this.mat.dispose.bind(this.mat);
     this.mat.dispose = () => { d(); this.accMat.dispose(); this.tex.dispose(); if (this.manos) this.manos.dispose(); };

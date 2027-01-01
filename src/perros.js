@@ -93,6 +93,7 @@ export class Perros {
     this.leash.frustumCulled = false;
     scene.add(this.leash);
     this.list = [...this.bodies, this.legs, this.leash];
+    for (const m of this.list) m.userData.recibeFaros = true; // look.js
     this.begin();
   }
 

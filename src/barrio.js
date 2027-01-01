@@ -957,6 +957,7 @@ export class Barrio {
       m.count = 0;
       m.frustumCulled = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.userData.recibeFaros = true; // look.js: los faros de los carros los alumbran
       m.castShadow = !this.lowSpec;
       m.customDepthMaterial = footDepth();
       m.receiveShadow = true;

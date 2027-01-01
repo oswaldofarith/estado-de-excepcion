@@ -33,7 +33,7 @@ function geo(L, largo, hw, frenos) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I);
-  g.userData = { x0, largo };
+  g.userData = { x0, largo, hw };
   geos.set(key, g);
   return g;
 }
