@@ -5,7 +5,7 @@
   {
    "n": "sale en el tráfico con su modelo, su conductor y andando",
    "ok": true,
-   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_toyota_land_cruiser_fj40#ca5152\"}"
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_toyota_land_cruiser_fj40#5284a5\"}"
   },
   {
    "n": "sin errores en la consola",
@@ -15,15 +15,10 @@
  ],
  "medidas": {
   "el tráfico": {
-   "n": 37,
-   "vistas": 1,
+   "n": 96,
+   "vistas": 0,
    "parqueadas": 0,
-   "anda": [
-    [
-     25.27,
-     12.5
-    ]
-   ]
+   "anda": []
   }
  },
  "fallas": 0
