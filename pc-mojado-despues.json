@@ -1,0 +1,101 @@
+{
+ "size": "pc",
+ "fase": "despues",
+ "piso": "mojado",
+ "pruebas": [
+  {
+   "n": "tanquero plano: la parte de atrás recibe la luz",
+   "ok": true,
+   "extra": "{\"atras\":[98.57,11.39],\"piso_antes\":[26.03,26.03],\"piso_despues\":[69.76,12.93]}"
+  },
+  {
+   "n": "tanquero plano: la luz del piso no sigue adelante del tanquero",
+   "ok": true,
+   "extra": "{\"piso_antes\":[124.83,11.9],\"piso_despues\":[13.99,13.99],\"costado\":[33.79,9.13]}"
+  },
+  {
+   "n": "tanquero plano: la calle antes del tanquero sigue alumbrada",
+   "ok": true,
+   "extra": "{\"piso_antes\":[124.83,11.9],\"piso_despues\":[13.99,13.99],\"costado\":[33.79,9.13]}"
+  },
+  {
+   "n": "personas plano: reciben la luz",
+   "ok": true,
+   "extra": "{\"cerca\":[7.32,2.09],\"fuera\":[13.48,13.48]}"
+  },
+  {
+   "n": "sin faros: no alumbra nada",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "la cuenta de los faros es barata",
+   "ok": true,
+   "extra": "{\"autos\":15,\"gente\":21,\"ms_dibujo\":3394.1,\"ms_dibujo_con_faros\":3402.7,\"ms_cuenta\":0.01,\"calls\":150,\"tri\":426998,\"texturas\":58,\"programas\":69}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "tanquero plano": {
+   "L": [
+    5.69,
+    2.44,
+    2.56,
+    "m_chevrolet_kodiak_tanquero"
+   ],
+   "abajo": {
+    "atras": [
+     98.56983471074382,
+     11.388760330578524
+    ],
+    "piso_antes": [
+     26.029256198347127,
+     26.029256198347127
+    ],
+    "piso_despues": [
+     69.76396694214878,
+     12.925289256198344
+    ]
+   },
+   "arriba": {
+    "piso_antes": [
+     124.82917355371899,
+     11.897024793388418
+    ],
+    "piso_despues": [
+     13.990330578512399,
+     13.990330578512399
+    ],
+    "costado": [
+     33.79214876033057,
+     9.130247933884297
+    ]
+   }
+  },
+  "personas plano": {
+   "cerca": [
+    7.317272727272731,
+    2.0928925619834704
+   ],
+   "fuera": [
+    13.481074380165301,
+    13.481074380165301
+   ]
+  },
+  "trafico": {
+   "autos": 15,
+   "gente": 21,
+   "ms_dibujo": 3394.100000000035,
+   "ms_dibujo_con_faros": 3402.6999999999825,
+   "ms_cuenta": 0.006000000000931323,
+   "calls": 150,
+   "tri": 426998,
+   "texturas": 58,
+   "programas": 69
+  }
+ }
+}
