@@ -1,0 +1,35 @@
+{
+ "parte": "panel",
+ "op": [
+  "tanquero"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak tanquero\",\"sub\":\"Camión · diésel · tanquero de agua de los 80, viejo y medio oxidado\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#cec8b6\",\"agrega\":true,\"calle\":[\"#cec8b6\"],\"sale\":10}"
+  },
+  {
+   "n": "sale a la calle, poco y con su pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak tanquero\",\"sub\":\"Camión · diésel · tanquero de agua de los 80, viejo y medio oxidado\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#cec8b6\",\"agrega\":true,\"calle\":[\"#cec8b6\"],\"sale\":10}"
+  },
+  {
+   "n": "deja cambiarle el color",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak tanquero\",\"sub\":\"Camión · diésel · tanquero de agua de los 80, viejo y medio oxidado\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#cec8b6\",\"agrega\":true,\"calle\":[\"#cec8b6\"],\"sale\":10}"
+  },
+  {
+   "n": "con otro color en el panel, sale también en ese",
+   "ok": true,
+   "extra": "[\"#1f4fa3\",\"#cec8b6\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
