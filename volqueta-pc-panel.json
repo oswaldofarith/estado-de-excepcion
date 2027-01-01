@@ -1,0 +1,35 @@
+{
+ "parte": "panel",
+ "op": [
+  "volqueta"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak volqueta\",\"sub\":\"Camión · diésel · volqueta vieja de los 80, despintada y con la tolva gastada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#4a74ac\",\"agrega\":true,\"calle\":[\"#4a74ac\"],\"sale\":11}"
+  },
+  {
+   "n": "sale a la calle, poco y con su pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak volqueta\",\"sub\":\"Camión · diésel · volqueta vieja de los 80, despintada y con la tolva gastada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#4a74ac\",\"agrega\":true,\"calle\":[\"#4a74ac\"],\"sale\":11}"
+  },
+  {
+   "n": "deja cambiarle el color",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak volqueta\",\"sub\":\"Camión · diésel · volqueta vieja de los 80, despintada y con la tolva gastada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#4a74ac\",\"agrega\":true,\"calle\":[\"#4a74ac\"],\"sale\":11}"
+  },
+  {
+   "n": "con otro color en el panel, sale también en ese",
+   "ok": true,
+   "extra": "[\"#1f4fa3\",\"#4a74ac\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
