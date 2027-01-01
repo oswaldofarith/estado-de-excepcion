@@ -74,7 +74,8 @@ async function llegada(size, tel) {
     P.para = () => { P.anda = false; for (const c of [...on]) tecla(c, false); if (abajo) dedo('pointerup', 0, 0); abajo = false; };
     setInterval(() => {
       if (!P.anda) return;
-      const p = g.player.pos;
+      const p = g.player.pos, ya = performance.now();
+      if (!P.ult || Math.hypot(p.x - P.ult[0], p.z - P.ult[1]) > 0.4) P.ult = [p.x, p.z, ya]; else if (ya - P.ult[2] > 60000) return P.para(); // atorado
       while (P.ruta.length && Math.hypot(P.ruta[0][0] - p.x, P.ruta[0][1] - p.z) < (P.ruta.length > 1 ? P.cerca : 0.3)) P.ruta.shift();
       if (!P.ruta.length) return P.para();
       const dx = P.ruta[0][0] - p.x, dz = P.ruta[0][1] - p.z, w = Math.atan2(dz, dx);
@@ -83,7 +84,7 @@ async function llegada(size, tel) {
       tecla('KeyD', c > 0); tecla('KeyA', c < 0); tecla('KeyS', s > 0); tecla('KeyW', s < 0);
     }, 30);
   }, tel);
-  const anda = async (ruta, cerca, ms) => { await page.evaluate(([r, c]) => { const P = window.__piloto; P.ruta = r; P.cerca = c; P.anda = true; }, [ruta, cerca]); const ok = await waitFor(page, () => !window.__piloto.anda, ms); await page.evaluate(() => window.__piloto.para()); return ok; };
+  const anda = async (ruta, cerca, ms) => { await page.evaluate(([r, c]) => { const P = window.__piloto; P.ruta = r; P.cerca = c; P.ult = null; P.anda = true; }, [ruta, cerca]); const ok = await waitFor(page, () => !window.__piloto.anda, ms); await page.evaluate(() => window.__piloto.para()); return ok; };
   const enCasa = async (nombre, ruta, ms = 200000) => {
     const t = Date.now(), ok = await anda(await page.evaluate((r) => r.map(([a, b]) => window.__casa().W(a, b)), ruta), 0.28, ms), d = await ve(), [fx, fz] = ruta[ruta.length - 1];
     check(size, nombre, ok && Math.hypot(d.x - fx, d.z - fz) < 0.6, `${JSON.stringify(d)} en ${Math.round((Date.now() - t) / 1000)} s`);
@@ -92,9 +93,9 @@ async function llegada(size, tel) {
   // el camino, por donde se puede caminar: del punto de partida a unos pasos del portón
   const busca = (a, b) => page.evaluate(([a, b]) => {
     const g = window.__gye, c = window.__casa(), p = g.player.pos, [tx, tz] = c.W(a, b), S = 0.5, x0 = Math.min(p.x, tx) - 25, z0 = Math.min(p.z, tz) - 25, nx = Math.ceil((Math.abs(p.x - tx) + 50) / S), nz = Math.ceil((Math.abs(p.z - tz) + 50) / S);
-    const I = (x, z) => Math.round((z - z0) / S) * nx + Math.round((x - x0) / S), de = new Int32Array(nx * nz).fill(-2), fin = I(tx, tz), ini = I(p.x, p.z), cola = [ini];
+    const I = (x, z) => Math.round((z - z0) / S) * nx + Math.round((x - x0) / S), de = new Int32Array(nx * nz).fill(-2), fin = I(tx, tz), ini = I(p.x, p.z), cola = [ini], q0 = { x: 0, z: 0 }, em = { x: 0, z: 0, hit: false }; // (collide: con el ancho del cuerpo, para no meterse en una rendija entre dos casas)
     de[ini] = -1;
-    for (let q = 0; q < cola.length && de[fin] === -2; q++) { const k = cola[q], i = k % nx, j = (k / nx) | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = i + u, n = j + v, K = n * nx + m; if (m < 0 || n < 0 || m >= nx || n >= nz || de[K] !== -2) continue; const x = x0 + m * S, z = z0 + n * S; if (g.world.blocked(x, z, 0.75) || g.player.carAt(x, z, null, 0.6)) { de[K] = -3; continue; } de[K] = k; cola.push(K); } }
+    for (let q = 0; q < cola.length && de[fin] === -2; q++) { const k = cola[q], i = k % nx, j = (k / nx) | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = i + u, n = j + v, K = n * nx + m; if (m < 0 || n < 0 || m >= nx || n >= nz || de[K] !== -2) continue; const x = x0 + m * S, z = z0 + n * S; q0.x = x; q0.z = z; if (g.world.blocked(x, z) || g.world.collide(q0, 0.7, em, true).hit || g.player.carAt(x, z, null, 0.6)) { de[K] = -3; continue; } de[K] = k; cola.push(K); } }
     if (de[fin] < 0) return null;
     const r = []; for (let k = fin; k >= 0; k = de[k]) r.push([x0 + (k % nx) * S, z0 + ((k / nx) | 0) * S]);
     r.reverse(); return r.filter((_, i) => i % 3 === 2 || i === r.length - 1);
