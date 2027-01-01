@@ -149,7 +149,7 @@ const AJUSTE = {
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
-  m_ford_mustang_gt: { cg: 37, agarre: 1.66, freno: 4.8, giro: 4.9, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes
+  m_ford_mustang_gt: { cg: 28, agarre: 1.55, freno: 4.8, giro: 4.9, acel: 130, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes
   m_ford_f_600: { acel: 125, freno: 11.5, agarre: 0.78 },
   m_chevrolet_kodiak_4x4: { acel: 85, freno: 10, agarre: 0.88, pend: 66 }, // alta y pesada, pero sube por donde los otros camiones no
   m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva

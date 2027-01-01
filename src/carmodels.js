@@ -49,7 +49,7 @@ const LIST = [
   // El Ford Mustang GT de 2024, hecho con la lámina de Oswaldo (pipeline/ford-mustang-gt): bajo, ancho, con el V8 de 5 litros adelante y el
   // empuje atrás. Caro: se ve poco, y casi siempre en Samborondón y la vía a la Costa. Su manejo sale de src/fichas.js; a fondo en la curva se va de cola.
   ['Ford Mustang GT', 'f', 4.81, 1.92, 1.40, 0.7, { v8: 1, raro: 1, lejos: 1, max: 53, acc: 19, mass: 1.2, zonas: { samborondon: 2.6, costa: 1.5, daule: 0.9, centro: 0.7, duran: 0.35, sur: 0.35, oeste: 0.25 },
-    man: { agarre: 1.12, giro: 1.05, volante: 1.22, inercia: 0.85, freno: 1.15, rolido: 0.55, resorte: 1.55, comprime: 1.6, rebota: 1.6, barra: 1.2, subida: 0.1, traccion: 0, delante: 1.03, atras: 1.04, peso: 0.06, cg: 0.36, r: 0.343, bajo: 0.24 },
+    man: { agarre: 1.12, giro: 1.05, volante: 1.22, inercia: 1, freno: 1.15, rolido: 0.55, resorte: 1.55, comprime: 1.6, rebota: 2.4, barra: 1.2, subida: 0.17, traccion: 0, delante: 1.03, atras: 1.04, peso: 0.06, cg: 0.36, r: 0.343, bajo: 0.24 },
     snd: { p: 0.92, rough: 0.16, cruce: 1, vol: 1.15, brillo: 1.2, aire: 1.5, marchas: 6, petardeo: 0.35 }, note: 'deportivo de tracción trasera, V8 de 5 litros' }],
   // dos camiones de trompa, hechos de sus láminas (pipeline/f600-chiva). La chiva va siempre con su pintura: no se repinta (sinPintar)
   ['Ford F-600 1977', 'p', 6.9, 2.5, 2.55, 0.8, { id: 'm_ford_f_600', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 4.7, mass: 2.9, note: 'camión viejo de trompa, con el cajón de madera vacío',

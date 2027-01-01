@@ -24,10 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: barrido (temporal)
-        if: contains(github.event.head_commit.message, '[barre')
-        run: |
-          bash pipeline/barre-mustang.sh; exit 1
       - run: node pipeline/prueba-rapier.mjs
       - run: node pipeline/vuelca-manejo.mjs m_ford_mustang_gt
       - run: node pipeline/golpes-manejo.mjs m_ford_mustang_gt
@@ -36,7 +32,7 @@ jobs:
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           node pipeline/igual-manejo.mjs /tmp/main
   node: # las pruebas rápidas, repartidas en cuatro máquinas
-    if: "!contains(github.event.head_commit.message, '[barre') && !contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
+    if: "!contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -62,7 +58,6 @@ jobs:
           done < /tmp/mal
           [ ! -e /tmp/rota ]
   build:
-    if: "!contains(github.event.head_commit.message, '[barre')"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -158,9 +153,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "cap-*", path: capturas }
       - run: |
-          [ -d capturas ] && cd capturas || exit 0
-          git init -q -b capturas-mustang
+          [ -d capturas ] || exit 0
+          u="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b capturas-mustang "$u" rama || { mkdir rama; git -C rama init -q -b capturas-mustang; } # las de antes se quedan
+          cp -r capturas/. rama/ && cd rama
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}" || exit 0
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-mustang
+          git push -q "$u" capturas-mustang
