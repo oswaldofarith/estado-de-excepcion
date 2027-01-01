@@ -1,0 +1,55 @@
+{
+ "size": "tel",
+ "fase": "antes",
+ "piso": "mojado",
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "plano: acelerando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 46.84304863089551,
+   "n": 72
+  },
+  "plano: al soltar": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 35.74335165464669,
+   "n": 21
+  },
+  "plano: frenando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 15.232636486176922,
+   "n": 21
+  },
+  "plano: doblando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 37.851040904822064,
+   "n": 30
+  },
+  "trafico": {
+   "peor": -0.11999999999999997,
+   "n": 8699,
+   "malos": 0,
+   "tapado": 0,
+   "quien": {},
+   "autos": 16,
+   "us_por_vehiculo": 14.95833333333091,
+   "calls": 145,
+   "tri": 403486,
+   "geos": 274,
+   "programas": 64
+  }
+ }
+}
