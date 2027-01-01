@@ -455,5 +455,5 @@ body.touch #toast b { font-size: 15px; margin-bottom: 1px; }
 #version-nueva.hidden { display: none; }
 #version-nueva button { border: 0; border-radius: 16px; min-height: 32px; padding: 0 14px; font: inherit; font-weight: 700; background: #ffc94d; color: #1c1228; cursor: pointer; }
 #version-nueva .no { padding: 0 10px; background: #fff2; color: #fff; }
-body.touch #version-nueva { bottom: auto; top: 42%; box-sizing: border-box; width: max-content; max-width: calc(100vw - 20px); gap: 7px; white-space: normal; line-height: 1.2; }
+body.touch #version-nueva { bottom: auto; top: 31%; box-sizing: border-box; width: max-content; max-width: calc(100vw - 20px); gap: 7px; white-space: normal; line-height: 1.2; }
 body.touch #version-nueva button { min-height: 40px; }
