@@ -254,5 +254,28 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   for (const k in PERFILES) if (Object.keys(PERFILES[k]).join() !== keys) fail(`perfil ${k} con claves distintas`);
 }
 
+// ---- 7. probando un vehículo desde el panel: solo el vehículo, sin radio, calle, lluvia ni los carros que pasan ----
+{
+  const env = (sp, snd, x = {}) => ({ ...base, rain: 1, wet: 0, near: { sp: 15, d: 4 }, burn: { d: 5, i: 1 }, vehicle: car({ t: { max: 40, snd }, absSpeed: sp, throttle: 0.5 }), ...x });
+  const nafta = { p: 1, rough: 0 }, ev = { ev: true, p: 1 };
+  for (const antes of [true, false]) { // con el sonido ya andando, o al entrar directo al panel
+    const a = antes ? mk() : new CityAudio();
+    if (antes) { run(a, 3, () => env(15, nafta)); if (!(a.pass.gain.last > 0)) fail('en el juego normal no se oye el carro que pasa'); }
+    a.soloCarro(); if (!antes) a.start();
+    a.soloCarro(); // dos veces no hace nada más
+    run(a, 20, () => env(16.7, nafta));
+    if (a.ambOut.gain.value !== 0 || a.radioBus.gain.value !== 0) fail('en la prueba se oye la calle o la radio');
+    if (a.pass.gain.last || a.passTire.g.gain.last || a.passWhine.gain.last) fail('en la prueba se oyen los carros que pasan');
+    if (!(a.eng.gain.last > 0.03) || !(a.road.g.gain.last > 0.1)) fail(`en la prueba no se oyen motor y llantas: ${a.eng.gain.last} ${a.road.g.gain.last}`);
+    run(a, 5, () => env(16.7, ev));
+    if (a.eng.gain.last !== 0 || !(a.road.g.gain.last > 0.1) || !(a.whine.gain.last > 0.01)) fail('un eléctrico en la prueba: llantas y zumbido, sin motor');
+    a.setVolume('ambiente', 60); a.setVolume('radio', 60);
+    if (a.ambOut.gain.last || a.radioBus.gain.last) fail('mover un volumen en la prueba prende la calle o la radio');
+    if (a.fx.gain.value !== 1 || a.master.gain.value !== 0.8) fail('la prueba cambia el volumen del carro o el general');
+  }
+  store.delete('gye-volumen');
+  console.log('probando un vehículo: motor y llantas, sin radio ni calle');
+}
+
 console.log(errors ? `\n${errors} FALLAS` : '\nSonido: todo en orden');
 process.exit(errors ? 1 : 0);

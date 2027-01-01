@@ -1027,6 +1027,7 @@ async function probarVehiculo(spec, L, gente) {
     prueba.activa = true;
     police.forgive(); police.mute = true;
     fuelSt.libre = true;
+    sound.soloCarro(); radio.update(0, { vehicle: null }); // se oye solo el vehículo, sin radio; la del juego queda como la tenías
   }
   traveling = true;
   if (running) sound.start(); else arranca();
@@ -1437,7 +1438,7 @@ function frame(now) {
   if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen) || (admin && admin.isOpen) || (prueba && prueba.isOpen) || overlayOpen()) { if (running) requestAnimationFrame(frame); return; }
   const enPrueba = !!prueba && prueba.activa, vacio = !!traffic.vacio; // probando un vehículo desde el panel (prueba.js); vacio: «sin nada»
   pollInput();
-  handleActions(player, hud, sound, radio, () => vestuario.open()); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
+  handleActions(player, hud, sound, enPrueba ? null : radio, () => vestuario.open()); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
   if (consumeView()) toggleView();
   if (consumeTime()) daynight.skip(1);
@@ -1491,7 +1492,7 @@ function frame(now) {
     if (ml && !enPrueba) hud.toast(`<b>${escH(ml.name)}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
   }
   sound.update(dt, soundEnv(dt));
-  radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
+  if (!enPrueba) radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
   if (corte) { corte = false; if (!vacio) { traffic.p3d.emite(camera); traffic.crowd.flush(0); } } // la gente se escogió con la cámara de antes del corte

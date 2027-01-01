@@ -1,7 +1,7 @@
 // Probar un vehículo desde el panel de administración: el botón «Probar» de cada uno pregunta dónde (cuatro
 // calles o cuatro cerros sin calle) y si con gente y tráfico o sin nada, y te deja al volante. Este
 // módulo tiene los lugares, la pregunta y los botones que se ven mientras dura la prueba; main.js la arma.
-// Mientras dura no se guarda la partida, no hay trabajos ni misiones y la policía no te busca; al cerrar el panel
+// Mientras dura se oye solo el vehículo (sin radio ni calle, audio.js), no se guarda la partida, no hay trabajos ni misiones y la policía no te busca; al cerrar el panel
 // después de probar, la página se recarga y la partida sigue donde estaba.
 import { CAR_TYPES, Vehicle } from './actors.js';
 import { repaintCar } from './carmodels.js';

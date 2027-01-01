@@ -101,6 +101,7 @@ jobs:
           set -o pipefail
           if [ $PARTE = cerros ]; then node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-cerros.txt; exit; fi
           m=0; node pipeline/shots-motor.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-motor.txt || m=1
+          node pipeline/shots-prueba-sonido.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-oido.txt || m=1
           node pipeline/shots-fichas.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-fichas.txt || m=1
           node pipeline/shots-probar.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}.txt
           [ $m = 0 ]

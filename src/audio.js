@@ -42,7 +42,7 @@ export class CityAudio {
   }
 
   // ganancia de cada canal según su volumen (80 = como salió de fábrica)
-  busGain(key) { return key === 'general' ? this.vol.general / 100 : this.vol[key] / 80; }
+  busGain(key) { return this.solo && (key === 'ambiente' || key === 'radio') ? 0 : key === 'general' ? this.vol.general / 100 : this.vol[key] / 80; }
   // volumen de la voz de los locutores (speechSynthesis no pasa por Web Audio)
   get voiceVol() { return this.muted ? 0 : clamp((this.vol.general / 80) * (this.vol.radio / 80), 0, 1); }
 
@@ -57,6 +57,25 @@ export class CityAudio {
       else ({ carro: this.fx, ambiente: this.ambOut, radio: this.radioBus })[key].gain.setTargetAtTime(this.busGain(key), t, 0.04);
     }
     return ok;
+  }
+
+  // probando un vehículo desde el panel (prueba.js): se oye solo ese vehículo (motor, llantas, golpes y pito), sin radio, calle,
+  // lluvia ni los carros que pasan. No hay vuelta: al terminar la prueba se recarga la página, y los volúmenes guardados no cambian
+  soloCarro() {
+    if (this.solo) return;
+    this.solo = true;
+    if (!this.ctx) return; // lo que falta lo pone start()
+    for (const b of [this.ambOut, this.radioBus]) { b.gain.cancelScheduledValues(this.ctx.currentTime); b.gain.value = 0; }
+    this.aclara(1.8);
+  }
+
+  // un motor tranquilo es casi todo grave, y el parlante de un teléfono no da graves: se le suben los armónicos de encima, que
+  // en el juego los ponen las llantas, el viento y la calle (también lo usa el panel, motor.js). k: cuánto más fuerte
+  aclara(k = 1) {
+    const f = (this.claro = this.ctx.createBiquadFilter()), g = this.ctx.createGain();
+    f.type = 'highshelf'; f.frequency.value = 150; f.gain.value = 20; g.gain.value = k;
+    f.connect(g).connect(this.fx);
+    for (const n of [this.eng, this.boxer, this.rough.g]) { n.disconnect(); n.connect(f); }
   }
 
   // llamar dentro de un toque o clic
@@ -153,6 +172,7 @@ export class CityAudio {
     const hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 1800;
     for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(hf); o.start(); }
     hf.connect(this.horn).connect(this.fx);
+    if (this.solo) this.aclara(1.8);
 
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return;
@@ -409,7 +429,7 @@ export class CityAudio {
   // soloMotor: un vehículo parado en el panel, solo su motor y su pito (motor.js) }
   update(dt, env) {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    const { vehicle, night, nearRiver, near, burn } = env;
+    const { vehicle, night, nearRiver, burn } = env, near = this.solo ? null : env.near;
     const rain = env.rain || 0, wet = env.wet || 0;
     const t = this.ctx.currentTime, S = (p, v, k = 0.08) => p.setTargetAtTime(v, t, k);
 
@@ -437,6 +457,7 @@ export class CityAudio {
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
       const rpm = this.rpm = vehicle.rpm ?? clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
       const f = (26 + rpm * 150) * (snd.p || 1);
+      if (this.claro) S(this.claro.gain, 20 - 10 * clamp((rpm - 0.14) / 0.3, 0, 1)); // subido de vueltas ya trae sus agudos
       // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
       const electric = snd.ev || (snd.hybrid && sp < 7 && load < 0.7);
       S(this.o1.frequency, f, 0.06);
@@ -471,9 +492,10 @@ export class CityAudio {
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = env.soloMotor ? 0 : clamp(sp / 30, 0, 1.3);
       const lodo = !electric && snd.barro && !env.soloMotor ? 1 : 0; // llantas de lodo: rugen contra el asfalto y zumban según lo rápido que ruedan
-      S(this.road.g.gain, v * (lodo ? 0.085 : 0.045), 0.2);
-      S(this.road.f.frequency, 260 + v * 260, 0.2);
-      S(this.wind.g.gain, v * v * 0.018, 0.2);
+      const k = this.solo ? 5 : 1; // probando un vehículo no hay nada más que las tape: las llantas y el viento, al frente y con más agudos
+      S(this.road.g.gain, v * (lodo ? 0.085 : 0.045) * k, 0.2);
+      S(this.road.f.frequency, this.solo ? 420 + v * 620 : 260 + v * 260, 0.2);
+      S(this.wind.g.gain, v * v * 0.018 * k, 0.2);
       const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + (dead ? 0 : load * 0.012) : lodo * clamp((sp - 4) / 18, 0, 1) * 0.03;
       S(this.whine.gain, wv, 0.12);
       S(this.whineF.frequency, lodo ? 380 : 900, 0.2);
@@ -546,7 +568,7 @@ export class CityAudio {
       S(this.pass.gain, 0, 0.3); S(this.passTire.g.gain, 0, 0.3); S(this.passWhine.gain, 0, 0.3);
     }
     S(this.horn.gain, this.hornOn ? 0.12 : 0, 0.015);
-    if (env.soloMotor) return;
+    if (env.soloMotor || this.solo) return;
 
     // un carro ardiendo cerca: crepitar del fuego, más seguido cuanto más arde
     if (burn && burn.d < 70) {

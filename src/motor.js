@@ -13,11 +13,7 @@ class Vitrina extends CityAudio {
     const nuevo = !this.ctx;
     super.start();
     if (!nuevo || !this.ctx) return;
-    // un motor en ralentí es casi todo grave, y el parlante de un teléfono no da graves: se le suben los armónicos de encima,
-    // que en el juego los ponen las llantas, el viento y la calle
-    const f = (this.claro = this.ctx.createBiquadFilter()); f.type = 'highshelf'; f.frequency.value = 150; f.gain.value = 20;
-    f.connect(this.fx);
-    for (const n of [this.eng, this.boxer, this.rough.g]) { n.disconnect(); n.connect(f); }
+    this.aclara();
   }
 }
 
@@ -75,8 +71,6 @@ export class Motor {
     if (!a || !a.ctx) return;
     a.hornOn = this.pito && !!tipo;
     a.update(dt, { vehicle: v, soloMotor: true, night: 0 });
-    // subido de vueltas ya trae sus agudos: ahí se le suben menos
-    if (v && a.claro) a.claro.gain.setTargetAtTime(20 - 10 * Math.min(1, Math.max(0, ((a.rpm ?? RALENTI) - RALENTI) / 0.3)), a.ctx.currentTime, 0.08);
   }
 
   // al cerrar el panel o salir a probar

@@ -62,7 +62,7 @@ export class HUD {
   }
   paintKeys(player, run, muted, foco) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.nearRopa ? 'V' : player.nearPuerta ? 'Q' + player.nearPuerta.tecla : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanelName + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null || player.vistaCarro ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
+    const state = this.keysHidden ? 'off' : (document.body.classList.contains('probando') ? 'P' : '') + (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.nearRopa ? 'V' : player.nearPuerta ? 'Q' + player.nearPuerta.tecla : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanelName + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null || player.vistaCarro ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -76,7 +76,7 @@ export class HUD {
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
         row('<kbd>V</kbd>', player.vistaCarro ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista detrás del vehículo') +
         (player.vistaCarro ? row('<kbd>X</kbd>', 'mirar atrás, mientras la aprietas') : '') +
-        row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
+        row('<kbd>H</kbd>', 'pito') + (document.body.classList.contains('probando') ? '' : row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora')) + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
         (this.jobState ? row('<kbd>J</kbd>', this.jobState === 'on' ? 'dejar el trabajo' : 'trabajar (pagan por cada uno)', this.jobState === 'on') : '') +
         row('<kbd>G</kbd>', 'gasolinera: cargar, arreglar, pintar') + common
       : foco

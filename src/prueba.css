@@ -50,7 +50,7 @@
 #prueba-bar kbd { font: 700 11px system-ui, sans-serif; background: #ffffffe6; color: #1a0f1f; border-radius: 3px; padding: 1px 5px; }
 body.touch #prueba-bar kbd { display: none; }
 body:not(.touch) #prueba-bar i { display: none; }
-body.probando :is(#wallet, #fuel, #btn-map, #btn-fuel, #btn-metro, #btn-job, #btn-phone, #btn-hist, #job, #job-arrow, #mis, #mis-arrow, #alert, #duelo) { display: none !important; }
+body.probando :is(#radio, #btn-radio, #wallet, #fuel, #btn-map, #btn-fuel, #btn-metro, #btn-job, #btn-phone, #btn-hist, #job, #job-arrow, #mis, #mis-arrow, #alert, #duelo) { display: none !important; }
 body.probando #toast { top: calc(60px + env(safe-area-inset-top)); }
 body.probando #minimap { cursor: default; }
 @media (min-width: 701px) and (max-width: 1000px) {
