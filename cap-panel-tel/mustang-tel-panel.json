@@ -7,12 +7,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Ford Mustang GT\",\"sub\":\"Sedán · V8 · deportivo de tracción trasera, V8 de 5 litros\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#0260b0\",\"chips\":11,\"calle\":[\"#edeeee\",\"#535457\",\"#aeb0b3\",\"#4c6478\",\"#3a373b\",\"#141519\",\"#c40f1a\",\"#d99c1c\",\"#90081b\",\"#005c91\",\"#0260b0\"],\"sale\":33}"
+   "extra": "{\"n\":1,\"cur\":\"Ford Mustang GT\",\"sub\":\"Sedán · V8 · deportivo de tracción trasera, V8 de 5 litros\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#0260b0\",\"chips\":11,\"calle\":[\"#90081b\",\"#aeb0b3\",\"#535457\",\"#d99c1c\",\"#3a373b\",\"#c40f1a\",\"#141519\",\"#edeeee\",\"#005c91\",\"#0260b0\",\"#4c6478\"],\"sale\":26}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Ford Mustang GT\",\"sub\":\"Sedán · V8 · deportivo de tracción trasera, V8 de 5 litros\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#0260b0\",\"chips\":11,\"calle\":[\"#edeeee\",\"#535457\",\"#aeb0b3\",\"#4c6478\",\"#3a373b\",\"#141519\",\"#c40f1a\",\"#d99c1c\",\"#90081b\",\"#005c91\",\"#0260b0\"],\"sale\":33}"
+   "extra": "{\"n\":1,\"cur\":\"Ford Mustang GT\",\"sub\":\"Sedán · V8 · deportivo de tracción trasera, V8 de 5 litros\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#0260b0\",\"chips\":11,\"calle\":[\"#90081b\",\"#aeb0b3\",\"#535457\",\"#d99c1c\",\"#3a373b\",\"#c40f1a\",\"#141519\",\"#edeeee\",\"#005c91\",\"#0260b0\",\"#4c6478\"],\"sale\":26}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",
