@@ -1,0 +1,44 @@
+[
+ {
+  "size": "pc",
+  "name": "se arma la casa",
+  "ok": true,
+  "extra": "en 0 s"
+ },
+ {
+  "size": "pc",
+  "name": "?en=casasauces9 empieza cerca, afuera de la casa",
+  "ok": true,
+  "extra": "23.8,3"
+ },
+ {
+  "size": "pc",
+  "name": "de cerca entra el modelo con interiores",
+  "ok": true,
+  "extra": "{\"tri\":116617,\"lejos\":6542,\"puertas\":16}"
+ },
+ {
+  "size": "pc",
+  "name": "dibujo a 110 m",
+  "ok": true,
+  "extra": "{\"llamadas\":3,\"triangulos\":12832,\"escena\":[424,1441420]}"
+ },
+ {
+  "size": "pc",
+  "name": "dibujo en la peatonal",
+  "ok": true,
+  "extra": "{\"llamadas\":40,\"triangulos\":157887,\"escena\":[384,1442961]}"
+ },
+ {
+  "size": "pc",
+  "name": "de lejos la casa pesa poco",
+  "ok": true,
+  "extra": "12832 triángulos, 3 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]

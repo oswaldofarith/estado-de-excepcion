@@ -1,0 +1,7 @@
+- ✓ [pc] se arma la casa en 0 s
+- ✓ [pc] ?en=casasauces9 empieza cerca, afuera de la casa 23.8,3
+- ✓ [pc] de cerca entra el modelo con interiores {"tri":116617,"lejos":6542,"puertas":16}
+- ✓ [pc] dibujo a 110 m {"llamadas":3,"triangulos":12832,"escena":[424,1441420]}
+- ✓ [pc] dibujo en la peatonal {"llamadas":40,"triangulos":157887,"escena":[384,1442961]}
+- ✓ [pc] de lejos la casa pesa poco 12832 triángulos, 3 llamadas
+- ✓ [pc] sin errores en la consola 
