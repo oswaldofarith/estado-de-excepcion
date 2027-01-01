@@ -191,7 +191,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     check(size, 'afuera, todo vuelve a su sitio y las puertas se cierran', !f.adentro && !z1.adentro && z1.corte > 1e4 && z1.abiertas === 0, JSON.stringify(z1)); await foto('de-vuelta');
     // el muro de la peatonal detiene
     await pon(4, 5.6); await page.waitForTimeout(500);
-    await ir('camina por la peatonal hacia la UPC', [[7, 6], [14, 6.6], [20, 6.6]]);
+    await ir('camina por la peatonal hacia la UPC', [[7, 6], [14, 6.6], [20, 6.6]], 400000); // 25 m: sin tarjeta gráfica, en computadora va a uno o dos cuadros por segundo
     await page.waitForTimeout(1500); await foto('peatonal-upc');
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 6).join(' | '));
