@@ -5,12 +5,17 @@ import * as THREE from 'three';
 export const RAYOS = 64, ABRE = 1.15; // por haz; los rayos cubren un poco más que su ancho
 export const MAX = 16; // haces a la vez
 const v4 = () => Array.from({ length: MAX }, () => new THREE.Vector4());
-export const filas = new Float32Array(RAYOS * MAX).fill(1e3);
-export const tex = new THREE.DataTexture(filas, RAYOS, MAX, THREE.RedFormat, THREE.FloatType);
-tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+// por rayo, a qué distancia choca contra un carro (tapa toda la luz) y contra una persona o una moto (flacas: tapan una parte)
+export const filas = new Float32Array(RAYOS * MAX * 2).fill(1e3);
 // uFarP: el foco (x, y, z) y cuánto sube la calle por metro. uFarD: hacia dónde (x, z) y el medio ancho del haz, a + b·avance.
 // uFarK: el largo, la fuerza (ya con la noche), y dónde está su lámina (x, z), para que ella encuentre su fila
-export const FAROS = { uFarN: { value: 0 }, uFarP: { value: v4() }, uFarD: { value: v4() }, uFarK: { value: v4() }, uFarT: { value: tex } };
+export const FAROS = { uFarN: { value: 0 }, uFarP: { value: v4() }, uFarD: { value: v4() }, uFarK: { value: v4() }, uFarT: { value: null } };
+// la textura nace la primera vez que hace falta
+export function sube() {
+  let t = FAROS.uFarT.value;
+  if (!t) { t = FAROS.uFarT.value = new THREE.DataTexture(filas, RAYOS, MAX, THREE.RGFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; }
+  t.needsUpdate = true;
+}
 
 const COMUN = /* glsl */ `
 uniform int uFarN;
@@ -19,8 +24,10 @@ uniform highp sampler2D uFarT;
 float gyePasa(int fila, float s, float x, float ini, float fin) {
   float q = clamp((s / ${ABRE.toFixed(2)} * 0.5 + 0.5) * ${RAYOS.toFixed(1)} - 0.5, 0.0, ${(RAYOS - 1.001).toFixed(3)});
   int i = int(q);
-  vec2 o = vec2(texelFetch(uFarT, ivec2(i, fila), 0).r, texelFetch(uFarT, ivec2(i + 1, fila), 0).r);
-  vec2 v = 1.0 - smoothstep(o + ini, o + fin, vec2(x));
+  vec4 o = vec4(texelFetch(uFarT, ivec2(i, fila), 0).rg, texelFetch(uFarT, ivec2(i + 1, fila), 0).rg);
+  vec4 t = smoothstep(o + ini, o + fin, vec4(x));
+  t.yw *= 0.6 * exp(-max(vec2(0.0), x - o.yw) / 6.0); // los dos focos la alcanzan por los lados: su sombra se va borrando
+  vec2 v = (1.0 - t.xz) * (1.0 - t.yw);
   return mix(v.x, v.y, fract(q));
 }
 `;

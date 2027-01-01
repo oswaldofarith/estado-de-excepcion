@@ -7,18 +7,18 @@
 import { NIGHT } from './fx.js';
 import { largoAtras } from './esquiva.js';
 import { heightAt } from './terrain.js';
-import { RAYOS, ABRE, MAX, FAROS, filas, tex } from './farosluz.js';
+import { RAYOS, ABRE, MAX, FAROS, filas, sube } from './farosluz.js';
 import { gente, cadaPersona } from './gente.js';
 
 const LEJOS = 85; // hasta dónde del jugador
 const CUANTOS = [5, 9, MAX]; // según la calidad: baja, media (celular) y alta
 // ---------- cada cuadro ----------
 const OB = []; let nOb = 0; // obstáculos: centro, rumbo, medio largo, medio ancho, altura y de quién es
-function obst(x, z, c, s, hl, hw, y, de) {
+function obst(x, z, c, s, hl, hw, y, de, flaco = 0) {
   const o = OB[nOb] || (OB[nOb] = {}); nOb++;
-  o.x = x; o.z = z; o.c = c; o.s = s; o.hl = hl; o.hw = hw; o.y = y; o.de = de; o.R = Math.hypot(hl, hw);
+  o.x = x; o.z = z; o.c = c; o.s = s; o.hl = hl; o.hw = hw; o.y = y; o.de = de; o.flaco = flaco; o.R = Math.hypot(hl, hw);
 }
-const persona = (x, y, z) => { const r = 0.34 * gente.k; obst(x, z, 1, 0, r, r, y, null); };
+const persona = (x, y, z) => { const r = 0.22 * gente.k; obst(x, z, 1, 0, r, r, y, null, 1); };
 const ESQ = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 // anota en la fila f dónde choca cada rayo del haz B contra el obstáculo o
@@ -44,7 +44,7 @@ function choca(f, B, o) {
       const a = (-h - u) / v, b = (h - u) / v; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
     }
     if (t0 > t1 || t1 < 0) continue;
-    const k = f * RAYOS + i; t0 = Math.max(0, t0); if (t0 < filas[k]) filas[k] = t0;
+    const k = (f * RAYOS + i) * 2 + o.flaco; t0 = Math.max(0, t0); if (t0 < filas[k]) filas[k] = t0;
   }
 }
 
@@ -70,7 +70,8 @@ export function alumbra(traffic, player, tier = 1) {
   const R = LEJOS + 34;
   for (const v of traffic.vehicles) {
     if (!v.mesh || !v.mesh.visible || Math.abs(v.pos.x - px) > R || Math.abs(v.pos.z - pz) > R) continue;
-    obst(v.pos.x, v.pos.z, Math.cos(v.heading), Math.sin(v.heading), v.t.L / 2 - 0.1, v.t.W / 2 - 0.08, v.y, v);
+    const moto = v.t.W < 1.15;
+    obst(v.pos.x, v.pos.z, Math.cos(v.heading), Math.sin(v.heading), v.t.L / 2 - 0.1, moto ? 0.24 : v.t.W / 2 - 0.08, v.y, v, moto ? 1 : 0);
     if (v.rear) { const h = v.rear.h ?? v.heading; obst(v.rear.x, v.rear.z, Math.cos(h), Math.sin(h), largoAtras(v.t) - 0.1, v.t.W / 2 - 0.08, v.y + heightAt(v.rear.x, v.rear.z) - heightAt(v.pos.x, v.pos.z), v); }
   }
   for (const c of traffic.multitudes || []) for (let i = 0; i < c.n; i++) {
@@ -81,7 +82,7 @@ export function alumbra(traffic, player, tier = 1) {
     const p = g.position;
     if (g.visible && g.parent && g.parent.isScene && Math.abs(p.x - px) < R && Math.abs(p.z - pz) < R) persona(p.x, p.y, p.z);
   });
-  filas.fill(1e3, 0, N * RAYOS);
+  filas.fill(1e3, 0, N * RAYOS * 2);
   for (let f = 0; f < N; f++) {
     const { v, b, d } = cand[f], m = v.mesh, { x0, largo, hw } = b.geometry.userData, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const bx = b.position.x, bz = b.position.z, w = hw * b.scale.z, ang = Math.tan(b.rotation.z);
@@ -93,7 +94,7 @@ export function alumbra(traffic, player, tier = 1) {
     FAROS.uFarD.value[f].set(fx, fz, B.a, B.b);
     FAROS.uFarK.value[f].set(largo, noche * peso, m.position.x + fx * bx - fz * bz, m.position.z + fz * bx + fx * bz);
   }
-  tex.needsUpdate = true;
+  sube();
   FAROS.uFarN.value = N;
 }
 export const apagaFaros = () => { FAROS.uFarN.value = 0; }; // ya dibujado: lo que se dibuje aparte (el panel) no los ve
