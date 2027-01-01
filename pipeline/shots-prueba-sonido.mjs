@@ -34,8 +34,9 @@ const oye = () => page.evaluate(async () => {
 const di = (o) => `radio ${o.radio.toFixed(4)}, calle ${o.calle.toFixed(4)}, sale ${o.sale.toFixed(4)}, sobre 200 Hz ${o.agudo.toFixed(4)}, ${o.estado}`;
 // el vehículo que se maneja, como si fuera a esa velocidad y pisando así (sin pantalla el juego va muy lento para correr de verdad)
 const finge = (kmh, pisa) => page.evaluate(([k, p]) => {
-  const S = window.__gye.sound; S.__up ||= S.update.bind(S);
-  S.update = k === null ? S.__up : (dt, e) => { const v = e.vehicle; return S.__up(dt, v ? { ...e, vehicle: { t: v.t, type: v.type, fis: v.fis, absSpeed: k / 3.6, throttle: p, damage: 0, impact: 0, slip: 0 } } : e); };
+  const S = window.__gye.sound; S.__up ||= S.update.bind(S); S.__doble ||= new WeakMap(); // un solo doble por vehículo: si cambia, suenan la puerta y el arranque
+  const doble = (v) => { let d = S.__doble.get(v); if (!d) S.__doble.set(v, (d = { t: v.t, type: v.type, fis: v.fis, damage: 0, impact: 0, slip: 0 })); d.absSpeed = k / 3.6; d.throttle = p; return d; };
+  S.update = k === null ? S.__up : (dt, e) => S.__up(dt, e.vehicle ? { ...e, vehicle: doble(e.vehicle) } : e);
 }, [kmh, pisa]);
 const alVolante = () => page.evaluate(() => { const g = window.__gye, v = g.ownCar; v.driver = 'player'; g.player.vehicle = v; g.player.mesh.visible = false; v.radio = 2; });
 const escoge = async (re) => { const n = await page.evaluate((r) => { const a = window.__gye.admin, it = a.items.find((i) => i.tab === 'car' && new RegExp(r, 'i').test(i.name)); a.show(it); a.paintList(true); return it.name; }, re); await page.waitForTimeout(900); return n; };
@@ -54,7 +55,7 @@ try {
     await toca('#probar [data-lugar="samborondon"]'); await toca('#probar [data-gente="1"]');
     await toca('#probar [data-si]');
     await page.waitForFunction(() => { const g = window.__gye; return document.getElementById('travel').classList.contains('hidden') && !g.admin.isOpen && g.player.vehicle && g.prueba.v === g.player.vehicle; }, null, { timeout: 90000 });
-    await finge(0, 0); await page.waitForTimeout(3500);
+    await finge(0, 0); await page.waitForTimeout(7000); // que terminen la puerta y el arranque
     q = await oye(); check(`${nombre}: sin radio ni calle`, q.radio === 0 && q.calle === 0, di(q));
     check(`${nombre}: ${ralenti ? 'parado se oye el motor' : 'parado calla'}`, ralenti ? q.agudo > 0.006 : q.sale < 0.004, di(q));
     check(`${nombre}: la radio no sale en pantalla`, !await ve('radio') && !await ve('btn-radio') && !/emisora/i.test(await page.evaluate(() => document.getElementById('keys').textContent)));
