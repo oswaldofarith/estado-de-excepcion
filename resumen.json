@@ -1,0 +1,116 @@
+[
+ {
+  "size": "tel",
+  "name": "se arma la casa",
+  "ok": true,
+  "extra": "en 0 s"
+ },
+ {
+  "size": "tel",
+  "name": "?en=casasauces9 empieza cerca, afuera de la casa",
+  "ok": true,
+  "extra": "23.8,3"
+ },
+ {
+  "size": "tel",
+  "name": "de cerca entra el modelo con interiores",
+  "ok": true,
+  "extra": "{\"tri\":57920,\"lejos\":6542,\"puertas\":16}"
+ },
+ {
+  "size": "tel",
+  "name": "entra caminando por el portón gris",
+  "ok": true,
+  "extra": "{\"x\":-4.42,\"z\":-0.38,\"h\":-0.07,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":-0.07,\"libre\":true,\"cam\":[-7.46,2.08,-2.27],\"tapada\":false,\"visto\":true} en 30 s"
+ },
+ {
+  "size": "tel",
+  "name": "recién entrado, la cámara lo encuadra",
+  "ok": true,
+  "extra": "[-7.43,2.08,-2.29]"
+ },
+ {
+  "size": "tel",
+  "name": "por la puerta roja pasa a la sala",
+  "ok": true,
+  "extra": "{\"x\":-2.05,\"z\":-1.32,\"h\":0,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":0,\"libre\":true,\"cam\":[-5.03,2.07,-1.59],\"tapada\":false,\"visto\":true} en 16 s"
+ },
+ {
+  "size": "tel",
+  "name": "en la sala: bajo techo, en su piso y a tamaño real",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "la cámara queda adentro, sin meterse en una pared, y se ve al protagonista",
+  "ok": true,
+  "extra": "[-2.73,2.25,-0.27]"
+ },
+ {
+  "size": "tel",
+  "name": "llega al comedor",
+  "ok": true,
+  "extra": "{\"x\":0.87,\"z\":0.2,\"h\":0,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":0,\"libre\":true,\"cam\":[-2.35,2.11,-0.36],\"tapada\":false,\"visto\":true} en 17 s"
+ },
+ {
+  "size": "tel",
+  "name": "vuelve al pie de la escalera",
+  "ok": true,
+  "extra": "{\"x\":-0.6,\"z\":-1.21,\"h\":0,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":0,\"libre\":true,\"cam\":[-2.62,1.94,-1.7],\"tapada\":false,\"visto\":true} en 16 s"
+ },
+ {
+  "size": "tel",
+  "name": "sube por la escalera de adentro",
+  "ok": true,
+  "extra": "{\"x\":-1.8,\"z\":-1.48,\"h\":2.65,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":2.65,\"libre\":true,\"cam\":[-2.07,4.73,-1.51],\"tapada\":false,\"visto\":false} en 31 s"
+ },
+ {
+  "size": "tel",
+  "name": "arriba, en el corredor, y la cámara lo encuadra",
+  "ok": true,
+  "extra": "{\"x\":-1.8,\"z\":-1.39,\"h\":2.65,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":2.65,\"libre\":true,\"cam\":[-1.83,4.75,-2.21],\"tapada\":false,\"visto\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "entra al dormitorio",
+  "ok": true,
+  "extra": "{\"x\":-2.07,\"z\":-0.25,\"h\":2.65,\"adentro\":true,\"techo\":true,\"k\":0.6419418508487802,\"y\":2.65,\"libre\":true,\"cam\":[-2.46,4.75,-0.49],\"tapada\":false,\"visto\":false} en 15 s"
+ },
+ {
+  "size": "tel",
+  "name": "desde arriba se ve el dormitorio (se corta el techo)",
+  "ok": true,
+  "extra": "4.85"
+ },
+ {
+  "size": "tel",
+  "name": "desde arriba se ve la sala",
+  "ok": true,
+  "extra": "2.2"
+ },
+ {
+  "size": "tel",
+  "name": "sale a la Peatonal 3A por la puertecita",
+  "ok": true,
+  "extra": "{\"x\":-12.17,\"z\":-1.6,\"h\":-0.15,\"adentro\":false,\"techo\":false,\"k\":0.6419418508487802,\"y\":-0.16,\"libre\":true,\"cam\":[-5.84,2.38,-1.76],\"tapada\":false,\"visto\":true} en 38 s"
+ },
+ {
+  "size": "tel",
+  "name": "afuera, todo vuelve a su sitio y las puertas se cierran",
+  "ok": true,
+  "extra": "{\"adentro\":false,\"corte\":100000,\"abiertas\":0}"
+ },
+ {
+  "size": "tel",
+  "name": "camina por la peatonal hacia la UPC",
+  "ok": true,
+  "extra": "{\"x\":19.89,\"z\":6.6,\"h\":-0.15,\"adentro\":false,\"techo\":false,\"k\":0.6419418508487802,\"y\":-0.16,\"libre\":true,\"cam\":[26.4,2.41,6.14],\"tapada\":false,\"visto\":true} en 49 s"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]

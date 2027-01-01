@@ -1,0 +1,19 @@
+- ✓ [tel] se arma la casa en 0 s
+- ✓ [tel] ?en=casasauces9 empieza cerca, afuera de la casa 23.8,3
+- ✓ [tel] de cerca entra el modelo con interiores {"tri":57920,"lejos":6542,"puertas":16}
+- ✓ [tel] entra caminando por el portón gris {"x":-4.42,"z":-0.38,"h":-0.07,"adentro":true,"techo":true,"k":0.6419418508487802,"y":-0.07,"libre":true,"cam":[-7.46,2.08,-2.27],"tapada":false,"visto":true} en 30 s
+- ✓ [tel] recién entrado, la cámara lo encuadra [-7.43,2.08,-2.29]
+- ✓ [tel] por la puerta roja pasa a la sala {"x":-2.05,"z":-1.32,"h":0,"adentro":true,"techo":true,"k":0.6419418508487802,"y":0,"libre":true,"cam":[-5.03,2.07,-1.59],"tapada":false,"visto":true} en 16 s
+- ✓ [tel] en la sala: bajo techo, en su piso y a tamaño real 
+- ✓ [tel] la cámara queda adentro, sin meterse en una pared, y se ve al protagonista [-2.73,2.25,-0.27]
+- ✓ [tel] llega al comedor {"x":0.87,"z":0.2,"h":0,"adentro":true,"techo":true,"k":0.6419418508487802,"y":0,"libre":true,"cam":[-2.35,2.11,-0.36],"tapada":false,"visto":true} en 17 s
+- ✓ [tel] vuelve al pie de la escalera {"x":-0.6,"z":-1.21,"h":0,"adentro":true,"techo":true,"k":0.6419418508487802,"y":0,"libre":true,"cam":[-2.62,1.94,-1.7],"tapada":false,"visto":true} en 16 s
+- ✓ [tel] sube por la escalera de adentro {"x":-1.8,"z":-1.48,"h":2.65,"adentro":true,"techo":true,"k":0.6419418508487802,"y":2.65,"libre":true,"cam":[-2.07,4.73,-1.51],"tapada":false,"visto":false} en 31 s
+- ✓ [tel] arriba, en el corredor, y la cámara lo encuadra {"x":-1.8,"z":-1.39,"h":2.65,"adentro":true,"techo":true,"k":0.6419418508487802,"y":2.65,"libre":true,"cam":[-1.83,4.75,-2.21],"tapada":false,"visto":true}
+- ✓ [tel] entra al dormitorio {"x":-2.07,"z":-0.25,"h":2.65,"adentro":true,"techo":true,"k":0.6419418508487802,"y":2.65,"libre":true,"cam":[-2.46,4.75,-0.49],"tapada":false,"visto":false} en 15 s
+- ✓ [tel] desde arriba se ve el dormitorio (se corta el techo) 4.85
+- ✓ [tel] desde arriba se ve la sala 2.2
+- ✓ [tel] sale a la Peatonal 3A por la puertecita {"x":-12.17,"z":-1.6,"h":-0.15,"adentro":false,"techo":false,"k":0.6419418508487802,"y":-0.16,"libre":true,"cam":[-5.84,2.38,-1.76],"tapada":false,"visto":true} en 38 s
+- ✓ [tel] afuera, todo vuelve a su sitio y las puertas se cierran {"adentro":false,"corte":100000,"abiertas":0}
+- ✓ [tel] camina por la peatonal hacia la UPC {"x":19.89,"z":6.6,"h":-0.15,"adentro":false,"techo":false,"k":0.6419418508487802,"y":-0.16,"libre":true,"cam":[26.4,2.41,6.14],"tapada":false,"visto":true} en 49 s
+- ✓ [tel] sin errores en la consola 
