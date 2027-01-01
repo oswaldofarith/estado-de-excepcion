@@ -19,3 +19,5 @@ node empaca.mjs <salida> public/carros3d pipeline/jj/codec.mjs m_ford_mustang_gt
   con miguitas de bulto. La llanta está torneada, con sus diez calados de verdad y el disco de freno detrás.
 - Los cuatro escapes también son propios; los de Tripo salían torcidos.
 - `aligera` es el de `pipeline/policia-3d`.
+- El manejo (`man` en `carmodels.js`, ajuste en `fichas.js`) se probó con `vuelca-manejo.mjs`: con menos recorrido de suspensión, el peso
+  más alto o más agarre se volcaba a más de 150 km/h en piso ondulado.
