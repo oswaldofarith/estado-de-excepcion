@@ -36,7 +36,8 @@ for (const [ID, nom, kbMax] of [['m_ford_f_600', 'Ford F-600', 1300], ['m_chiva_
   check(`${nom}: ruedas simples adelante, ${T4 ? 'simples' : 'dobles'} atrás, y dos puertas`, d.wheel.pos.length === 4 && nt(d, 'wheel') > 300 && (T4 ? caja(d.parts.wheelR.pos)[1][2] < 0.28 : KOD ? caja(d.parts.wheelR.pos)[1][2] > 0.28 : nt(d, 'wheelR') > nt(d, 'wheel')) && nt(d, 'doorR') > 100 && nt(d, 'doorL') > 100);
   for (const k of ['wheel', 'wheelR']) { const w = caja(d.parts[k].pos), r = (w[1][1] - w[0][1]) / 2; check(`${nom}: ${k} es redonda, centrada y pisa la calle`, Math.abs(r - (w[1][0] - w[0][0]) / 2) < 0.015 && Math.abs(w[1][1] + w[0][1]) < 0.015 && Math.abs(w[1][0] + w[0][0]) < 0.015 && d.wheel.pos.every((p) => Math.abs(p[1] - r) < 0.02), r); }
   check(`${nom}: liviana de cerca y de lejos`, nt(d, 'body') + 2 * nt(d, 'wheel') + 2 * nt(d, 'wheelR') < 20000 && nt(d, 'far') < 5000, { cuerpo: nt(d, 'body'), lejos: nt(d, 'far') });
-  check(`${nom}: de lejos mide lo mismo y pisa la calle`, Math.abs(c[0] - a[0]) < 0.12 && Math.abs(e[0] - b[0]) < 0.12 && Math.abs(c[1]) < 0.05, [c, e]);
+  // (al tanquero no se le ve de lejos la válvula que le sale atrás)
+  check(`${nom}: de lejos mide lo mismo y pisa la calle`, Math.abs(c[0] - a[0]) < (ID.endsWith('_tanquero') ? 0.22 : 0.12) && Math.abs(e[0] - b[0]) < 0.12 && Math.abs(c[1]) < 0.05, [c, e]);
   const kb = ['.json', '.webp', '-m.webp'].reduce((s, f) => s + fs.statSync(pub(`carros3d/${ID}${f}`)).size / 1024, 0);
   check(`${nom}: no pesa más que un modelo completo`, kb < kbMax, `${kb.toFixed(0)} KB`);
   check(`${nom}: faros adelante, luces atrás y lo que alumbra solo`, caja(d.parts.head.pos)[0][0] > (KOD ? 2.6 : 2.8) && caja(d.parts.tail.pos)[1][0] < (KOD ? -2.1 : -2.5) && j.luces === 1);
@@ -52,6 +53,7 @@ for (const [ID, nom, kbMax] of [['m_ford_f_600', 'Ford F-600', 1300], ['m_chiva_
   const m = (S[ID] = mide(R, T, specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]]), fichaDe(ID, T)))); console.log('     ' + dilo(m));
   const s = specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]]), fichaDe(ID, T));
   check(`${nom}: pesada, y a paso de calle no se vuelca ni con todo el volante`, !vuelca(R, s, 30) && !vuelca(R, s, 45) && m.a60 > (T4 ? 3.8 : 4.8) && m.max < (T4 ? 110 : 100) && m.frena > 9, dilo(m));
+  if (KOD) check(`${nom}: a 65 con todo el volante se ladea, pero no se vuelca`, m.lad < 20 && m.up > 0.8);
 }
 check('la chiva es más lenta y se ladea más que la F-600', S.m_chiva_fiestera.a60 > S.m_ford_f_600.a60 && S.m_chiva_fiestera.lad > S.m_ford_f_600.lad);
 check('de las Kodiak, la 4x4 es la más viva y el tanquero, lleno, el más lento y el que más se ladea', S.m_chevrolet_kodiak_4x4.a60 < S.m_chevrolet_kodiak_volqueta.a60 && S.m_chevrolet_kodiak_volqueta.a60 < S.m_chevrolet_kodiak_tanquero.a60 && S.m_chevrolet_kodiak_tanquero.lad > S.m_chevrolet_kodiak_volqueta.lad);
