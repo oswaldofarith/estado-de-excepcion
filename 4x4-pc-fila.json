@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "4x4"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y su pintura",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_kodiak_4x4#2664ca\",\"tris\":[19652,26460,19365],\"abre\":3,\"lejos\":[1,true,3012]}"
+  },
+  {
+   "n": "liviana",
+   "ok": true,
+   "extra": "[19652,26460,19365]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_kodiak_4x4#2664ca\",\"tris\":[19652,26460,19365],\"abre\":3,\"lejos\":[1,true,3012]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,3012]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
