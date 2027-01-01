@@ -1,0 +1,29 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel",
+  "20.5",
+  "tanquero"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":7.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_kodiak_tanquero#cec8b6\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 75,
+   "vistas": 0,
+   "parqueadas": 0,
+   "anda": []
+  }
+ },
+ "fallas": 0
+}
