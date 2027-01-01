@@ -151,7 +151,7 @@ const AJUSTE = {
   m_ford_f_600: { acel: 125, freno: 11.5, agarre: 0.78 },
   m_chevrolet_kodiak_4x4: { acel: 85, freno: 10, agarre: 0.88, pend: 66 }, // alta y pesada, pero sube por donde los otros camiones no
   m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva
-  m_chevrolet_kodiak_tanquero: { carga: 5000, gente: 2, acel: 135, freno: 11.8, agarre: 0.73, pend: 27 }, // lleno de agua: lo que más pesa va arriba
+  m_chevrolet_kodiak_tanquero: { carga: 5000, gente: 2, acel: 135, freno: 11.8, cg: 84, agarre: 0.7, pend: 27 }, // lleno de agua: se ladea bastante, pero no se vuelca solo por doblar
   m_chiva_fiestera: { gente: 35, acel: 140, freno: 12, agarre: 0.74, pend: 24 },
   // los que van llenos
   expreso: { de: 'm_kia_pregio', gente: 15 },
