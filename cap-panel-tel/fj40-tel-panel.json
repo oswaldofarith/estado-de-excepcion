@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Toyota Land Cruiser FJ40\",\"sub\":\"SUV · clásico de los 70, 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c0a880\",\"chips\":8,\"calle\":[\"#e6e6e6\",\"#c3b551\",\"#c0a880\",\"#5284a5\",\"#8e5252\",\"#8ab694\",\"#004161\",\"#ca5152\"],\"sale\":24}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Toyota Land Cruiser FJ40\",\"sub\":\"SUV · clásico de los 70, 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c0a880\",\"chips\":8,\"calle\":[\"#e6e6e6\",\"#c3b551\",\"#c0a880\",\"#5284a5\",\"#8e5252\",\"#8ab694\",\"#004161\",\"#ca5152\"],\"sale\":24}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#004161\",\"#5284a5\",\"#8ab694\",\"#8e5252\",\"#c0a880\",\"#c3b551\",\"#ca5152\",\"#e6e6e6\",\"#e8e4d8\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

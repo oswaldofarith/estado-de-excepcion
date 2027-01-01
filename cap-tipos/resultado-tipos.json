@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_toyota_land_cruiser_fj40 (m_toyota_land_cruiser_fj40)",
+   "ok": true,
+   "extra": "{\"id\":\"m_toyota_land_cruiser_fj40\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.47,\"vm\":39.64,\"giro\":0.39,\"y1\":0.09,\"s\":1.18,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_toyota_land_cruiser_fj40": {
+   "id": "m_toyota_land_cruiser_fj40",
+   "y": 0.09446501731872559,
+   "quieto": 0.00010131088774417902,
+   "d0": 0,
+   "con": true,
+   "a": 1.4666666666666666,
+   "vm": 39.64283889894571,
+   "giro": 0.39444437368799545,
+   "y1": 0.08798858523368835,
+   "s": 1.1833333333333333,
+   "resto": 0.00874913004034122,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}
