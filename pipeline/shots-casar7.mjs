@@ -172,7 +172,8 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await page.waitForTimeout(2500); await foto('comedor');
     await ir('vuelve al pie de la escalera', [...COMEDOR].reverse().concat([[-0.7, -1.35]]));
     const sube = await ir('sube por la escalera de adentro', SUBE);
-    check(size, 'arriba, en el corredor', Math.abs(sube.h - 2.65) < 0.1 && sube.visto, JSON.stringify(sube));
+    let co = sube; for (let i = 0; i < 25 && !co.visto; i++) { await page.waitForTimeout(800); co = await donde(); } // parado contra una pared, la cámara gira sola hasta encuadrarlo
+    check(size, 'arriba, en el corredor, y la cámara lo encuadra', Math.abs(co.h - 2.65) < 0.1 && co.visto, JSON.stringify(co));
     await page.waitForTimeout(1500); await foto('corredor-alto');
     await ir('entra al dormitorio', [[-0.8, -1.2], [-0.75, -0.29], [-2.2, -0.25]]);
     await page.waitForTimeout(2500); await foto('dormitorio');

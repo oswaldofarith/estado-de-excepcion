@@ -114,7 +114,7 @@ const anda = (s, ruta) => { for (const [a, b] of ruta) for (let i = 0; i < 400 &
 const tramos = [['entra por el portón', [[-4.8, 4.9], [-4.8, 3.4], [-4.4, -0.6], [-4.2, -1.43], [-2.7, -1.43], [-1.9, -1.3]]], ['va al comedor', R9.COMEDOR], ['vuelve', [...R9.COMEDOR].reverse().concat([[-0.7, -1.35]])], ['sube', R9.SUBE], ['entra al dormitorio', [[-0.8, -1.2], [-0.75, -0.29], [-2.2, -0.25]]],
   ['baja', [[-0.75, -0.29], [-0.8, -1.2], ...[...R9.SUBE].reverse(), [-0.7, -1.35]]], ['sale por la puertecita', [[-1.9, -1.3], [-2.7, -1.43], [-4.2, -1.43], [-7.6, -1.43], [-9.3, -1.43]]]];
 let q9 = [-4.8, 5.8, 0, -0.15]; const traba = [];
-for (const [n, r9] of tramos) { q9 = anda(q9, r9); const f = r9[r9.length - 1]; if (Math.hypot(q9[0] - f[0], q9[1] - f[1]) > 0.35) traba.push(`${n}: ${q9.map(f2)}`); }
+for (const [n, r9] of tramos) for (const f of r9) { q9 = anda(q9, [f]); if (Math.hypot(q9[0] - f[0], q9[1] - f[1]) > 0.27) traba.push(`${n} (${f}): ${q9.map(f2)}`); } // cada punto, no solo el último
 check('el camino por la casa se anda de corrido', !traba.length, traba.join('; '));
 
 // ---------- la cámara, el ropero y los carros ----------
