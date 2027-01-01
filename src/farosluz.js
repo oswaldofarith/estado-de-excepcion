@@ -26,7 +26,8 @@ float gyePasa(int fila, float s, float x, float ini, float fin) {
   int i = int(q);
   vec4 o = vec4(texelFetch(uFarT, ivec2(i, fila), 0).rg, texelFetch(uFarT, ivec2(i + 1, fila), 0).rg);
   vec4 t = smoothstep(o + ini, o + fin, vec4(x));
-  t.yw *= 0.6 * exp(-max(vec2(0.0), x - o.yw) / 6.0); // los dos focos la alcanzan por los lados: su sombra se va borrando
+  vec2 d = max(vec2(0.0), x - o.yw); // pegado a los pies no pasa nada (la luz del piso no les sube a los zapatos); más atrás
+  t.yw *= mix(vec2(1.0), 0.5 * exp(-d / 5.0), smoothstep(1.1, 2.3, d)); // la alcanzan los dos focos y su sombra se va borrando
   vec2 v = (1.0 - t.xz) * (1.0 - t.yw);
   return mix(v.x, v.y, fract(q));
 }

@@ -18,7 +18,7 @@ function obst(x, z, c, s, hl, hw, y, de, flaco = 0) {
   const o = OB[nOb] || (OB[nOb] = {}); nOb++;
   o.x = x; o.z = z; o.c = c; o.s = s; o.hl = hl; o.hw = hw; o.y = y; o.de = de; o.flaco = flaco; o.R = Math.hypot(hl, hw);
 }
-const persona = (x, y, z) => { const r = 0.22 * gente.k; obst(x, z, 1, 0, r, r, y, null, 1); };
+const persona = (x, y, z) => { const r = 0.3 * gente.k; obst(x, z, 1, 0, r, r, y, null, 1); };
 const ESQ = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 // anota en la fila f dónde choca cada rayo del haz B contra el obstáculo o
