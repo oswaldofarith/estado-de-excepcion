@@ -1,0 +1,80 @@
+{
+ "size": "pc",
+ "fase": "despues",
+ "piso": "mojado",
+ "pruebas": [
+  {
+   "n": "plano: acelerando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":46.84,\"n\":72}"
+  },
+  {
+   "n": "plano: al soltar",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":35.74,\"n\":21}"
+  },
+  {
+   "n": "plano: frenando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":15.23,\"n\":21}"
+  },
+  {
+   "n": "plano: doblando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":37.85,\"n\":30}"
+  },
+  {
+   "n": "tráfico: el haz no se mete bajo la calle",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"n\":8318,\"malos\":0,\"tapado\":0,\"quien\":{},\"autos\":16,\"us_por_vehiculo\":27.65,\"calls\":153,\"tri\":431524,\"geos\":401,\"programas\":69}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "plano: acelerando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 46.84304863089551,
+   "n": 72
+  },
+  "plano: al soltar": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 35.74335165464669,
+   "n": 21
+  },
+  "plano: frenando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 15.232636486176922,
+   "n": 21
+  },
+  "plano: doblando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 37.851040904822064,
+   "n": 30
+  },
+  "trafico": {
+   "peor": -0.11999999999999997,
+   "n": 8318,
+   "malos": 0,
+   "tapado": 0,
+   "quien": {},
+   "autos": 16,
+   "us_por_vehiculo": 27.64583333333576,
+   "calls": 153,
+   "tri": 431524,
+   "geos": 401,
+   "programas": 69
+  }
+ }
+}
