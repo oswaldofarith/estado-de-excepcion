@@ -1,6 +1,6 @@
 // ¿Se vuelca un carro al rozar o golpear una baranda, un muro o un carro parado? Todas las velocidades y ángulos, soltando,
 // acelerando y doblando contra el golpe. Dice cuántas veces quedó de lado y cuánto llegó a ladearse.
-// Uso: node pipeline/golpes-manejo.mjs m_chevrolet_vitara_4x4 m_suzuki_swift     (FICHA='{"cg":90}' para probar otros valores)
+// Uso: node pipeline/golpes-manejo.mjs m_chevrolet_vitara_4x4 m_suzuki_swift     (FICHA='{"cg":90}' o MAN='{"subida":0.2}' para probar otros valores)
 import { FisicaCarro, specDe } from '../src/rapierfisica.js';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
 const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
@@ -30,6 +30,7 @@ const MANEJA = { soltando: () => [0, 0], acelerando: () => [1, 0], 'contra el go
 let mal = 0, todas = 0;
 for (const id of process.argv.slice(2)) {
   const t = { ...CAR_TYPES[id] };
+  if (process.env.MAN) t.man = { ...t.man, ...JSON.parse(process.env.MAN) };
   const s = specDe(t, handling(t), null, arma(id, t, { ...valoresDe(claveDe(id, t), t), ...JSON.parse(process.env.FICHA || '{}') })), out = [];
   t.max = s.ficha.max;
   for (const [cn, C] of Object.entries(CASOS)) {

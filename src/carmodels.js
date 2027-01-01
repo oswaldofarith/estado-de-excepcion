@@ -122,6 +122,12 @@ const LIST = [
   // y reductora: corre y frena poco y se ladea, pero trepa las lomas que un carro común no puede. Su manejo sale de src/fichas.js.
   ['Lada Niva', 'u', 3.72, 1.68, 1.64, 1.2, { box: 1, lejos: 1, max: 30, acc: 7, mass: 0.79, snd: { p: 0.94, rough: 0.28, brillo: 1.35, marchas: 4 },
     man: { agarre: 0.72, giro: 1.0, volante: 0.92, inercia: 0.86, freno: 0.8, rolido: 2.4, resorte: 0.66, rebota: 0.75, subida: 0.28, traccion: 1, peso: 0.08, cg: 0.36, r: 0.343, bajo: 0.33 }, note: '4x4 permanente con reductora' }],
+  // El Toyota Land Cruiser FJ40 de los setenta, hecho con la lámina de Oswaldo (pipeline/land-cruiser-fj40). Pesado, alto y de ballestas: en
+  // la calle va lento y se ladea, pero tiene fuerza desde abajo, 4x4 con reductora, y trepa más que ningún otro. Su manejo sale de src/fichas.js.
+  // zonas: se ve más donde hay lomas, fincas y caminos de tierra. El techo, el marco de los faros y los aros son hueso en todos los colores.
+  ['Toyota Land Cruiser FJ40', 'u', 4.01, 1.69, 1.94, 1.2, { box: 1, raro: 1, lejos: 1, max: 29, acc: 7.5, mass: 1.17, snd: { p: 0.72, rough: 0.34, vol: 1.12, brillo: 0.92, marchas: 4 },
+    zonas: { costa: 2.2, daule: 1.8, oeste: 1.6, duran: 1.4, samborondon: 1.1, centro: 0.5, sur: 0.7 },
+    man: { agarre: 0.68, giro: 0.98, volante: 0.82, inercia: 1.0, freno: 0.74, rolido: 2.6, resorte: 0.8, rebota: 2.4, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.42, r: 0.3785, bajo: 0.37 }, note: 'clásico de los 70, 4x4 con reductora' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -287,7 +293,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

@@ -580,6 +580,18 @@
   "estimado": [],
   "nota": "Potencia, torque, velocidad, 0-100, peso y giro de auto-data; pendiente de 58 % subida en pruebas, de Wikipedia; la ficha de la FIA (T-1039) confirma vías, entre ejes y las relaciones de la reductora."
  },
+ "m_toyota_land_cruiser_fj40": {
+  "version": "FJ40 techo duro, 2F 4.2 gasolina de 6 cilindros, MT 4 velocidades, 4x4 con reductora / 1975-1978",
+  "fuentes": [
+   "https://www.auto-data.net/en/toyota-land-cruiser-j40-hard-top-4.2-135hp-4wd-3752",
+   "https://www.cars.co.za/motoring-news/toyota-land-cruiser-fj40-classic-drive/223113/"
+  ],
+  "estimado": [
+   "a100",
+   "pendiente"
+  ],
+  "nota": "Potencia, torque, velocidad, peso, medidas y giro de auto-data; 0-100 de unos 20 s, de la prueba de un FJ40 de 1976 en cars.co.za. No se encontró cuánto sube: se puso por encima del Niva por su torque y su reductora."
+ },
  "m_aymesa_andino": {
   "version": "1.256 cc gasolina MT 4 velocidades (GM BTV) / 1973-1976",
   "fuentes": [
