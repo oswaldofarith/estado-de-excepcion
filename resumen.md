@@ -1,0 +1,19 @@
+- ✓ [pc] se arma la casa en 0 s
+- ✓ [pc] ?en=casasauces9 empieza cerca, afuera de la casa 23.8,3
+- ✓ [pc] de cerca entra el modelo con interiores {"tri":116617,"lejos":6542,"puertas":16}
+- ✓ [pc] entra caminando por el portón gris {"x":-4.42,"z":-0.42,"h":-0.07,"adentro":true,"techo":true,"k":0.6405398216740146,"y":-0.07,"libre":true,"cam":[-4.42,2.01,2.61],"tapada":false,"visto":true} en 89 s
+- ✓ [pc] recién entrado, la cámara lo encuadra [-4.42,2.01,2.61]
+- ✓ [pc] por la puerta roja pasa a la sala {"x":-2.12,"z":-1.32,"h":0,"adentro":true,"techo":true,"k":0.6405398216740146,"y":0,"libre":true,"cam":[-2.71,2.13,-1.24],"tapada":false,"visto":true} en 47 s
+- ✓ [pc] en la sala: bajo techo, en su piso y a tamaño real 
+- ✓ [pc] la cámara queda adentro, sin meterse en una pared, y se ve al protagonista [-2.73,2.11,-0.7]
+- ✓ [pc] llega al comedor {"x":0.86,"z":0.13,"h":0,"adentro":true,"techo":true,"k":0.6405398216740146,"y":0,"libre":true,"cam":[-1.97,2.05,-0.39],"tapada":false,"visto":true} en 57 s
+- ✓ [pc] vuelve al pie de la escalera {"x":-0.6,"z":-1.2,"h":0,"adentro":true,"techo":true,"k":0.6405398216740146,"y":0,"libre":true,"cam":[-1.15,2.07,1.76],"tapada":false,"visto":true} en 38 s
+- ✓ [pc] sube por la escalera de adentro {"x":-1.79,"z":-1.52,"h":2.65,"adentro":true,"techo":true,"k":0.6405398216740146,"y":2.65,"libre":true,"cam":[-0.99,4.58,-3.39],"tapada":false,"visto":true} en 88 s
+- ✓ [pc] arriba, en el corredor, y la cámara lo encuadra {"x":-1.79,"z":-1.52,"h":2.65,"adentro":true,"techo":true,"k":0.6405398216740146,"y":2.65,"libre":true,"cam":[-0.99,4.58,-3.39],"tapada":false,"visto":true}
+- ✓ [pc] entra al dormitorio {"x":-2,"z":-0.28,"h":2.65,"adentro":true,"techo":true,"k":0.6405398216740146,"y":2.65,"libre":true,"cam":[-1.68,4.74,-0.38],"tapada":false,"visto":false} en 34 s
+- ✓ [pc] desde arriba se ve el dormitorio (se corta el techo) 4.85
+- ✓ [pc] desde arriba se ve la sala 2.21
+- ✓ [pc] sale a la Peatonal 3A por la puertecita {"x":-12.18,"z":-1.6,"h":-0.15,"adentro":false,"techo":false,"k":0.6405398216740146,"y":-0.16,"libre":true,"cam":[-6.78,2.25,-1.93],"tapada":false,"visto":true} en 104 s
+- ✓ [pc] afuera, todo vuelve a su sitio y las puertas se cierran {"adentro":false,"corte":100000,"abiertas":0}
+- ✓ [pc] camina por la peatonal hacia la UPC {"x":19.82,"z":6.6,"h":-0.15,"adentro":false,"techo":false,"k":0.6405398216740146,"y":-0.16,"libre":true,"cam":[25.36,2.27,6.26],"tapada":false,"visto":true} en 156 s
+- ✓ [pc] sin errores en la consola 
