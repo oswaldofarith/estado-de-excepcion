@@ -254,6 +254,7 @@ async function run(size, o) {
     check(size, 'salen otros vehículos y nadie a pie', s.carros > 2 && s.peds === 0 && s.gente3d === 0, `${s.carros} vehículos, ${s.peds} personas, ${s.gente3d} grupos`);
     await shot(page, P('09b-sin-personas'));
     check(size, 'el minimapa y el botón del mapa están', await page.evaluate(() => ['minimap', 'btn-map'].every((i) => { const e = document.getElementById(i); return getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; })));
+    check(size, 'ningún otro botón tapa el del mapa', await page.evaluate(() => { const b = document.getElementById('btn-map'), r = b.getBoundingClientRect(); return [[0.1, 0.5], [0.5, 0.2], [0.5, 0.5], [0.5, 0.8], [0.9, 0.5]].every(([x, y]) => { const e = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y); return e && (e === b || b.contains(e)); }); }));
     check(size, 'el mapa se abre en la prueba y dice dónde estás', await abreMapa() && await page.evaluate(() => { const g = window.__gye, m = g.cityMap, p = g.player.pos, q = m.toScreen(p.x, p.z); return q[0] > 0 && q[0] < innerWidth && q[1] > 0 && q[1] < innerHeight; }));
     await page.waitForTimeout(800);
     await shot(page, P('09c-mapa'));

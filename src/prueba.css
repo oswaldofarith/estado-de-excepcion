@@ -72,6 +72,8 @@ body.probando #toast { top: calc(60px + env(safe-area-inset-top)); }
   #prueba-bar button { height: 34px; padding: 0 10px; font-size: 12px; }
   #prueba-bar i { display: none; }
   body.probando #place { max-width: calc(50vw - 195px); }
+  /* el reloj y el botón del mapa, a la izquierda del minimapa: debajo los taparían «Bajar» y «Vista» */
+  body.probando.touch #corner { right: calc(180px + env(safe-area-inset-right)); top: calc(52px + env(safe-area-inset-top)); justify-content: flex-end; }
 }
 /* celular de pie: el nombre del vehículo entero, y debajo el interruptor y «Probar» */
 @media (max-width: 699px) and (max-aspect-ratio: 1/1) {
