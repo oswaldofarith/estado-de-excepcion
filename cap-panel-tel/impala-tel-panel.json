@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Impala 64\",\"sub\":\"Sedán · V8 · clásico de 1964, V8 y caja de dos marchas\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#3c8b88\",\"chips\":15,\"calle\":[\"#e3dfa6\",\"#2f4a2a\",\"#3c8b88\",\"#b8a886\",\"#1d3354\",\"#7f1a1c\",\"#d3c8ae\",\"#b5b7b8\",\"#b3181a\",\"#b08f62\",\"#6d8f78\",\"#9fcbc5\",\"#141414\",\"#e9e9e6\",\"#a3b5bd\"],\"sale\":44}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Impala 64\",\"sub\":\"Sedán · V8 · clásico de 1964, V8 y caja de dos marchas\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#3c8b88\",\"chips\":15,\"calle\":[\"#e3dfa6\",\"#2f4a2a\",\"#3c8b88\",\"#b8a886\",\"#1d3354\",\"#7f1a1c\",\"#d3c8ae\",\"#b5b7b8\",\"#b3181a\",\"#b08f62\",\"#6d8f78\",\"#9fcbc5\",\"#141414\",\"#e9e9e6\",\"#a3b5bd\"],\"sale\":44}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#141414\",\"#1d3354\",\"#2f4a2a\",\"#3c8b88\",\"#6d8f78\",\"#7f1a1c\",\"#9fcbc5\",\"#a3b5bd\",\"#b08f62\",\"#b3181a\",\"#b5b7b8\",\"#b8a886\",\"#d3c8ae\",\"#e3dfa6\",\"#e8e4d8\",\"#e9e9e6\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
