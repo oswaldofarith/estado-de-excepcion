@@ -1,0 +1,33 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en el turquesa de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_impala_64#3c8b88\",\"tris\":[27031,24456,18672],\"luces\":false,\"ruedas\":[0.62,0.62,0,0],\"abre\":3,\"lejos\":[1,true,5116]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[27031,24456,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_impala_64#3c8b88\",\"tris\":[27031,24456,18672],\"luces\":false,\"ruedas\":[0.62,0.62,0,0],\"abre\":3,\"lejos\":[1,true,5116]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,5116]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
