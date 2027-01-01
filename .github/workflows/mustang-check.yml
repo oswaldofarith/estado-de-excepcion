@@ -103,6 +103,8 @@ jobs:
           - { n: puentes, c: "manejo vias-0", t: m_ford_mustang_gt }
           - { n: probar-pc, c: "probar pc", t: m_ford_mustang_gt }
           - { n: probar-tel, c: "probar tel", t: m_ford_mustang_gt }
+          - { n: lomas-pc, c: "probar pc", t: m_ford_mustang_gt, parte: cerros }
+          - { n: lomas-tel, c: "probar tel", t: m_ford_mustang_gt, parte: cerros }
           - { n: manejo, c: "manejo juego" }
           - { n: misiones-pc, c: missions, m: 1, a: pc }
           - { n: misiones-tel, c: missions, m: 1, a: tel }
