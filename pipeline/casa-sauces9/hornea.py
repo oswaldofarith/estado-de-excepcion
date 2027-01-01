@@ -32,6 +32,13 @@ def suaviza(p, f, ang=42):
     return o
 TT, TN, TU, TM, TC = [], [], [], [], []; masa = []; crecen = set()
 lados = lambda p, f: np.abs(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])).sum(0) / 2  # cuánta cara mira a cada eje
+def lejania(q, p, f):
+    """la mayor distancia de los puntos q a la malla (p, f)"""
+    a, b, c = (p[f[:, k]][None] for k in range(3)); q = q[:, None]; r = np.full((len(q), len(f)), np.inf)
+    for u, v in ((a, b), (b, c), (c, a)): d = v - u; t = np.clip(((q - u) * d).sum(2) / ((d * d).sum(2) + 1e-18), 0, 1); r = np.minimum(r, np.linalg.norm(q - u - t[..., None] * d, axis=2))
+    n = np.cross(b - a, c - a); n = n / (np.linalg.norm(n, axis=2, keepdims=True) + 1e-15); h = ((q - a) * n).sum(2); x = q - h[..., None] * n
+    dentro = np.all([(np.cross(v - u, x - u) * n).sum(2) >= 0 for u, v in ((a, b), (b, c), (c, a))], 0); return np.where(dentro, np.minimum(r, np.abs(h)), r).min(1).max()
+medios = lambda p, f: np.concatenate([p[f].mean(1)] + [(p[f[:, k]] + p[f[:, k - 1]]) / 2 for k in range(3)])
 for c in np.where(queda & (cuenta > 0))[0]:
     n = cuenta[c]; ob = None
     if mats[Cm[c]]['tex'] < 0 and not vidrio[c]:
@@ -42,7 +49,7 @@ for c in np.where(queda & (cuenta > 0))[0]:
     p, inv = np.unique(np.round(T[ord_[lim[c]:lim[c + 1]]].reshape(-1, 3), 4), axis=0, return_inverse=True); f1 = inv.reshape(-1, 3); ob = max(4, ob); a1 = lados(p, f1); alta = mueble[c] or teja[c]
     while True:  # si al reducir se perdió una cara (un techo de zinc, una hoja de puerta), se deja con más triángulos
         p2, f2 = reduce(p, f1, ob)
-        if alta or np.abs(lados(p2, f2) - a1).max() < (.15 if LEJ else .04) * a1.max() and np.abs(np.r_[p2.min(0) - p.min(0), p2.max(0) - p.max(0)]).max() < (.1 if LEJ else .03): break
+        if alta or np.abs(lados(p2, f2) - a1).max() < (.15 if LEJ else .04) * a1.max() and max(lejania(p, p2, f2), lejania(medios(p2, f2), p, f1)) < (.12 if LEJ else .02): break
         ob = int(ob * 1.4) + 2; crecen.add(c)
         if ob >= n: break
     if ob >= n: masa.append(c); continue
