@@ -118,7 +118,7 @@ for (const L of LUGARES) {
     check(`${L.name}: ${t.name || id} a fondo hasta lo alto no se vuelca`, min > 0.65, `el más ladeado ${min.toFixed(2)}, sube ${(f.pos.y - y0).toFixed(0)} m`);
     f.destruir();
   }
-  check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 9 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
+  check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 10 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
 }
 console.log(bad ? `${bad} fallas` : 'todo bien');
 process.exit(bad ? 1 : 0);
