@@ -28,10 +28,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Tanteo (con [solo: tanteo])
+        if: contains(github.event.head_commit.message, '[solo: tanteo')
+        run: bash pipeline/tanteo-fj40.sh
       - run: node pipeline/prueba-rapier.mjs
       - run: node pipeline/vuelca-manejo.mjs m_toyota_land_cruiser_fj40
-      - run: node pipeline/golpes-manejo.mjs m_toyota_land_cruiser_fj40
+      - if: "!cancelled()"
+        run: node pipeline/golpes-manejo.mjs m_toyota_land_cruiser_fj40
       - name: Los tipos de siempre, iguales que en main
+        if: "!cancelled()"
         run: |
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           node pipeline/igual-manejo.mjs /tmp/main
