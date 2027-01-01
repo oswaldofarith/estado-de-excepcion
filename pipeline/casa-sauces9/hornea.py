@@ -30,7 +30,8 @@ def suaviza(p, f, ang=42):
     for t, tr in enumerate(f):
         for k, q in enumerate(tr): v = np.array(de[q]); s = v[(u[v] @ u[t]) > co]; w = g[s].sum(0); o[t, k] = w / (np.linalg.norm(w) + 1e-15)
     return o
-TT, TN, TU, TM, TC = [], [], [], [], []; masa = []
+TT, TN, TU, TM, TC = [], [], [], [], []; masa = []; crecen = set()
+lados = lambda p, f: np.abs(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])).sum(0) / 2  # cuánta cara mira a cada eje
 for c in np.where(queda & (cuenta > 0))[0]:
     n = cuenta[c]; ob = None
     if mats[Cm[c]]['tex'] < 0 and not vidrio[c]:
@@ -38,7 +39,13 @@ for c in np.where(queda & (cuenta > 0))[0]:
         elif n > 100: ob = int(n * (.55 if PC else .2 if TEL else .06)) if mueble[c] else int(n * (.8 if PC else .3 if TEL else .08))
         elif n > 24 and not PC: ob = max(12, n // 3)
     if ob is None or ob >= n: masa.append(c); continue
-    p, inv = np.unique(np.round(T[ord_[lim[c]:lim[c + 1]]].reshape(-1, 3), 4), axis=0, return_inverse=True); p2, f2 = reduce(p, inv.reshape(-1, 3), max(4, ob))
+    p, inv = np.unique(np.round(T[ord_[lim[c]:lim[c + 1]]].reshape(-1, 3), 4), axis=0, return_inverse=True); f1 = inv.reshape(-1, 3); ob = max(4, ob); a1 = lados(p, f1); alta = mueble[c] or teja[c]
+    while True:  # si al reducir se perdió una cara (un techo de zinc, una hoja de puerta), se deja con más triángulos
+        p2, f2 = reduce(p, f1, ob)
+        if alta or np.abs(lados(p2, f2) - a1).max() < (.15 if LEJ else .04) * a1.max() and np.abs(np.r_[p2.min(0) - p.min(0), p2.max(0) - p.max(0)]).max() < (.1 if LEJ else .03): break
+        ob = int(ob * 1.4) + 2; crecen.add(c)
+        if ob >= n: break
+    if ob >= n: masa.append(c); continue
     TT.append(p2[f2]); TN.append(suaviza(p2, f2)); TU.append(np.zeros((len(f2), 3, 2))); TM.append(np.full(len(f2), Cm[c])); TC.append(np.full(len(f2), c))
 s = np.isin(C, masa); TT.append(T[s]); TN.append(N[s]); TU.append(U[s]); TM.append(M[s]); TC.append(C[s])
 if not LEJ:
@@ -47,7 +54,7 @@ T, N, U, M, C = (np.concatenate(x) for x in (TT, TN, TU, TM, TC))
 g = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); ar = np.linalg.norm(g, axis=1); ok = ar > 1e-7; T, N, U, M, C, g = T[ok], N[ok], U[ok], M[ok], C[ok], g[ok]
 mal = (g * N.sum(1)).sum(1) < 0; T[mal] = T[mal][:, [0, 2, 1]]; N[mal] = N[mal][:, [0, 2, 1]]; U[mal] = U[mal][:, [0, 2, 1]]
 verde = flor
-print(ver, 'triángulos', len(T), 'flores', flor[C].sum(), 'al revés', mal.sum(), '%.0fs' % (time.time() - t0))
+print(ver, 'triángulos', len(T), 'flores', flor[C].sum(), 'al revés', mal.sum(), '%.0fs' % (time.time() - t0), 'piezas que perdían caras', len(crecen))
 # las caras grandes se parten para que la luz tenga dónde cambiar
 LM = {'pc': 1.15, 'tel': 2.3, 'lejos': 6.}[ver]; tes = ~verde[C] & ~vidrio[C] & ~teja[C]
 resto = [x[~tes] for x in (T, N, U, M, C)]; T, N, U, M, C = (x[tes] for x in (T, N, U, M, C))
