@@ -15,17 +15,17 @@
   {
    "n": "dos minutos y medio a lo loco y no se vuelca",
    "ok": true,
-   "extra": "{\"up\":0.97,\"vuelco\":0,\"max\":114.36,\"sano\":true,\"dentro\":true,\"fin\":[93.81,-603.14]}"
+   "extra": "{\"up\":0.99,\"vuelco\":0,\"max\":101.39,\"sano\":true,\"dentro\":true,\"fin\":[75.88,-523.25]}"
   },
   {
    "n": "te bajas junto a él y te vuelves a subir",
    "ok": true,
-   "extra": "{\"abre\":1.15,\"baja\":true,\"lejos\":1.96,\"sube\":2.48,\"dentro\":true}"
+   "extra": "{\"abre\":1.15,\"baja\":true,\"lejos\":1.96,\"sube\":2.2,\"dentro\":true}"
   },
   {
    "n": "acelera con su propio sonido",
    "ok": true,
-   "extra": "{\"vel\":12.21,\"snd\":{\"p\":0.92,\"rough\":0.16,\"cruce\":1,\"vol\":1.15,\"brillo\":1.2,\"aire\":1.5,\"marchas\":6,\"petardeo\":0.35}}"
+   "extra": "{\"vel\":12.03,\"snd\":{\"p\":0.92,\"rough\":0.16,\"cruce\":1,\"vol\":1.15,\"brillo\":1.2,\"aire\":1.5,\"marchas\":6,\"petardeo\":0.35}}"
   },
   {
    "n": "sin errores en la consola",

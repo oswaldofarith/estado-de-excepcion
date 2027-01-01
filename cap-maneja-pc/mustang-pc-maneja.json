@@ -10,12 +10,12 @@
   {
    "n": "arriba: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":31.56,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford Mustang GT\",\"kind\":\"Motor V8\"}}"
+   "extra": "{\"vel\":28.68,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford Mustang GT\",\"kind\":\"Motor V8\"}}"
   },
   {
    "n": "detras: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":31.56,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford Mustang GT\",\"kind\":\"Motor V8\"}}"
+   "extra": "{\"vel\":28.68,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford Mustang GT\",\"kind\":\"Motor V8\"}}"
   },
   {
    "n": "sin errores en la consola",

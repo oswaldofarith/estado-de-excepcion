@@ -1,0 +1,72 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_ford_mustang_gt\",\"dir\":1,\"L\":541.07,\"s\":30.65,\"seg\":89.3,\"d\":6.94,\"en\":1,\"dy\":0.19,\"v\":64.99,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.48,\"z\":-1413.52,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_ford_mustang_gt\",\"dir\":-1,\"L\":541.07,\"s\":30.62,\"seg\":89.3,\"d\":6.8,\"en\":1,\"dy\":0.25,\"v\":64.98,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.65,\"z\":-929.95,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_ford_mustang_gt\",\"dir\":1,\"L\":735.61,\"s\":41.45,\"seg\":117.09,\"d\":6.97,\"en\":1,\"dy\":0.21,\"v\":65.01,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.39,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_ford_mustang_gt\",\"dir\":-1,\"L\":735.61,\"s\":41.45,\"seg\":117.09,\"d\":6.93,\"en\":1,\"dy\":0.21,\"v\":64.98,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.05,\"z\":-1451.73,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_ford_mustang_gt\",\"dir\":1,\"L\":1298.33,\"s\":72.87,\"seg\":197.48,\"d\":6.78,\"en\":1,\"dy\":0.22,\"v\":64.99,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.98,\"z\":-1697.3,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": false,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_ford_mustang_gt\",\"dir\":-1,\"L\":1298.33,\"s\":78.45,\"seg\":197.48,\"d\":6.75,\"en\":1,\"dy\":0.19,\"v\":64.99,\"choques\":38,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[33.4,17.9,1,\"muni_dmax:police:5\",-4889,-2917]],\"pega\":[33.4,1,-4889,-2917],\"x\":-4868.1,\"z\":-2957.05,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_ford_mustang_gt\",\"dir\":1,\"L\":1294.95,\"s\":72.57,\"seg\":196.99,\"d\":6.83,\"en\":1,\"dy\":0.16,\"v\":65.03,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.11,\"z\":-2948.78,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_ford_mustang_gt\",\"dir\":-1,\"L\":1294.95,\"s\":72.65,\"seg\":196.99,\"d\":6.77,\"en\":1,\"dy\":0.2,\"v\":64.99,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.08,\"z\":-1692.99,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_ford_mustang_gt\",\"dir\":1,\"L\":176.33,\"s\":10.28,\"seg\":37.19,\"d\":6.81,\"en\":1,\"dy\":0.32,\"v\":64.99,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":528.03,\"z\":-5231.47,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_ford_mustang_gt\",\"dir\":-1,\"L\":176.33,\"s\":10.47,\"seg\":37.19,\"d\":6.74,\"en\":1,\"dy\":0.28,\"v\":64.99,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.49,\"z\":-5093.13,\"dano\":0}"
+  },
+  {
+   "n": "vía 96",
+   "ok": false,
+   "extra": "{\"i\":96,\"n\":\"\",\"id\":\"m_ford_mustang_gt\",\"dir\":-1,\"L\":392.06,\"s\":35.22,\"seg\":68.01,\"d\":6.85,\"en\":1,\"dy\":0.16,\"v\":64.99,\"choques\":18,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"pega\":[6.5,36,2132,-4521],\"x\":2065.59,\"z\":-4436.95,\"dano\":0.02}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
