@@ -78,7 +78,7 @@ const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
 const { handling } = await import('../src/actors.js'), { specDe, FisicaCarro } = await import('../src/rapierfisica.js'), { fichaDe } = await import('../src/fichas.js');
 const env = { heightAt, muros: () => {}, vias: () => [] }, DT = 1 / 60;
-const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
+const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_ford_mustang_gt', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
 check('ocho lugares, con nombre propio cada uno', LUGARES.length === 8 && new Set(LUGARES.map((l) => l.id)).size === 8 && new Set(LUGARES.map((l) => l.name)).size === 8);
 const SUBE = { mapasingue: 0.24, penon: 0.18, joya: 0.25, grande: 0.25, costa: 0.4 }; // lo mínimo que tiene su subida
 for (const L of LUGARES) {

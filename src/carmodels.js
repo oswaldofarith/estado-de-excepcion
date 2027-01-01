@@ -46,6 +46,11 @@ const LIST = [
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.49, 3.2, { tiny: 1, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/chevrolet-spark)
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
   ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/ford-f150)
+  // El Ford Mustang GT de 2024, hecho con la lámina de Oswaldo (pipeline/ford-mustang-gt): bajo, ancho, con el V8 de 5 litros adelante y el
+  // empuje atrás. Caro: se ve poco, y casi siempre en Samborondón y la vía a la Costa. Su manejo sale de src/fichas.js; a fondo en la curva se va de cola.
+  ['Ford Mustang GT', 'f', 4.81, 1.92, 1.40, 0.7, { v8: 1, raro: 1, lejos: 1, max: 53, acc: 19, mass: 1.2, zonas: { samborondon: 2.6, costa: 1.5, daule: 0.9, centro: 0.7, duran: 0.35, sur: 0.35, oeste: 0.25 },
+    man: { agarre: 1.12, giro: 1.05, volante: 1.22, inercia: 0.85, freno: 1.15, rolido: 0.55, resorte: 1.55, comprime: 1.6, rebota: 1.6, barra: 1.2, subida: 0.1, traccion: 0, delante: 1.03, atras: 1.04, peso: 0.06, cg: 0.36, r: 0.343, bajo: 0.24 },
+    snd: { p: 0.92, rough: 0.16, cruce: 1, vol: 1.15, brillo: 1.2, aire: 1.5, marchas: 6, petardeo: 0.35 }, note: 'deportivo de tracción trasera, V8 de 5 litros' }],
   // dos camiones de trompa, hechos de sus láminas (pipeline/f600-chiva). La chiva va siempre con su pintura: no se repinta (sinPintar)
   ['Ford F-600 1977', 'p', 6.9, 2.5, 2.55, 0.8, { id: 'm_ford_f_600', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 4.7, mass: 2.9, note: 'camión viejo de trompa, con el cajón de madera vacío',
     circles: [-2.3, 0, 2.3], cols: ['#c4302a'], cabina: { piso: 0.8, x: 0.76, y: 1.32, d: 0.42 },
@@ -261,7 +266,8 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // sonido del motor: tono y aspereza según el carro. Un modelo puede traer el suyo en su fila, `snd: { … }`, y lo que no ponga
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
-// (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire.
+// (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire;
+// cruce: 1, el V8 de cigüeñal cruzado (el Mustang), que gorgotea.
 // barro: 1, llantas de lodo, que rugen y zumban al rodar. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
@@ -280,7 +286,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
