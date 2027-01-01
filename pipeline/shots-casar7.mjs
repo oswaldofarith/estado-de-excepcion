@@ -115,10 +115,11 @@ async function llegada(size, tel) {
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
   check(size, 'con E (o «Abrir») se abre desde ahí', await waitFor(page, () => window.__casa().puertas.filter((q) => q.k > 0.9 && /garaje/.test(q.n)).length === 2, 20000));
   check(size, 'y no abre el ropero', !(await page.evaluate(() => window.__gye.vestuario.isOpen)));
-  await page.waitForTimeout(9000); check(size, 'sin nadie cerca se vuelve a cerrar', await waitFor(page, () => !window.__casa().puertas.some((q) => q.k > 0 && /garaje/.test(q.n)), 40000));
+  await page.waitForTimeout(9000); check(size, 'sin nadie cerca se vuelve a cerrar', await waitFor(page, () => !window.__casa().puertas.some((q) => q.k > 0 && /garaje/.test(q.n)), 150000)); // (con la máquina lenta, los 5 s del juego son más de un minuto)
   await enCasa('se acerca al portón', [[-4.8, 7], [-4.8, 6]]);
   check(size, 'y se abre solo', await waitFor(page, () => window.__casa().puertas.filter((q) => q.k > 0.9 && /garaje/.test(q.n)).length === 2, 20000)); await foto('3-porton-abierto');
   const pa = await enCasa('entra al patio', [[-4.8, 4.9], [-4.8, 3.4], [-4.4, -0.6]]); check(size, 'adentro, lo dice', pa.adentro && /roja lleva a la sala/.test(pa.pista), pa.pista);
+  const cabe = await page.evaluate(() => { const r = document.getElementById('hint').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; }); check(size, 'el aviso cabe en la pantalla', cabe[0] >= 0 && cabe[1] <= cabe[2], cabe.join());
   await page.waitForTimeout(2500); await foto('4-patio');
   const sa = await enCasa('por la puerta roja pasa a la sala', [[-4.2, -1.43], [-2.7, -1.43], [-1.9, -1.3]]); await page.waitForTimeout(4000); await foto('5-sala');
   check(size, 'está en la sala', sa.adentro && Math.abs(sa.h) < 0.1);

@@ -270,7 +270,7 @@ body.touch #map-help .tip-touch { display: inline; }
   #speed { font-size: 24px; }
 }
 
-body.touch #hint { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 16px; transform: none; }
+body.touch #hint { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 16px; transform: none; white-space: normal; max-width: calc(100vw - 32px); box-sizing: border-box; }
 
 /* dinero, velocidad y combustible en una fila (economy.js, fuel.js) */
 #dash { display: flex; width: fit-content; max-width: 100%; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
