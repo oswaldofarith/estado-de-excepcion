@@ -1,0 +1,22 @@
+- ✓ [pc] la partida nueva empieza lejos de la puerta y con la vista de arriba {"x":38.93,"z":-6.16,"h":-0.24,"adentro":false,"k":1,"alto":61.4,"baja":0,"pista":"E o Espacio para subir al carro","puertas":""}
+- ✓ [pc] hay camino a pie del punto de partida al portón 63 m
+- ✓ [pc] llega caminando a la peatonal del portón {"x":-3.83,"z":8.77,"h":-0.15,"adentro":false,"k":1,"alto":59.8,"baja":0,"pista":"El portón se abre solo: camina hacia él","puertas":""} en 236 s
+- ✓ [pc] el modelo con interiores ya está 
+- ✓ [pc] al lado de la casa, el personaje y la cámara siguen como siempre {"x":-3.83,"z":8.77,"h":-0.15,"adentro":false,"k":1,"alto":59.8,"baja":0,"pista":"El portón se abre solo: camina hacia él","puertas":""}
+- ✓ [pc] dice cómo se entra, y el portón sigue cerrado El portón se abre solo: camina hacia él
+- ✓ [pc] con E (o «Abrir») se abre desde ahí 
+- ✓ [pc] y no abre el ropero 
+- ✓ [pc] sin nadie cerca se vuelve a cerrar 
+- ✓ [pc] se acerca al portón {"x":-4.85,"z":6.16,"h":-0.15,"adentro":false,"k":1,"alto":59.8,"baja":0,"pista":"El portón se abre solo: camina hacia él","puertas":"garajeA,garajeB"} en 17 s
+- ✓ [pc] y se abre solo 
+- ✓ [pc] entra al patio {"x":-4.44,"z":-0.36,"h":-0.07,"adentro":true,"k":0.64,"alto":22.5,"baja":0,"pista":"Adentro, las puertas también se abren solas: la roja lleva a la sala","puertas":""} en 65 s
+- ✓ [pc] adentro, lo dice Adentro, las puertas también se abren solas: la roja lleva a la sala
+- ✓ [pc] el aviso cabe en la pantalla 157,643,800
+- ✓ [pc] por la puerta roja pasa a la sala {"x":-2.07,"z":-1.38,"h":0,"adentro":true,"k":0.64,"alto":22,"baja":0,"pista":"Adentro, las puertas también se abren solas: la roja lleva a la sala","puertas":"principal,bano0"} en 60 s
+- ✓ [pc] está en la sala 
+- ✓ [pc] va al pie de la escalera {"x":-0.91,"z":-1.28,"h":0,"adentro":true,"k":0.64,"alto":22,"baja":0,"pista":"","puertas":"bano0"} en 34 s
+- ✓ [pc] sube al otro piso {"x":-1.7,"z":-1.5,"h":2.65,"adentro":true,"k":0.64,"alto":24.5,"baja":0,"pista":"","puertas":"bano1"} en 106 s
+- ✓ [pc] está arriba 2.65
+- ✓ [pc] sin errores en la consola 
+- ✓ [pc] si la casa no baja, lo dice La casa no termina de cargar: revisa tu conexión
+- ✓ [pc] y al volver la conexión se arma sola 6 bajadas cortadas
