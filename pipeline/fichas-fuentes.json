@@ -583,6 +583,51 @@
   ],
   "nota": "Motor, torque, caja, giro (13,4 m de diámetro), vías, llantas y frenos de la ficha del convertible de ultimatespecs, que trae el mismo motor (ahí pesa 1759 kg). No se encontró una prueba del cupé con esta caja: el peso, la velocidad y el 0 a 100 se pusieron dentro de lo que dice HowStuffWorks para los Impala SS de 1961 a 1964 (1481 a 1617 kg, 0 a 60 mph en 6,3 a 12,8 s, 103 a 140 mph), con el peso un poco arriba por la caja automática y los fluidos."
  },
+ "m_datsun_1200": {
+  "version": "Datsun 1200 de balde largo (GB120), A12 1.2 gasolina, MT 4 velocidades / 1973, restaurada, balde vacío",
+  "fuentes": [
+   "https://www.headlightmag.com/history-nissan-sunny-truck/",
+   "https://ecuador.patiotuerca.com/blog/la-datsun-1-200-abrio-el-camino-para-las-pick-up/",
+   "https://en.wikipedia.org/wiki/Nissan_A_engine",
+   "https://en.wikipedia.org/wiki/Nissan_Sunny"
+  ],
+  "estimado": [
+   "a100",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Medidas (4140 × 1495 × 1395 mm, 2530 entre ejes), peso, radio de giro (4,6 m), carga (500 kg), velocidad de fábrica (140 km/h) y frenos de tambor en las cuatro, de la historia de la Sunny Truck de headlightmag: la larga GB120 de 1973; motor A12 de 1171 cc, 68 PS a 6000 y 95 Nm a 3600. No se encontró una prueba con el 0 a 100: es estimado. PatioTuerca cuenta que se ensambló en Ecuador de 1986 a 1999, para 750 kg de carga."
+ },
+ "m_datsun_1200_chatarrera": {
+  "version": "Datsun 1200 de balde largo (GB120), A12 1.2 gasolina, MT 4 velocidades / 1973, de chatarrero, cargada",
+  "fuentes": [
+   "https://www.headlightmag.com/history-nissan-sunny-truck/",
+   "https://ecuador.patiotuerca.com/blog/la-datsun-1-200-abrio-el-camino-para-las-pick-up/",
+   "https://en.wikipedia.org/wiki/Nissan_A_engine",
+   "https://en.wikipedia.org/wiki/Nissan_Sunny"
+  ],
+  "estimado": [
+   "a100",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "La misma ficha de la Datsun 1200. Lo suyo (motor cansado, 320 kg de chatarra, frenos y llantas gastadas) es del juego."
+ },
+ "m_datsun_1200_cocos": {
+  "version": "Datsun 1200 de balde largo (GB120), A12 1.2 gasolina, MT 4 velocidades / 1973, de coco helado, cargada",
+  "fuentes": [
+   "https://www.headlightmag.com/history-nissan-sunny-truck/",
+   "https://ecuador.patiotuerca.com/blog/la-datsun-1-200-abrio-el-camino-para-las-pick-up/",
+   "https://en.wikipedia.org/wiki/Nissan_A_engine",
+   "https://en.wikipedia.org/wiki/Nissan_Sunny"
+  ],
+  "estimado": [
+   "a100",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "La misma ficha de la Datsun 1200. Lo suyo (450 kg de cocos y sacos) es del juego."
+ },
  "m_lada_niva": {
   "version": "VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora / 1977-1993",
   "fuentes": [

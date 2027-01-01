@@ -2,7 +2,7 @@
 // Cada fila: nombre, color en pantalla y, si sale más que los otros, cuántas veces más (en la calle mandan el blanco, el negro
 // y los grises). De dónde sale cada lista, para qué año y país es, los códigos de pintura y qué tan exacto es cada tono está en
 // pipeline/colores-fuentes.json. Un modelo nuevo necesita su lista aquí y sus fuentes allá (lo exige pipeline/smoke-colores.mjs).
-// La Ford F-600, la chiva y las tres Chevrolet Kodiak van con la pintura de sus láminas (cols en su fila de carmodels.js), y la Aymesa Andino, de la que no
+// La Ford F-600, la chiva, las tres Chevrolet Kodiak y las dos Datsun de trabajo van con la pintura de sus láminas (cols en su fila de carmodels.js), y la Aymesa Andino, de la que no
 // quedó ninguna carta de colores, con el gris carbón de la suya.
 export const COLORES = {
   m_deepal_s05: [['Mercury Silver', '#c5cacf', 3], ['Ganymede Grey', '#6f7175', 3], ['Deep Space Black', '#1c2024', 3], ['Moonlight White', '#edeeef', 4], ['Andromeda Blue', '#4f738f']],
@@ -44,6 +44,7 @@ export const COLORES = {
   m_ford_f_150: [['Agate Black', '#191a1b', 3], ['Antimatter Blue', '#222e48'], ['Atlas Blue', '#005c91'], ['Carbonized Gray', '#535457', 3], ['Guard', '#394438'], ['Iconic Silver', '#b4b6b9', 3], ['Kodiak Brown', '#482b21'], ['Lead Foot', '#756e70', 3], ['Oxford White', '#edeeee', 4], ['Race Red', '#c40f1a'], ['Rapid Red', '#90081b'], ['Smoked Quartz', '#434045', 3], ['Space White', '#efeeec', 4], ['Star White', '#f0f0ed', 4], ['Stone Gray', '#897b73', 3], ['Velocity Blue', '#006baf']],
   m_ford_mustang_gt: [['Grabber Blue', '#0260b0', 2], ['Atlas Blue', '#005c91', 2], ['Vapor Blue', '#4c6478'], ['Rapid Red', '#90081b', 2], ['Race Red', '#c40f1a', 2], ['Yellow Splash', '#d99c1c'], ['Shadow Black', '#141519', 3], ['Dark Matter Gray', '#3a373b', 2], ['Carbonized Gray', '#535457', 2], ['Ingot Silver', '#aeb0b3', 2], ['Oxford White', '#edeeee', 3]],
   m_chevrolet_impala_64: [['Lagoon Aqua', '#3c8b88', 3], ['Azure Aqua', '#9fcbc5'], ['Ermine White', '#e9e9e6'], ['Tuxedo Black', '#141414'], ['Ember Red', '#b3181a'], ['Palomar Red', '#7f1a1c'], ['Silver Blue', '#a3b5bd'], ['Daytona Blue', '#1d3354'], ['Satin Silver', '#b5b7b8'], ['Almond Fawn', '#b8a886'], ['Desert Beige', '#d3c8ae'], ['Saddle Tan', '#b08f62'], ['Goldwood Yellow', '#e3dfa6'], ['Meadow Green', '#6d8f78'], ['Bahama Green', '#2f4a2a']],
+  m_datsun_1200: [['Naranja', '#e26214', 4], ['Persimmon', '#b8391f'], ['Blanco', '#eceae3', 2], ['Marfil', '#e6ddc4'], ['Dark Green', '#1f3b2b'], ['Lime', '#a6b23c'], ['Azul Fuji metalizado', '#3b6a94'], ['Beige', '#c6b48f']],
   m_renault_logan: [['Negro Nacarado', '#17181a', 3], ['Blanco Glacial', '#f1f2f1', 4], ['Rojo Fuego', '#963536'], ['Gris Cassiopée', '#67686a', 3], ['Gris Estrella', '#bdbfbe', 3], ['Beige Duna', '#b3a68f']],
   m_renault_duster: [['Marrón Visón', '#54443b'], ['Blanco Glaciar', '#f1f2f1', 4], ['Beige Duna', '#b3a68f'], ['Gris Cassiopée', '#67686a', 3], ['Gris Estrella', '#bdbfbe', 3], ['Rojo Fuego', '#963536']],
   m_suzuki_swift: [['Premium Silver', '#a1a4a4', 3], ['Blanco', '#f1f0ed', 4], ['Super Black Pearl', '#27282a', 3], ['Mineral Gray', '#5d6062', 3], ['Speedy Blue', '#295f9e'], ['Burning Red Pearl', '#9e262b']],
