@@ -217,6 +217,12 @@ export class Bancas {
     this.trabaja(px, pz);
     this.sentados(dt, px, pz);
   }
+  // sin personas en la calle (traffic.js ponSinGente)
+  vacia() {
+    for (const p of [...this.van]) this.corta(p);
+    for (const p of this.gente) { if (p.b.quien[p.k] === p) p.b.quien[p.k] = null; this.T.crowd.remove(p.h); }
+    this.gente.length = 0;
+  }
   puebla(l, dens) {
     const T = this.T, quiere = Math.min(Math.round(this.cap * (T.scale ?? 1)), Math.round(l.length * 2 * 0.34 * dens));
     this.quiere = quiere; this.faltan = quiere - this.gente.length - this.van.size;

@@ -200,6 +200,7 @@ function impulso(v, q, vuela) {
   return { vx: x, vz: z, vy: vuela ? Math.min(5.4, 2.2 + q.dv * 0.12) : 1.2, h: 0.7 };
 }
 function gente(T, v, q, vuela) {
+  if (T.sinGente) return; // probando un vehículo sin personas en la calle (prueba.js)
   if (Math.abs(v.lift || 0) > 1) return; // en un puente no hay vereda a la que volver
   const ud = v.mesh ? v.mesh.userData.body.userData : {}, n = v.par ? 2 : 1;
   for (let i = 0; i < n; i++) {

@@ -22,5 +22,9 @@ for (const lowSpec of [false, true]) {
   check(`${lowSpec ? 'teléfono' : 'computadora'}: salen con su cupo y ropa variada`, on.length === T.fija.cap && ropa.size > on.length * 0.4 && on.some((s) => s.h.look.kind === 'kid'), `${on.length}, ${ropa.size} distintos, ${(ms / 89).toFixed(2)} ms por cuadro`);
   g.dispose(); for (let i = 0; i < 30; i++) T.update(1 / 30, jug);
   check('sin su lugar, nadie queda', T.fija.on.length === 0 && gentesFijas().n === 0, `${T.fija.on.length} ${gentesFijas().n}`);
+  // probando un vehículo «sin personas» (prueba.js): los carros siguen, la gente no; y al apagarlo vuelve
+  const W = new Traffic(new THREE.Scene(), world, { cars: 14, peds: 30, park: 0, metroBuses: 0, lowSpec, daynight: { hour: 12 }, metro: [], metroRoutes: [] }), corre = (k) => { let c = 0, p = 0, m = 0; for (let i = 0; i < k; i++) { W.update(1 / 30, jug); c = Math.max(c, W.vehicles.length); p = Math.max(p, W.peds.length); m = Math.max(m, W.crowd.list ? W.crowd.list.reduce((a, q) => a + (q.visible ? q.count : 0), 0) : 0); } return { c, p, m }; };
+  const con = corre(200); W.ponSinGente(true); const sin = corre(300); W.ponSinGente(false); const otra = corre(300);
+  check('sin personas quedan los carros y nadie a pie; al apagarlo, la gente vuelve', con.p > 3 && sin.c > 2 && sin.p === 0 && sin.m === 0 && otra.p > 3, JSON.stringify([con, sin, otra]));
 }
 console.log(fails ? `${fails} fallas` : 'bien'); process.exit(fails ? 1 : 0);

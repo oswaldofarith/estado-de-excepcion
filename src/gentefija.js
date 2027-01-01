@@ -42,6 +42,7 @@ export class GenteFija {
   }
   stats(x, z) { let cerca = 0, vivas = 0; TODOS.cerca(x, z, 200, (s) => { cerca++; if (viva(s.vida)) vivas++; }); return { todas: TODOS.n, cerca, vivas, on: this.on.length, cupo: this.cap, lleno: !!this.T.crowd.full, escala: this.T.scale }; }
   quita(s) { if (s.h) { this.T.crowd.remove(s.h); s.h = null; } s.p = null; }
+  vacia() { for (const s of this.on) this.quita(s); this.on = []; } // sin personas en la calle (traffic.js ponSinGente)
   escoge(px, pz) {
     const R = this.R, l = [], muertas = [];
     TODOS.cerca(px, pz, R + 25, (s) => {

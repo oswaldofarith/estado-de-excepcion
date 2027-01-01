@@ -39,7 +39,7 @@ const finge = (kmh, pisa) => page.evaluate(([k, p]) => {
   S.update = k === null ? S.__up : (dt, e) => S.__up(dt, e.vehicle ? { ...e, vehicle: doble(e.vehicle) } : e);
 }, [kmh, pisa]);
 const alVolante = () => page.evaluate(() => { const g = window.__gye, v = g.ownCar; v.driver = 'player'; g.player.vehicle = v; g.player.mesh.visible = false; v.radio = 2; });
-const escoge = async (re) => { const n = await page.evaluate((r) => { const a = window.__gye.admin, it = a.items.find((i) => i.tab === 'car' && new RegExp(r, 'i').test(i.name)); a.show(it); a.paintList(true); return it.name; }, re); await page.waitForTimeout(900); return n; };
+const escoge = async (re) => { const n = await page.evaluate((r) => { const a = window.__gye.admin, it = a.items.find((i) => i.tab === 'car' && new RegExp(r, 'i').test(i.name)); a.show(it); a.paintList(true); a.verOpts(true); return it.name; }, re); await page.waitForTimeout(900); return n; };
 try {
   await page.goto(base + '?hora=11', { waitUntil: 'domcontentloaded' });
   await ready(); await toca('#play'); await page.waitForTimeout(3000);

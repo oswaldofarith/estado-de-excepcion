@@ -9,7 +9,8 @@
 #probar p { margin: 14px 0 7px; font-size: 14px; opacity: .9; }
 #probar button { font: inherit; color: #fff; cursor: pointer; touch-action: manipulation; }
 #probar .lugares, #probar .gente { display: grid; gap: 7px; }
-#probar .lugares, #probar .gente { grid-template-columns: 1fr 1fr; }
+#probar .lugares { grid-template-columns: 1fr 1fr; }
+#probar .gente { grid-template-columns: repeat(3, 1fr); }
 #probar .lugares .grupo { grid-column: 1 / -1; margin: 5px 0 -2px; font-size: 12.5px; font-weight: 700; color: #ffd166; opacity: 1; }
 #probar .lugares .grupo:first-child { margin-top: 0; }
 #probar [role="radio"] { padding: 9px 13px; border: 2px solid #ffffff2b; border-radius: 12px; background: #ffffff12; text-align: left; }
@@ -50,9 +51,8 @@
 #prueba-bar kbd { font: 700 11px system-ui, sans-serif; background: #ffffffe6; color: #1a0f1f; border-radius: 3px; padding: 1px 5px; }
 body.touch #prueba-bar kbd { display: none; }
 body:not(.touch) #prueba-bar i { display: none; }
-body.probando :is(#radio, #btn-radio, #wallet, #fuel, #btn-map, #btn-fuel, #btn-metro, #btn-job, #btn-phone, #btn-hist, #job, #job-arrow, #mis, #mis-arrow, #alert, #duelo) { display: none !important; }
+body.probando :is(#radio, #btn-radio, #wallet, #fuel, #btn-fuel, #btn-metro, #btn-job, #btn-phone, #btn-hist, #job, #job-arrow, #mis, #mis-arrow, #alert, #duelo) { display: none !important; }
 body.probando #toast { top: calc(60px + env(safe-area-inset-top)); }
-body.probando #minimap { cursor: default; }
 @media (min-width: 701px) and (max-width: 1000px) {
   body.probando #place { max-width: calc(50vw - 215px); }
   #prueba-bar button { padding: 0 11px; font-size: 13px; }

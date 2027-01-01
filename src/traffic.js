@@ -740,6 +740,24 @@ export class Traffic {
     } else this.started = false;
     this.timer = 0;
   }
+  // probar un vehículo con el tráfico de siempre pero sin personas en la calle (prueba.js): nadie nuevo cabe en la
+  // multitud (crowd.add devuelve null) y los que había se van
+  ponSinGente(on) {
+    if (on === !!this.sinGente) return;
+    const C = this.crowd, L = this.life;
+    this.sinGente = on;
+    this.cupo ??= C.cap;
+    C.cap = on ? 0 : this.cupo;
+    this.timer = 0;
+    if (!on) { this.started = false; return; }
+    const fuera = (l) => { for (const p of l) C.remove(p.h); l.length = 0; };
+    if (this.bancas) this.bancas.vacia();
+    if (this.fija) this.fija.vacia();
+    fuera(this.peds); fuera(L.walkers); fuera(L.park);
+    for (const s of L.stations) { fuera(s.waiting); s.active = false; }
+    for (const s of L.stopsOn) fuera(s.people);
+    L.filled.clear(); // al volver la gente, los parques se pueblan otra vez
+  }
 
   update(dt, player) {
     if (this.vacio) return this.updateVacio(dt, player);
@@ -752,7 +770,7 @@ export class Traffic {
     const dens = this.density();
     const maxCars = Math.round(this.maxCars * dens.car * this.scale);
     // cuánta gente camina en el sector donde estás (panel de administración: ×1 es lo normal, 0 nadie)
-    const maxPeds = Math.round(this.maxPeds * dens.ped * this.scale * adminPrefs.freq('ped:*', sectorOf(px, pz)));
+    const maxPeds = this.sinGente ? 0 : Math.round(this.maxPeds * dens.ped * this.scale * adminPrefs.freq('ped:*', sectorOf(px, pz)));
     // al empezar, la ciudad ya está andando: se llenan las calles de una vez
     if (!this.started) {
       this.started = true;

@@ -58,6 +58,7 @@ export class Carjack {
 
   // el jugador toma el carro v, que manejaba la IA
   eject(v, player) {
+    if (this.traffic.sinGente) return null; // probando un vehículo sin personas en la calle (prueba.js)
     if (this.list.length >= 3) this.remove(this.list[0]);
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     // sale por la puerta del conductor (a la izquierda); si está tapada, por la derecha

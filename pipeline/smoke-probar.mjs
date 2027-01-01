@@ -21,7 +21,7 @@ if (setDetailTex) setDetailTex(4096);
 const { CAR_TYPES } = await import('../src/actors.js');
 const { Admin } = await import('../src/admin.js');
 const { carColors } = await import('../src/carmodels.js');
-const { LUGARES, salida, creaVehiculo, tipoValido } = await import('../src/prueba.js');
+const { LUGARES, MODOS, salida, creaVehiculo, tipoValido } = await import('../src/prueba.js');
 
 const a = Object.create(Admin.prototype);
 a.getLandmarks = () => null;
@@ -79,6 +79,8 @@ await R.init();
 const { handling } = await import('../src/actors.js'), { specDe, FisicaCarro } = await import('../src/rapierfisica.js'), { fichaDe } = await import('../src/fichas.js');
 const env = { heightAt, muros: () => {}, vias: () => [] }, DT = 1 / 60;
 const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_ford_mustang_gt', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
+check('de entrada salen otros vehículos sin personas, y se puede cambiar', MODOS.map((m) => m.g).join() === '2,1,0');
+check('un punto del mapa sale donde se encontró sitio', salida({ id: 'mapa', d: { x: 5, z: 6 }, pos: { x: 1, z: 2, h: 3 } }).h === 3 && salida({ id: 'mapa', d: { x: 5, z: 6 }, road: { x: 7, z: 8, d: 3 } }).x === 7);
 check('ocho lugares, con nombre propio cada uno', LUGARES.length === 8 && new Set(LUGARES.map((l) => l.id)).size === 8 && new Set(LUGARES.map((l) => l.name)).size === 8);
 const SUBE = { mapasingue: 0.24, penon: 0.18, joya: 0.25, grande: 0.25, costa: 0.4 }; // lo mínimo que tiene su subida
 for (const L of LUGARES) {

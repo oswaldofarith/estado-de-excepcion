@@ -322,11 +322,11 @@ export class Police {
     const o1 = makeOfficer();
     const [ox, oz] = P(Wd / 2 + 0.6, D / 2 + 0.9);
     this.addOfficer(p, o1, ox, oz, fa);
-    if (p.r && !this.traffic.vacio) this.buildReten(p);
+    if (p.r && !this.traffic.vacio && !this.traffic.sinGente) this.buildReten(p);
   }
 
   addOfficer(p, mesh, x, z, heading) {
-    if (this.traffic.vacio) return; // probando un vehículo «sin nada»: la garita sí, el policía no
+    if (this.traffic.vacio || this.traffic.sinGente) return; // probando un vehículo «sin nada» o sin personas: la garita sí, el policía no
     mesh.position.set(x, heightAt(x, z), z);
     mesh.rotation.y = -heading;
     this.scene.add(mesh);
@@ -547,14 +547,15 @@ export class Police {
         // en un barrio peligroso, además, parejas en moto
         if (parejas < (this.lowSpec ? 1 : 2) && zonaPeligrosa(this.world.sectors, px, pz)) this.spawnPatrol(px, pz, 'cruise', 'moto', null, true);
       }
+      const tropa = !this.traffic.sinGente; // estas llevan militares en el balde: sin personas en la calle, no salen (prueba.js)
       // patrullas militares del estado de excepción, siempre dando vueltas
       const mil = this.cars.filter((c) => c.driver === 'police' && c.kind === 'mil').length;
-      if (mil < (this.lowSpec ? 1 : 2) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'mil');
+      if (tropa && mil < (this.lowSpec ? 1 : 2) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'mil');
       // la de Segura EP con los militares en el balde, también siempre dando vueltas por la ciudad
-      if (!this.cars.some((c) => c.driver === 'police' && c.kind === 'muni' && !c.home) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'muni');
+      if (tropa && !this.cars.some((c) => c.driver === 'police' && c.kind === 'muni' && !c.home) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'muni');
       // y otra de ronda cerca de cada EAS armada
       for (const p of this.posts) {
-        if (!p.obj || p.k !== 'eas' || Math.hypot(p.b.x - px, p.b.z - pz) > 320) continue;
+        if (!tropa || !p.obj || p.k !== 'eas' || Math.hypot(p.b.x - px, p.b.z - pz) > 320) continue;
         if (!this.cars.some((c) => c.driver === 'police' && c.kind === 'muni' && c.home === p.b && c.mode !== 'parked')) this.spawnPatrol(px, pz, 'cruise', 'muni', p.b);
       }
     }
@@ -688,7 +689,7 @@ export class Police {
         }
       }
     }
-    if (!p.r) return;
+    if (!p.r || this.traffic.sinGente) return;
     // cruzar la línea del retén
     const r = p.r, ux = Math.cos(r.a), uz = Math.sin(r.a);
     // los carros de la IA pasan despacio

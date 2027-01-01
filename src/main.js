@@ -64,7 +64,7 @@ import { Fuel } from './fuel.js';
 import { MetroRide } from './metroride.js';
 import { AeroRide, AERO_FARE } from './aeroride.js';
 import { preloadRide, showRide, hideRide, preloadCarga, showCarga } from './rideview.js';
-import { Prueba, salida, creaVehiculo } from './prueba.js';
+import { LUGARES, Prueba, salida, creaVehiculo } from './prueba.js';
 import { Jobs } from './jobs.js';
 import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
@@ -186,7 +186,7 @@ async function boot() {
   // panel de administración (⚙️ Opciones → Administración, o ?admin): ver cada modelo aparte, cambiar el color de
   // los carros y apagar modelos; se engancha ahora, antes de armar la ciudad, para que lo apagado no se arme (admin.js)
   prueba = new Prueba({
-    ocupado: () => !running || traveling || admin.isOpen || (options && options.isOpen) || overlayOpen(),
+    ocupado: () => !running || traveling || admin.isOpen || (cityMap && cityMap.isOpen) || (options && options.isOpen) || overlayOpen(),
     precarga: (L) => { const p = salida(L), C = world.C; for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) { const i = Math.floor((p.x + dx * 220) / C), j = Math.floor((p.z + dz * 220) / C); if (`${i}_${j}` in world.manifest.chunks) world.region(i, j).promise.catch(() => {}); } },
     onEmpieza: (spec, L, gente) => probarVehiculo(spec, L, gente), onReinicia: () => probarVehiculo(prueba.spec, prueba.en.L, prueba.en.gente), onVuelve: () => volverAlAdmin(),
     onCierra: () => { clearPresses(); last = performance.now(); },
@@ -500,9 +500,9 @@ async function boot() {
   });
   missions.phone = phone;
   phone.rebuild([...MISSION_LIST, ...ENCARGOS], (m) => missions.done.has(m.id), (m) => missions.isAccepted(m) && !m.auto);
-  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); missions.drawMinimap(c, x, z, S, R); };
-  cityMap.overlay = (...a) => { police.drawCityMap(...a); missions.drawCityMap(...a); };
-  cityMap.onTravel = travelTo; // «Ir ahí» o T en el mapa
+  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); if (!prueba.activa) missions.drawMinimap(c, x, z, S, R); };
+  cityMap.overlay = (...a) => { police.drawCityMap(...a); if (!prueba.activa) missions.drawCityMap(...a); };
+  cityMap.onTravel = (d, road) => (prueba.activa ? pruebaAlMapa(d, road) : travelTo(d, road)); // «Ir ahí» o T en el mapa
   { const open = cityMap.open.bind(cityMap); cityMap.open = () => { preloadCarga(); open(); }; } // al abrir el mapa ya se baja la imagen de carga
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
@@ -750,8 +750,11 @@ function loadAround(x, z, onTick) {
 }
 
 // un tramo de calle libre cerca de (x, z): dónde va el carro (a la derecha, en el sentido de la vía) y dónde el personaje
-function travelSpot(x, z) {
-  const free = (px, pz, r, m) => !world.blocked(px, pz, m) && !elevated.near(px, pz) && !traffic.vehicles.some((v) => v !== ownCar && Math.hypot(v.pos.x - px, v.pos.z - pz) < r);
+// op (probando un vehículo): { medio, ancho }, que quepa entero a lo largo del tramo, sin casas ni agua adelante o atrás
+function travelSpot(x, z, op = null) {
+  const free = (px, pz, r, m) => !world.blocked(px, pz, m) && !elevated.near(px, pz) && !traffic.vehicles.some((v) => v !== ownCar && !(op && v === prueba.v) && Math.hypot(v.pos.x - px, v.pos.z - pz) < r);
+  const der = op ? Math.max(1.3, op.ancho / 2 + 0.25) : 1.3; // del filo de la calzada al centro del vehículo
+  const entero = (cx, cz, ux, uz) => !op || [-1, -0.5, 0.5, 1].every((k) => !world.blocked(cx + ux * op.medio * k, cz + uz * op.medio * k, op.ancho / 2));
   for (const R of [40, 120, 300]) {
     const list = [];
     for (const e of edgesNear(x, z, R)) {
@@ -767,9 +770,9 @@ function travelSpot(x, z) {
       for (const t of [0.5, 0.3, 0.7]) {
         const mx = e.a.x + (e.b.x - e.a.x) * t, mz = e.a.z + (e.b.z - e.a.z) * t;
         for (const s of e.oneway ? [1] : [1, -1]) {
-          const cx = mx + nx * s * (e.w / 2 - 1.3), cz = mz + nz * s * (e.w / 2 - 1.3);
+          const cx = mx + nx * s * (e.w / 2 - der), cz = mz + nz * s * (e.w / 2 - der);
           const px = mx + nx * s * (e.w / 2 + 1.8), pz = mz + nz * s * (e.w / 2 + 1.8);
-          if (!free(cx, cz, 6, 1.2) || !free(px, pz, 2.5, 0.4)) continue;
+          if (!free(cx, cz, 6, 1.2) || !free(px, pz, 2.5, 0.4) || !entero(cx, cz, ux, uz)) continue;
           return { cx, cz, ca: s > 0 ? a : a + Math.PI, px, pz };
         }
       }
@@ -1018,14 +1021,56 @@ function cargaPrueba(x, z, onTick) {
     tick();
   });
 }
+// «Ir ahí» (o T) en el mapa, durante una prueba: el mismo vehículo, sano, en el punto marcado. Devuelve el motivo si no se puede
+function pruebaAlMapa(d, road) {
+  if (!running || !player || traveling || !prueba.spec) return 'Espera un momento.';
+  const B = world.bounds;
+  if (d.x < B.minX || d.x > B.maxX || d.z < B.minZ || d.z > B.maxZ) return 'Ese punto queda fuera de la ciudad del juego. Marca otro lugar.';
+  if (!road && world.inWater && world.inWater(d.x, d.z)) return 'Ahí solo hay agua. Marca un punto en tierra firme.';
+  const agua = world.inWater && world.inWater(d.x, d.z), nom = (agua && hud.sectors && hud.sectors.at(road.x, road.z)) || (!agua && d.name) || 'el punto marcado';
+  probarVehiculo(prueba.spec, { id: 'mapa', name: nom.replace(/^./, (c) => c.toUpperCase()), d: { x: d.x, z: d.z }, road }, prueba.en.gente);
+  return null;
+}
+// dónde cabe el vehículo cerca de un punto del mapa: en la calle, si pasa al lado; si no, en terreno casi plano y
+// despejado junto al punto, y si tampoco, en la calle más cercana
+function sitioPrueba({ d, road }, tipo) {
+  const t = CAR_TYPES[tipo] || {}, op = { medio: Math.max(t.L || 5, t.pl || 0) / 2 + Math.abs(t.po || 0), ancho: t.W || 2 };
+  const calle = () => { const s = road && travelSpot(road.x, road.z, op); return s ? { x: s.cx, z: s.cz, h: s.ca } : null; };
+  return (road && road.d < 60 && calle()) || campoLibre(d.x, d.z, op) || calle();
+}
+function campoLibre(x, z, { medio, ancho }) {
+  const arboles = [], R = 42 + medio, p = { x: 0, z: 0 }, out = { x: 0, z: 0, hit: false };
+  for (const ch of world.chunks.values()) { const t = ch.data && ch.data.trees; if (t) for (let k = 0; k < t.length; k += 2) if (Math.hypot(t[k] - x, t[k + 1] - z) < R) arboles.push(t[k], t[k + 1]); }
+  const cabe = (cx, cz, h) => {
+    const ux = Math.cos(h), uz = Math.sin(h), y = (u, w) => heightAt(cx + ux * u - uz * w, cz + uz * u + ux * w);
+    if (Math.abs(y(medio, 0) - y(-medio, 0)) / (2 * medio) > 0.16) return false;
+    for (let k = 0; k <= 4; k++) {
+      const u = medio * (k / 2 - 1);
+      p.x = cx + ux * u; p.z = cz + uz * u;
+      if (Math.abs(y(u, 1) - y(u, -1)) / 2 > 0.12 || world.blocked(p.x, p.z, ancho / 2 + 0.4) || elevated.near(p.x, p.z)) return false;
+      world.collide(p, ancho / 2 + 0.3, out);
+      if (out.hit) return false;
+    }
+    for (let k = 0; k < arboles.length; k += 2) { const dx = arboles[k] - cx, dz = arboles[k + 1] - cz; if (Math.abs(dx * ux + dz * uz) < medio + 2 && Math.abs(dz * ux - dx * uz) < ancho / 2 + 1) return false; }
+    return !traffic.vehicles.some((v) => v !== prueba.v && Math.hypot(v.pos.x - cx, v.pos.z - cz) < medio + 3);
+  };
+  for (let r = 0; r <= 40; r += 2.5) for (let k = 0, n = Math.max(1, Math.ceil(r * 1.2)); k < n; k++) {
+    const a = (k / n) * Math.PI * 2, cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r;
+    if (world.blocked(cx, cz, ancho / 2)) continue;
+    for (let g = 0; g < 4; g++) if (cabe(cx, cz, (g * Math.PI) / 4)) return { x: cx, z: cz, h: (g * Math.PI) / 4 };
+  }
+  return null;
+}
 async function probarVehiculo(spec, L, gente) {
   if (traveling || !player || !spec) return;
-  const p = salida(L), nueva = !prueba.activa;
+  const nueva = !prueba.activa, antes = prueba.en, desde = { x: player.pos.x, z: player.pos.z };
+  let p = salida(L);
   if (nueva) {
     saveNow();
     saveGame.ok = false;
     prueba.activa = true;
     police.forgive(); police.mute = true;
+    if (missions) for (const p of missions.people.values()) if (p.g) p.g.visible = false; // los de las misiones, que aquí no corren
     fuelSt.libre = true;
     sound.soloCarro(); radio.update(0, { vehicle: null }); // se oye solo el vehículo, sin radio; la del juego queda como la tenías
   }
@@ -1034,20 +1079,34 @@ async function probarVehiculo(spec, L, gente) {
   if (admin.isOpen) admin.close();
   prueba.spec = spec; prueba.en = { L, gente };
   prueba.barra(true);
-  if (gente === !!traffic.vacio || (nueva && !gente)) ponGente(gente);
-  hud.setDest(null);
-  const el = document.getElementById('travel');
-  if (!estaCerca(p.x, p.z, 170)) {
-    const carga = showCarga(el), msg = (n) => carga.setText(`🛣️ ${L.name}<small>${n ? `Preparando la prueba (${n})` : 'Listo'}</small>`);
+  ponGente(gente);
+  const el = document.getElementById('travel'), lejos = !estaCerca(p.x, p.z, 170), busca = !!L.d && !L.pos;
+  let ok = true;
+  if (lejos) {
+    const carga = showCarga(el), msg = (n) => carga.setText(`🛣️ ${escH(L.name)}<small>${n ? `Preparando la prueba (${n})` : 'Listo'}</small>`);
     msg(1);
     el.classList.remove('hidden');
-    if (!await cargaPrueba(p.x, p.z, msg)) {
+    ok = await cargaPrueba(p.x, p.z, msg);
+    if (!ok && !busca) {
       finishTravel(el);
       volverAlAdmin('No se pudo cargar el mapa de ' + L.name + '. Revisa la conexión y vuelve a probar.');
       return;
     }
   }
-  landmarks.prepare(p.x, p.z, 220);
+  if (ok) landmarks.prepare(p.x, p.z, 220);
+  if (busca) { // un punto del mapa: ¿dónde cabe? Si no cabe cerca, o no cargó, sigue donde estaba, sin mover nada
+    L.pos = ok ? sitioPrueba(L, spec.tipo) : null;
+    if (!L.pos) {
+      prueba.en = antes;
+      if (lejos) await cargaPrueba(desde.x, desde.z);
+      finishTravel(el);
+      hud.toast(`<b>No se pudo llegar ahí</b>${ok ? 'No encontré dónde poner el vehículo cerca de ese punto.' : 'La zona tardó demasiado en cargar.'} Prueba marcando otro lugar.`, 5);
+      return;
+    }
+    p = salida(L);
+  }
+  if (lejos) traffic.started = false; // la calle de allá se llena de una vez
+  if (!antes || antes.L !== L) hud.setDest(null);
   // el de antes se va y sale uno nuevo, sano y con el tanque lleno
   const pv = player.vehicle, viejo = prueba.v;
   if (pv) { pv.driver = null; player.vehicle = null; player.standUp(); }
@@ -1056,7 +1115,7 @@ async function probarVehiculo(spec, L, gente) {
   const v = (prueba.v = creaVehiculo(world, spec, p.x, p.z, p.h));
   traffic.addVehicle(v);
   if (v.amb) ambulances.vans.push(v); else if (v.fire === true) fire.trucks.push(v);
-  if (v.squad) v.squad.visible = gente;
+  if (v.squad) v.squad.visible = gente === 1;
   v.driver = 'player';
   player.vehicle = v; player.mesh.visible = false; player.cojera.cura();
   player.pos.x = p.x; player.pos.z = p.z; player.heading = p.h; player.speed = 0;
@@ -1068,16 +1127,26 @@ async function probarVehiculo(spec, L, gente) {
   corte = true;
   if (!gente) traffic.timer = 0;
   finishTravel(el);
-  const ml = modelLabel(v);
-  hud.toast(`<b>${escH(spec.name || (ml && ml.name) || 'Vehículo')}</b>${L.name}, ${L.monte ? (gente && !L.solo ? 'con gente y tráfico en las calles cercanas' : 'sin nadie alrededor') : gente ? 'con gente y tráfico' : 'sin nada en la calle'}. Esta prueba no cambia tu partida.`, 5);
+  const ml = modelLabel(v), quien = [L.monte ? 'sin nadie alrededor' : 'sin nada en la calle', 'con gente y tráfico', 'con otros vehículos y sin personas'];
+  hud.toast(`<b>${escH(spec.name || (ml && ml.name) || 'Vehículo')}</b>${escH(L.name)}, ${quien[L.solo ? 0 : gente]}${gente && L.monte && !L.solo ? ' en las calles cercanas' : ''}. Esta prueba no cambia tu partida.`, 5);
 }
-// con la gente, los carros y los puestos de siempre, o con la calle vacía (los edificios y los árboles se quedan)
-function ponGente(on) {
-  traffic.ponVacio(!on, prueba.v);
-  police.rearma(); fire.rearma();
-  if (!on) parkedCars.refresh(1e6, 1e6);
+// quién hay alrededor (MODOS de prueba.js): 2, otros vehículos sin personas; 1, con todo, como en la partida; 0, la calle
+// vacía (los edificios y los árboles se quedan)
+let hayGente = 1;
+function ponGente(modo) {
+  if (modo === hayGente) return;
+  const vacio = !modo;
+  hayGente = modo;
+  while (modo !== 1 && carjack.list.length) carjack.remove(carjack.list[0]);
+  traffic.ponSinGente(modo === 2);
+  if (vacio !== !!traffic.vacio) {
+    traffic.ponVacio(vacio, prueba.v);
+    fire.rearma();
+    if (vacio) parkedCars.refresh(1e6, 1e6);
+  }
+  police.rearma();
   const mallas = [...militares.mallas || [], ...umos.mallas || []].map((m) => m.mesh).concat(militares.reserva, umos.reserva, barrio.crowd ? barrio.crowd.list : []);
-  for (const m of mallas) if (m) m.visible = on;
+  for (const m of mallas) if (m) m.visible = modo === 1;
 }
 // el panel otra vez, en el mismo vehículo
 function volverAlAdmin(msg = '') {
@@ -1436,7 +1505,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen) || (admin && admin.isOpen) || (prueba && prueba.isOpen) || overlayOpen()) { if (running) requestAnimationFrame(frame); return; }
-  const enPrueba = !!prueba && prueba.activa, vacio = !!traffic.vacio; // probando un vehículo desde el panel (prueba.js); vacio: «sin nada»
+  const enPrueba = !!prueba && prueba.activa, vacio = !!traffic.vacio, solos = hayGente !== 1; // probando un vehículo desde el panel (prueba.js); vacio: «sin nada»; solos: sin personas
   pollInput();
   handleActions(player, hud, sound, enPrueba ? null : radio, () => vestuario.open()); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
@@ -1459,8 +1528,8 @@ function frame(now) {
   vestuario.update(dt, camera); // ¿junto al ropero? (E)
   entradas.update(dt, camera); // ¿frente a la puerta de una casa? (se abre sola, o con E)
   if (!vacio) parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos
-  if (vacio) barrio.update(dt, 1e6, 1e6); else barrio.update(dt, player.pos.x, player.pos.z); // (sin vendedores, pero los rótulos sí se prenden de noche)
-  if (!vacio) cangrejales.update(dt, player.pos.x, player.pos.z, { vehicle: player.vehicle });
+  if (solos) barrio.update(dt, 1e6, 1e6); else barrio.update(dt, player.pos.x, player.pos.z); // (sin vendedores, pero los rótulos sí se prenden de noche)
+  if (solos) cangrejales.update(dt, 1e6, 1e6); else cangrejales.update(dt, player.pos.x, player.pos.z, { vehicle: player.vehicle });
   police.update(dt, player);
   fire.update(dt, player);
   ambulances.update(dt, player);
@@ -1502,7 +1571,7 @@ function frame(now) {
   salpica.update(dt, { vehicles: traffic.vehicles, wet: lluvia.wet, px: player.pos.x, pz: player.pos.z, player, env: sndEnv, cam: camera, alto: renderer.domElement.height, cielo: daynight.sky }); // el agua de los charcos, a los lados
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   sientaEnMoto(player, dt, groundY); // y en la moto
-  if (!vacio) { militares.emite(dt, camera); umos.emite(dt, camera); } // con los carros y la cámara ya en su sitio
+  if (!solos) { militares.emite(dt, camera); umos.emite(dt, camera); } // con los carros y la cámara ya en su sitio
   const tunel = verTunel();
   if (tunel) {
     camera.layers.set(tunel === 3 ? 0 : XRAY);
@@ -1605,7 +1674,7 @@ function resumeToast() {
 const openMap = (kbd) => {
   // con otro panel o la pantalla de viaje encima, el mapa no se abre por debajo
   if (traveling || (options && options.isOpen) || (phone && phone.isOpen) || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (admin && admin.isOpen) || overlayOpen()) return;
-  if (prueba && prueba.activa) return;
+  if (prueba && prueba.isOpen) return;
   if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
 // entrada escondida al panel de administración (no está en ningún menú, para que los jugadores no lo vean):
 // ?admin o #admin en la dirección, cinco toques o clics seguidos en la portada, o escribir «admin» en la
@@ -1676,4 +1745,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { skids, interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { LUGARES, skids, interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

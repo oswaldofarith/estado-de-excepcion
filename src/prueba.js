@@ -1,5 +1,6 @@
 // Probar un vehículo desde el panel de administración: el botón «Probar» de cada uno pregunta dónde (cuatro
-// calles o cuatro cerros sin calle) y si con gente y tráfico o sin nada, y te deja al volante. Este
+// calles o cuatro cerros sin calle) y con quién alrededor (MODOS), y te deja al volante; desde el mapa (M) se pasa a
+// cualquier otro sitio con el mismo vehículo. Este
 // módulo tiene los lugares, la pregunta y los botones que se ven mientras dura la prueba; main.js la arma.
 // Mientras dura se oye solo el vehículo (sin radio ni calle, audio.js), no se guarda la partida, no hay trabajos ni misiones y la policía no te busca; al cerrar el panel
 // después de probar, la página se recarga y la partida sigue donde estaba.
@@ -24,7 +25,15 @@ export const LUGARES = [
   { id: 'grande', name: 'Cerro Grande', sub: 'Durán, subida pareja', monte: true, solo: true, p: [10460, -1560], g: 300 },
   { id: 'costa', name: 'Vía a la Costa', sub: 'El más duro', monte: true, p: [-13160, -1210], g: 255 },
 ];
+// Qué hay alrededor; el primero es el de siempre al empezar. El número es lo que se guarda en `gente`.
+export const MODOS = [
+  { g: 2, name: 'Otros vehículos', sub: 'Sin personas' },
+  { g: 1, name: 'Vehículos y gente', sub: 'Como en la partida' },
+  { g: 0, name: 'Sin nada', sub: 'Todo vacío' },
+];
 export function salida(L) {
+  if (L.pos) return { ...L.pos }; // un punto marcado en el mapa: main.js ya buscó dónde cabe
+  if (L.d) return { ...(L.road || L.d), h: 0 }; // (todavía no: se carga esa zona y se busca)
   if (L.p) return { x: L.p[0], z: L.p[1], h: Math.atan2(Math.sin((L.g * Math.PI) / 180), Math.cos((L.g * Math.PI) / 180)) };
   const h = Math.atan2(L.b[1] - L.a[1], L.b[0] - L.a[0]), ux = Math.cos(h), uz = Math.sin(h);
   return { x: L.a[0] + ux * L.u - uz * L.der, z: L.a[1] + uz * L.u + ux * L.der, h };
@@ -46,21 +55,23 @@ export function creaVehiculo(world, spec, x, z, h) {
 }
 export const tipoValido = (k) => !!CAR_TYPES[k];
 
-const BLOQUEA = new Set(['KeyM', 'KeyP', 'KeyJ', 'KeyG', 'KeyB', 'Tab']); // mapa, teléfono, trabajo, gasolinera, metro, historial
+const BLOQUEA = new Set(['KeyP', 'KeyJ', 'KeyG', 'KeyB', 'Tab']); // teléfono, trabajo, gasolinera, metro, historial
 
 export class Prueba {
-  // onEmpieza(spec, lugar, conGente), onReinicia(), onVuelve(); ocupado(): hay otra pantalla encima; precarga(lugar)
+  // onEmpieza(spec, lugar, modo), onReinicia(), onVuelve(); ocupado(): hay otra pantalla encima; precarga(lugar)
   constructor(o) {
     Object.assign(this, o);
     this.activa = false; // hay una prueba en marcha (o el panel abierto después de una)
     this.isOpen = false; // la pregunta, en pantalla
     this.spec = null; this.v = null; this.en = null; // en: { L, gente } de la prueba en marcha
-    this.lugar = 'lomas'; this.gente = true; // lo último que se escogió
+    this.lugar = 'lomas'; this.gente = MODOS[0].g; // lo último que se escogió
     this.dlg = null; this.bar = null;
     // va antes que el panel (se crea primero): con la pregunta abierta, las teclas son de ella
     addEventListener('keydown', (e) => this.tecla(e), true);
   }
-  get L() { return LUGARES.find((l) => l.id === this.lugar); }
+  // los lugares de la pregunta; si se llegó a uno con el mapa, también ese («Donde estás»)
+  get lista() { return this.aqui ? [...LUGARES, this.aqui] : LUGARES; }
+  get L() { return this.lista.find((l) => l.id === this.lugar) || LUGARES[0]; }
 
   // ---------- la pregunta ----------
   pregunta(spec, aviso = '') {
@@ -76,18 +87,21 @@ export class Prueba {
         if (e.target === this.dlg || e.target.closest('[data-no]')) return this.cierra();
         const l = e.target.closest('[data-lugar]'), g = e.target.closest('[data-gente]');
         if (l) return this.escoge(l.dataset.lugar, this.gente);
-        if (g) return this.escoge(this.lugar, g.dataset.gente === '1');
+        if (g) return this.escoge(this.lugar, +g.dataset.gente);
         if (e.target.closest('[data-si]')) this.empieza();
       });
     }
     const cambia = this.activa && spec === this.spec && !aviso;
+    this.aqui = cambia && this.en && this.en.L.d ? this.en.L : null;
     if (cambia && this.en) { this.lugar = this.en.L.id; this.gente = this.en.gente; }
+    if (!this.lista.some((l) => l.id === this.lugar)) this.lugar = LUGARES[0].id;
+    const boton = (l, n = l.name, s = l.sub) => `<button role="radio" data-lugar="${l.id}"><b>${esc(n)}</b><small>${esc(s)}</small></button>`;
     this.dlg.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="probar-t">
       <h2 id="probar-t">${cambia ? 'Cambiar de lugar' : 'Probar'}<small>${esc(spec.name)}</small></h2>${aviso ? `<p class="mal" role="alert">${esc(aviso)}</p>` : ''}
       <p id="probar-d">¿Dónde lo quieres probar?</p>
-      <div class="lugares" role="radiogroup" aria-labelledby="probar-d">${[false, true].map((m) => `<p class="grupo" role="presentation">${m ? 'Cerros, sin calle' : 'En la calle'}</p>` + LUGARES.filter((l) => !!l.monte === m).map((l) => `<button role="radio" data-lugar="${l.id}"><b>${l.name}</b><small>${l.sub}</small></button>`).join('')).join('')}</div>
+      <div class="lugares" role="radiogroup" aria-labelledby="probar-d">${[false, true].map((m) => `<p class="grupo" role="presentation">${m ? 'Cerros, sin calle' : 'En la calle'}</p>` + LUGARES.filter((l) => !!l.monte === m).map((l) => boton(l)).join('')).join('')}${this.aqui ? `<p class="grupo" role="presentation">En el mapa</p>${boton(this.aqui, 'Donde llegaste', this.aqui.name)}` : ''}</div>
       <p id="probar-g">¿Con quién alrededor?</p>
-      <div class="gente" role="radiogroup" aria-labelledby="probar-g"><button role="radio" data-gente="1"><b>Con gente y tráfico</b><small data-quien></small></button><button role="radio" data-gente="0"><b>Sin nada</b><small>Todo vacío</small></button></div>
+      <div class="gente" role="radiogroup" aria-labelledby="probar-g">${MODOS.map((m) => `<button role="radio" data-gente="${m.g}"><b>${m.name}</b><small></small></button>`).join('')}</div>
       <div class="pie"><button data-no>Cancelar</button><button data-si>${cambia ? 'Ir ahí' : 'Empezar la prueba'}</button></div></div>`;
     this.dlg.classList.remove('hidden');
     this.escoge(this.lugar, this.gente);
@@ -96,10 +110,10 @@ export class Prueba {
   escoge(lugar, gente) {
     this.lugar = lugar; this.gente = gente;
     for (const b of this.dlg.querySelectorAll('[role="radio"]')) {
-      const on = b.dataset.lugar ? b.dataset.lugar === lugar : (b.dataset.gente === '1') === gente;
+      const on = b.dataset.lugar ? b.dataset.lugar === lugar : +b.dataset.gente === gente;
       b.setAttribute('aria-checked', on); b.classList.toggle('on', on);
     }
-    this.dlg.querySelector('[data-quien]').textContent = this.L.solo ? 'Aquí no pasa nadie' : this.L.monte ? 'En las calles cercanas' : 'Peatones y otros vehículos';
+    for (const m of MODOS) this.dlg.querySelector(`[data-gente="${m.g}"] small`).textContent = m.g && this.L.solo ? 'Aquí no pasa nadie' : m.g && this.L.monte ? 'En las calles cercanas' : m.sub;
     if (this.precarga) this.precarga(this.L); // el mapa de ese lugar ya va bajando mientras se escoge lo demás
   }
   cierra() {
@@ -129,9 +143,13 @@ export class Prueba {
       }
       if (c === 'ArrowUp' || c === 'ArrowDown' || c === 'KeyW' || c === 'KeyS') {
         e.preventDefault();
-        const i = LUGARES.indexOf(this.L), n = LUGARES.length;
-        this.escoge(LUGARES[(i + (c === 'ArrowUp' || c === 'KeyW' ? n - 1 : 1)) % n].id, this.gente);
-      } else if (c === 'ArrowLeft' || c === 'ArrowRight' || c === 'KeyA' || c === 'KeyD') { e.preventDefault(); this.escoge(this.lugar, !this.gente); }
+        const l = this.lista, i = l.indexOf(this.L), n = l.length;
+        this.escoge(l[(i + (c === 'ArrowUp' || c === 'KeyW' ? n - 1 : 1)) % n].id, this.gente);
+      } else if (c === 'ArrowLeft' || c === 'ArrowRight' || c === 'KeyA' || c === 'KeyD') {
+        e.preventDefault();
+        const i = MODOS.findIndex((m) => m.g === this.gente), n = MODOS.length;
+        this.escoge(this.lugar, MODOS[(i + (c === 'ArrowLeft' || c === 'KeyA' ? n - 1 : 1)) % n].g);
+      }
       else if (/^(Digit|Numpad)[1-8]$/.test(c)) { e.preventDefault(); this.escoge(LUGARES[+c.slice(-1) - 1].id, this.gente); }
       else if (c === 'Tab') { // el foco no se sale de la pregunta
         const f = [...this.dlg.querySelectorAll('button')], i = f.indexOf(foco);
