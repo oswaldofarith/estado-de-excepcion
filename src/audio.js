@@ -492,11 +492,12 @@ export class CityAudio {
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = env.soloMotor ? 0 : clamp(sp / 30, 0, 1.3);
       const lodo = !electric && snd.barro && !env.soloMotor ? 1 : 0; // llantas de lodo: rugen contra el asfalto y zumban según lo rápido que ruedan
-      const k = this.solo ? 5 : 1; // probando un vehículo no hay nada más que las tape: las llantas y el viento, al frente y con más agudos
+      const k = this.solo ? (electric ? 6.5 : 5) : 1; // probando un vehículo no hay nada más que las tape: las llantas y el viento, al frente y con más agudos
       S(this.road.g.gain, v * (lodo ? 0.085 : 0.045) * k, 0.2);
       S(this.road.f.frequency, this.solo ? 420 + v * 620 : 260 + v * 260, 0.2);
       S(this.wind.g.gain, v * v * 0.018 * k, 0.2);
-      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + (dead ? 0 : load * 0.012) : lodo * clamp((sp - 4) / 18, 0, 1) * 0.03;
+      const e = this.solo ? 2.5 : 1; // (y el zumbido del motor eléctrico, que se note al pisar)
+      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + (dead ? 0 : load * 0.012 * e) : lodo * clamp((sp - 4) / 18, 0, 1) * 0.03;
       S(this.whine.gain, wv, 0.12);
       S(this.whineF.frequency, lodo ? 380 : 900, 0.2);
       S(this.w1.frequency, lodo ? 60 + sp * 13 : (260 + sp * 34) * (snd.p || 1), 0.05);
