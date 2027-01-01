@@ -19,3 +19,6 @@ node empaca.mjs <salida> public/carros3d pipeline/jj/codec.mjs m_chevrolet_impal
   hace con miguitas de bulto. La llanta está torneada, con su tapacubos y sus doce ranuras.
 - No lleva el emblema ni las letras.
 - `aligera` es el de `pipeline/policia-3d`.
+
+Manejo: se mece y dobla abierto, pero en las 432 pruebas de `vuelca-manejo.mjs` y en las de `golpes-manejo.mjs` no se vuelca. Con el centro de
+gravedad más bajo (33) y los amortiguadores de base daba un vuelco en cada una, así que se quedó en 38.
