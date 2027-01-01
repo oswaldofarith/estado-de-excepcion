@@ -108,6 +108,9 @@ const D = {
   // camiones de trompa: los arma camiones.js
   'Ford F-600 1977': { hl: 'round', gr: 'bars', tl: 'round', wh: 'steel', camion: 'f600' },
   'Chiva fiestera': { hl: 'round', gr: 'bars', tl: 'round', wh: 'steel', camion: 'chiva' },
+  'Chevrolet Kodiak 4x4': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'kodiak4x4' },
+  'Chevrolet Kodiak volqueta': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'volqueta' },
+  'Chevrolet Kodiak tanquero': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'tanquero' },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
