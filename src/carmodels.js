@@ -51,6 +51,11 @@ const LIST = [
   ['Ford Mustang GT', 'f', 4.81, 1.92, 1.40, 0.7, { v8: 1, raro: 1, lejos: 1, max: 53, acc: 19, mass: 1.2, zonas: { samborondon: 2.6, costa: 1.5, daule: 0.9, centro: 0.7, duran: 0.35, sur: 0.35, oeste: 0.25 },
     man: { agarre: 1.12, giro: 1.05, volante: 1.22, inercia: 1, freno: 1.15, rolido: 0.55, resorte: 1.55, comprime: 1.6, rebota: 2.4, barra: 1.2, subida: 0.17, traccion: 0, delante: 1.03, atras: 1.04, peso: 0.06, cg: 0.36, r: 0.343, bajo: 0.24 },
     snd: { p: 0.92, rough: 0.16, cruce: 1, vol: 1.15, brillo: 1.2, aire: 1.5, marchas: 6, petardeo: 0.35 }, note: 'deportivo de tracción trasera, V8 de 5 litros' }],
+  // El Chevrolet Impala de 1964 de dos puertas, hecho con la lámina de Oswaldo (pipeline/chevrolet-impala-64): largo, ancho y blando, con
+  // V8 de 327 pulgadas y caja automática de dos marchas. Empuja con calma y se mece; de tambores, frena largo. Su manejo sale de src/fichas.js.
+  ['Chevrolet Impala 64', 's', 5.33, 2.02, 1.41, 0.7, { v8: 1, raro: 1, lejos: 1, max: 43, acc: 11.5, mass: 1.18, zonas: { centro: 1.4, sur: 1.5, samborondon: 1.4, costa: 1.5, duran: 0.9, daule: 0.8, oeste: 0.6 },
+    man: { agarre: 0.84, giro: 0.96, volante: 0.72, inercia: 1.12, freno: 0.8, rolido: 1.9, resorte: 0.62, comprime: 0.85, rebota: 1.2, barra: 0.6, subida: 0.17, traccion: 0, delante: 0.97, atras: 1.02, peso: 0.06, cg: 0.4, r: 0.332, bajo: 0.28 },
+    snd: { p: 0.74, rough: 0.14, cruce: 1, vol: 1.08, brillo: 0.78, aire: 0.9, marchas: 2 }, note: 'clásico de 1964, V8 y caja de dos marchas' }],
   // dos camiones de trompa, hechos de sus láminas (pipeline/f600-chiva). La chiva va siempre con su pintura: no se repinta (sinPintar)
   ['Ford F-600 1977', 'p', 6.9, 2.5, 2.55, 0.8, { id: 'm_ford_f_600', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 4.7, mass: 2.9, note: 'camión viejo de trompa, con el cajón de madera vacío',
     circles: [-2.3, 0, 2.3], cols: ['#c4302a'], cabina: { piso: 0.8, x: 0.76, y: 1.32, d: 0.42 },
@@ -273,7 +278,7 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
 // (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire;
-// cruce: 1, el V8 de cigüeñal cruzado (el Mustang), que gorgotea.
+// cruce: 1, el V8 de cigüeñal cruzado (el Mustang y el Impala), que gorgotea.
 // barro: 1, llantas de lodo, que rugen y zumban al rodar. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
@@ -292,7 +297,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;

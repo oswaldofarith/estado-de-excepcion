@@ -92,6 +92,7 @@ export const REAL = {
   m_vw_escarabajo: ['1300 gasolina MT 44 PS, 1970-1973', 'clasico', 125, 25, 43, 86, 800, 'T', 0, 0, 'a'],
   m_chevrolet_vitara: ['1.6 8v gasolina MT 4x4 3 puertas, 1988-1995', 'clasico', 144, 15, 79, 127, 1020, '4', 0, 0, ''],
   m_ford_mustang_gt: ['Mustang GT 5.0 V8 Coyote, MT 6 velocidades, séptima generación, 2024', 'sedan', 250, 5.3, 446, 540, 1733, 'T', 6.1, 0, ''],
+  m_chevrolet_impala_64: ['Impala Sport Coupe 1964, V8 327 Turbo-Fire de 300 hp, automática Powerglide de 2 marchas', 'clasico', 185, 9.5, 300, 488, 1690, 'T', 6.7, 0, 'vak'],
   m_lada_niva: ['VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora, 1977-1993', 'clasico', 132, 23, 78, 120, 1150, '4', 5.5, 58, ''],
   m_toyota_land_cruiser_fj40: ['FJ40 techo duro, 2F 4.2 gasolina de 6 cilindros, MT 4 velocidades, 4x4 con reductora, 1975-1978', 'clasico', 130, 20, 135, 271, 1710, '4', 5.3, 0, 'ap'],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
@@ -152,6 +153,7 @@ const AJUSTE = {
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
   m_ford_mustang_gt: { cg: 28, agarre: 1.55, freno: 4.8, giro: 4.9, acel: 130, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes
+  m_chevrolet_impala_64: { cg: 38, agarre: 1.06, freno: 7.6, giro: 5.5, acel: 125, pend: 34 }, // largo y blando: dobla abierto, se mece y de tambores frena largo
   m_ford_f_600: { acel: 125, freno: 11.5, agarre: 0.78 },
   m_chevrolet_kodiak_4x4: { acel: 85, freno: 10, agarre: 0.88, pend: 66 }, // alta y pesada, pero sube por donde los otros camiones no
   m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva

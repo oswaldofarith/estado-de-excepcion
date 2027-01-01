@@ -570,6 +570,19 @@
   "estimado": [],
   "nota": "Potencia (446 hp a 7250), torque (540 Nm a 5100), velocidad, 0 a 100, peso, giro (12,2 m de diámetro), entre ejes, vías y frenos de auto-data; las relaciones de la caja, de la guía técnica de Ford de 2024."
  },
+ "m_chevrolet_impala_64": {
+  "version": "Impala Sport Coupe, V8 327 Turbo-Fire 300 hp, automática Powerglide 2 velocidades / 1964",
+  "fuentes": [
+   "https://www.ultimatespecs.com/car-specs/Chevrolet/147243/Chevrolet-Impala-IV-Convertible-327-V8-Turbo-Fire-300HP-Powerglide-2-speed.html",
+   "https://auto.howstuffworks.com/1961-1964-chevrolet-impala-super-sport.htm"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "peso"
+  ],
+  "nota": "Motor, torque, caja, giro (13,4 m de diámetro), vías, llantas y frenos de la ficha del convertible de ultimatespecs, que trae el mismo motor (ahí pesa 1759 kg). No se encontró una prueba del cupé con esta caja: el peso, la velocidad y el 0 a 100 se pusieron dentro de lo que dice HowStuffWorks para los Impala SS de 1961 a 1964 (1481 a 1617 kg, 0 a 60 mph en 6,3 a 12,8 s, 103 a 140 mph), con el peso un poco arriba por la caja automática y los fluidos."
+ },
  "m_lada_niva": {
   "version": "VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora / 1977-1993",
   "fuentes": [

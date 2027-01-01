@@ -557,7 +557,7 @@ export class CityAudio {
       const ns = near.snd || { p: near.big ? 0.6 : 1 };
       const ev = !!ns.ev || (ns.hybrid && near.sp < 7);
       S(this.pass.gain, ev ? 0 : k * 0.032 * (ns.v8 || near.big ? 1.5 : 1) * (ns.vol || 1), 0.15);
-      const plano = ns.boxer ? 1 : ns.cruce ? 2 : 0; // el Escarabajo y el Mustang se reconocen al pasar
+      const plano = ns.boxer ? 1 : ns.cruce ? 2 : 0; // el Escarabajo, el Mustang y el Impala se reconocen al pasar
       if (plano !== (this.passOnda || 0)) { this.passOnda = plano; this.p1.setPeriodicWave(this.ondas[plano]); }
       S(this.p1.frequency, ((38 + near.sp * 3) * (ns.p || 1)) / (plano ? 4 : 1), plano ? 0.02 : 0.1);
       S(this.passF.frequency, (220 + near.sp * 14) * (plano ? 2.6 : ns.brillo || 1), 0.1);
