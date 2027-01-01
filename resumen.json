@@ -1,0 +1,134 @@
+[
+ {
+  "size": "pc",
+  "name": "la partida nueva empieza lejos de la puerta y con la vista de arriba",
+  "ok": true,
+  "extra": "{\"x\":38.93,\"z\":-6.16,\"h\":-0.24,\"adentro\":false,\"k\":1,\"alto\":61.5,\"baja\":0,\"pista\":\"E o Espacio para subir al carro\",\"puertas\":\"\"}"
+ },
+ {
+  "size": "pc",
+  "name": "hay camino a pie del punto de partida al portón",
+  "ok": true,
+  "extra": "63 m"
+ },
+ {
+  "size": "pc",
+  "name": "llega caminando a la peatonal del portón",
+  "ok": true,
+  "extra": "{\"x\":-3.93,\"z\":8.67,\"h\":-0.15,\"adentro\":false,\"k\":1,\"alto\":59.8,\"baja\":0,\"pista\":\"El portón se abre solo: camina hacia él\",\"puertas\":\"\"} en 237 s"
+ },
+ {
+  "size": "pc",
+  "name": "el modelo con interiores ya está",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "al lado de la casa, el personaje y la cámara siguen como siempre",
+  "ok": true,
+  "extra": "{\"x\":-3.93,\"z\":8.67,\"h\":-0.15,\"adentro\":false,\"k\":1,\"alto\":59.8,\"baja\":0,\"pista\":\"El portón se abre solo: camina hacia él\",\"puertas\":\"\"}"
+ },
+ {
+  "size": "pc",
+  "name": "dice cómo se entra, y el portón sigue cerrado",
+  "ok": true,
+  "extra": "El portón se abre solo: camina hacia él"
+ },
+ {
+  "size": "pc",
+  "name": "con E (o «Abrir») se abre desde ahí",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "y no abre el ropero",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "sin nadie cerca se vuelve a cerrar",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se acerca al portón",
+  "ok": true,
+  "extra": "{\"x\":-4.94,\"z\":6.14,\"h\":-0.15,\"adentro\":false,\"k\":1,\"alto\":59.8,\"baja\":0,\"pista\":\"El portón se abre solo: camina hacia él\",\"puertas\":\"garajeA,garajeB\"} en 17 s"
+ },
+ {
+  "size": "pc",
+  "name": "y se abre solo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "entra al patio",
+  "ok": true,
+  "extra": "{\"x\":-4.48,\"z\":-0.38,\"h\":-0.07,\"adentro\":true,\"k\":0.64,\"alto\":22.4,\"baja\":0,\"pista\":\"Adentro, las puertas también se abren solas: la roja lleva a la sala\",\"puertas\":\"\"} en 60 s"
+ },
+ {
+  "size": "pc",
+  "name": "adentro, lo dice",
+  "ok": true,
+  "extra": "Adentro, las puertas también se abren solas: la roja lleva a la sala"
+ },
+ {
+  "size": "pc",
+  "name": "el aviso cabe en la pantalla",
+  "ok": true,
+  "extra": "157,643,800"
+ },
+ {
+  "size": "pc",
+  "name": "por la puerta roja pasa a la sala",
+  "ok": true,
+  "extra": "{\"x\":-2.1,\"z\":-1.36,\"h\":0,\"adentro\":true,\"k\":0.64,\"alto\":22,\"baja\":0,\"pista\":\"Adentro, las puertas también se abren solas: la roja lleva a la sala\",\"puertas\":\"principal,bano0\"} en 59 s"
+ },
+ {
+  "size": "pc",
+  "name": "está en la sala",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "va al pie de la escalera",
+  "ok": true,
+  "extra": "{\"x\":-0.91,\"z\":-1.28,\"h\":0,\"adentro\":true,\"k\":0.64,\"alto\":22,\"baja\":0,\"pista\":\"\",\"puertas\":\"bano0\"} en 30 s"
+ },
+ {
+  "size": "pc",
+  "name": "sube al otro piso",
+  "ok": true,
+  "extra": "{\"x\":-1.73,\"z\":-1.5,\"h\":2.65,\"adentro\":true,\"k\":0.64,\"alto\":24.5,\"baja\":0,\"pista\":\"\",\"puertas\":\"bano1\"} en 99 s"
+ },
+ {
+  "size": "pc",
+  "name": "está arriba",
+  "ok": true,
+  "extra": "2.65"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "si la casa no baja, lo dice",
+  "ok": true,
+  "extra": "La casa no termina de cargar: revisa tu conexión"
+ },
+ {
+  "size": "pc",
+  "name": "y al volver la conexión se arma sola",
+  "ok": true,
+  "extra": "6 bajadas cortadas"
+ }
+]
