@@ -1,1 +1,77 @@
-{"rev":0,"admin":{},"radio":{}}
+{
+ "rev": 1798839086759,
+ "admin": {
+  "sec": 2,
+  "pal": 2,
+  "off": [
+   "car:m_kia_picanto",
+   "ped:man",
+   "ped:old",
+   "ped:teen",
+   "ped:woman"
+  ],
+  "colors": {
+   "m_swm_g01": [
+    "#ebeef0",
+    "#10171d",
+    "#a2181f",
+    "#0459a5",
+    "#423a2e"
+   ]
+  },
+  "freq": {
+   "m_ceibo_chongon": {
+    "daule": 0.25,
+    "norte": 0.25,
+    "samborondon": 1.5,
+    "oeste": 0.25,
+    "costa": 0.25,
+    "sur": 2
+   },
+   "ped:*": {
+    "samborondon": 0.25,
+    "daule": 0.25,
+    "sur": 1.75,
+    "centro": 2.5,
+    "costa": 0.25,
+    "oeste": 1.5,
+    "duran": 1.25,
+    "norte": 1.25
+   },
+   "m_chevrolet_kodiak_tanquero": {
+    "samborondon": 0,
+    "norte": 0.5,
+    "duran": 3.25,
+    "oeste": 2.25,
+    "costa": 0.5,
+    "centro": 0.25,
+    "sur": 0.75
+   }
+  },
+  "texts": {
+   "nombre:m_ceibo_chongon": "Tahoe"
+  },
+  "pick": {},
+  "manejo": {}
+ },
+ "radio": {
+  "st": {
+   "salsa": {
+    "f": [
+     {
+      "id": "fmy85rae5zoboi",
+      "t": "Saludos a los X-Men, Michi, Mindi y Gato Ruco que nos escriben saliendo del Lilax.",
+      "v": "B"
+     }
+    ],
+    "n": {
+     "A": "Andrea",
+     "B": "Valenverg"
+    },
+    "m": "poco"
+   }
+  },
+  "songs": [],
+  "gone": []
+ }
+}
