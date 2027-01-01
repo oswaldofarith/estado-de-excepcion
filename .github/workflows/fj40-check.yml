@@ -28,6 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Tanteo
+        if: "contains(github.event.head_commit.message, '[solo: tanteo')"
+        run: bash pipeline/tanteo-fj40.sh
       - run: node pipeline/prueba-rapier.mjs
       - run: node pipeline/vuelca-manejo.mjs m_toyota_land_cruiser_fj40
       - if: "!cancelled()"
