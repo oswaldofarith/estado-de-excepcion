@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
 
-// pick: persona que espera; drop: llegada; mis: quien da una misión (missions.js); target: el carro a seguir; ropa: el ropero (vestuario.js)
-const COLORS = { ropa: '#4db8ff', pick: '#ffc21a', drop: '#2fd36b', mis: '#ff4f9a', target: '#ff3b3b' };
+// pick: persona que espera; drop: llegada; mis: quien da una misión (missions.js); target: el carro a seguir; ropa: el ropero (vestuario.js); puerta: por dónde se entra a una casa (entradas.js)
+const COLORS = { puerta: '#ff8a1f', ropa: '#4db8ff', pick: '#ffc21a', drop: '#2fd36b', mis: '#ff4f9a', target: '#ff3b3b' };
 const v3 = new THREE.Vector3();
 
 // alfiler dibujado en un lienzo: se ve de frente desde cualquier ángulo de la cámara
@@ -40,6 +40,7 @@ export class JobMarks {
   constructor(scene) {
     this.scene = scene;
     this.t = 0;
+    this.tam = 1; // qué tan grandes el alfiler y su anillo
     this.kind = null; // 'pick' | 'drop' | null
     this.pinMat = new THREE.SpriteMaterial({ depthTest: false, depthWrite: false, fog: false, transparent: true });
     this.pin = new THREE.Sprite(this.pinMat);
@@ -107,10 +108,10 @@ export class JobMarks {
     const cd = camera ? camera.position.distanceTo(v3.set(this.x, this.y, this.z)) : 60;
     const s = Math.min(4.5, Math.max(1, cd / 55));
     const head = drop ? 6 : 3.4; // sobre la cabeza de la persona, o más alto en la llegada
-    this.pin.scale.set(3 * s, 3.9 * s, 1);
+    this.pin.scale.set(3 * s * this.tam, 3.9 * s * this.tam, 1);
     this.pin.position.y = head + Math.abs(Math.sin(t * 3.2)) * 0.9 * s;
     // anillo que late en el suelo
-    const R = drop ? this.r : 2.2;
+    const R = drop ? this.r : 2.2 * this.tam;
     const pulse = drop ? 1 : 1 + ((t * 0.9) % 1) * 0.8;
     this.ring.scale.set(R * pulse, 1, R * pulse);
     this.ring.position.y = 0.08;

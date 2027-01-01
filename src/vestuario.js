@@ -1,5 +1,5 @@
 // La ropa del protagonista: la chaqueta de cuero de siempre y cuatro conjuntos más (fútbol, casual, terno y ejercicio).
-// Se cambia en el portón de la casa esquinera de Sauces 9 (casar7.js), a unos pasos del punto de partida: a pie junto a la
+// Se cambia junto al portón de la casa esquinera de Sauces 9 (casar7.js), a unos pasos del punto de partida: a pie junto a la
 // marca, E (o el botón grande, que ahí dice «Ropa») abre el ropero y el juego se pausa mientras escoges.
 // Cada conjunto es una malla con los mismos huesos que la de siempre (public/ropa, hechas por pipeline/ropa): solo se baja y
 // se dibuja el que lleva puesto, y al cambiarse se suelta el anterior. Lo escogido va en la partida guardada (save.js).
@@ -32,7 +32,7 @@ export class Vestuario {
     this.ropa = null; // su malla y su textura (null: la chaqueta, que viene con el juego)
     this.pide = 0; this.listo = Promise.resolve(true);
     this.isOpen = false; this.sel = 0; this.aviso = ''; this.espera = null;
-    if (lm) lm.info.push({ key: 'ropero', name: 'Ropero de Sauces 9', desc: 'En el portón de la casa esquinera te cambias de ropa: acércate a pie a la marca y presiona E, o toca «Ropa».', r: 9, x: ROPERO.x, z: ROPERO.z, short: 'Ropa', kind: 'ropa' });
+    if (lm) lm.info.push({ key: 'ropero', name: 'Ropero de Sauces 9', desc: 'Junto al portón de la casa esquinera te cambias de ropa: acércate a pie a la marca y presiona E, o toca «Ropa».', r: 9, x: ROPERO.x, z: ROPERO.z, short: 'Ropa', kind: 'ropa' });
     if (typeof document === 'undefined') return;
     this.marca = scene ? new JobMarks(scene) : null;
     this.el = document.getElementById('ropa');

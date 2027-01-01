@@ -123,7 +123,22 @@ const L = Array.from({ length: 32 }, (_, i) => casa.alcance(sx, casa.y + 1.5, sz
 check('desde la sala, la cámara topa en las paredes', L.filter((d) => d < 11.9).length > 26 && Math.max(...L) > 1.2, `entre ${f2(Math.min(...L))} y ${f2(Math.max(...L))} m`);
 check('en la sala hay techo, y en el patio no', casa.techoSobre(-2, -1.3, 1.9) < 3 && casa.techoSobre(-6, 1.5, 1.9) > 5, `${f2(casa.techoSobre(-2, -1.3, 1.9))} y ${f2(casa.techoSobre(-6, 1.5, 1.9))}`);
 const ra = casa.X(ROPERO.x, ROPERO.z), rb = casa.Z(ROPERO.x, ROPERO.z);
-check('la marca del ropero queda en la peatonal, delante del portón', rb > 5 && rb < 7.5 && Math.abs(ra + 4.8) < 1.2, `x ${f2(ra)}, z ${f2(rb)}`);
+check('la marca del ropero queda en la peatonal, al lado del portón y sin taparlo', rb > 5 && rb < 7.5 && ra - ROPERO.r > -3.3 && ra < 2, `x ${f2(ra)}, z ${f2(rb)}`);
+// las puertas de la calle: el aviso sale frente a cada una, no junto al ropero ni adentro, y E las abre
+{
+  const { Entradas } = await import('../src/entradas.js'), p = { pos: {} }, E = new Entradas({ player: p }), pide = [];
+  const en = (x, z) => { [p.pos.x, p.pos.z] = casa.W(x, z); E.update(0.016); return p.nearPuerta; };
+  casa.puertas = []; yo.adentro = false;
+  check('mientras baja la casa, lo dice', /cargando/.test(en(-4.8, 6.5)?.aviso));
+  casa.falla = true; check('y si no baja, también', /conexión/.test(en(-4.8, 6.5)?.aviso)); casa.falla = false;
+  casa.puertas = ['garajeA', 'garajeB', 'reja', 'principal'].map((n) => ({ n, pide: 0 }));
+  check('frente al portón dice que se abre solo', /portón se abre solo/.test(en(-4.8, 8.5)?.aviso));
+  p.nearPuerta.abre(); check('E abre sus dos hojas y ninguna otra', casa.puertas.filter((q) => q.pide > 0).map((q) => q.n).join() === 'garajeA,garajeB');
+  check('y frente a la puertecita, la suya', /puerta se abre sola/.test(en(-10.5, -1.4)?.aviso));
+  check('junto al ropero no se cruza', !en(ra, rb) && !en(ra - ROPERO.r, rb));
+  yo.adentro = true; check('ni adentro', !en(-4.8, 4.6)); yo.adentro = false;
+  p.vehicle = {}; check('ni en un carro', !en(-4.8, 6.5));
+}
 check('un carro no entra', pisoCarro(...casa.W(-6, 1.5)) === -Infinity);
 suelta(); check('al irse, no queda nada puesto', !yo.c && !yo.adentro && !yo.escalera);
 if (bad) { console.error(bad, 'fallas'); process.exit(1); }

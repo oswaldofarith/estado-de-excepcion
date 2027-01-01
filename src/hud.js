@@ -62,7 +62,7 @@ export class HUD {
   }
   paintKeys(player, run, muted, foco) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.nearRopa ? 'V' : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanelName + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null || player.vistaCarro ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
+    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.nearRopa ? 'V' : player.nearPuerta ? 'Q' + player.nearPuerta.tecla : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanelName + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null || player.vistaCarro ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -89,6 +89,7 @@ export class HUD {
         row('<kbd>V</kbd>', player.camYaw != null ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista baja, detrás del hombro') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
         (player.nearRopa ? row('<kbd>E</kbd>', 'cambiarte de ropa', true) + row('<kbd>Espacio</kbd>', player.near ? 'subir al carro' : 'saltar')
+          : player.nearPuerta ? row('<kbd>E</kbd>', player.nearPuerta.tecla, true) + row('<kbd>Espacio</kbd>', player.near ? 'subir al carro' : 'saltar')
           : player.nearPanel ? row('<kbd>E</kbd>', (player.nearPanelOpen ? 'cerrar ' : 'abrir ') + PANEL_NAME[player.nearPanelName], true) + row('<kbd>Espacio</kbd>', 'subir al carro')
           : player.near ? row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', true) : row('<kbd>Espacio</kbd>', 'saltar')) +
         row('<kbd>U</kbd><kbd>I</kbd>', 'puñete · patada (tres seguidos: combo)') + row('<kbd>Y</kbd>', 'cubrirte, mientras la aprietas') +
@@ -190,15 +191,15 @@ export class HUD {
     const stopped = player.vehicle && (player.stoppedT || 0) > 0.35;
     // junto a una puerta de atrás, el capó o la compuerta de un carro que los trae (car3d.js), E los abre y los cierra
     const pn = !player.vehicle && player.nearPanel ? PANEL_NAME[player.nearPanelName] : '', pv = player.nearPanelOpen ? 'cerrar' : 'abrir';
-    const rp = !player.vehicle && player.nearRopa;
-    const hint = player.vehicle ? (stopped ? 'E o Espacio para bajarte' : '') : rp ? `E para cambiarte de ropa${player.near ? ' · Espacio para subir al carro' : ''}` : pn ? `E para ${pv} ${pn} · Espacio para subir al carro` : player.near ? 'E o Espacio para subir al carro' : '';
-    const touchHint = player.vehicle ? '' : rp ? 'Toca «Ropa» para cambiarte' : pn ? `Toca «${pv === 'abrir' ? 'Abrir' : 'Cerrar'}»: ${PANEL_SHORT[player.nearPanelName]}` : player.near ? 'Toca «Subir» para manejar' : '';
+    const rp = !player.vehicle && player.nearRopa, pu = !player.vehicle && !rp && player.nearPuerta; // pu: la puerta de una casa (entradas.js)
+    const hint = player.vehicle ? (stopped ? 'E o Espacio para bajarte' : '') : rp ? `E para cambiarte de ropa${player.near ? ' · Espacio para subir al carro' : ''}` : pu ? pu.aviso : pn ? `E para ${pv} ${pn} · Espacio para subir al carro` : player.near ? 'E o Espacio para subir al carro' : '';
+    const touchHint = player.vehicle ? '' : rp ? 'Toca «Ropa» para cambiarte' : pu ? pu.aviso : pn ? `Toca «${pv === 'abrir' ? 'Abrir' : 'Cerrar'}»: ${PANEL_SHORT[player.nearPanelName]}` : player.near ? 'Toca «Subir» para manejar' : '';
     if (this.flashT > 0) this.flashT -= dt;
     const h = this.flashT > 0 ? this.flashText : document.body.classList.contains('touch') ? touchHint : hint;
     this.hintEl.textContent = h;
     this.hintEl.classList.toggle('show', !!h);
     if (this.enterBtn) {
-      this.enterBtn.textContent = player.vehicle ? 'Bajar' : rp ? 'Ropa' : pn ? (player.nearPanelOpen ? 'Cerrar' : 'Abrir') : player.near || player.entering ? 'Subir' : 'Saltar';
+      this.enterBtn.textContent = player.vehicle ? 'Bajar' : rp ? 'Ropa' : pu ? 'Abrir' : pn ? (player.nearPanelOpen ? 'Cerrar' : 'Abrir') : player.near || player.entering ? 'Subir' : 'Saltar';
       this.enterBtn.classList.toggle('dim', !!player.entering);
       this.bBtn.textContent = player.vehicle ? 'Freno' : player.running ? 'Caminar' : 'Correr';
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);

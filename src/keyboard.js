@@ -15,10 +15,12 @@ const WHY = {
 };
 
 // ropa: abre el ropero (vestuario.js) cuando está junto a su marca; ahí E es para la ropa y Espacio sigue subiendo al carro
+// y frente a la puerta de una casa (entradas.js), E la abre
 export function handleActions(player, hud, sound, radio, ropa) {
   const enter = consumeEnter(), space = consumeSpace();
   let r = null;
   if (enter && player.nearRopa && ropa) ropa();
+  else if (enter && player.nearPuerta && !player.vehicle) player.nearPuerta.abre();
   else if (enter) r = player.toggleCar();
   else if (space) r = player.spaceAction();
   if (r && WHY[r] && hud) hud.flash(WHY[r]);

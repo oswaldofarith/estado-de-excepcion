@@ -122,7 +122,8 @@ const materiales = (U) => ({
 // K, lo propio de cada una (todo en metros, en el modelo): f, el archivo; o y u, en el mundo, el origen del modelo y hacia
 // dónde va su x al revés; y, la altura del cero; cerco, por dónde no pasan los carros ni la gente (y nadie, mientras no
 // bajen los mapas); caja [x0, x1, z0, z1], donde manda ella; cuerpo, lo mismo para la distancia; sube y baja, las alturas a
-// las que se cambia del mapa de abajo al de arriba; alta, desde dónde se entra ya en el de arriba; losa, entre pisos
+// las que se cambia del mapa de abajo al de arriba; alta, desde dónde se entra ya en el de arriba; losa, entre pisos;
+// junto, a qué distancia se ve a tamaño real (interior.js); entradas, las puertas de la calle (entradas.js)
 export class CasaModelo {
   constructor(north, K) {
     this.north = north; this.low = !!north.lowSpec; this.K = K;
@@ -253,14 +254,17 @@ export class CasaModelo {
     g.position.set(this.px, this.y, this.pz);
     g.rotation.y = Math.atan2(this.uz, -this.ux);
     this.g = g; this.lejos = null; this.cerca = null; this.pide = false; this.puertas = []; this.hojas = [];
-    modelo(this.K.f + '-lejos').then((d) => {
-      if (!d || this.g !== g) return;
+    const baja = () => modelo(this.K.f + '-lejos').then((d) => {
+      if (this.g !== g) return;
+      if (!d) { this.falla = true; setTimeout(baja, 5000); return; } // sin señal: otra vez, que sin esto no hay casa
+      this.falla = false;
       this.M = d.M; this.lista = true; // ya se sabe por dónde se camina: se puede entrar
       const l = this.lejos = new THREE.Group(), m = this.materiales();
       for (const k in d.g) l.add(this.malla(d.g[k], k === 'casa' ? m.lejos : k === 'hojas' ? m.lejosH : m.lejosV, k !== 'vidrio'));
       this.pon(l);
       if (this.cerca) { l.visible = false; this.armaPuertas(); }
     });
+    baja();
     site.anim = (dt) => this.anima(dt);
     return g;
   }
@@ -275,6 +279,7 @@ export class CasaModelo {
     this.pide = true;
     modelo(f).then((r) => {
       if (this.g !== g) return;
+      this.falla = !r;
       if (!r) { setTimeout(() => { this.pide = false; }, 5000); return; }
       const d = r.g;
       this.U.uT.value = r.tex;
@@ -302,7 +307,7 @@ export class CasaModelo {
         o.userData.moves = true;
         o.add(h); g.add(o);
         this.hojas.push(h);
-        this.puertas.push({ o, a: p.a, b: p.b, x: (p.a[0] + p.b[0]) / 2, z: (p.a[2] + p.b[2]) / 2, y: p.a[1], g: (-this.M.giros[i] * p.g * Math.PI) / 180, k: 0 });
+        this.puertas.push({ n: p.n, calle: !!(this.K.entradas || []).some((e) => e.puertas.includes(p.n)), pide: 0, o, a: p.a, b: p.b, x: (p.a[0] + p.b[0]) / 2, z: (p.a[2] + p.b[2]) / 2, y: p.a[1], g: (-this.M.giros[i] * p.g * Math.PI) / 180, k: 0 });
         return;
       }
       // los ventanales corredizos: cada hoja, un vidrio con su marco; la que se abre se desliza detrás de la de al lado.
@@ -341,6 +346,7 @@ export class CasaModelo {
     if (px === undefined) return;
     const a = this.X(px, pz), b = this.Z(px, pz), [bx0, bx1, bz0, bz1] = this.K.cuerpo, d = Math.hypot(Math.max(bx0 - a, 0, a - bx1), Math.max(bz0 - b, 0, b - bz1));
     const lim = this.low ? 45 : 75;
+    if (this.K.junto) { const j = yo.junto === this; if (d < this.K.junto + (j ? 1.5 : 0)) yo.junto = this; else if (j) yo.junto = null; }
     if (!this.pide && d < lim + 25) this.armaCerca();
     const c = this.cerca;
     if (!c) return;
@@ -372,7 +378,10 @@ export class CasaModelo {
     for (const h of this.hojas) if (h.isGroup) h.visible = !con || this.y + h.userData.y0 + 1 < this.corte;
     // las puertas se abren solas al acercarse, y se cierran al pasar
     for (const p of this.puertas) {
-      const dp = aqui ? Math.hypot(a - p.x, b - p.z) : 99, abre = dp < (p.abierta ? 2.3 : 1.6) && Math.abs(y - p.y) < 1.3;
+      // (las de la calle, desde más lejos: que se vea que por ahí se entra; y con E, aunque falten unos pasos)
+      const dp = aqui || p.calle ? Math.hypot(a - p.x, b - p.z) : 99, mas = p.calle ? 1 : 0;
+      if (p.pide > 0) p.pide -= dt;
+      const abre = (dp < (p.abierta ? 2.3 : 1.6) + mas && (!aqui || Math.abs(y - p.y) < 1.3)) || p.pide > 0;
       p.abierta = abre;
       const k = Math.max(0, Math.min(1, p.k + (abre ? dt * 3.2 : -dt * 1.8)));
       if (k === p.k) continue;
@@ -381,5 +390,7 @@ export class CasaModelo {
       if (p.corre) p.o.position[p.corre] = p.de + (p.a_ - p.de) * e; else p.o.rotation.y = p.g * e;
     }
   }
-  suelta() { this.g = null; this.cerca = null; this.lejos = null; }
+  // las puertas de una entrada, abiertas un rato
+  abre(e, t = 5) { for (const p of this.puertas) if (e.puertas.includes(p.n)) p.pide = t; }
+  suelta() { this.g = null; this.cerca = null; this.lejos = null; if (yo.junto === this) yo.junto = null; }
 }

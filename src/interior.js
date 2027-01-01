@@ -3,8 +3,9 @@
 // Mientras sus mapas no hayan bajado (c.lista), la casa está cerrada para todos: valen las paredes de world.casaSegs.
 export const casas = [];
 // dónde anda el protagonista: c = la casa en cuyo lote está (o null), adentro = pasó el cerramiento, techo = tiene algo
-// encima, piso = altura a la que está parado, escalera = va por ella, giro = cuánto lo hizo girar la escalera en este cuadro
-export const yo = { c: null, adentro: false, techo: false, piso: 0, escalera: false, giro: 0, k: 0 };
+// encima, piso = altura a la que está parado, escalera = va por ella, giro = cuánto lo hizo girar la escalera en este cuadro,
+// junto = está a pie al lado de una casa hecha a tamaño real (K.junto): la gente baja a su tamaño y la cámara se acerca (main.js)
+export const yo = { c: null, adentro: false, techo: false, piso: 0, escalera: false, giro: 0, k: 0, junto: null };
 
 export function casaEn(x, z) {
   for (const c of casas) if (c.lista && c.en(x, z)) return c;

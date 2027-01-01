@@ -2,7 +2,9 @@
 // sin pantalla, en computadora y teléfono: entra por ?en=casasauces9, revisa que se arme, la mira por fuera y por dentro
 // de día y de noche, y la camina de verdad (teclas en computadora, joystick en el teléfono): por el portón gris a la
 // sala, por la escalera al dormitorio, y de vuelta a la Peatonal 3A por la puertecita.
-// Uso (con el juego en http://localhost:4173/): SIZES=pc,tel PARTE=fotos|recorrido|antes node pipeline/shots-casar7.mjs capturas
+// Uso (con el juego en http://localhost:4173/): SIZES=pc,tel PARTE=fotos|recorrido|llegada|antes node pipeline/shots-casar7.mjs capturas
+// «llegada»: como llega una persona: partida nueva, la vista de arriba de siempre, a pie desde el punto de partida hasta el
+// portón, adentro y al piso de arriba; y qué pasa si el modelo no baja.
 // «antes»: solo las vistas de afuera, para compararlas con las de otra versión del juego.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -38,6 +40,103 @@ async function closeTalk(page) {
   return page.evaluate(() => { const t = window.__gye.missions && window.__gye.missions.talk; if (t && t.isOpen) { t.close(); return true; } return false; });
 }
 
+const CASA = "window.__gye.interior.casas.find((k) => k.K.f === 'casa_sauces9')";
+async function llegada(size, tel) {
+  const chica = tel ? { width: 390, height: 844 } : { width: 800, height: 500 }, grande = tel ? chica : { width: 1440, height: 900 };
+  const ctx = await browser.newContext(tel ? { viewport: chica, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: chica });
+  const abre = async (q) => {
+    const page = await ctx.newPage(), errors = [];
+    if (!tel) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8 }));
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    return { page, errors, entra: async () => {
+      await page.goto(base + sep + q + (tel ? '' : '&calidad=baja'), { waitUntil: 'load' });
+      await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+      if (tel) await page.tap('#play'); else await page.click('#play');
+      await page.waitForTimeout(3000); if (await closeTalk(page)) await page.waitForTimeout(800);
+      await page.evaluate(`window.__casa = () => ${CASA}`);
+    } };
+  };
+  const { page, errors, entra } = await abre('hora=10&lluvia=no');
+  await entra();
+  const ve = () => page.evaluate(() => { const g = window.__gye, c = window.__casa(), p = g.player, y = g.interior.yo; return { x: +c.X(p.pos.x, p.pos.z).toFixed(2), z: +c.Z(p.pos.x, p.pos.z).toFixed(2), h: +(y.piso - c.y).toFixed(2), adentro: y.adentro, k: +g.gente.k.toFixed(2), alto: +(g.camera.position.y - c.y).toFixed(1), baja: g.lowView, pista: document.getElementById('hint').textContent, puertas: c.puertas.filter((q) => q.k > 0.9).map((q) => q.n).join() }; });
+  const foto = async (n) => { await page.setViewportSize(grande); await page.waitForTimeout(2500); await page.screenshot({ path: `${out}/${size}-llegada-${n}.png` }); await page.setViewportSize(chica); await page.waitForTimeout(500); };
+  const ini = await ve();
+  check(size, 'la partida nueva empieza lejos de la puerta y con la vista de arriba', Math.hypot(ini.x + 4.8, ini.z - 4.7) > 25 && ini.baja === 0 && ini.k > 0.99, JSON.stringify(ini));
+  await foto('1-inicio');
+  // el piloto: con las teclas de la vista de arriba (W arriba, D derecha…) o el joystick
+  await page.evaluate((tel) => {
+    const g = window.__gye, P = (window.__piloto = { ruta: [], anda: false }), stick = document.getElementById('stick-zone'), on = new Set();
+    let abajo = false;
+    const dedo = (t, mx, my) => { const r = stick.getBoundingClientRect(), k = 48; stick.dispatchEvent(new PointerEvent(t, { pointerId: 77, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + mx * k, clientY: r.top + r.height / 2 - my * k })); };
+    if (stick) stick.setPointerCapture = () => {};
+    const tecla = (c, si) => { if (on.has(c) === si) return; dispatchEvent(new KeyboardEvent(si ? 'keydown' : 'keyup', { code: c, key: c[3].toLowerCase(), bubbles: true })); if (si) on.add(c); else on.delete(c); };
+    P.para = () => { P.anda = false; for (const c of [...on]) tecla(c, false); if (abajo) dedo('pointerup', 0, 0); abajo = false; };
+    setInterval(() => {
+      if (!P.anda) return;
+      const p = g.player.pos;
+      while (P.ruta.length && Math.hypot(P.ruta[0][0] - p.x, P.ruta[0][1] - p.z) < (P.ruta.length > 1 ? P.cerca : 0.3)) P.ruta.shift();
+      if (!P.ruta.length) return P.para();
+      const dx = P.ruta[0][0] - p.x, dz = P.ruta[0][1] - p.z, w = Math.atan2(dz, dx);
+      if (tel) { if (!abajo) { dedo('pointerdown', 0, 0); abajo = true; } dedo('pointermove', Math.cos(w), -Math.sin(w)); return; }
+      const o = Math.round(w / (Math.PI / 4)), c = Math.round(Math.cos(o * Math.PI / 4)), s = Math.round(Math.sin(o * Math.PI / 4));
+      tecla('KeyD', c > 0); tecla('KeyA', c < 0); tecla('KeyS', s > 0); tecla('KeyW', s < 0);
+    }, 30);
+  }, tel);
+  const anda = async (ruta, cerca, ms) => { await page.evaluate(([r, c]) => { const P = window.__piloto; P.ruta = r; P.cerca = c; P.anda = true; }, [ruta, cerca]); const ok = await waitFor(page, () => !window.__piloto.anda, ms); await page.evaluate(() => window.__piloto.para()); return ok; };
+  const enCasa = async (nombre, ruta, ms = 200000) => {
+    const t = Date.now(), ok = await anda(await page.evaluate((r) => r.map(([a, b]) => window.__casa().W(a, b)), ruta), 0.28, ms), d = await ve(), [fx, fz] = ruta[ruta.length - 1];
+    check(size, nombre, ok && Math.hypot(d.x - fx, d.z - fz) < 0.6, `${JSON.stringify(d)} en ${Math.round((Date.now() - t) / 1000)} s`);
+    return d;
+  };
+  // el camino, por donde se puede caminar: del punto de partida a unos pasos del portón
+  const busca = (a, b) => page.evaluate(([a, b]) => {
+    const g = window.__gye, c = window.__casa(), p = g.player.pos, [tx, tz] = c.W(a, b), S = 0.5, x0 = Math.min(p.x, tx) - 25, z0 = Math.min(p.z, tz) - 25, nx = Math.ceil((Math.abs(p.x - tx) + 50) / S), nz = Math.ceil((Math.abs(p.z - tz) + 50) / S);
+    const I = (x, z) => Math.round((z - z0) / S) * nx + Math.round((x - x0) / S), de = new Int32Array(nx * nz).fill(-2), fin = I(tx, tz), ini = I(p.x, p.z), cola = [ini];
+    de[ini] = -1;
+    for (let q = 0; q < cola.length && de[fin] === -2; q++) { const k = cola[q], i = k % nx, j = (k / nx) | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = i + u, n = j + v, K = n * nx + m; if (m < 0 || n < 0 || m >= nx || n >= nz || de[K] !== -2) continue; const x = x0 + m * S, z = z0 + n * S; if (g.world.blocked(x, z, 0.75) || g.player.carAt(x, z, null, 0.6)) { de[K] = -3; continue; } de[K] = k; cola.push(K); } }
+    if (de[fin] < 0) return null;
+    const r = []; for (let k = fin; k >= 0; k = de[k]) r.push([x0 + (k % nx) * S, z0 + ((k / nx) | 0) * S]);
+    r.reverse(); return r.filter((_, i) => i % 3 === 2 || i === r.length - 1);
+  }, [a, b]);
+  const r0 = await busca(-3.9, 8.9);
+  check(size, 'hay camino a pie del punto de partida al portón', !!r0, r0 ? `${Math.round(r0.length * 1.5)} m` : '');
+  if (r0) {
+    const t = Date.now(), ok = await anda(r0, 0.9, 600000), d = await ve();
+    check(size, 'llega caminando a la peatonal del portón', ok && Math.hypot(d.x + 3.9, d.z - 8.9) < 1, `${JSON.stringify(d)} en ${Math.round((Date.now() - t) / 1000)} s`);
+  } else await page.evaluate(() => { const c = window.__casa(), p = window.__gye.player.pos; [p.x, p.z] = c.W(-3.9, 8.9); });
+  check(size, 'el modelo con interiores ya está', await waitFor(page, () => window.__casa().puertas.length === 16, 90000));
+  await waitFor(page, () => window.__gye.gente.k < 0.66, 30000); await page.waitForTimeout(1500);
+  const a = await ve();
+  check(size, 'al lado de la casa, el personaje queda a su tamaño y la cámara se acerca', a.k < 0.66 && a.alto < (tel ? 62 : 40) && a.baja === 0, JSON.stringify(a));
+  check(size, 'dice cómo se entra, y el portón sigue cerrado', /portón se abre solo/.test(a.pista) && !/garaje/.test(a.puertas), a.pista);
+  await foto('2-frente-al-porton');
+  if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+  check(size, 'con E (o «Abrir») se abre desde ahí', await waitFor(page, () => window.__casa().puertas.filter((q) => q.k > 0.9 && /garaje/.test(q.n)).length === 2, 20000));
+  check(size, 'y no abre el ropero', !(await page.evaluate(() => window.__gye.vestuario.isOpen)));
+  await page.waitForTimeout(9000); check(size, 'sin nadie cerca se vuelve a cerrar', await waitFor(page, () => !window.__casa().puertas.some((q) => q.k > 0 && /garaje/.test(q.n)), 40000));
+  await enCasa('se acerca al portón', [[-4.8, 7], [-4.8, 6]]);
+  check(size, 'y se abre solo', await waitFor(page, () => window.__casa().puertas.filter((q) => q.k > 0.9 && /garaje/.test(q.n)).length === 2, 20000)); await foto('3-porton-abierto');
+  const pa = await enCasa('entra al patio', [[-4.8, 4.9], [-4.8, 3.4], [-4.4, -0.6]]); check(size, 'adentro, lo dice', pa.adentro && /roja lleva a la sala/.test(pa.pista), pa.pista);
+  await page.waitForTimeout(2500); await foto('4-patio');
+  const sa = await enCasa('por la puerta roja pasa a la sala', [[-4.2, -1.43], [-2.7, -1.43], [-1.9, -1.3]]); await page.waitForTimeout(4000); await foto('5-sala');
+  check(size, 'está en la sala', sa.adentro && Math.abs(sa.h) < 0.1);
+  await enCasa('va al pie de la escalera', [[-0.7, -1.35]]);
+  const su = await enCasa('sube al otro piso', SUBE); check(size, 'está arriba', Math.abs(su.h - 2.65) < 0.1, String(su.h)); await page.waitForTimeout(4000); await foto('6-arriba');
+  check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 6).join(' | '));
+  await page.close();
+  // con la conexión fallando: se ve la casa de lejos, lo dice frente al portón, y cuando vuelve la conexión se arma sola
+  const m = await abre('en=casasauces9&hora=10&lluvia=no'), P = m.page;
+  let corta = true, cortes = 0; await P.route('**/casas3d/casa_sauces9*.json', (r) => { if (corta) { cortes++; r.abort(); } else r.continue(); });
+  await m.entra();
+  const frente = () => P.evaluate(() => { const c = window.__casa(), p = window.__gye.player.pos; [p.x, p.z] = c.W(-4.8, 7); });
+  await frente();
+  check(size, 'si la casa no baja, lo dice', await waitFor(P, () => /cargando|no termina de cargar/.test(document.getElementById('hint').textContent), 60000), await P.evaluate(() => document.getElementById('hint').textContent));
+  await P.waitForTimeout(9000); corta = false;
+  check(size, 'y al volver la conexión se arma sola', await waitFor(P, () => { const c = window.__casa(); return c.lista && c.lejos && c.puertas.length === 16; }, 120000), `${cortes} bajadas cortadas`);
+  await ctx.close();
+}
+
 async function shot(page, [, f, t], fov = 62, adentro = true) {
   if (!adentro) [f, t] = [f, t].map(([s, u, y]) => { const [x, z] = W(s, u); return [x, y, z]; });
   const data = await page.evaluate(([f, t, fov, adentro]) => {
@@ -53,6 +152,7 @@ async function shot(page, [, f, t], fov = 62, adentro = true) {
 
 for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   const tel = size === 'tel';
+  if (PARTE === 'llegada') { await llegada(size, tel); continue; }
   // para caminarla, una ventana chica: sin tarjeta de video, a tamaño completo salen muy pocos cuadros
   const camina = PARTE === 'recorrido';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: camina ? 0.75 : 2, isMobile: true, hasTouch: true } : { viewport: camina ? { width: 800, height: 500 } : { width: 1440, height: 900 } });
@@ -185,7 +285,7 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
     await pon(-2, -1.3, 0); await page.waitForTimeout(tel ? 6000 : 9000);
     const v3 = await corte(); check(size, 'desde arriba se ve la sala', v3 > 1.9 && v3 < 2.5, String(v3)); await foto('arriba-sala');
     await page.evaluate(() => window.__gye.setView(true)); await waitFor(page, () => window.__gye.lowView > 0.99, 90000);
-    const f = await ir('sale a la Peatonal 3A por la puertecita', [[-2.7, -1.43], [-4.2, -1.43], [-7.6, -1.43], [-9.3, -1.43], [-10.6, -1.6]]);
+    const f = await ir('sale a la Peatonal 3A por la puertecita', [[-2.7, -1.43], [-4.2, -1.43], [-7.6, -1.43], [-9.3, -1.43], [-10.6, -1.6], [-12.3, -1.6]]);
     await page.waitForTimeout(6000);
     const z1 = await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_sauces9'), y = window.__gye.interior.yo; return { adentro: y.adentro, corte: c.corte, abiertas: c.puertas.filter((p) => p.k > 0.05).length }; });
     check(size, 'afuera, todo vuelve a su sitio y las puertas se cierran', !f.adentro && !z1.adentro && z1.corte > 1e4 && z1.abiertas === 0, JSON.stringify(z1)); await foto('de-vuelta');

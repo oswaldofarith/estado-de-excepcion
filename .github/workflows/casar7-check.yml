@@ -31,6 +31,9 @@ jobs:
         include:
           - { rama: pc, size: pc, parte: fotos, con: 'shots-casar7.mjs capturas' }
           - { rama: pc-recorrido, size: pc, parte: recorrido, con: 'shots-casar7.mjs capturas' }
+          - { rama: pc-llegada, size: pc, parte: llegada, con: 'shots-casar7.mjs capturas' }
+          - { rama: tel-llegada, size: tel, parte: llegada, con: 'shots-casar7.mjs capturas' }
+          - { rama: claude, size: pc, parte: llegada, empaca: si, con: 'shots-casar7.mjs capturas' }
           - { rama: tel, size: tel, parte: fotos, con: 'shots-casar7.mjs capturas' }
           - { rama: tel-recorrido, size: tel, parte: recorrido, con: 'shots-casar7.mjs capturas' }
           - { rama: antes, size: 'pc,tel', parte: antes, con: 'shots-casar7.mjs capturas' }
@@ -52,6 +55,9 @@ jobs:
       - run: node pipeline/smoke-sauces9.mjs
       - if: matrix.parte != 'antes'
         run: npm run build
+      # «claude»: lo mismo, con los archivos empacados como van en la página de Claude
+      - if: matrix.empaca
+        run: node pipeline/pack-claude.mjs dist
       - if: matrix.parte == 'antes'
         run: ln -s ../node_modules main/node_modules && cd main && npm run build && mv dist ../dist
       - name: Chromium para las capturas
