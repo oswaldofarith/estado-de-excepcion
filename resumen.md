@@ -1,0 +1,7 @@
+- ✓ [tel] se arma la casa en 0 s
+- ✓ [tel] ?en=casasauces9 empieza cerca, afuera de la casa 23.8,3
+- ✓ [tel] de cerca entra el modelo con interiores {"tri":57920,"lejos":6542,"puertas":16}
+- ✓ [tel] dibujo a 110 m {"llamadas":2,"triangulos":6542,"escena":[213,791098]}
+- ✓ [tel] dibujo en la peatonal {"llamadas":20,"triangulos":58084,"escena":[182,731070]}
+- ✓ [tel] de lejos la casa pesa poco 6542 triángulos, 2 llamadas
+- ✓ [tel] sin errores en la consola 
