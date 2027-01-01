@@ -1,0 +1,25 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale sola en el tráfico",
+   "ok": false,
+   "extra": "arriba"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 0,
+   "vistas": 0,
+   "parqueadas": 0,
+   "anda": []
+  }
+ },
+ "fallas": 1
+}

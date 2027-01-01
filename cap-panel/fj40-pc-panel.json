@@ -5,12 +5,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Toyota Land Cruiser FJ40\",\"sub\":\"SUV · clásico de los 70, 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c0a880\",\"chips\":8,\"calle\":[\"#c0a880\",\"#c3b551\",\"#8e5252\",\"#e6e6e6\",\"#ca5152\",\"#004161\",\"#8ab694\",\"#5284a5\"],\"sale\":21}"
+   "extra": "{\"n\":1,\"cur\":\"Toyota Land Cruiser FJ40\",\"sub\":\"SUV · clásico de los 70, 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c0a880\",\"chips\":8,\"calle\":[\"#ca5152\",\"#5284a5\",\"#004161\",\"#8e5252\",\"#c0a880\",\"#8ab694\",\"#e6e6e6\",\"#c3b551\"],\"sale\":33}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Toyota Land Cruiser FJ40\",\"sub\":\"SUV · clásico de los 70, 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c0a880\",\"chips\":8,\"calle\":[\"#c0a880\",\"#c3b551\",\"#8e5252\",\"#e6e6e6\",\"#ca5152\",\"#004161\",\"#8ab694\",\"#5284a5\"],\"sale\":21}"
+   "extra": "{\"n\":1,\"cur\":\"Toyota Land Cruiser FJ40\",\"sub\":\"SUV · clásico de los 70, 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#c0a880\",\"chips\":8,\"calle\":[\"#ca5152\",\"#5284a5\",\"#004161\",\"#8e5252\",\"#c0a880\",\"#8ab694\",\"#e6e6e6\",\"#c3b551\"],\"sale\":33}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",

@@ -5,7 +5,7 @@
   {
    "n": "m_toyota_land_cruiser_fj40 (m_toyota_land_cruiser_fj40)",
    "ok": true,
-   "extra": "{\"id\":\"m_toyota_land_cruiser_fj40\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.47,\"vm\":39.64,\"giro\":0.39,\"y1\":0.09,\"s\":1.18,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+   "extra": "{\"id\":\"m_toyota_land_cruiser_fj40\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.47,\"vm\":39.64,\"giro\":0.41,\"y1\":0.09,\"s\":1.17,\"resto\":0.02,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
   },
   {
    "n": "sin errores en la página",
@@ -21,16 +21,16 @@
  "medidas": {
   "m_toyota_land_cruiser_fj40": {
    "id": "m_toyota_land_cruiser_fj40",
-   "y": 0.09446501731872559,
-   "quieto": 0.00010131088774417902,
+   "y": 0.09446334838867188,
+   "quieto": 0.0001255036581857128,
    "d0": 0,
    "con": true,
    "a": 1.4666666666666666,
-   "vm": 39.64283889894571,
-   "giro": 0.39444437368799545,
-   "y1": 0.08798858523368835,
-   "s": 1.1833333333333333,
-   "resto": 0.00874913004034122,
+   "vm": 39.64442594798687,
+   "giro": 0.40565561827816143,
+   "y1": 0.09305715560913086,
+   "s": 1.1666666666666667,
+   "resto": 0.01858728296399347,
    "sano": true,
    "rear": null,
    "dano": 0,

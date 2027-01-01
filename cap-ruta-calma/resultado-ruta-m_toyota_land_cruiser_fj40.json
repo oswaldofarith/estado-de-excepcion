@@ -1,0 +1,198 @@
+{
+ "parte": "ruta-m_toyota_land_cruiser_fj40",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":64.38,\"len\":1007.64,\"d\":11.95,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.17,\"z\":-772.03,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1320.6,\"n\":3864,\"pico\":98.4}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3191.02,\"d\":719.34,\"avance\":0.63,\"dentro\":true,\"dano\":0.41,\"muerto\":false,\"el\":null,\"x\":-362.58,\"z\":-1334.1,\"sano\":true,\"level\":0,\"choques\":70,\"fuerte\":27,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16,18,0.09,\"m_chevrolet_aveo_tx:ai:0,m_suzuki_forsa_1:ai:0\",-196,-891],[11.1,10,0.17,\"m_ceibo_chongon:ai:0\",-630,-1018],[10.5,12.4,0.02,\"metro2_T4:ai:5\",524,-870],[9.4,10,0.11,\"m_chevrolet_aveo_tx:ai:0\",-205,-893],[8.6,9.7,0.4,\"m_ceibo_chongon:ai:0,m_renault_logan_tx:ai:0\",-385,-1323]],\"golpe\":0,\"ms\":4723.2,\"n\":15866,\"pico\":98.4,\"pega\":[8.6,18,-385,-1323]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":143.87,\"len\":2165.51,\"d\":11.8,\"avance\":0.99,\"dentro\":true,\"dano\":0.43,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.36,\"z\":-886.04,\"sano\":true,\"level\":0,\"choques\":76,\"fuerte\":29,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":6618,\"n\":24499,\"pico\":98.4,\"pega\":[6.9,28,-663,-1048]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":85.15,\"len\":1125.14,\"d\":11.97,\"avance\":0.99,\"dentro\":true,\"dano\":0.45,\"muerto\":false,\"el\":null,\"x\":-306.93,\"z\":-275.41,\"sano\":true,\"level\":0,\"choques\":99,\"fuerte\":30,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":7636.3,\"n\":29611,\"pico\":98.4,\"pega\":[6.8,34,-694,-939]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 64.38333333333334,
+   "len": 1007.6444702148438,
+   "d": 11.945443286298286,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.1710205078125,
+   "z": -772.0303344726562,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1320.5999999999767,
+   "n": 3864,
+   "pico": 98.39999999996508
+  },
+  "2": {
+   "s": 200,
+   "len": 3191.017333984375,
+   "d": 719.3367801529989,
+   "avance": 0.6347417840375587,
+   "dentro": true,
+   "dano": 0.41,
+   "muerto": false,
+   "el": null,
+   "x": -362.5805969238281,
+   "z": -1334.1036376953125,
+   "sano": true,
+   "level": 0,
+   "choques": 70,
+   "fuerte": 27,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16,
+     18,
+     0.09,
+     "m_chevrolet_aveo_tx:ai:0,m_suzuki_forsa_1:ai:0",
+     -196,
+     -891
+    ],
+    [
+     11.1,
+     10,
+     0.17,
+     "m_ceibo_chongon:ai:0",
+     -630,
+     -1018
+    ],
+    [
+     10.5,
+     12.4,
+     0.02,
+     "metro2_T4:ai:5",
+     524,
+     -870
+    ],
+    [
+     9.4,
+     10,
+     0.11,
+     "m_chevrolet_aveo_tx:ai:0",
+     -205,
+     -893
+    ],
+    [
+     8.6,
+     9.7,
+     0.4,
+     "m_ceibo_chongon:ai:0,m_renault_logan_tx:ai:0",
+     -385,
+     -1323
+    ]
+   ],
+   "golpe": 0,
+   "ms": 4723.200000004435,
+   "n": 15866,
+   "pico": 98.39999999996508,
+   "pega": [
+    8.6,
+    18,
+    -385,
+    -1323
+   ]
+  },
+  "3": {
+   "s": 143.86666666666667,
+   "len": 2165.506103515625,
+   "d": 11.796332370360167,
+   "avance": 0.9930747922437673,
+   "dentro": true,
+   "dano": 0.43,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.3590698242188,
+   "z": -886.0366821289062,
+   "sano": true,
+   "level": 0,
+   "choques": 76,
+   "fuerte": 29,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 6618.00000000454,
+   "n": 24499,
+   "pico": 98.39999999996508,
+   "pega": [
+    6.9,
+    28,
+    -663,
+    -1048
+   ]
+  },
+  "4": {
+   "s": 85.15,
+   "len": 1125.1397705078125,
+   "d": 11.969979025525031,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.45,
+   "muerto": false,
+   "el": null,
+   "x": -306.9283752441406,
+   "z": -275.4130554199219,
+   "sano": true,
+   "level": 0,
+   "choques": 99,
+   "fuerte": 30,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 7636.300000005285,
+   "n": 29611,
+   "pico": 98.39999999996508,
+   "pega": [
+    6.8,
+    34,
+    -694,
+    -939
+   ]
+  },
+  "total": {
+   "s": 493.4,
+   "m": 7489.307678222656,
+   "kmh": 54.644320311312455
+  }
+ }
+}

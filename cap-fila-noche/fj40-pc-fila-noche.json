@@ -7,17 +7,17 @@
   {
    "n": "sale con su modelo y en beige duna",
    "ok": true,
-   "extra": "{\"listas\":true,\"pintura\":\"m_toyota_land_cruiser_fj40#c0a880\",\"tris\":[30334,28598,18672],\"luces\":false,\"ruedas\":[0.54,0.54,0,0],\"abre\":3,\"lejos\":[1,true,4536]}"
+   "extra": "{\"listas\":true,\"pintura\":\"m_toyota_land_cruiser_fj40#c0a880\",\"tris\":[32959,28598,18672],\"luces\":false,\"ruedas\":[0.54,0.54,0,0],\"abre\":3,\"lejos\":[1,true,4536]}"
   },
   {
    "n": "liviano",
-   "ok": true,
-   "extra": "[30334,28598,18672]"
+   "ok": false,
+   "extra": "[32959,28598,18672]"
   },
   {
    "n": "abren las dos puertas",
    "ok": true,
-   "extra": "{\"listas\":true,\"pintura\":\"m_toyota_land_cruiser_fj40#c0a880\",\"tris\":[30334,28598,18672],\"luces\":false,\"ruedas\":[0.54,0.54,0,0],\"abre\":3,\"lejos\":[1,true,4536]}"
+   "extra": "{\"listas\":true,\"pintura\":\"m_toyota_land_cruiser_fj40#c0a880\",\"tris\":[32959,28598,18672],\"luces\":false,\"ruedas\":[0.54,0.54,0,0],\"abre\":3,\"lejos\":[1,true,4536]}"
   },
   {
    "n": "de lejos, la liviana con su mismo dibujo",
@@ -31,5 +31,5 @@
   }
  ],
  "medidas": {},
- "fallas": 0
+ "fallas": 1
 }
