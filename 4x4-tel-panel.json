@@ -1,0 +1,36 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel",
+  "4x4"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak 4x4\",\"sub\":\"Camión · diésel · camioneta de los 80 restaurada, con tracción en las cuatro ruedas y balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2664ca\",\"agrega\":true,\"calle\":[\"#2664ca\"],\"sale\":18}"
+  },
+  {
+   "n": "sale a la calle, poco y con su pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak 4x4\",\"sub\":\"Camión · diésel · camioneta de los 80 restaurada, con tracción en las cuatro ruedas y balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2664ca\",\"agrega\":true,\"calle\":[\"#2664ca\"],\"sale\":18}"
+  },
+  {
+   "n": "deja cambiarle el color",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Kodiak 4x4\",\"sub\":\"Camión · diésel · camioneta de los 80 restaurada, con tracción en las cuatro ruedas y balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2664ca\",\"agrega\":true,\"calle\":[\"#2664ca\"],\"sale\":18}"
+  },
+  {
+   "n": "con otro color en el panel, sale también en ese",
+   "ok": true,
+   "extra": "[\"#1f4fa3\",\"#2664ca\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
