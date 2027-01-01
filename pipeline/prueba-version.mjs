@@ -28,7 +28,7 @@ let mal = 0;
 const check = (n, ok, x = '') => { console.log(ok ? 'ok  ' : 'FALLA', n, x); if (!ok) mal++; };
 const nuevo = (tel) => browser.newContext(tel ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 800, height: 500 } });
 const version = (p) => p.evaluate(() => { const m = document.querySelector('meta[name="version"]'); return m ? m.content : ''; }).catch(() => '…');
-const lista = (p) => p.waitForFunction(() => { const b = document.getElementById('play'); return b && !b.disabled; }, null, { timeout: 240000 });
+const lista = (p) => p.waitForFunction(() => { const b = document.getElementById('play'); return window.__gye && b && !b.disabled; }, null, { timeout: 240000 });
 const hasta = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await new Promise((s) => setTimeout(s, 400)); } return false; };
 const entra = async (p) => { await p.goto(URL_ + '?calidad=baja', { waitUntil: 'load' }); await lista(p); };
 const veces = (f) => pedidos.filter((q) => q[0] === f).length;
