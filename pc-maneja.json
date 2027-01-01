@@ -1,0 +1,58 @@
+{
+ "parte": "maneja",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "m_chevrolet_d_max: con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "m_chevrolet_d_max, arriba: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":18.44,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "m_chevrolet_d_max, detras: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":18.44,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "m_dongfeng_z9: con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "m_dongfeng_z9, arriba: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":18.64,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "m_dongfeng_z9, detras: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":18.64,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "moto_civil: con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "moto_civil, arriba: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":12.32,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "moto_civil, detras: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":12.32,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
