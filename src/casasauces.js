@@ -23,7 +23,7 @@ export class CasaSauces extends CasaModelo {
   constructor(north, P, e2) {
     const o = P(S0, T0);
     super(north, { f: 'casa_sauces9', o, u: [-e2[0], -e2[1]], y: heightAt(...o) + ALZA, cerco: CERCO, caja: [-9.5, 7.84, -4.4, 6.1], cuerpo: [-8.6, 7.8, -4.3, 4.8], sube: 1.45, baja: 1.15, alta: 2, losa: [2.35, 2.9],
-      junto: 6.5, entradas: ENTRADAS });
+      entradas: ENTRADAS });
   }
   // la de adentro y la del patio
   enEscala(a, b, h) { return h > 0.1 && h < 2.6 && ((a > -2.3 && a < 0.1 && b > -4.1 && b < -1.4) || (a > -1.6 && a < 3.3 && b > 2.5 && b < 4.1)); }

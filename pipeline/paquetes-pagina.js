@@ -34,7 +34,7 @@
   async function baja(j, da) {
     for (let i = 0; ; i++) {
       try {
-        const r = await (i ? pideRed(raiz + j, { cache: 'reload' }) : pideRed(raiz + j)); // el reintento no se fía de lo guardado en el navegador
+        const r = await (i ? pideRed(raiz + j, { cache: 'reload' }) : pideRed(raiz + j, window.__frescos)); // el reintento no se fía de lo guardado en el navegador
         if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
         return await lee(r, da);
       } catch (e) {

@@ -1,6 +1,7 @@
 // Pantalla de Créditos (botón «Créditos» de la portada, o del menú ⚙️ Opciones jugando) y la de controles
 // (controls.js: F1 o ?). Va aparte de main.js para que funcione aunque el juego todavía esté cargando o no pueda
 // arrancar. Se maneja también con teclado: Tab recorre los botones y enlaces, Enter abre, Esc cierra.
+import './version.js'; // primero: si hay una versión nueva, se carga esa
 import { controls, overlayOpened, overlayClosed } from './controls.js';
 
 const infoEl = document.getElementById('info');

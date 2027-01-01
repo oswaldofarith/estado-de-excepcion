@@ -123,7 +123,7 @@ const materiales = (U) => ({
 // dónde va su x al revés; y, la altura del cero; cerco, por dónde no pasan los carros ni la gente (y nadie, mientras no
 // bajen los mapas); caja [x0, x1, z0, z1], donde manda ella; cuerpo, lo mismo para la distancia; sube y baja, las alturas a
 // las que se cambia del mapa de abajo al de arriba; alta, desde dónde se entra ya en el de arriba; losa, entre pisos;
-// junto, a qué distancia se ve a tamaño real (interior.js); entradas, las puertas de la calle (entradas.js)
+// entradas, las puertas de la calle (entradas.js)
 export class CasaModelo {
   constructor(north, K) {
     this.north = north; this.low = !!north.lowSpec; this.K = K;
@@ -346,7 +346,6 @@ export class CasaModelo {
     if (px === undefined) return;
     const a = this.X(px, pz), b = this.Z(px, pz), [bx0, bx1, bz0, bz1] = this.K.cuerpo, d = Math.hypot(Math.max(bx0 - a, 0, a - bx1), Math.max(bz0 - b, 0, b - bz1));
     const lim = this.low ? 45 : 75;
-    if (this.K.junto) { const j = yo.junto === this; if (d < this.K.junto + (j ? 1.5 : 0)) yo.junto = this; else if (j) yo.junto = null; }
     if (!this.pide && d < lim + 25) this.armaCerca();
     const c = this.cerca;
     if (!c) return;
@@ -392,5 +391,5 @@ export class CasaModelo {
   }
   // las puertas de una entrada, abiertas un rato
   abre(e, t = 5) { for (const p of this.puertas) if (e.puertas.includes(p.n)) p.pide = t; }
-  suelta() { this.g = null; this.cerca = null; this.lejos = null; if (yo.junto === this) yo.junto = null; }
+  suelta() { this.g = null; this.cerca = null; this.lejos = null; }
 }
