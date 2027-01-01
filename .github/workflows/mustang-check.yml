@@ -1,0 +1,171 @@
+name: Ford Mustang GT (prueba)
+
+# El Ford Mustang GT (carmodels.js). Su física en Node, las pruebas
+# rápidas del juego y él en el navegador, de cerca y de lejos, de día y de noche, en computadora y teléfono. No publica nada: las
+# capturas quedan todas juntas en la rama «capturas-mustang».
+on:
+  workflow_dispatch:
+    inputs:
+      base: { description: 'La dirección ya publicada donde probar (vacío: el juego recién armado)', default: '' }
+      solo: { description: 'Las partes, separadas por espacios (vacío: todas)', default: '' }
+  push:
+    branches: [mustang-gt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mustang-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  fisica:
+    if: "!inputs.base"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/prueba-rapier.mjs
+      - run: node pipeline/vuelca-manejo.mjs m_ford_mustang_gt
+      - run: node pipeline/golpes-manejo.mjs m_ford_mustang_gt
+      - name: Los tipos de siempre, iguales que en main
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          node pipeline/igual-manejo.mjs /tmp/main
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    if: "!inputs.base && !contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  build:
+    if: "!inputs.base"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+  navegador:
+    needs: build
+    if: "!cancelled() && (inputs.base || needs.build.result == 'success')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: fila, c: "mustang fila" }
+          - { n: fila-noche, c: "mustang fila 20.5" }
+          - { n: fila-tel, c: "mustang fila tel" }
+          - { n: colores, c: "mustang colores" }
+          - { n: maneja-pc, c: "mustang maneja" }
+          - { n: maneja-noche, c: "mustang maneja 20.5" }
+          - { n: maneja-tel, c: "mustang maneja tel" }
+          - { n: rend-pc, c: "mustang rend" }
+          - { n: rend-tel, c: "mustang rend tel" }
+          - { n: panel, c: "mustang panel" }
+          - { n: panel-tel, c: "mustang panel tel" }
+          - { n: calle-pc, c: "mustang calle", parte: "-1865,-2130" }
+          - { n: calle-tel, c: "mustang calle tel" }
+          - { n: loco, c: "mustang loco" }
+          - { n: garitas, c: "mustang garitas" }
+          - { n: tipos, c: "manejo tipos", t: m_ford_mustang_gt }
+          - { n: ruta, c: "manejo ruta-m_ford_mustang_gt" }
+          - { n: ruta-calma, c: "manejo ruta-m_ford_mustang_gt", calma: 1 }
+          - { n: puentes, c: "manejo vias-0", t: m_ford_mustang_gt }
+          - { n: probar-pc, c: "probar pc", t: m_ford_mustang_gt }
+          - { n: probar-tel, c: "probar tel", t: m_ford_mustang_gt }
+          - { n: lomas-pc, c: "probar pc", t: m_ford_mustang_gt, parte: cerros }
+          - { n: lomas-tel, c: "probar tel", t: m_ford_mustang_gt, parte: cerros }
+          - { n: manejo, c: "manejo juego" }
+          - { n: misiones-pc, c: missions, m: 1, a: pc }
+          - { n: misiones-tel, c: missions, m: 1, a: tel }
+          - { n: guardar, c: save, m: 1 }
+    steps:
+      # con «[solo: a b]» en el mensaje del commit corren solo esas partes
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", SOLO: "${{ inputs.solo }}", N: "${{ matrix.n }}" }
+        run: |
+          s="${SOLO:-$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)}"
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.va.outputs.si
+      - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si && !inputs.base
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        if: matrix.m && steps.va.outputs.si && !inputs.base
+        with: { name: dist-main, path: servir-main }
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
+        env: { PARTE: "${{ matrix.parte }}", TIPO: "${{ matrix.t }}", SINPOLI: "${{ matrix.calma }}", BASE: "${{ inputs.base || 'http://localhost:4173/' }}" }
+        run: |
+          mkdir -p servir; python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          sleep 2
+          set -- ${{ matrix.c }}
+          p=$1; shift
+          if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$p.mjs capturas "$@"; exit; fi
+          timeout 1700 node pipeline/shots-$p.mjs capturas ${{ matrix.a }} && exit 0 # si se cuelga, que se vea dónde
+          echo "=========== lo mismo con main"
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          sleep 2
+          BASE=http://localhost:4174/ timeout 1700 node pipeline/shots-$p.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.va.outputs.si
+        with: { name: "cap-${{ matrix.n }}", path: capturas, retention-days: 3, if-no-files-found: ignore }
+  capturas: # todas en una sola rama
+    needs: navegador
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "cap-*", path: capturas }
+      - run: |
+          [ -d capturas ] || exit 0
+          u="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b capturas-mustang "$u" rama || { mkdir rama; git -C rama init -q -b capturas-mustang; } # las de antes se quedan
+          cp -r capturas/. rama/ && cd rama
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}" || exit 0
+          git push -q "$u" capturas-mustang

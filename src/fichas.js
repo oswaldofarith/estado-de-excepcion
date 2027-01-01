@@ -91,6 +91,7 @@ export const REAL = {
   m_ceibo_chongon: ['Chevrolet Tahoe 5.3 V8 gasolina AT 4x4, 2024', 'suvg', 183, 8, 355, 518, 2568, '4', 6.05, 0, 'va'],
   m_vw_escarabajo: ['1300 gasolina MT 44 PS, 1970-1973', 'clasico', 125, 25, 43, 86, 800, 'T', 0, 0, 'a'],
   m_chevrolet_vitara: ['1.6 8v gasolina MT 4x4 3 puertas, 1988-1995', 'clasico', 144, 15, 79, 127, 1020, '4', 0, 0, ''],
+  m_ford_mustang_gt: ['Mustang GT 5.0 V8 Coyote, MT 6 velocidades, séptima generación, 2024', 'sedan', 250, 5.3, 446, 540, 1733, 'T', 6.1, 0, ''],
   m_lada_niva: ['VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora, 1977-1993', 'clasico', 132, 23, 78, 120, 1150, '4', 5.5, 58, ''],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
   m_suzuki_forsa_1: ['1.0 G10 gasolina MT, 1986-1988', 'clasico', 145, 15.9, 49, 75, 670, 'D', 0, 0, ''],
@@ -148,6 +149,7 @@ const AJUSTE = {
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
+  m_ford_mustang_gt: { cg: 28, agarre: 1.55, freno: 4.8, giro: 4.9, acel: 130, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes
   m_ford_f_600: { acel: 125, freno: 11.5, agarre: 0.78 },
   m_chevrolet_kodiak_4x4: { acel: 85, freno: 10, agarre: 0.88, pend: 66 }, // alta y pesada, pero sube por donde los otros camiones no
   m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva

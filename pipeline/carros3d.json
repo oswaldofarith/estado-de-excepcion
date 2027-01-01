@@ -56,6 +56,14 @@
    "noAutoPaint": true
   },
   {
+   "id": "m_ford_mustang_gt",
+   "file": "(no se convierte: lo arma pipeline/ford-mustang-gt)",
+   "title": "Ford Mustang GT de 2024 (hecho para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
    "id": "m_lada_niva",
    "file": "(no se convierte: lo arma pipeline/lada-niva)",
    "title": "Lada Niva 1600 4x4 de los años ochenta (hecho para el juego a partir de un modelo generado con IA)",
