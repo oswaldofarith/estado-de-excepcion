@@ -147,7 +147,7 @@ const AJUSTE = {
   m_chevrolet_vitara: { cg: 47, pend: 70, giro: 4.3 },
   m_chevrolet_vitara_4x4: { de: 'm_chevrolet_vitara', vmax: 105, kg: 1180, cg: 72, agarre: 0.98, freno: 8.8, pend: 85, giro: 5.2 }, // levantado, con llantas de barro
   m_lada_niva: { cg: 44, agarre: 1.04, freno: 7.9, pend: 88, giro: 4.7 }, // siempre en las cuatro y con reductora: despacio, trepa casi todo
-  m_toyota_land_cruiser_fj40: { cg: 52, agarre: 0.98, freno: 8.6, pend: 94, giro: 4.9 }, // alto, pesado y de tambores; en la baja trepa más que ninguno
+  m_toyota_land_cruiser_fj40: { cg: 47, agarre: 0.95, freno: 8.6, pend: 94, giro: 4.9 }, // alto, pesado y de tambores; en la baja trepa más que ninguno
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas

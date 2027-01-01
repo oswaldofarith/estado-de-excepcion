@@ -151,7 +151,7 @@ if (parte === 'fila') {
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
   const o = r.o;
   check('sale con su modelo y en beige duna', o.listas && !o.luces && o.pintura.includes(COLOR.slice(1)), o);
-  check('liviano, como el Vitara 4x4', o.tris[0] < 33500, o.tris);
+  check('liviano', o.tris[0] < 31500, o.tris);
   check('abren las dos puertas', o.abre >= 2, o);
   check('de lejos, la liviana con su mismo dibujo', o.lejos[0] !== 0 && o.lejos[1] && o.lejos[2] < 7000, o.lejos);
 } else if (parte === 'colores') {

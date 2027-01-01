@@ -53,7 +53,7 @@ def normales(T,off=(0,0,0)):
     d,i=AN.query(np.c_[q,f*.03],k=6,workers=-1);n=on[i];w=(np.einsum('ijk,ik->ij',n,f)>.45)[...,None]/(d[...,None]+1e-3);s=(n*w).sum(1)+f*1e-6;s/=np.linalg.norm(s,axis=1,keepdims=True);return s.reshape(T.shape)
 T0={k:D[k+'V'][D[k+'F']] for k in('body','doorR','doorL','far')}
 # ---- la rueda, torneada. El eje es z y mira hacia afuera; la de adelante y la de atrás solo cambian el plato del centro
-SEG=26;_t=np.arange(SEG)*2*np.pi/SEG+np.pi/SEG
+SEG=24;_t=np.arange(SEG)*2*np.pi/SEG+np.pi/SEG
 def tornea(PF):
     v=np.array([[(r*np.cos(a),r*np.sin(a),z) for a in _t] for r,z in PF]);i=np.arange(SEG);j=(i+1)%SEG;T=[]
     for a in range(len(PF)-1):

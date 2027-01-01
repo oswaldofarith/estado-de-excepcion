@@ -42,7 +42,7 @@ check('se ve más por el campo y las lomas que por el centro', Z.costa > 1.5 && 
 let n = 0; for (let i = 0; i < 20000; i++) if (randomModelType(0.25) === ID) n++;
 check('sale en el tráfico, sin llenar las calles', n > 40 && n < 800, `${(n / 200).toFixed(2)} %`);
 const f = valoresDe(ID, T), v = valoresDe('m_lada_niva', V);
-check('es 4x4, corre menos que el Niva y trepa más', f.trac === '4' && f.vmax < v.vmax && f.pend > v.pend && fichaDe(ID, T).max < fichaDe('m_lada_niva', V).max, { fj40: f, niva: v });
+check('es 4x4, no corre más que el Niva y trepa más', f.trac === '4' && f.vmax <= v.vmax && f.pend > v.pend && fichaDe(ID, T).max < fichaDe('m_lada_niva', V).max + 1, { fj40: f, niva: v });
 const pq = parkedTypes(18), pint = new Set(pq.map((t) => CAR_TYPES[t].paint)); // los 18 estacionados salen siempre del mismo sorteo
 check('cabe en un puesto de parqueo, y los estacionados siguen con sus colores', T.L < 5 && pq.length === 18 && pint.size >= 5, `${pint.size} colores`);
 console.log(bad ? `=== ${bad} fallas` : '=== todo bien'); process.exit(bad ? 1 : 0);

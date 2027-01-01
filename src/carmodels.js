@@ -127,7 +127,7 @@ const LIST = [
   // zonas: se ve más donde hay lomas, fincas y caminos de tierra. El techo, el marco de los faros y los aros son hueso en todos los colores.
   ['Toyota Land Cruiser FJ40', 'u', 4.01, 1.69, 1.94, 1.2, { box: 1, raro: 1, lejos: 1, max: 29, acc: 7.5, mass: 1.17, snd: { p: 0.72, rough: 0.34, vol: 1.12, brillo: 0.92, marchas: 4 },
     zonas: { costa: 2.2, daule: 1.8, oeste: 1.6, duran: 1.4, samborondon: 1.1, centro: 0.5, sur: 0.7 },
-    man: { agarre: 0.68, giro: 0.98, volante: 0.82, inercia: 1.0, freno: 0.74, rolido: 2.6, resorte: 0.6, rebota: 0.75, subida: 0.32, traccion: 1, peso: 0.06, cg: 0.42, r: 0.3785, bajo: 0.37 }, note: 'clásico de los 70, 4x4 con reductora' }],
+    man: { agarre: 0.68, giro: 0.98, volante: 0.82, inercia: 1.0, freno: 0.74, rolido: 2.6, resorte: 0.6, rebota: 2, subida: 0.32, traccion: 1, peso: 0.06, cg: 0.42, r: 0.3785, bajo: 0.37 }, note: 'clásico de los 70, 4x4 con reductora' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
