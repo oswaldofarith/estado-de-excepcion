@@ -107,9 +107,8 @@ async function llegada(size, tel) {
     check(size, 'llega caminando a la peatonal del portón', ok && Math.hypot(d.x + 3.9, d.z - 8.9) < 1, `${JSON.stringify(d)} en ${Math.round((Date.now() - t) / 1000)} s`);
   } else await page.evaluate(() => { const c = window.__casa(), p = window.__gye.player.pos; [p.x, p.z] = c.W(-3.9, 8.9); });
   check(size, 'el modelo con interiores ya está', await waitFor(page, () => window.__casa().puertas.length === 16, 90000));
-  await waitFor(page, () => window.__gye.gente.k < 0.66, 30000); await page.waitForTimeout(1500);
   const a = await ve();
-  check(size, 'al lado de la casa, el personaje queda a su tamaño y la cámara se acerca', a.k < 0.66 && a.alto < (tel ? 62 : 40) && a.baja === 0, JSON.stringify(a));
+  check(size, 'al lado de la casa, el personaje y la cámara siguen como siempre', a.k > 0.99 && a.baja === 0, JSON.stringify(a));
   check(size, 'dice cómo se entra, y el portón sigue cerrado', /portón se abre solo/.test(a.pista) && !/garaje/.test(a.puertas), a.pista);
   await foto('2-frente-al-porton');
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');

@@ -22,6 +22,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # quien ya jugó recibe la versión nueva sin recargar a la fuerza (src/version.js): un navegador con la versión de antes guardada
+  version:
+    if: ${{ !inputs.base }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: 0b41a87490f72344a4fc88dc50b9dee0b25d5d96, path: sin, fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: ln -s ../node_modules sin/node_modules && (cd sin && npm run build) && mv sin/dist /tmp/sin
+      - run: rm -rf sin && npm run build && mv dist /tmp/a
+      - run: printf ' ' >> public/data/manifest.json && npm run build && mv dist /tmp/b && cat /tmp/a/version.json /tmp/b/version.json
+      - run: cp -r /tmp/a /tmp/c && node pipeline/pack-claude.mjs /tmp/c && [ ! -e /tmp/c/version.json ]
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node pipeline/prueba-version.mjs /tmp/a /tmp/b /tmp/sin /tmp/c capturas
+      - if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas && git init -q -b capturas-casar7-version && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm capturas
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-casar7-version
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 40

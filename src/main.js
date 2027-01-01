@@ -1131,7 +1131,7 @@ const camPos = new THREE.Vector3();
 const camTarget = new THREE.Vector3();
 const lead = new THREE.Vector2();
 const ZOOMS = [0.65, 1, 1.5];
-let casaK = 0, juntoK = 0, zoomIdx = 1, shake = 0, camH = 62, fov = 42, camKick = 0, camRoll = 0, camT = 0;
+let casaK = 0, zoomIdx = 1, shake = 0, camH = 62, fov = 42, camKick = 0, camRoll = 0, camT = 0;
 const shakeDir = new THREE.Vector2();
 function updateCamera(dt) {
   camT += dt;
@@ -1141,16 +1141,12 @@ function updateCamera(dt) {
   // adentro de una casa (interior.js) baja, para que se vean los cuartos y el personaje en ellos
   casaK += ((yo.adentro && !v ? 1 : 0) - casaK) * Math.min(1, dt * 2.6);
   if (casaK < 0.002) casaK = 0;
-  // y al lado de una casa hecha a tamaño real baja a medias: la gente, que desde arriba va 1,45 veces más grande, ahí vuelve
-  // a su tamaño (updateLowView) y en la pantalla se ve igual que antes; lo que crece es la casa
-  juntoK += ((yo.junto && !v ? 1 : 0) - juntoK) * Math.min(1, dt * 2.2);
-  if (juntoK < 0.002) juntoK = 0;
-  const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60 - 26 * juntoK - (38 - 26 * juntoK) * casaK;
+  const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60 - 38 * casaK;
   // en vertical (celular) se sube la cámara para ver más a los lados
   const portrait = camera.aspect < 1 ? Math.min(1.6, Math.pow(1 / camera.aspect, 0.55)) : 1;
   // en la pelea de una misión se acerca (cafivas.js)
   const hWant = base * ZOOMS[zoomIdx] * portrait * ((missions && missions.camK) || 1);
-  camH += (hWant - camH) * Math.min(1, dt * (casaK > 0 || juntoK > 0 ? 3 : 1.6));
+  camH += (hWant - camH) * Math.min(1, dt * (casaK > 0 ? 3 : 1.6));
   const h = camH;
   // adelanto: mira hacia donde vas, más lejos cuanto más rápido (en vertical, más hacia arriba/abajo)
   const vx = v ? v.vel.x : Math.cos(player.heading) * player.speed;
@@ -1282,9 +1278,8 @@ function updateLowView(dt, v, gy) {
   consumeLook(lookD);
   const s = lowT * lowT * (3 - 2 * lowT);
   // la gente baja a su tamaño real al acercarse la cámara (desde arriba se dibuja más grande)
-  // y también en la vista de arriba si está adentro de una casa (si no, no cabría por las puertas) o al lado de una a
-  // tamaño real (si no, la casa parece de juguete)
-  if (setGenteK(1 - Math.max(s, casaK, juntoK) * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
+  // y también en la vista de arriba si está adentro de una casa: si no, no cabría por las puertas
+  if (setGenteK(1 - Math.max(s, casaK) * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
   player.camYaw = want && !v && lowT > 0.5 ? camYaw : null;
   player.vistaCarro = want && !!v && lowT > 0.5; // el joystick va con el carro y no con el mapa (player.js)
   if (lowVeh && !v) camYaw = lowT > 0.5 ? Math.atan2(ultL.z, ultL.x) : null;

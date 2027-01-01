@@ -449,3 +449,11 @@ body.touch #toast b { font-size: 15px; margin-bottom: 1px; }
 #ropa .r-aviso { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #ff5c5c33; font-size: 13px; }
 #ropa .r-pie { margin: 10px 0 0; font-size: 12px; opacity: .8; text-align: center; }
 @media (max-height: 640px) { #ropa .r-fila i { width: 36px; height: 64px; } }
+
+/* hay una versión nueva del juego (version.js) */
+#version-nueva { position: fixed; z-index: 60; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 22px; background: #102a3cf0; color: #fff; font-size: 14px; white-space: nowrap; box-shadow: 0 2px 10px #0008; }
+#version-nueva.hidden { display: none; }
+#version-nueva button { border: 0; border-radius: 16px; min-height: 32px; padding: 0 14px; font: inherit; font-weight: 700; background: #ffc94d; color: #1c1228; cursor: pointer; }
+#version-nueva .no { padding: 0 10px; background: #fff2; color: #fff; }
+body.touch #version-nueva { bottom: auto; top: 31%; box-sizing: border-box; width: max-content; max-width: calc(100vw - 20px); gap: 7px; white-space: normal; line-height: 1.2; }
+body.touch #version-nueva button { min-height: 40px; }

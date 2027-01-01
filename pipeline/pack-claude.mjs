@@ -53,6 +53,7 @@ for (const d of ['carros3d', 'personajes3d', 'casas3d']) {
     modelos[d + '/' + f] = van;
   }
 }
+fs.rmSync(path.join(dir, 'version.json'), { force: true }); // esa página pasa sola a la versión nueva (src/version.js)
 const ih = path.join(dir, 'index.html'), html = fs.readFileSync(ih, 'utf8'), corte = html.indexOf('<script');
 if (corte < 0 || html.includes('$img')) { console.error('index.html no está como se espera'); process.exit(1); }
 const guion = fs.readFileSync(new URL('./paquetes-pagina.js', import.meta.url), 'utf8').trim();
