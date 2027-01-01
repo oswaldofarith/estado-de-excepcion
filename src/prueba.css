@@ -17,6 +17,10 @@
 #probar [role="radio"].on { border-color: #ffd166; background: #ffd16626; }
 #probar [role="radio"] b { display: block; font-size: 15.5px; }
 #probar [role="radio"] small { display: block; margin-top: 1px; font-size: 12.5px; opacity: .8; }
+/* el sitio al que se llegó con el mapa: una franja sola, arriba */
+#probar .aqui { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 9px; }
+#probar .aqui b { flex: none; }
+#probar .aqui small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #probar .pie { display: flex; gap: 9px; margin-top: 16px; }
 #probar .pie button { min-height: 46px; padding: 10px 16px; border: 0; border-radius: 23px; background: #ffffff1c; font-weight: 700; }
 #probar .pie [data-si] { flex: 1; background: #ffd166; color: #102a3c; }
@@ -32,7 +36,7 @@
 }
 /* celular acostado: los lugares en dos filas de cuatro, para que quepa sin deslizar */
 @media (max-height: 500px) and (min-width: 560px) {
-  #probar .caja { width: min(760px, 100%); padding: 10px 14px; }
+  #probar .caja { width: min(760px, 100%); padding: 10px 14px 0; }
   #probar h2 small { display: inline; margin-left: 8px; }
   #probar p { margin: 6px 0 4px; }
   #probar .lugares { grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -40,7 +44,7 @@
   #probar [role="radio"] { padding: 5px 10px; }
   #probar [role="radio"] b { font-size: 14px; }
   #probar [role="radio"] small { font-size: 11.5px; }
-  #probar .pie { margin-top: 9px; }
+  #probar .pie { position: sticky; bottom: 0; margin: 4px 0 0; padding: 5px 0 10px; background: #102a3c; }
   #probar .pie button { min-height: 42px; padding: 8px 16px; }
 }
 

@@ -406,7 +406,7 @@ export function repaintCar(v, color) {
   const t = v.t, m = t && t.model, body = v.mesh && v.mesh.userData.body;
   if (!m || !body || t.taxi || t.livery || t.sinPintar || body.userData.dentGeo) return false;
   const key = m.id + color;
-  if (body.userData.key === key) return true;
+  if (body.userData.key === key) { v.paint = color; return true; }
   let e = bodies.get(key);
   if (!e) bodies.set(key, (e = { g: buildCarBody(m, color, false, undefined), n: 0 }));
   e.n++; // antes de soltar la vieja, para que no se libere la nueva por error

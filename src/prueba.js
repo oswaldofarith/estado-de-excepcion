@@ -69,8 +69,8 @@ export class Prueba {
     // va antes que el panel (se crea primero): con la pregunta abierta, las teclas son de ella
     addEventListener('keydown', (e) => this.tecla(e), true);
   }
-  // los lugares de la pregunta; si se llegó a uno con el mapa, también ese («Donde estás»)
-  get lista() { return this.aqui ? [...LUGARES, this.aqui] : LUGARES; }
+  // los lugares de la pregunta; si se llegó a uno con el mapa, primero ese («Donde estás»)
+  get lista() { return this.aqui ? [this.aqui, ...LUGARES] : LUGARES; }
   get L() { return this.lista.find((l) => l.id === this.lugar) || LUGARES[0]; }
 
   // ---------- la pregunta ----------
@@ -95,11 +95,11 @@ export class Prueba {
     this.aqui = cambia && this.en && this.en.L.d ? this.en.L : null;
     if (cambia && this.en) { this.lugar = this.en.L.id; this.gente = this.en.gente; }
     if (!this.lista.some((l) => l.id === this.lugar)) this.lugar = LUGARES[0].id;
-    const boton = (l, n = l.name, s = l.sub) => `<button role="radio" data-lugar="${l.id}"><b>${esc(n)}</b><small>${esc(s)}</small></button>`;
+    const boton = (l, n = l.name, s = l.sub, c = '') => `<button role="radio"${c} data-lugar="${l.id}"><b>${esc(n)}</b><small>${esc(s)}</small></button>`;
     this.dlg.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="probar-t">
       <h2 id="probar-t">${cambia ? 'Cambiar de lugar' : 'Probar'}<small>${esc(spec.name)}</small></h2>${aviso ? `<p class="mal" role="alert">${esc(aviso)}</p>` : ''}
       <p id="probar-d">¿Dónde lo quieres probar?</p>
-      <div class="lugares" role="radiogroup" aria-labelledby="probar-d">${[false, true].map((m) => `<p class="grupo" role="presentation">${m ? 'Cerros, sin calle' : 'En la calle'}</p>` + LUGARES.filter((l) => !!l.monte === m).map((l) => boton(l)).join('')).join('')}${this.aqui ? `<p class="grupo" role="presentation">En el mapa</p>${boton(this.aqui, 'Donde llegaste', this.aqui.name)}` : ''}</div>
+      <div class="lugares" role="radiogroup" aria-labelledby="probar-d">${this.aqui ? boton(this.aqui, 'Donde estás', this.aqui.name, ' class="aqui"') : ''}${[false, true].map((m) => `<p class="grupo" role="presentation">${m ? 'Cerros, sin calle' : 'En la calle'}</p>` + LUGARES.filter((l) => !!l.monte === m).map((l) => boton(l)).join('')).join('')}</div>
       <p id="probar-g">¿Con quién alrededor?</p>
       <div class="gente" role="radiogroup" aria-labelledby="probar-g">${MODOS.map((m) => `<button role="radio" data-gente="${m.g}"><b>${m.name}</b><small></small></button>`).join('')}</div>
       <div class="pie"><button data-no>Cancelar</button><button data-si>${cambia ? 'Ir ahí' : 'Empezar la prueba'}</button></div></div>`;
