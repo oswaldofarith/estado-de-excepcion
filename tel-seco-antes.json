@@ -1,0 +1,122 @@
+{
+ "size": "tel",
+ "fase": "antes",
+ "piso": "seco",
+ "pruebas": [
+  {
+   "n": "sin faros: no alumbra nada",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "tanquero plano": {
+   "L": [
+    5.69,
+    2.44,
+    2.56,
+    "m_chevrolet_kodiak_tanquero"
+   ],
+   "abajo": {
+    "atras": [
+     13.115702479338843,
+     13.115702479338843
+    ],
+    "piso_antes": [
+     28.441570247933893,
+     28.441570247933893
+    ],
+    "piso_despues": [
+     12.94140495867768,
+     12.94140495867768
+    ]
+   },
+   "arriba": {
+    "piso_antes": [
+     123.09413223140496,
+     16.567190082644615
+    ],
+    "piso_despues": [
+     72.42,
+     20.9194214876033
+    ],
+    "costado": [
+     46.46123966942149,
+     15.26578512396695
+    ]
+   }
+  },
+  "personas plano": {
+   "cerca": [
+    10.858925619834706,
+    8.229421487603307
+   ],
+   "fuera": [
+    null,
+    null
+   ]
+  },
+  "tanquero subida": {
+   "L": [
+    5.69,
+    2.44,
+    2.56,
+    "m_chevrolet_kodiak_tanquero"
+   ],
+   "abajo": {
+    "atras": [
+     11.907685950413223,
+     11.907685950413223
+    ],
+    "piso_antes": [
+     132.8894214876033,
+     24.197190082644614
+    ],
+    "piso_despues": [
+     15.574214876033066,
+     15.574214876033066
+    ]
+   },
+   "arriba": {
+    "piso_antes": [
+     134.0723140495868,
+     25.918595041322316
+    ],
+    "piso_despues": [
+     81.0376859504132,
+     30.301157024793376
+    ],
+    "costado": [
+     60.200000000000024,
+     29.386859504132214
+    ]
+   }
+  },
+  "personas subida": {
+   "cerca": [
+    11.906446280991734,
+    11.906446280991734
+   ],
+   "fuera": [
+    null,
+    null
+   ]
+  },
+  "trafico": {
+   "autos": 17,
+   "gente": 17,
+   "ms_dibujo": 1841.100000000035,
+   "ms_dibujo_con_faros": 1813.0999999999767,
+   "ms_cuenta": 0,
+   "calls": 152,
+   "tri": 443847,
+   "texturas": 54,
+   "programas": 65
+  }
+ }
+}
