@@ -5,7 +5,7 @@
   {
    "n": "sale en el tráfico con su modelo, su conductor y andando",
    "ok": true,
-   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_ford_mustang_gt#c40f1a\"}"
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_ford_mustang_gt#d99c1c\"}"
   },
   {
    "n": "sin errores en la consola",
@@ -15,15 +15,10 @@
  ],
  "medidas": {
   "el tráfico": {
-   "n": 95,
-   "vistas": 1,
+   "n": 103,
+   "vistas": 0,
    "parqueadas": 0,
-   "anda": [
-    [
-     63.33,
-     12.5
-    ]
-   ]
+   "anda": []
   }
  },
  "fallas": 0

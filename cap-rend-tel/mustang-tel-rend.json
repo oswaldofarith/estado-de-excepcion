@@ -12,7 +12,7 @@
   {
    "n": "arriba: no cuesta más que las demás",
    "ok": true,
-   "extra": "{\"haval\":24601,\"dmax\":20871,\"mustang\":29326}"
+   "extra": "{\"haval\":24921,\"dmax\":20895,\"mustang\":29290}"
   },
   {
    "n": "detras: se mide con cada una a la vista",
@@ -22,7 +22,7 @@
   {
    "n": "detras: no cuesta más que las demás",
    "ok": true,
-   "extra": "{\"haval\":24853,\"dmax\":23091,\"mustang\":29326}"
+   "extra": "{\"haval\":26189,\"dmax\":21943,\"mustang\":29326}"
   },
   {
    "n": "sin errores en la consola",
@@ -32,44 +32,44 @@
  ],
  "medidas": {
   "arriba, nada": {
-   "calls": 102,
-   "tris": 244908,
-   "ms": 340
+   "calls": 106,
+   "tris": 238740,
+   "ms": 363
   },
   "arriba, un Haval H6": {
-   "calls": 113,
-   "tris": 269509,
-   "ms": 343
+   "calls": 118,
+   "tris": 263661,
+   "ms": 371
   },
   "arriba, la D-Max": {
-   "calls": 112,
-   "tris": 265779,
-   "ms": 345
+   "calls": 116,
+   "tris": 259635,
+   "ms": 372
   },
   "arriba, el Mustang": {
-   "calls": 112,
-   "tris": 274234,
-   "ms": 347
+   "calls": 115,
+   "tris": 268030,
+   "ms": 377
   },
   "detras, nada": {
-   "calls": 201,
-   "tris": 410369,
-   "ms": 437
+   "calls": 209,
+   "tris": 403145,
+   "ms": 514
   },
   "detras, un Haval H6": {
-   "calls": 211,
-   "tris": 435222,
-   "ms": 454
+   "calls": 212,
+   "tris": 429334,
+   "ms": 513
   },
   "detras, la D-Max": {
-   "calls": 210,
-   "tris": 433460,
-   "ms": 452
+   "calls": 212,
+   "tris": 425088,
+   "ms": 522
   },
   "detras, el Mustang": {
-   "calls": 211,
-   "tris": 439695,
-   "ms": 457
+   "calls": 210,
+   "tris": 432471,
+   "ms": 530
   }
  },
  "fallas": 0

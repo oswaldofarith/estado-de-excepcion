@@ -5,7 +5,7 @@
   {
    "n": "m_ford_mustang_gt (m_ford_mustang_gt)",
    "ok": true,
-   "extra": "{\"id\":\"m_ford_mustang_gt\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":0.58,\"vm\":40.73,\"giro\":0.54,\"y1\":0.09,\"s\":0.67,\"resto\":0.06,\"sano\":true,\"rear\":null,\"dano\":0.01,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+   "extra": "{\"id\":\"m_ford_mustang_gt\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":0.68,\"vm\":39.91,\"giro\":0.57,\"y1\":0.09,\"s\":0.9,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
   },
   {
    "n": "sin errores en la página",
@@ -21,19 +21,19 @@
  "medidas": {
   "m_ford_mustang_gt": {
    "id": "m_ford_mustang_gt",
-   "y": 0.09312906861305237,
-   "quieto": 3.2302995381176783e-7,
+   "y": 0.09312912821769714,
+   "quieto": 1.4988302936605555e-7,
    "d0": 0,
    "con": true,
-   "a": 0.5833333333333334,
-   "vm": 40.72556112863149,
-   "giro": 0.5397672293155984,
-   "y1": 0.09309443831443787,
-   "s": 0.6666666666666666,
-   "resto": 0.05844806267361822,
+   "a": 0.6833333333333333,
+   "vm": 39.91209409007061,
+   "giro": 0.5669934561679906,
+   "y1": 0.09309810400009155,
+   "s": 0.9,
+   "resto": 0.010670908252217224,
    "sano": true,
    "rear": null,
-   "dano": 0.0076898918491132085,
+   "dano": 0,
    "baja": true,
    "suelta": true,
    "rot": 0,

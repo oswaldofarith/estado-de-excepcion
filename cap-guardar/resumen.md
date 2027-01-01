@@ -5,7 +5,7 @@
 - ✓ [computadora] vuelve con $42,50 y 2 trabajos $42.5
 - ✗ [computadora] el Deepal rojo, al 62%, abollado #b3261e 1 daño 0
 - ✓ [computadora] el Deepal y el personaje donde quedaron carro a 0.00 m, personaje a 0.00 m
-- ✓ [computadora] la hora guardada (las 2 de la tarde) 14.01
+- ✓ [computadora] la hora guardada (las 2 de la tarde) 14.02
 - ✗ [computadora] la sección de misiones se conservó {"v":1,"done":[],"acc":[]}
 - ✓ [computadora] el aviso dice que sigue donde lo dejó Seguimos donde lo dejasteTienes $42,50 · 2 trabajos hechos. Tu Deepal está al lado y tiene 100% de batería.
 - ✗ [computadora] guardado manejando: vuelve adentro de su carro ok, adentro: false
