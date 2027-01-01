@@ -1,0 +1,162 @@
+name: Chevrolet Kodiak (prueba)
+
+# Las tres Chevrolet Kodiak (carmodels.js, pipeline/kodiak): juntas, al lado de otros camiones, andando solas en el tráfico, manejadas por ti y en el
+# panel, en computadora y teléfono, de día y de noche, y las pruebas que ya tenía el juego. No publica nada: las capturas quedan
+# en ramas «capturas-kodiak-…».
+on:
+  workflow_dispatch:
+    inputs:
+      base: { description: 'La dirección ya publicada donde probar (vacío: el juego recién armado)', default: '' }
+      solo: { description: 'Solo estas partes, separadas por un espacio (vacío: todas)', default: '' }
+  push:
+    branches: [kodiak]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kodiak-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    if: "!inputs.base && !contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: trio, c: "f600-chiva trio" }
+          - { n: trio-noche, c: "f600-chiva trio 20.5" }
+          - { n: trio-tel, c: "f600-chiva trio tel" }
+          - { n: 4x4-fila, c: "f600-chiva fila 4x4" }
+          - { n: 4x4-sube, c: "f600-chiva sube 4x4" }
+          - { n: 4x4-maneja, c: "f600-chiva maneja 4x4" }
+          - { n: 4x4-maneja-noche, c: "f600-chiva maneja 20.5 4x4" }
+          - { n: 4x4-maneja-tel, c: "f600-chiva maneja tel 4x4" }
+          - { n: 4x4-rend-tel, c: "f600-chiva rend tel 4x4" }
+          - { n: 4x4-panel, c: "f600-chiva panel 4x4" }
+          - { n: 4x4-panel-tel, c: "f600-chiva panel tel 4x4" }
+          - { n: 4x4-calle, c: "f600-chiva calle 4x4", parte: "-1865,-2130" }
+          - { n: volqueta-fila, c: "f600-chiva fila volqueta" }
+          - { n: volqueta-sube, c: "f600-chiva sube volqueta" }
+          - { n: volqueta-maneja, c: "f600-chiva maneja volqueta" }
+          - { n: volqueta-maneja-noche, c: "f600-chiva maneja 20.5 volqueta" }
+          - { n: volqueta-maneja-tel, c: "f600-chiva maneja tel volqueta" }
+          - { n: volqueta-rend-tel, c: "f600-chiva rend tel volqueta" }
+          - { n: volqueta-panel, c: "f600-chiva panel volqueta" }
+          - { n: volqueta-panel-tel, c: "f600-chiva panel tel volqueta" }
+          - { n: volqueta-calle, c: "f600-chiva calle volqueta", parte: "-1865,-2130" }
+          - { n: tanquero-fila, c: "f600-chiva fila tanquero" }
+          - { n: tanquero-sube, c: "f600-chiva sube tanquero" }
+          - { n: tanquero-maneja, c: "f600-chiva maneja tanquero" }
+          - { n: tanquero-maneja-noche, c: "f600-chiva maneja 20.5 tanquero" }
+          - { n: tanquero-maneja-tel, c: "f600-chiva maneja tel tanquero" }
+          - { n: tanquero-rend-tel, c: "f600-chiva rend tel tanquero" }
+          - { n: tanquero-panel, c: "f600-chiva panel tanquero" }
+          - { n: tanquero-panel-tel, c: "f600-chiva panel tel tanquero" }
+          - { n: tanquero-calle, c: "f600-chiva calle tanquero", parte: "-1865,-2130" }
+          - { n: tanquero-calle-tel, c: "f600-chiva calle tel 20.5 tanquero" }
+          - { n: 4x4-probar, c: "probar pc", parte: cerros, t: m_chevrolet_kodiak_4x4 }
+          - { n: volqueta-probar-tel, c: "probar tel", parte: cerros, t: m_chevrolet_kodiak_volqueta }
+          - { n: tanquero-probar, c: "probar pc", parte: cerros, t: m_chevrolet_kodiak_tanquero }
+          - { n: 4x4-probar-tel, c: "probar tel", parte: cerros, t: m_chevrolet_kodiak_4x4 }
+          - { n: f600-fila, c: "f600-chiva fila" }
+          - { n: chiva-maneja, c: "f600-chiva maneja chiva" }
+          - { n: civiles-panel, c: "civiles panel" }
+          - { n: civiles-maneja, c: "civiles maneja" }
+          - { n: manejo, c: "manejo juego" }
+          - { n: misiones, c: missions, a: pc, m: 1 }
+          - { n: misiones-tel, c: missions, a: tel, m: 1 }
+          - { n: guardar, c: save, m: 1 }
+    steps:
+      # con «[solo: a b]» en el mensaje del commit corren solo esas partes
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", SOLO: "${{ inputs.solo }}", N: "${{ matrix.n }}" }
+        run: |
+          s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
+          s=${SOLO:-$s}
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.va.outputs.si
+      - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        if: matrix.m && steps.va.outputs.si
+        with: { name: dist-main, path: servir-main }
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
+        env: { PARTE: "${{ matrix.parte }}", TIPO: "${{ matrix.t }}", BASE: "${{ inputs.base || 'http://localhost:4173/' }}" }
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          sleep 2
+          set -- ${{ matrix.c }}
+          p=$1; shift
+          if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$p.mjs capturas "$@"; exit; fi
+          node pipeline/shots-$p.mjs capturas ${{ matrix.a }} && exit 0
+          echo "=========== lo mismo con main"
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          sleep 2
+          BASE=http://localhost:4174/ node pipeline/shots-$p.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          exit 1
+      - name: Guardar capturas en su rama
+        if: always() && steps.va.outputs.si
+        env: { CAP: "capturas-kodiak-${{ inputs.base && 'publicado-' }}${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

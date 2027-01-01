@@ -1,5 +1,5 @@
-// Los dos camiones viejos de la calle, la Ford F-600 y la chiva fiestera, en su versión de cajas: es la que se ve mientras baja su
-// modelo de verdad (car3d.js; lo arma pipeline/f600-chiva) y de la que salen los trozos que saltan en un choque. Adelante es +X.
+// Los camiones viejos de la calle, la Ford F-600, la chiva fiestera y las tres Chevrolet Kodiak, en su versión de cajas: es la que se ve
+// mientras baja su modelo de verdad (car3d.js; los arman pipeline/f600-chiva y pipeline/kodiak) y de la que salen los trozos que saltan en un choque. Adelante es +X.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 
@@ -8,14 +8,17 @@ const VIDRIO = '#1c2833', NEGRO = '#17181a', LLANTA = '#131313', CROMO = '#b4b9b
 // medidas: las mismas del modelo
 const F600 = { xf: 2.427, xt: -1.701, r: 0.516, z: 0.93, faro: [3.36, 1.13, 0.78], cola: [-3.38, 0.78, 0.86] };
 const CHIVA = { xf: 2.918, xt: -1.638, r: 0.473, z: 0.9, faro: [3.78, 1.135, 0.76], cola: [-3.86, 0.8, 0.9] };
-const DE = { f600: F600, chiva: CHIVA };
+// las Kodiak: zf y zt, dónde van las ruedas de adelante y las de atrás (la 4x4 las lleva simples)
+const KODIAK = { xf: 1.999, xt: -1.513, r: 0.5, zf: 1.075, zt: 0.93, faro: [2.73, 1.42, 0.72] };
+const K4X4 = { ...KODIAK, zt: 1.075, simple: true, cola: [-2.76, 1.235, 1.07] }, VOLQUETA = { ...KODIAK, cola: [-2.69, 1.63, 1.158] }, TANQUERO = { ...KODIAK, cola: [-2.24, 0.8, 0.67] };
+const DE = { f600: F600, chiva: CHIVA, kodiak4x4: K4X4, volqueta: VOLQUETA, tanquero: TANQUERO };
 const dos = (fn) => { fn(1); fn(-1); };
 
-// cual: 'f600' o 'chiva'; lejos: sin los detalles chicos
+// cual: una de DE; lejos: sin los detalles chicos
 export function camion(cual, color, lejos = false) {
   const b = new Builder(), T = DE[cual], caja = (x, y, z, sx, sy, sz, c, rz = 0) => b.addGeometry(PRIM.box, M(x, y, z, sx, sy, sz, 0, 0, rz), c);
   const aro = new THREE.CylinderGeometry(0.5, 0.5, 1, lejos ? 8 : 14);
-  for (const [x, ancho, z] of [[T.xf, 0.24, T.z + 0.05], [T.xt, 0.5, T.z - 0.06]]) dos((s) => {
+  for (const [x, ancho, z] of [[T.xf, 0.24, T.zf ?? T.z + 0.05], [T.xt, T.simple ? 0.3 : 0.5, T.zt ?? T.z - 0.06]]) dos((s) => {
     b.addGeometry(aro, M(x, T.r, s * z, T.r * 2, ancho, T.r * 2, 0, Math.PI / 2), LLANTA);
     if (!lejos) b.addGeometry(aro, M(x, T.r, s * (z + ancho / 2), T.r * 1.1, 0.03, T.r * 1.1, 0, Math.PI / 2), '#b9bdc1');
   });
@@ -30,8 +33,35 @@ export function camion(cual, color, lejos = false) {
     caja(cm, (1.6 + techo - 0.12) / 2, 0, C - 0.18, techo - 0.12 - 1.6, 1.84, VIDRIO);
     if (!lejos) dos((s) => { for (const x of [cab0 + 0.07, x0 - 0.1]) caja(x, (1.6 + techo - 0.1) / 2, s * 0.9, 0.1, techo - 1.66, 0.07, color); });
   };
-  caja((T.xf + T.xt) / 2 - 0.4, 0.66, 0, T.xf - T.xt + 1.7, 0.18, 0.86, NEGRO); // el chasis
-  if (cual === 'f600') {
+  // las Kodiak: capó alto y corto, parrilla cromada y la misma cabina para las tres
+  const kodiak = () => {
+    caja(0.1, 0.66, 0, 5.1, 0.2, 0.86, NEGRO);
+    caja(2.1, 1.3, 0, 1.3, 0.76, 1.84, color); caja(2.05, 1.7, 0, 1.3, 0.1, 1.5, color);
+    dos((s) => { caja(T.xf, 1.14, s * 1.08, 1.3, 0.14, 0.26, color); caja(T.xf - 0.66, 0.92, s * 1.06, 0.12, 0.36, 0.28, color); caja(0.6, 0.66, s * 0.95, 1.1, 0.36, 0.34, T.simple ? CROMO : NEGRO); });
+    caja(2.71, 1.42, 0, 0.04, 0.42, 1.72, T.simple ? CROMO : '#8b8f92'); caja(2.76, 0.74, 0, 0.15, 0.24, 2.2, T.simple ? CROMO : '#3a3b3d'); caja(2.84, 0.74, 0, 0.01, 0.13, 0.36, PLACA);
+    caja(0.82, 1.3, 0, 1.24, 0.82, 2.02, color); caja(0.74, 2.38, 0, 1.0, 0.14, 1.72, color); caja(0.78, 2.01, 0, 1.02, 0.6, 1.8, VIDRIO);
+    if (!lejos) { dos((s) => { for (const x of [0.27, 1.27]) caja(x, 2.0, s * 0.88, 0.1, 0.64, 0.07, color); caja(0.99, 2.08, s * 1.26, 0.06, 0.44, 0.18, '#9a9ea2'); }); for (const z of [-0.6, -0.15, 0, 0.15, 0.6]) caja(1.0, 2.46, z, 0.1, 0.04, 0.09, '#e08a1a'); }
+  };
+  if (T.zf === undefined) caja((T.xf + T.xt) / 2 - 0.4, 0.66, 0, T.xf - T.xt + 1.7, 0.18, 0.86, NEGRO); // el chasis
+  if (cual === 'kodiak4x4') {
+    kodiak(); // el balde, con el forro negro
+    caja(-1.25, 1.06, 0, 2.9, 0.12, 2.0, '#1b1b1c'); dos((s) => { caja(-1.25, 1.36, s * 1.06, 2.9, 0.74, 0.14, color); caja(T.xt, 1.12, s * 1.14, 1.3, 0.14, 0.16, color); });
+    caja(-2.67, 1.36, 0, 0.1, 0.74, 2.12, color); caja(-2.76, 0.74, 0, 0.14, 0.2, 2.2, CROMO);
+  } else if (cual === 'volqueta') {
+    const OCRE = '#a8823a';
+    kodiak(); // la tolva, con su visera sobre la cabina
+    caja(-1.2, 1.1, 0, 2.86, 0.12, 2.2, '#6f5a3c'); dos((s) => { caja(-1.2, 1.5, s * 1.11, 2.86, 0.82, 0.08, OCRE); if (!lejos) for (const x of [-2.1, -1.5, -0.9, -0.3]) caja(x, 1.48, s * 1.16, 0.09, 0.78, 0.04, OCRE); caja(-2.64, 1.66, s * 1.14, 0.1, 1.0, 0.14, OCRE); });
+    caja(-2.62, 1.5, 0, 0.08, 0.82, 2.2, OCRE); caja(0.15, 1.9, 0, 0.08, 1.5, 2.2, OCRE); caja(0.34, 2.64, 0, 0.5, 0.08, 2.14, OCRE); dos((s) => caja(-2.3, 0.6, s * 0.95, 0.03, 0.5, 0.5, NEGRO));
+  } else if (cual === 'tanquero') {
+    const CELESTE = '#7ba3b4', tq = new THREE.CylinderGeometry(0.5, 0.5, 1, lejos ? 10 : 16);
+    kodiak(); // el tanque ovalado, sus cinchos y la tapa
+    b.addGeometry(tq, M(-1.17, 1.72, 0, 1.44, 2.5, 2.04, 0, 0, Math.PI / 2), CELESTE);
+    if (!lejos) for (const x of [-2.36, -1.57, -0.77, 0.0]) b.addGeometry(tq, M(x, 1.72, 0, 1.48, 0.06, 2.08, 0, 0, Math.PI / 2), '#62899a');
+    b.addGeometry(tq, M(-1.3, 2.49, 0, 0.5, 0.14, 0.5), '#4a5f68'); tq.dispose();
+    dos((s) => { caja(-1.17, 1.08, s * 1.14, 2.7, 0.1, 0.16, '#7a5240'); caja(-2.3, 0.72, s * 0.95, 0.03, 0.7, 0.5, CELESTE); });
+    if (!lejos) { dos((s) => caja(-2.62, 1.6, s * 0.2, 0.04, 1.5, 0.04, '#8d9599')); for (const y of [1.1, 1.4, 1.7, 2.0]) caja(-2.62, y, 0, 0.04, 0.04, 0.4, '#8d9599'); }
+    caja(-2.66, 0.86, 0, 0.36, 0.16, 0.16, '#8d9599');
+  } else if (cual === 'f600') {
     morro(1.62, 3.3, 0.3, 2.44);
     caja(-1.62, 1.06, 0, 3.5, 0.12, 2.36, MADERA); // el cajón de madera, vacío
     dos((s) => { caja(-1.62, 1.44, s * 1.2, 3.56, 0.62, 0.08, MADERA); for (const x of lejos ? [] : [-3.1, -2.1, -1.1, -0.1]) caja(x, 1.42, s * 1.25, 0.09, 0.8, 0.04, '#5d3a20'); });
@@ -53,7 +83,8 @@ export function camion(cual, color, lejos = false) {
 export function lucesCamion(cual) {
   const T = DE[cual], f = new Builder(), t = new Builder();
   dos((s) => {
-    f.addGeometry(PRIM.cyl12, M(T.faro[0], T.faro[1], s * T.faro[2], 0.2, 0.04, 0.2, 0, 0, Math.PI / 2), '#ffffff');
+    if (T.zf) f.addGeometry(PRIM.box, M(T.faro[0], T.faro[1], s * T.faro[2], 0.03, 0.32, 0.2), '#ffffff'); // los cuatro rectangulares de la Kodiak
+    else f.addGeometry(PRIM.cyl12, M(T.faro[0], T.faro[1], s * T.faro[2], 0.2, 0.04, 0.2, 0, 0, Math.PI / 2), '#ffffff');
     t.addGeometry(PRIM.box, M(T.cola[0], T.cola[1], s * T.cola[2], 0.04, 0.12, 0.16), '#ffffff');
   });
   return { f: f.build(), b: t.build() };

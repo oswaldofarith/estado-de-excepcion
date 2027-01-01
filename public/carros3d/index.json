@@ -161,6 +161,27 @@
   "url": ""
  },
  {
+  "id": "m_chevrolet_kodiak_4x4",
+  "title": "Chevrolet Kodiak de los 80, camioneta 4x4 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_kodiak_volqueta",
+  "title": "Chevrolet Kodiak de los 80, volqueta (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_kodiak_tanquero",
+  "title": "Chevrolet Kodiak de los 80, tanquero (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
   "id": "m_aymesa_andino",
   "title": "Aymesa Andino de 1972 (hecha para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",

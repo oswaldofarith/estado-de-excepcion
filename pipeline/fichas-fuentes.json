@@ -685,6 +685,64 @@
   ],
   "nota": "Peso bruto de 19 200 lb y motor 361 de un F-600 de 1977 descifrado; potencia neta de 1973 del mismo motor; peso con cajón y giro estimados por su distancia entre ejes de unos 4 m."
  },
+ "m_chevrolet_kodiak_4x4": {
+  "version": "Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L, con balde y pasada a tracción en las cuatro",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/GMC_Topkick",
+   "https://mymotorlist.com/engines/caterpillar/e-3208/",
+   "https://www.thedrive.com/news/the-worlds-largest-chevy-squarebody-truck-is-up-for-sale"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno",
+   "traccion"
+  ],
+  "nota": "De fábrica la C70 empuja con las de atrás: la 4x4 y su balde son los de la lámina. Motor Cat 3208 de 10,4 L (Wikipedia) en su versión de camión de 214 hp y 655 Nm sin turbo; The Drive cuenta una de 1986 vuelta vehículo de paseo con el 3208 turbo de 250 hp. Peso, giro y velocidad estimados por su tamaño."
+ },
+ "m_chevrolet_kodiak_volqueta": {
+  "version": "Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (214 hp), con tolva de unos 5 m³",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/GMC_Topkick",
+   "https://mymotorlist.com/engines/caterpillar/e-3208/",
+   "https://classiccars.com/listings/view/2044786/1988-chevrolet-pickup-for-sale-in-cadillac-michigan-49601"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Cat 3208 de camión, 214 hp a 2800 rpm y 655 Nm a 1400; caja de 5 marchas con eje trasero de dos velocidades, de una C70 de 1988. Chasis de unos 4500 kg más la tolva; no se halló la ficha de pesos de fábrica."
+ },
+ "m_chevrolet_kodiak_tanquero": {
+  "version": "Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (177 hp), con tanque de agua de unos 1300 galones",
+  "fuentes": [
+   "https://en.wikipedia.org/wiki/GMC_Topkick",
+   "https://mymotorlist.com/engines/caterpillar/e-3208/",
+   "https://classiccars.com/listings/view/2044786/1988-chevrolet-pickup-for-sale-in-cadillac-michigan-49601"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "El mismo camión con el Cat 3208 menos potente, 177 hp y 540 Nm. El tanque, medido en la lámina, guarda unos 5000 litros; el peso vacío y el giro son estimados."
+ },
  "m_chiva_fiestera": {
   "version": "Chiva sobre chasis Ford F-600 (V8 361) con carrocería abierta",
   "fuentes": [

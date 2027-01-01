@@ -1,8 +1,9 @@
-// La Ford F-600 y la chiva fiestera en Chromium con el reloj del juego.
-// Uso (con el juego en BASE): node pipeline/shots-f600-chiva.mjs <carpeta> <parte> [chiva] [tel] [hora]     (sin «chiva», la F-600)
+// La Ford F-600, la chiva fiestera y las tres Chevrolet Kodiak en Chromium con el reloj del juego.
+// Uso (con el juego en BASE): node pipeline/shots-f600-chiva.mjs <carpeta> <parte> [chiva|4x4|volqueta|tanquero] [tel] [hora]     (sin decir cuál, la F-600)
 //  fila    al lado de una Hilux y de la otra: de frente, de atrás, de lado, con las puertas abiertas, la pista de baile y de lejos
 //  sube    te subes por la puerta, manejas sentado en la cabina y te bajas
 //  calle   sale en el tráfico y se la ve andando (PARTE = x,z del sitio) · maneja  tú en ella, con las dos cámaras y en curva
+//  trio    las tres Kodiak juntas, de frente, de atrás y de lado
 //  rend    cuánto cuesta dibujarla, contra una Hilux · panel  su ficha en Admin · pinta  la gasolinera
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ await page.addInitScript(() => {
   window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
   window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = reloj(); };
 });
-const LUGAR = parte === 'calle' && process.env.PARTE ? process.env.PARTE : ['fila', 'panel', 'sube'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
+const LUGAR = parte === 'calle' && process.env.PARTE ? process.env.PARTE : ['fila', 'trio', 'panel', 'sube'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
 const calidad = parte === 'rend' ? (tel ? '&calidad=baja' : '&calidad=alta') : '';
 await page.goto(`${base}?en=${LUGAR}&hora=${hora}&lluvia=no${calidad}`, { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null);
@@ -109,8 +110,10 @@ await E(() => {
 });
 const guarda = (n, url) => fs.writeFileSync(`${out}/${n}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 const foto = async (n) => { await E(() => { window.__ver = true; window.__tick(); window.__tick(); }); await page.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 86, timeout: 120000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0])); await E(() => { window.__ver = false; }); };
-const pre = `${op.includes('chiva') ? 'chiva' : 'f600'}-${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${process.env.PARTE ? '-' + process.env.PARTE.replace(',', '_') : ''}`;
-const ID = op.includes('chiva') ? 'm_chiva_fiestera' : 'm_ford_f_600', CHIVA = ID === 'm_chiva_fiestera', COLOR = CHIVA ? '#a683bb' : '#c4302a';
+const CUALES = { chiva: ['m_chiva_fiestera', '#a683bb'], f600: ['m_ford_f_600', '#c4302a'], '4x4': ['m_chevrolet_kodiak_4x4', '#2664ca'], volqueta: ['m_chevrolet_kodiak_volqueta', '#4a74ac'], tanquero: ['m_chevrolet_kodiak_tanquero', '#cec8b6'] };
+const CUAL = op.find((x) => CUALES[x]) || 'f600', KODIAK = !['f600', 'chiva'].includes(CUAL);
+const pre = `${CUAL}-${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${process.env.PARTE ? '-' + process.env.PARTE.replace(',', '_') : ''}`;
+const [ID, COLOR] = CUALES[CUAL], CHIVA = CUAL === 'chiva', [OTRA, OTRACOLOR] = CUALES[CUAL === 'f600' ? 'chiva' : 'f600'];
 await E(() => {
   const g = window.__gye, H = window.__H, P = g.player, espera = (ms) => new Promise((r) => setTimeout(r, ms));
   H.sinPatrullas = () => { g.police.spawnPatrol = () => null; for (const c of [...g.police.cars]) if (!c.keep) g.police.dropCar(c); };
@@ -127,11 +130,11 @@ await E(() => {
   H.tris = (v) => { let n = 0; v.mesh.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return Math.round(n); };
 });
 if (parte === 'fila') {
-  const r = await E(async ([ID, OTRA, COLOR, CHIVA, X, Z, tel]) => {
+  const r = await E(async ([ID, OTRA, COLOR, OTRACOLOR, CHIVA, X, Z, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas();
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
     const en = (k) => [X - si * 4 * k, Z + co * 4 * k]; P.pos.x = X - co * 9; P.pos.z = Z - si * 9;
-    const a = H.pinta(ID, COLOR, ...en(0), h), V = [a, H.pinta('m_toyota_hilux', '#e9eae6', ...en(1), h), H.pinta(OTRA, CHIVA ? '#c4302a' : '#a683bb', ...en(-1), h)];
+    const a = H.pinta(ID, COLOR, ...en(0), h), V = [a, H.pinta('m_toyota_hilux', '#e9eae6', ...en(1), h), H.pinta(OTRA, OTRACOLOR, ...en(-1), h)];
     o.listas = await H.puestos(V); await H.corre(1); o.pintura = a.mesh.userData.body.userData.key; o.tris = V.map(H.tris);
     const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } }, w = tel ? 390 : 1280, F = [14.5, -9, 4.2, 1.3, 40];
     S.frente = H.hoja(base, [F], w, w * 0.5625); S.atras = H.hoja(base, [[-14.5, -9, 4.6, 1.3, 40]], w, w * 0.5625);
@@ -143,13 +146,26 @@ if (parte === 'fila') {
     for (let i = 0; i < 20; i++) { for (const k of [1, -1]) g.swingDoor(a, k, 900); await H.corre(0.1); } S.puertas = H.hoja(a, [[5.8, -6, 2.2, 1.3, 36], [1.6, 7.6, 2, 1.3, 36]], w / 2, w * 0.4); o.abre = Object.keys(a.mesh.userData.body.userData.doors || {}).length;
     V.slice(1).forEach((v, i) => H.pon(v, ...en(i ? -1 : 1), h)); P.pos.x = X - co * 60; P.pos.z = Z - si * 60; await H.corre(1.5); o.lejos = [a.mesh.userData.body.userData.level, !!a.mesh.userData.body.material.map, H.tris(a)]; S.lejos = H.hoja(base, [F], w, w * 0.5625);
     return { o, S };
-  }, [ID, CHIVA ? 'm_ford_f_600' : 'm_chiva_fiestera', COLOR, CHIVA, X, Z, tel]);
+  }, [ID, OTRA, COLOR, OTRACOLOR, CHIVA, X, Z, tel]);
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
   const o = r.o;
   check('sale con su modelo y su pintura', o.listas && o.pintura.includes(COLOR), o);
   check('liviana', o.tris[0] < 22000, o.tris);
   check('abren las dos puertas', o.abre >= 2, o);
   check('de lejos, la liviana con su mismo dibujo', o.lejos[0] !== 0 && o.lejos[1] && o.lejos[2] < 8000, o.lejos);
+} else if (parte === 'trio') {
+  const r = await E(async ([L, X, Z, tel]) => {
+    const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas();
+    for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c); H.pon(g.ownCar, X + 300, Z, h);
+    const en = (k) => [X - si * 3.7 * k + co * 0.8 * k, Z + co * 3.7 * k + si * 0.8 * k]; P.pos.x = X - co * 9; P.pos.z = Z - si * 9;
+    const V = L.map(([id, c], i) => H.pinta(id, c, ...en(1 - i), h)); o.listas = await H.puestos(V); await H.corre(1); o.tris = V.map(H.tris);
+    const w = tel ? 390 : 1280, base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: V[1].mesh.position.y } } };
+    S.frente = H.hoja(base, [[13, -8, 3.4, 1.2, 38]], w, w * 0.5625); S.atras = H.hoja(base, [[-12.5, -9, 5, 1.1, 38]], w, w * 0.5625); S.alto = H.hoja(base, [[-9, 9, 7.5, 0.9, 42]], w, w * 0.5625);
+    V.forEach((v, i) => H.pon(v, X + co * 7 * (1 - i), Z + si * 7 * (1 - i), h)); await H.corre(0.5); S.lado = H.hoja(base, [[0.01, -17, 2.4, 1.3, 34]], w, w * 0.36);
+    return { o, S };
+  }, [[CUALES['4x4'], CUALES.volqueta, CUALES.tanquero], X, Z, tel]);
+  for (const [n, u] of Object.entries(r.S)) guarda(`kodiak-${tel ? 'tel' : 'pc'}-trio${hora >= 19 ? '-noche' : ''}-${n}`, u);
+  check('las tres con su modelo', r.o.listas && r.o.tris.every((n) => n > 5000 && n < 22000), r.o);
 } else if (parte === 'sube') {
   const r = await E(async ([ID, COLOR, X, Z, tel]) => {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), o = {}, S = {}, w = tel ? 390 : 640; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas(); H.p = null;

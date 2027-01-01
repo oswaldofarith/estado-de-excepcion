@@ -55,6 +55,19 @@ const LIST = [
     circles: [-2.75, -0.9, 0.9, 2.75], cols: ['#a683bb'], cabina: { piso: 0.68, x: 1.6, y: 1.18, d: 0.42 },
     man: { agarre: 0.68, giro: 0.95, volante: 0.62, inercia: 1.2, freno: 0.72, resorte: 0.5, barra: 0.2, peso: 0.05, cg: 0.9, r: 0.473, bajo: 0.4 },
     snd: { p: 0.56, rough: 0.9, vol: 1.1, aire: 0.6, marchas: 5 } }],
+  // tres Chevrolet Kodiak de los 80, hechas de las láminas de Oswaldo (pipeline/kodiak). zonas: en qué sectores se ve más o menos cada una
+  ['Chevrolet Kodiak 4x4', 'p', 5.67, 2.44, 2.47, 0.5, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 29, acc: 7.5, mass: 2.6, note: 'camioneta de los 80 restaurada, con tracción en las cuatro ruedas y balde',
+    circles: [-1.85, 0, 1.85], cols: ['#2664ca'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { samborondon: 1.6, costa: 1.6, daule: 1.3, centro: 0.6 },
+    man: { agarre: 0.82, giro: 0.95, volante: 0.8, inercia: 1.05, freno: 0.85, resorte: 0.62, barra: 0.5, rolido: 1.2, rebota: 0.85, subida: 0.22, traccion: 1, peso: 0.05, cg: 0.8, r: 0.5, bajo: 0.46 },
+    snd: { p: 0.62, rough: 0.72, vol: 1.2, aire: 0.9, marchas: 5, barro: 1 } }],
+  ['Chevrolet Kodiak volqueta', 'p', 5.58, 2.44, 2.68, 0.8, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 23, acc: 4.6, mass: 3.4, note: 'volqueta vieja de los 80, despintada y con la tolva gastada',
+    circles: [-1.85, 0, 1.85], cols: ['#4a74ac'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { oeste: 2, costa: 2.2, duran: 1.8, daule: 1.5, centro: 0.3, samborondon: 0.7 },
+    man: { agarre: 0.72, giro: 0.95, volante: 0.7, inercia: 1.15, freno: 0.75, resorte: 0.6, barra: 0.4, peso: 0.05, cg: 0.85, r: 0.5, bajo: 0.44 },
+    snd: { p: 0.56, rough: 1, vol: 1.25, aire: 0.75, petardeo: 0.15, marchas: 5 } }],
+  ['Chevrolet Kodiak tanquero', 'p', 5.69, 2.44, 2.56, 0.7, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 22, acc: 4.2, mass: 3.4, note: 'tanquero de agua de los 80, viejo y medio oxidado',
+    circles: [-1.85, 0, 1.85], cols: ['#cec8b6'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { oeste: 2.4, duran: 2, costa: 1.6, daule: 1.5, sur: 1.2, centro: 0.3, samborondon: 0.4 },
+    man: { agarre: 0.7, giro: 0.95, volante: 0.66, inercia: 1.2, freno: 0.72, resorte: 0.52, barra: 0.28, peso: 0.05, cg: 0.9, r: 0.5, bajo: 0.44 },
+    snd: { p: 0.54, rough: 1.05, vol: 1.2, aire: 0.7, petardeo: 0.25, marchas: 5 } }],
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
@@ -125,7 +138,7 @@ const LIST = [
 ];
 
 // Los colores con que puede salir un modelo: los que se le escogieron en el panel de administración, los de la fábrica (colores.js)
-// o los de su lámina (cols: la F-600 y la chiva). Cada uno con su peso: cuántas veces sale.
+// o los de su lámina (cols: la F-600, la chiva y las Kodiak). Cada uno con su peso: cuántas veces sale.
 const GRIS = [['', '#b9bec3']];
 function paleta(id) {
   const t = CAR_TYPES[id], suyos = !(t && t.sinPintar) && adminPrefs.colors(id);
@@ -267,7 +280,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_f_600', 'm_chiva_fiestera', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
@@ -295,7 +308,8 @@ function pickWeighted(list, w, f, rnd) {
 export function randomModelType(taxi = 0.25, rnd = Math.random, x = null, z = null) {
   const E = enabledLists();
   const sec = x == null || z == null ? null : sectorOf(x, z);
-  const f = sec ? (m) => adminPrefs.freq(m.id, sec) : () => 1;
+  // lo que se escogió en el panel y, encima, lo propio del modelo (zonas: las Kodiak de trabajo se ven más donde hay obra y donde el agua llega en tanquero)
+  const f = sec ? (m) => adminPrefs.freq(m.id, sec) * (m.o.zonas?.[sec] ?? 1) : () => 1;
   const det = detailedCarsOn() && E.det.length;
   const list = det ? E.det : E.all;
   // pesos parejos con un piso entre los detallados, para que también se vean los menos vendidos; los raros (o.raro) se quedan con el suyo

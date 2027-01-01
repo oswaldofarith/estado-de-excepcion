@@ -100,6 +100,9 @@ export const REAL = {
   metro: ['Volvo B12M, B340M articulado de 18 m (DH12, 340 hp)', 'bus', 85, 0, 340, 1700, 17000, 'T', 11.5, 25, 'avnkgpz', { cz: 110, cl: 130, cmax: 11200, a50: 12.2 }],
   m_ford_f_600: ['Ford F-600 1977, V8 361 FT a gasolina, caja de 5 marchas, con cajón de madera', 'camion', 105, 45.8, 140, 339, 4200, 'T', 8, 0, 'avkcgz', { cz: 95, cl: 145, cmax: 4500 }],
   m_chiva_fiestera: ['Chiva sobre chasis Ford F-600 (V8 361) con carrocería abierta', 'bus', 80, 0, 140, 339, 5200, 'T', 8, 0, 'avkcgz', { cz: 125, cl: 160, cmax: 2450, a50: 11.3 }],
+  m_chevrolet_kodiak_4x4: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L, con balde y pasada a tracción en las cuatro', 'camion', 110, 27, 214, 655, 4700, '4', 7.6, 0, 'vakctgz', { cz: 98, cl: 125, cmax: 3000 }],
+  m_chevrolet_kodiak_volqueta: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (214 hp), con tolva de unos 5 m³', 'camion', 100, 36, 214, 655, 6300, 'T', 7.8, 0, 'vakcgz', { cz: 105, cl: 150, cmax: 6200 }],
+  m_chevrolet_kodiak_tanquero: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (177 hp), con tanque de agua de unos 1300 galones', 'camion', 95, 44, 177, 540, 6100, 'T', 7.8, 0, 'vakcgz', { cz: 108, cl: 158, cmax: 5600 }],
   camion: ['Hino GD8JLSA (7,7 L, 247 hp) con furgón', 'camion', 115, 31.4, 247, 739, 5800, 'T', 8.5, 0, 'avkcgz', { cz: 105, cl: 170, cmax: 7400 }],
   volqueta: ['Hino GH 1826, GH8J 4x2 (191 kW) con tolva de 8 m³', 'camion', 111, 36.8, 256, 794, 8100, 'T', 10.1, 54, 'akcz', { cz: 110, cl: 160, cmax: 9900 }],
   mixer: ['Foton Auman 3535 6x4 (350 hp) con tambor de 8 m³', 'camion', 90, 0, 350, 1800, 13000, 'T', 8.3, 0, 'avkcgz', { cz: 135, cl: 195, cmax: 18800, a50: 11 }],
@@ -146,6 +149,9 @@ const AJUSTE = {
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
   m_ford_f_600: { acel: 125, freno: 11.5, agarre: 0.78 },
+  m_chevrolet_kodiak_4x4: { acel: 120, freno: 10, agarre: 0.88, pend: 66 }, // alta y pesada, pero sube por donde los otros camiones no
+  m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva
+  m_chevrolet_kodiak_tanquero: { carga: 5000, gente: 2, acel: 135, freno: 11.8, agarre: 0.76, pend: 27 }, // lleno de agua: lo que más pesa va arriba
   m_chiva_fiestera: { gente: 35, acel: 140, freno: 12, agarre: 0.74, pend: 24 },
   // los que van llenos
   expreso: { de: 'm_kia_pregio', gente: 15 },
