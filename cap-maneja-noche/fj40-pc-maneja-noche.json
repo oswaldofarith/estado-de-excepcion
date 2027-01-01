@@ -12,12 +12,12 @@
   {
    "n": "arriba: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":14.28,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Toyota Land Cruiser FJ40\",\"kind\":\"SUV\"}}"
+   "extra": "{\"vel\":14.63,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Toyota Land Cruiser FJ40\",\"kind\":\"SUV\"}}"
   },
   {
    "n": "detras: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":14.28,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Toyota Land Cruiser FJ40\",\"kind\":\"SUV\"}}"
+   "extra": "{\"vel\":14.63,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Toyota Land Cruiser FJ40\",\"kind\":\"SUV\"}}"
   },
   {
    "n": "sin errores en la consola",

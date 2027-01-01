@@ -1,0 +1,72 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":1,\"L\":541.07,\"s\":31.3,\"seg\":89.3,\"d\":6.83,\"en\":1,\"dy\":0.18,\"v\":64.94,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.36,\"z\":-1413.6,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":-1,\"L\":541.07,\"s\":31.3,\"seg\":89.3,\"d\":6.96,\"en\":1,\"dy\":0.22,\"v\":64.92,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.57,\"z\":-930.09,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":1,\"L\":735.61,\"s\":42.12,\"seg\":117.09,\"d\":6.97,\"en\":1,\"dy\":0.19,\"v\":64.93,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.58,\"z\":-913.4,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":-1,\"L\":735.61,\"s\":42.13,\"seg\":117.09,\"d\":6.82,\"en\":1,\"dy\":0.19,\"v\":64.91,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.12,\"z\":-1451.82,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":1,\"L\":1298.33,\"s\":81.25,\"seg\":197.48,\"d\":6.8,\"en\":1,\"dy\":0.19,\"v\":64.87,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.95,\"z\":-1697.32,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":-1,\"L\":1298.33,\"s\":73.43,\"seg\":197.48,\"d\":6.9,\"en\":1,\"dy\":0.18,\"v\":64.95,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.19,\"z\":-2956.93,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":1,\"L\":1294.95,\"s\":73.18,\"seg\":196.99,\"d\":6.81,\"en\":1,\"dy\":0.16,\"v\":64.94,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.09,\"z\":-2948.78,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":-1,\"L\":1294.95,\"s\":80.98,\"seg\":196.99,\"d\":6.95,\"en\":1,\"dy\":0.19,\"v\":64.89,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.04,\"z\":-1693.17,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":1,\"L\":176.33,\"s\":11.17,\"seg\":37.19,\"d\":6.89,\"en\":1,\"dy\":0.3,\"v\":64.9,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":528.06,\"z\":-5232.66,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":-1,\"L\":176.33,\"s\":11,\"seg\":37.19,\"d\":6.84,\"en\":1,\"dy\":0.2,\"v\":64.85,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.52,\"z\":-5093.23,\"dano\":0}"
+  },
+  {
+   "n": "vía 96",
+   "ok": false,
+   "extra": "{\"i\":96,\"n\":\"\",\"id\":\"m_toyota_land_cruiser_fj40\",\"dir\":-1,\"L\":392.06,\"s\":37.67,\"seg\":68.01,\"d\":6.82,\"en\":1,\"dy\":0.21,\"v\":64.9,\"choques\":12,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"pega\":[6.4,31,2162,-4560],\"x\":2065.46,\"z\":-4437.03,\"dano\":0.01}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}

@@ -24,7 +24,7 @@
 - ✓ [telefono] vuelve con $42,50 y 2 trabajos $42.5
 - ✗ [telefono] el Deepal rojo, al 62%, abollado #b3261e 1 daño 0
 - ✓ [telefono] el Deepal y el personaje donde quedaron carro a 0.00 m, personaje a 0.00 m
-- ✓ [telefono] la hora guardada (las 2 de la tarde) 14.02
+- ✓ [telefono] la hora guardada (las 2 de la tarde) 14.03
 - ✗ [telefono] la sección de misiones se conservó {"v":1,"done":[],"acc":[]}
 - ✗ [telefono] el aviso dice que sigue donde lo dejó 📱 Señora Chelita · QuéFueVecino, buenas tardes. ¿Está por aquí por Sauces 9? Toca 📱 para responder
 - ✗ [telefono] guardado manejando: vuelve adentro de su carro ok, adentro: false
