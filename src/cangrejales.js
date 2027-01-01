@@ -727,6 +727,7 @@ function instMesh(scene, build, cap, mat, shadow) {
   m.count = 0;
   m.frustumCulled = false;
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  m.userData.recibeFaros = true; // look.js
   m.castShadow = shadow;
   m.receiveShadow = true;
   scene.add(m);

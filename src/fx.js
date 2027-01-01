@@ -2,6 +2,7 @@
 // en el piso y conos de los faros de los carros. Todo es "luz falsa" (sin luces reales),
 // para que la noche cueste casi nada en el celular.
 import * as THREE from 'three';
+import { FAROS, PISO_V, PISO_BUSCA, PISO_F, PISO_APLICA } from './farosluz.js';
 
 export const NIGHT = { value: 0 }; // 0 = día, 1 = noche cerrada
 // calles mojadas (lluvia.js): cuánto está mojado el piso (0–1), cuánto llueve ahora (0–1) y un reloj para las ondas
@@ -182,8 +183,9 @@ beamMat.side = THREE.DoubleSide; // en una bajada la malla se curva al revés (h
 beamMat.forceSinglePass = true;
 beamMat.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, WET);
-  sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', BEAM_LIFT);
-  sh.fragmentShader = 'uniform float uWet;\nuniform float uWetT;\n' + sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+  Object.assign(sh.uniforms, FAROS); // hasta dónde llega la luz en el piso: el primer carro o persona que tenga delante
+  sh.vertexShader = PISO_V + sh.vertexShader.replace('#include <project_vertex>', BEAM_LIFT + PISO_BUSCA);
+  sh.fragmentShader = 'uniform float uWet;\nuniform float uWetT;\n' + PISO_F + sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
   if (vMapUv.x > 1.5) {
     float t = vMapUv.x - 2.0, y = (vMapUv.y - 0.5) * 2.0;
     // un resplandor rojo suave y corto, sin franjas: una mancha redonda que se apaga en unos 2 m detrás
@@ -195,9 +197,10 @@ beamMat.onBeforeCompile = (sh) => {
   } else {
     #include <map_fragment>
     diffuseColor.rgb *= 1.0 + 0.7 * uWet;
+    ${PISO_APLICA}
   }`);
 };
-beamMat.customProgramCacheKey = () => 'gye-beam-wet-3';
+beamMat.customProgramCacheKey = () => 'gye-beam-wet-4';
 // haz giratorio del faro del cerro
 export const lighthouseMat = additive(beamTex(), '#fff3cf');
 

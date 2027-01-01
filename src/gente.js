@@ -15,6 +15,8 @@ export function regPerson(g, base) {
   reg.push(new WeakRef(g));
   if (reg.length > 400) prune();
 }
+// las personas sueltas que siguen vivas (faros.js: para que la luz choque con ellas)
+export function cadaPersona(f) { for (const w of reg) { const g = w.deref(); if (g) f(g); } }
 function prune() {
   for (let i = reg.length - 1; i >= 0; i--) if (!reg[i].deref()) reg.splice(i, 1);
 }

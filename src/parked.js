@@ -138,7 +138,7 @@ class Pool {
     m.frustumCulled = false; // las instancias se mueven por toda la ciudad
     m.castShadow = this.shadow; m.receiveShadow = false;
     m.count = 0;
-    m.userData.parked = true;
+    m.userData.parked = true; m.userData.recibeFaros = true; // look.js
     if (old) {
       m.instanceMatrix.array.set(old.instanceMatrix.array.subarray(0, Math.min(old.instanceMatrix.array.length, m.instanceMatrix.array.length)));
       this.scene.remove(old); old.dispose();
