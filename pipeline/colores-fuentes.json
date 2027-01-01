@@ -1171,6 +1171,95 @@
   "m_chevrolet_vitara_4x4": {
    "igual_a": "m_chevrolet_vitara"
   },
+  "m_ford_mustang_gt": {
+   "version": "Mustang GT 7th generation (S650), model year 2024",
+   "mercado": "United States",
+   "lista": "completa",
+   "nota": "Sin Blue Ember, que solo lo trae el Dark Horse. Ingot Silver está medido en la foto de Iconic Silver, su vecino más parecido: no se encontró una foto oficial con ese nombre. Los que comparte con la F-150 usan el mismo tono.",
+   "fuentes": [
+    "https://www.cjponyparts.com/resources/s650-mustang-colors",
+    "https://www.automotivetouchup.com/touch-up-paint/ford/2024/mustang/"
+   ],
+   "tonos": [
+    {
+     "nombre": "Grabber Blue",
+     "codigo": "AE",
+     "hex": "#0260b0",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/Mustang_Grabber_Blue.jpg"
+    },
+    {
+     "nombre": "Atlas Blue",
+     "codigo": "B3",
+     "hex": "#005c91",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/atlas-blue-metallic-f150.jpg"
+    },
+    {
+     "nombre": "Vapor Blue",
+     "codigo": "K1",
+     "hex": "#4c6478",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/Mustang_Vapor_Blue.jpg"
+    },
+    {
+     "nombre": "Rapid Red",
+     "codigo": "D4",
+     "hex": "#90081b",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-rapid-red.jpg"
+    },
+    {
+     "nombre": "Race Red",
+     "codigo": "PQ",
+     "hex": "#c40f1a",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/2021-f150-colors-race-red.jpg"
+    },
+    {
+     "nombre": "Yellow Splash",
+     "codigo": "RH",
+     "hex": "#d99c1c",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/Mustang_Yellow_Splash.jpg"
+    },
+    {
+     "nombre": "Shadow Black",
+     "codigo": "G1",
+     "hex": "#141519",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/Mustang_Shadow_Black.jpg"
+    },
+    {
+     "nombre": "Dark Matter Gray",
+     "codigo": "HY",
+     "hex": "#3a373b",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/Mustang_Dark_Matter.jpg"
+    },
+    {
+     "nombre": "Carbonized Gray",
+     "codigo": "M7",
+     "hex": "#535457",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-carbonized-gray.jpg"
+    },
+    {
+     "nombre": "Ingot Silver",
+     "codigo": "UX",
+     "hex": "#aeb0b3",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/Mustang_Iconic_Silver.jpg"
+    },
+    {
+     "nombre": "Oxford White",
+     "codigo": "YZ",
+     "hex": "#edeeee",
+     "tono": "foto",
+     "muestra": "https://www.cjponyparts.com/media/images/resource-center/articles/body/body-2026-ford-f150-colors-oxford-white.jpg"
+    }
+   ]
+  },
   "m_lada_niva": {
    "version": "Lada Niva VAZ-2121 1600, 1977-1993",
    "mercado": "Europa (no se encontró una lista de Ecuador)",

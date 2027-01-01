@@ -562,6 +562,14 @@
   "estimado": [],
   "nota": "Suzuki Vitara 1.6 de 80 CV, el mismo vehículo."
  },
+ "m_ford_mustang_gt": {
+  "version": "Mustang GT 5.0 V8 Coyote, MT 6 velocidades, séptima generación, 2024",
+  "fuentes": [
+   "https://www.auto-data.net/en/ford-mustang-vii-gt-5.0-v8-446hp-51123"
+  ],
+  "estimado": [],
+  "nota": "Potencia (446 hp a 7250), torque (540 Nm a 5100), velocidad, 0 a 100, peso, giro (12,2 m de diámetro), entre ejes, vías y frenos de auto-data; las relaciones de la caja, de la guía técnica de Ford de 2024."
+ },
  "m_lada_niva": {
   "version": "VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora / 1977-1993",
   "fuentes": [

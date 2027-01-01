@@ -71,6 +71,8 @@ const D = {
     forma: { cl: 0.42, belt: 1.27, hoodFront: 1.08, noseTop: 1.0, deckY: 1.27, xf: 0.52, roofF: 0.34, roofR: -1.5, xr: -1.66, fxw: 1.297, rxw: -0.988, r: 0.3785 } },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
+  'Ford Mustang GT': { hl: 'slim', gr: 'hex', tl: 'vertical', wh: 'five', tone: 'black',
+    forma: { belt: 0.97, hoodFront: 0.9, noseTop: 0.8, deckY: 1.05, xf: 0.95, roofF: 0.16, roofR: -0.85, xr: -1.82, fxw: 1.4386, rxw: -1.28, r: 0.343 } },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
   'Haval H6': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', rails: 2, chrome: 1, hm: 1.05, rr: 1.3, sun: 2, hero: 'h6' },
   'Hyundai Sonata': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', chrome: 1, rr: 1.7, fr: 1.2, hood: 'vee', sun: 1, hero: 'sonata',

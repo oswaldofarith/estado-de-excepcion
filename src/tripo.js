@@ -23,6 +23,7 @@ export const TRIPO = {
   m_suzuki_forsa_1_tuneado: ['car:m_suzuki_forsa_1_tuneado'],
   m_chevrolet_vitara: ['car:m_chevrolet_vitara'],
   m_chevrolet_vitara_4x4: ['car:m_chevrolet_vitara_4x4'],
+  m_ford_mustang_gt: ['car:m_ford_mustang_gt'],
   m_lada_niva: ['car:m_lada_niva'],
   m_toyota_land_cruiser_fj40: ['car:m_toyota_land_cruiser_fj40'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
