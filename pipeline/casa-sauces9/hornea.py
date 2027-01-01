@@ -7,6 +7,13 @@ from rayos import arma, dirs, junta, lamparas
 from reduce import reduce
 ent, _, sal, ver = sys.argv[1:5]; PC, TEL, LEJ = ver == 'pc', ver == 'tel', ver == 'lejos'
 t0 = time.time(); m = pickle.load(open(ent, 'rb')); T, N, U, M, C = (m[k] for k in 'TNUMC'); A, B, Cm, Cg = m['A'], m['B'], m['Cm'], m['Cg']; mats = m['mats']; mn = [x['name'] for x in mats]; names = m['names']; nc = len(A); mu = m['mueve']; mu = np.r_[mu, np.full(nc - len(mu), -1)]
+# la planta baja de la casa principal vino sin lámparas (arriba cada cuarto tiene la suya): se le ponen iguales, contra la losa
+FOCOS = [(-1.7, -1.2), (-2.85, -2.8), (1., -.1), (.5, 1.6), (1.7, -2.1), (6.8, .95)]
+f = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]); v = np.array([[i >> 2 & 1, i >> 1 & 1, i & 1] for i in range(8)]) * .08 - .04
+for x, z in FOCOS:
+    t = (v + [x, 2.36, z])[f]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True); n *= np.sign((n * (t.mean(1) - [x, 2.36, z])).sum(1))[:, None]
+    T = np.concatenate([T, t]); N = np.concatenate([N, np.repeat(n[:, None], 3, 1)]); U = np.concatenate([U, np.zeros((12, 3, 2))]); M = np.r_[M, np.full(12, mn.index('luz'))]; C = np.r_[C, np.full(12, len(A))]
+    A = np.concatenate([A, t.reshape(-1, 3).min(0)[None]]); B = np.concatenate([B, t.reshape(-1, 3).max(0)[None]]); Cm = np.r_[Cm, mn.index('luz')]; Cg = np.r_[Cg, names.index('PB__luz') if 'PB__luz' in names else names.index('PA__luz')]; mu = np.r_[mu, -1]; nc += 1
 mat = lambda *n: np.isin(Cm, [i for i, x in enumerate(mn) if x in n]); grupo = lambda *g: np.isin(Cg, [i for i, x in enumerate(names) if x.startswith(g)])
 flor = mat('rejaflor'); vidrio = mat('vidrio', 'vidrioazul'); luz = mat('luz'); brilla = mat('luz', 'rgb', 'rgb2', 'pantalla'); tam = np.linalg.norm(B - A, axis=1); mueble = grupo('MOB__', 'MOA__'); teja = mat('teja', 'teja2', 'tejavieja', 'tejavieja2')
 ord_ = np.argsort(C, kind='stable'); lim = np.searchsorted(C[ord_], np.arange(nc + 1)); cuenta = np.diff(lim)

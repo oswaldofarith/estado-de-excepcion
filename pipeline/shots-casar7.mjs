@@ -20,13 +20,13 @@ const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.w
 const A = [-1301.3, -6907.6], E1 = [0.63857, 0.76956], E2 = [-E1[1], E1[0]];
 const W = (s, t) => [A[0] + E1[0] * s + E2[0] * t, A[1] + E1[1] * s + E2[1] * t];
 const FUERA = [
-  ['foto', [-3.7, 21, 1.65], [-2.6, 0, 2.5]], ['porton', [-5.4, 8.5, 1.7], [-0.6, 1.6, 1.9]], ['peatonal3a', [10.5, -4.2, 1.7], [0, -1.6, 2.2]],
-  ['esquina', [-5.2, -4.4, 1.8], [2.4, 4, 2.3]], ['muro', [-5.6, 11.5, 1.7], [-1, 15.6, 2.4]], ['hacia-upc', [-3.6, -1.4, 1.7], [-3, 25, 1.6]], ['arriba', [-14, -12, 16], [2.5, 6, 2]], ['arriba-atras', [-15, 25, 17], [2.5, 7, 2]],
+  ['foto', [-5.1, 18.6, 1.6], [-1.3, 8, 2.1]], ['peatonal', [-3.7, 21, 1.65], [-2.6, 0, 2.5]], ['porton', [-5.4, 8.5, 1.7], [-0.6, 1.6, 1.9]], ['peatonal3a', [10.5, -4.2, 1.7], [0, -1.6, 2.2]],
+  ['esquina', [-5.2, -4.4, 1.8], [2.4, 4, 2.3]], ['muro', [-5.6, 11.5, 1.7], [-1, 15.6, 2.4]], ['hacia-upc', [-3.6, -1.4, 1.7], [-3, 25, 1.6]], ['arriba', [-14, -12, 16], [2.5, 6, 2]], ['arriba-atras', [-5.5, 27, 15], [2.5, 6, 2]],
 ];
 // adentro, en el marco del modelo: x hacia la UPC, z hacia la peatonal del portón, y desde el piso de la sala
 const DENTRO = [
-  ['patio-garaje', [-3.9, 1.75, 4.2], [-7.4, 0.9, -2.4]], ['fachada-patio', [-7.9, 1.75, 1.4], [-3.3, 1.8, -0.8]], ['sala', [-0.7, 1.75, -0.95], [-3, 0.9, -2.2]], ['escalera', [-2.5, 1.75, -1.5], [-0.6, 1.5, -3.6]],
-  ['comedor', [3, 1.75, 0.1], [-1, 0.8, 0.6]], ['estar', [-0.4, 1.75, 2.2], [1.2, 0.9, 0.4]], ['cocina', [2.8, 1.75, -0.5], [1, 0.9, -3.2]], ['patio-atras', [3.6, 1.75, -1.1], [7.2, 0.9, -3.6]],
+  ['patio-garaje', [-3.9, 1.75, 4.2], [-7.4, 0.9, -2.4]], ['fachada-patio', [-7.9, 1.75, 1.4], [-3.3, 1.8, -0.8]], ['sala', [-0.7, 1.75, -0.95], [-3, 0.9, -2.2]], ['escalera', [-1.7, 1.75, -0.8], [-1.2, 1.6, -3.6]],
+  ['comedor', [3, 1.75, 0.1], [-1, 0.8, 0.6]], ['estar', [-0.4, 1.75, 2.2], [1.2, 0.9, 0.4]], ['cocina', [1.75, 1.75, -0.65], [0.6, 0.9, -3]], ['patio-atras', [3.6, 1.75, -1.1], [7.2, 0.9, -3.6]],
   ['ala', [4.8, 1.75, -0.1], [6.4, 0.9, 2.8]], ['escalera-patio', [-2.6, 1.75, 4.2], [2.6, 1.9, 3]], ['corredor-alto', [-0.3, 4.35, -0.9], [-3, 3.6, -1.3]], ['dormitorio1', [-1.5, 4.35, -0.4], [-3.1, 3.3, 1.6]],
   ['tele', [0.4, 4.35, -1.2], [2.2, 3.5, -3.5]], ['dormitorio2', [0.4, 4.35, -0.5], [2, 3.4, 2]], ['ala-alta', [4, 4.35, -1.4], [5.2, 3.4, 2]], ['ala-alta-frente', [4.2, 4.35, 3], [7, 3.5, 4.3]],
 ];
@@ -94,11 +94,11 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   if (PARTE !== 'recorrido') {
     const tomar = async (V, suf, cuales, dentro) => { for (const v of V) if (!cuales || cuales.includes(v[0])) fs.writeFileSync(`${out}/${size}-${v[0]}${suf}.jpg`, await shot(page, v, tel ? 78 : dentro ? 72 : 62, dentro)); };
     await page.screenshot({ path: `${out}/${size}-juego-peatonal.png` });
-    await tomar(FUERA, '', tel ? ['foto', 'porton', 'esquina', 'arriba'] : null, false);
-    await tomar(DENTRO, '', tel ? ['sala', 'comedor', 'patio-garaje', 'dormitorio1'] : null, true);
+    await tomar(FUERA, '', tel ? ['foto', 'peatonal', 'porton', 'esquina', 'arriba'] : null, false);
+    await tomar(DENTRO, '', tel ? ['sala', 'comedor', 'cocina', 'patio-garaje', 'dormitorio1'] : null, true);
     // de lejos: la versión liviana
     await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_sauces9'); c.cerca.visible = false; c.lejos.visible = true; });
-    await tomar([['lejos-esquina', ...FUERA[3].slice(1)], ['lejos-porton', ...FUERA[1].slice(1)], ['lejos-arriba', ...FUERA[6].slice(1)]], '', tel ? ['lejos-esquina'] : null, false);
+    await tomar([['lejos-esquina', ...FUERA[4].slice(1)], ['lejos-porton', ...FUERA[2].slice(1)], ['lejos-arriba', ...FUERA[7].slice(1)]], '', tel ? ['lejos-esquina'] : null, false);
     await page.evaluate(() => { const c = window.__gye.interior.casas.find((k) => k.K.f === 'casa_sauces9'); c.cerca.visible = true; c.lejos.visible = false; });
     await page.evaluate(() => window.__gye.daynight.skip(10));
     await page.waitForTimeout(1500);
