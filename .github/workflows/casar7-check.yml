@@ -23,6 +23,18 @@ concurrency:
 
 jobs:
   # quien ya jugó recibe la versión nueva sin recargar a la fuerza (src/version.js): un navegador con la versión de antes guardada
+  # en la página ya publicada: qué versión dice y cuánto deja guardar el alojamiento
+  publicada:
+    if: ${{ inputs.base }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BASE: ${{ inputs.base }}
+        run: |
+          curl -fsS "${BASE}version.json?$(date +%s)" && echo
+          curl -fsS "$BASE" | grep -o '<meta name="version"[^>]*>'
+          for f in "" version.json casas3d/index.json; do echo "== $f"; curl -sSI "$BASE$f" | grep -iE '^(HTTP|cache-control|etag|age)' || true; done
+
   version:
     if: ${{ !inputs.base }}
     runs-on: ubuntu-latest
