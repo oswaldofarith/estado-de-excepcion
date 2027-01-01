@@ -1,0 +1,74 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":40830,\"dmax\":30558,\"impala\":40552}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":42676,\"dmax\":36090,\"impala\":47580}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 153,
+   "tris": 444740,
+   "ms": 1433
+  },
+  "arriba, un Haval H6": {
+   "calls": 167,
+   "tris": 485570,
+   "ms": 1439
+  },
+  "arriba, la D-Max": {
+   "calls": 167,
+   "tris": 475298,
+   "ms": 1438
+  },
+  "arriba, el Impala": {
+   "calls": 165,
+   "tris": 485292,
+   "ms": 1443
+  },
+  "detras, nada": {
+   "calls": 286,
+   "tris": 662905,
+   "ms": 2317
+  },
+  "detras, un Haval H6": {
+   "calls": 295,
+   "tris": 705581,
+   "ms": 2346
+  },
+  "detras, la D-Max": {
+   "calls": 295,
+   "tris": 698995,
+   "ms": 2360
+  },
+  "detras, el Impala": {
+   "calls": 296,
+   "tris": 710485,
+   "ms": 2353
+  }
+ },
+ "fallas": 0
+}

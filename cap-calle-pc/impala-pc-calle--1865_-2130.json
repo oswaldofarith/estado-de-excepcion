@@ -5,7 +5,7 @@
   {
    "n": "sale en el tráfico con su modelo, su conductor y andando",
    "ok": true,
-   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_impala_64#b08f62\"}"
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_impala_64#d3c8ae\"}"
   },
   {
    "n": "sin errores en la consola",
@@ -15,7 +15,7 @@
  ],
  "medidas": {
   "el tráfico": {
-   "n": 105,
+   "n": 95,
    "vistas": 0,
    "parqueadas": 0,
    "anda": []

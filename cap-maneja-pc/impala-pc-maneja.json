@@ -15,7 +15,7 @@
   {
    "n": "detras: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":19.98,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Impala 64\",\"kind\":\"Motor V8\"}}"
+   "extra": "{\"vel\":21.28,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Impala 64\",\"kind\":\"Motor V8\"}}"
   },
   {
    "n": "sin errores en la consola",

@@ -1,0 +1,67 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_impala_64\",\"dir\":1,\"L\":541.07,\"s\":30.88,\"seg\":89.3,\"d\":6.82,\"en\":1,\"dy\":0.19,\"v\":64.96,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.34,\"z\":-1413.61,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_impala_64\",\"dir\":-1,\"L\":541.07,\"s\":30.85,\"seg\":89.3,\"d\":6.9,\"en\":1,\"dy\":0.25,\"v\":64.96,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.59,\"z\":-930.04,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_impala_64\",\"dir\":1,\"L\":735.61,\"s\":41.68,\"seg\":117.09,\"d\":6.81,\"en\":1,\"dy\":0.2,\"v\":64.96,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.24,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_impala_64\",\"dir\":-1,\"L\":735.61,\"s\":41.75,\"seg\":117.09,\"d\":6.78,\"en\":1,\"dy\":0.21,\"v\":64.97,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.14,\"z\":-1451.85,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_impala_64\",\"dir\":1,\"L\":1298.33,\"s\":73.08,\"seg\":197.48,\"d\":6.86,\"en\":1,\"dy\":0.21,\"v\":64.95,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4779,\"z\":-1697.38,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_impala_64\",\"dir\":-1,\"L\":1298.33,\"s\":73.02,\"seg\":197.48,\"d\":6.75,\"en\":1,\"dy\":0.19,\"v\":64.99,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.08,\"z\":-2957.04,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_impala_64\",\"dir\":1,\"L\":1294.95,\"s\":72.8,\"seg\":196.99,\"d\":6.87,\"en\":1,\"dy\":0.16,\"v\":64.97,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.13,\"z\":-2948.74,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_impala_64\",\"dir\":-1,\"L\":1294.95,\"s\":72.87,\"seg\":196.99,\"d\":6.76,\"en\":1,\"dy\":0.2,\"v\":64.96,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.08,\"z\":-1692.98,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_chevrolet_impala_64\",\"dir\":1,\"L\":176.33,\"s\":10.65,\"seg\":37.19,\"d\":6.98,\"en\":1,\"dy\":0.28,\"v\":64.97,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":527.98,\"z\":-5232.7,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_chevrolet_impala_64\",\"dir\":-1,\"L\":176.33,\"s\":10.65,\"seg\":37.19,\"d\":6.96,\"en\":1,\"dy\":0.19,\"v\":64.96,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.6,\"z\":-5093.32,\"dano\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}

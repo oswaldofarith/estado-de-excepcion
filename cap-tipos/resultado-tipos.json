@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_chevrolet_impala_64 (m_chevrolet_impala_64)",
+   "ok": true,
+   "extra": "{\"id\":\"m_chevrolet_impala_64\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.13,\"vm\":40,\"giro\":0.39,\"y1\":0.09,\"s\":1.25,\"resto\":0,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_chevrolet_impala_64": {
+   "id": "m_chevrolet_impala_64",
+   "y": 0.09390038251876831,
+   "quieto": 0.000008019111910652715,
+   "d0": 0,
+   "con": true,
+   "a": 1.1333333333333333,
+   "vm": 39.99738044424792,
+   "giro": 0.3866588104191542,
+   "y1": 0.09448316693305969,
+   "s": 1.25,
+   "resto": 0.004093047680700102,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

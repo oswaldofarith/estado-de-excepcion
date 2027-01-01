@@ -1,0 +1,36 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_impala_64#2f4a2a\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 39,
+   "vistas": 2,
+   "parqueadas": 0,
+   "anda": [
+    [
+     152.33,
+     12.5
+    ],
+    [
+     25.3,
+     9.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
