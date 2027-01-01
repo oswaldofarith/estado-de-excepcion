@@ -1,0 +1,36 @@
+{
+ "parte": "maneja",
+ "op": [
+  "20.5",
+  "tanquero"
+ ],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":7.08,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Kodiak tanquero\",\"kind\":\"Diésel\"}}"
+  },
+  {
+   "n": "detras: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":7.08,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Kodiak tanquero\",\"kind\":\"Diésel\"}}"
+  },
+  {
+   "n": "en una curva se ladea pero no se vuelca",
+   "ok": true,
+   "extra": "{\"lad\":0.74,\"vel\":13.13}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
