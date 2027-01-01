@@ -47,7 +47,8 @@ def pinta(p,s,pi):
     k=z==1;o[k]=lin(GRIS)*np.power(r[k],1.7)[:,None];g[k]=.78
     for V,y0 in(((X>.44)&(X<1.34)&(NX>.05)&(pi!=2)&(A<.90),1.075),((X<-.93)&(X>-1.6)&(NX<-.03)&(pi!=2)&(A<.90)&(Y>1.0),1.07)):   # los dos vidrios con su moldura pareja alrededor
         k=np.nonzero(V&(Y>y0))[0];d=parejo(p,z==3,V,k);z[k[d>0]]=3;b=k[(d<=0)&(d>-.016)];z[b]=0;o[b]=lin(206);g[b]=.95;b=k[(d<=-.016)&(z[k]==3)];z[b]=0;o[b]=lin(30)
-    k=np.nonzero((z!=1)&(z!=3)&(pi!=2)&(X>.36)&(X<.66)&(Y>1.315)&(A<.60)&(NY>-.3))[0];z[k]=0;o[k]=lin(206);g[k]=.95
+    k=np.nonzero((z!=1)&(z!=3)&(pi!=2)&(X>.36)&(X<.82)&(Y>1.315)&(A<.64)&(NY>-.3))[0];z[k]=0;o[k]=lin(206);g[k]=.95
+    k=np.nonzero((z!=1)&(pi!=2)&(X>.45)&(X<.70)&((Y>1.431)|(Y>1.415)&(NY<.5))&(A<.56))[0];z[k]=0;o[k]=lin(206);g[k]=.95   # y el filo de arriba
     k=z==3;q=gr[k]*np.array([.97,1.0,1.02]);o[k]=lin(np.clip((q-18)*.42+6,8,52));g[k]=1
     def pon(k,c,gl,a=1.): a=np.broadcast_to(np.asarray(a,float).reshape(-1,1),(len(k),1));o[k]=o[k]*(1-a)+lin(c)*a;g[k]=g[k]*(1-a[:,0])+gl*a[:,0]
     k=np.nonzero((pi!=2)&(NY>.35)&(A<.008)&(((X>1.38)&(X<2.452))|((X<-1.67)&(X>-2.55))))[0];z[k]=0;pon(k,(212,214,218),.95)   # la moldura del capó y la del maletero
