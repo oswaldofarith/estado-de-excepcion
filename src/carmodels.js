@@ -60,7 +60,7 @@ const LIST = [
   // chatarrero (con refrigeradora, televisor de tubo, lavadora, tanques y zinc) y de coco helado (cocos verdes y dos sacos de desperdicios).
   // Las dos de trabajo van siempre con la pintura gastada de su lámina, y cargadas: corren menos, frenan más largo y se ladean más.
   ['Datsun 1200', 'p', 4.14, 1.5, 1.395, 0.9, { cs: 1, raro: 1, lejos: 1, max: 31, acc: 9, mass: 0.55, note: 'de los 70, restaurada y con el balde vacío', zonas: { centro: 1.1, sur: 1.3, samborondon: 0.7, costa: 1.4, duran: 1.2, daule: 1.3, oeste: 0.9 },
-    man: { agarre: 0.84, giro: 1.14, volante: 1.08, inercia: 0.76, freno: 0.82, rolido: 1.8, resorte: 0.72, rebota: 1.1, subida: 0.19, traccion: 0, delante: 1.02, atras: 0.97, peso: 0.1, cg: 0.34, r: 0.2755, bajo: 0.28 },
+    man: { agarre: 0.84, giro: 1.14, volante: 1.08, inercia: 0.95, freno: 0.82, rolido: 1.8, resorte: 0.72, rebota: 1.1, subida: 0.19, traccion: 0, delante: 1.02, atras: 0.97, peso: 0.1, cg: 0.34, r: 0.2755, bajo: 0.28 },
     snd: { p: 1.1, rough: 0.14, vol: 0.92, brillo: 1.1, marchas: 4 } }],
   ['Datsun 1200 chatarrera', 'p', 4.18, 1.5, 1.6, 0.9, { cs: 1, raro: 1, lejos: 1, fijo: 1, max: 24.5, acc: 6, mass: 0.76, note: 'vieja y oxidada, con chatarra en el balde', cols: ['#b48a3a'], zonas: { sur: 1.9, oeste: 2, duran: 1.8, daule: 1.4, centro: 0.9, costa: 0.8, samborondon: 0.2 },
     man: { agarre: 0.72, giro: 1.06, volante: 0.86, inercia: 1, freno: 0.68, rolido: 2.5, resorte: 0.56, rebota: 0.7, subida: 0.18, traccion: 0, delante: 0.96, atras: 1, peso: -0.06, cg: 0.42, r: 0.2755, bajo: 0.28 },

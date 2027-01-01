@@ -157,7 +157,7 @@ const AJUSTE = {
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
   m_ford_mustang_gt: { cg: 28, agarre: 1.55, freno: 4.8, giro: 4.9, acel: 130, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes
   m_chevrolet_impala_64: { cg: 38, agarre: 1.06, freno: 7.6, giro: 5.5, acel: 125, pend: 34 }, // largo y blando: dobla abierto, se mece y de tambores frena largo
-  m_datsun_1200: { cg: 32, agarre: 1.06, freno: 7.6, giro: 4.2, pend: 38 }, // liviana y de cola suelta: viva en lo lento, de poca punta
+  m_datsun_1200: { cg: 32, agarre: 0.98, freno: 7.6, giro: 4.2, pend: 38 }, // liviana y de cola suelta: viva en lo lento, de poca punta
   m_datsun_1200_chatarrera: { vmax: 88, hp: 50, nm: 82, kg: 725, carga: 320, cg: 35, agarre: 0.9, freno: 9, giro: 4.5, pend: 30 }, // motor cansado, llantas lisas y el balde lleno de fierros
   m_datsun_1200_cocos: { vmax: 95, hp: 58, nm: 88, carga: 450, cg: 31, agarre: 0.9, freno: 8.3, giro: 4.4, pend: 31 }, // unos 200 cocos y dos sacos: pesa bastante más que vacía
   m_ford_f_600: { acel: 125, freno: 11.5, agarre: 0.78 },

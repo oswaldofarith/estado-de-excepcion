@@ -94,6 +94,7 @@ jobs:
           - { n: tipos-rest, c: "manejo tipos", t: m_datsun_1200 }
           - { n: probar-rest, c: "probar pc", t: m_datsun_1200 }
           - { n: ruta-rest, c: "manejo ruta-m_datsun_1200", t: m_datsun_1200 }
+          - { n: ruta-calma, c: "manejo ruta-m_datsun_1200", t: m_datsun_1200, calma: 1 }
           - { n: lomas-rest, c: "probar pc", t: m_datsun_1200, parte: cerros }
           - { n: calle-rest, c: "datsun calle", t: m_datsun_1200, parte: "-1865,-2130" }
           - { n: fila-chat, c: "datsun fila", t: m_datsun_1200_chatarrera }
