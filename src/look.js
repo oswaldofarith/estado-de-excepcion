@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { SKY_REFL } from './facades.js';
 import { updateCarPaint } from './carpaint.js';
+import { FAROS, RECIBE_F, RECIBE_APLICA } from './farosluz.js';
 
 const TIERS = { baja: 0, media: 1, alta: 2 };
 const NAMES = ['baja', 'media', 'alta'];
@@ -42,10 +43,15 @@ if (uCloud > 0.001) {
   reflectedLight.directDiffuse *= 1.0 - uCloud * cs;
   reflectedLight.directSpecular *= 1.0 - uCloud * cs;
 }`;
-const PATCHED = '__gyeAtmos';
+const PATCHED = '__gyeAtmos', FARO = '__gyeFaros';
+const recibe = (m) => !!m[FARO] && !m.__gyeLamps;
 const baseKey = THREE.Material.prototype.customProgramCacheKey;
-export function patchMaterial(m) {
-  if (!m || m[PATCHED]) return;
+// faros: si recibe la luz de los faros de los carros (faros.js): los vehículos, la gente y lo que se mueve. Las calles no,
+// que ya las alumbra el haz (haz.js)
+export function patchMaterial(m, faros = true) {
+  if (!m) return;
+  if (faros && !m[FARO]) { m[FARO] = true; if (m[PATCHED]) m.needsUpdate = true; }
+  if (m[PATCHED]) return;
   m[PATCHED] = true;
   if (!(m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial)) return;
   const prev = m.onBeforeCompile;
@@ -56,16 +62,20 @@ export function patchMaterial(m) {
     sh.uniforms.uCloud = ATMOS.uCloud;
     if (!sh.fragmentShader.includes('#include <lights_fragment_end>')) return;
     sh.fragmentShader = CLOUD_GLSL + sh.fragmentShader.replace('#include <lights_fragment_end>', CLOUD_APPLY);
+    if (!recibe(m) || !sh.fragmentShader.includes('#include <opaque_fragment>')) return;
+    Object.assign(sh.uniforms, FAROS);
+    sh.fragmentShader = RECIBE_F + sh.fragmentShader.replace('#include <opaque_fragment>', RECIBE_APLICA);
   };
-  m.customProgramCacheKey = () => prevKey() + '|gye-atmos-1';
+  m.customProgramCacheKey = () => prevKey() + '|gye-atmos-1' + (recibe(m) ? '|faros-1' : '');
   m.needsUpdate = true;
 }
-export function patchTree(obj) {
-  obj.traverse((o) => {
-    if (!o.material) return;
-    if (Array.isArray(o.material)) o.material.forEach(patchMaterial);
-    else patchMaterial(o.material);
-  });
+const seMueve = (o) => { const u = o.userData; return !!(u.beam || u.baseScale !== undefined || u.recibeFaros); };
+// faros: todo lo de obj recibe la luz de los faros; si no, solo los vehículos, la gente y lo que se mueve que haya en él
+export function patchTree(obj, faros = false) {
+  faros = faros || seMueve(obj);
+  const m = obj.material;
+  if (m) { if (Array.isArray(m)) for (const x of m) patchMaterial(x, faros); else patchMaterial(m, faros); }
+  for (const o of obj.children) patchTree(o, faros);
 }
 
 export class Look {
