@@ -1,0 +1,167 @@
+{
+ "size": "pc",
+ "fase": "despues",
+ "piso": "seco",
+ "pruebas": [
+  {
+   "n": "tanquero plano: la parte de atrás recibe la luz",
+   "ok": true,
+   "extra": "{\"atras\":[98.88,12.32],\"piso_antes\":[27.06,27.06],\"piso_despues\":[70.02,13.63]}"
+  },
+  {
+   "n": "tanquero plano: la luz del piso no sigue adelante del tanquero",
+   "ok": true,
+   "extra": "{\"piso_antes\":[124.8,16.74],\"piso_despues\":[22.87,22.87],\"costado\":[35.13,12.06]}"
+  },
+  {
+   "n": "tanquero plano: la calle antes del tanquero sigue alumbrada",
+   "ok": true,
+   "extra": "{\"piso_antes\":[124.8,16.74],\"piso_despues\":[22.87,22.87],\"costado\":[35.13,12.06]}"
+  },
+  {
+   "n": "personas plano: reciben la luz",
+   "ok": true,
+   "extra": "{\"cerca\":[6.29,2.36],\"fuera\":[13.15,13.15]}"
+  },
+  {
+   "n": "tanquero subida: la parte de atrás recibe la luz",
+   "ok": true,
+   "extra": "{\"atras\":[104.57,11.62],\"piso_antes\":[133.61,24.51],\"piso_despues\":[97.12,15.84]}"
+  },
+  {
+   "n": "tanquero subida: la luz del piso no sigue adelante del tanquero",
+   "ok": true,
+   "extra": "{\"piso_antes\":[133.9,24.94],\"piso_despues\":[17.69,17.69],\"costado\":[45.86,22.83]}"
+  },
+  {
+   "n": "tanquero subida: la calle antes del tanquero sigue alumbrada",
+   "ok": true,
+   "extra": "{\"piso_antes\":[133.9,24.94],\"piso_despues\":[17.69,17.69],\"costado\":[45.86,22.83]}"
+  },
+  {
+   "n": "personas subida: reciben la luz",
+   "ok": true,
+   "extra": "{\"cerca\":[7.33,2.49],\"fuera\":[41.83,41.83]}"
+  },
+  {
+   "n": "sin faros: no alumbra nada",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "la cuenta de los faros es barata",
+   "ok": true,
+   "extra": "{\"autos\":17,\"gente\":17,\"ms_dibujo\":2105.3,\"ms_dibujo_con_faros\":2097.6,\"ms_cuenta\":0.01,\"calls\":164,\"tri\":442196,\"texturas\":67,\"programas\":70}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "tanquero plano": {
+   "L": [
+    5.69,
+    2.44,
+    2.56,
+    "m_chevrolet_kodiak_tanquero"
+   ],
+   "abajo": {
+    "atras": [
+     98.87925619834712,
+     12.316694214876042
+    ],
+    "piso_antes": [
+     27.056859504132227,
+     27.056859504132227
+    ],
+    "piso_despues": [
+     70.02355371900825,
+     13.628677685950409
+    ]
+   },
+   "arriba": {
+    "piso_antes": [
+     124.80280991735536,
+     16.7398347107438
+    ],
+    "piso_despues": [
+     22.86917355371901,
+     22.86917355371901
+    ],
+    "costado": [
+     35.12694214876033,
+     12.062314049586778
+    ]
+   }
+  },
+  "personas plano": {
+   "cerca": [
+    6.285867768595042,
+    2.35809917355372
+   ],
+   "fuera": [
+    13.147107438016532,
+    13.147107438016532
+   ]
+  },
+  "tanquero subida": {
+   "L": [
+    5.69,
+    2.44,
+    2.56,
+    "m_chevrolet_kodiak_tanquero"
+   ],
+   "abajo": {
+    "atras": [
+     104.56644628099176,
+     11.616694214876041
+    ],
+    "piso_antes": [
+     133.61231404958676,
+     24.505289256198328
+    ],
+    "piso_despues": [
+     97.12388429752069,
+     15.8403305785124
+    ]
+   },
+   "arriba": {
+    "piso_antes": [
+     133.89818181818183,
+     24.942148760330586
+    ],
+    "piso_despues": [
+     17.69190082644628,
+     17.69190082644628
+    ],
+    "costado": [
+     45.86330578512397,
+     22.825371900826433
+    ]
+   }
+  },
+  "personas subida": {
+   "cerca": [
+    7.331983471074388,
+    2.488842975206615
+   ],
+   "fuera": [
+    41.832148760330575,
+    41.832148760330575
+   ]
+  },
+  "trafico": {
+   "autos": 17,
+   "gente": 17,
+   "ms_dibujo": 2105.2999999999884,
+   "ms_dibujo_con_faros": 2097.600000000035,
+   "ms_cuenta": 0.00800000000046566,
+   "calls": 164,
+   "tri": 442196,
+   "texturas": 67,
+   "programas": 70
+  }
+ }
+}
