@@ -144,7 +144,7 @@ def cocos(M,k,Y0,lejos=False):
     for x,y,z,c in S:
         fuera=V3((x+1.05)*.35+rng.normal()*.5,rng.normal()*.30,np.sign(z)*(.9 if abs(z)>.33 else .1)+rng.normal()*.6);h=f'coco{rng.integers(3)}'
         if lejos and c<2 and abs(z)<.3 and x>-1.6: continue
-        coco(M,k,(x,y,z),fuera,.106+rng.normal()*.004,.134+rng.normal()*.006,h,*((5,3) if lejos else (10,6)))
+        coco(M,k,(x,y,z),fuera,.106+rng.normal()*.004,.134+rng.normal()*.006,h,*((5,3) if lejos else (9,5)))
     cara2(M,k,[(-1.98,.90,-.61),(-.32,.90,-.61),(-.32,.90,.61),(-1.98,.90,.61)],'sombra',[(0,0),(1,0),(1,1),(0,1)],(0,1,0))
     M.caja(k,(-1.40,-.44),(.90,1.02),(-.45,.45),'sombra','y');M.caja(k,(-1.25,-.52),(1.02,1.15),(-.28,.28),'sombra','y')
     for cz in(.045,.415):
