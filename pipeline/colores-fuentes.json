@@ -1260,6 +1260,107 @@
     }
    ]
   },
+  "m_chevrolet_impala_64": {
+   "version": "Chevrolet Impala, 1964",
+   "mercado": "Estados Unidos",
+   "lista": "completa",
+   "nota": "Los quince colores enteros de ese año, con su código. Los tonos se midieron en las muestras de PaintScratch y se bajaron un poco para la luz del juego. El Lagoon Aqua se acercó al turquesa de la lámina de Oswaldo (la muestra daba #2f866d). Las muestras del 905, el 912 y el 916 no servían (salían blanca, casi blanca y negra): esos tres van aproximados por su nombre. No están las combinaciones de dos tonos.",
+   "fuentes": [
+    "https://www.paintscratch.com/touch_up_paint/Chevrolet/1964-Chevrolet-All-Other-Models.html"
+   ],
+   "tonos": [
+    {
+     "nombre": "Lagoon Aqua",
+     "codigo": "919",
+     "hex": "#3c8b88",
+     "tono": "lámina"
+    },
+    {
+     "nombre": "Azure Aqua",
+     "codigo": "918",
+     "hex": "#9fcbc5",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Ermine White",
+     "codigo": "936",
+     "hex": "#e9e9e6",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Tuxedo Black",
+     "codigo": "900",
+     "hex": "#141414",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Ember Red",
+     "codigo": "922",
+     "hex": "#b3181a",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Palomar Red",
+     "codigo": "948",
+     "hex": "#7f1a1c",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Silver Blue",
+     "codigo": "912",
+     "hex": "#a3b5bd",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Daytona Blue",
+     "codigo": "916",
+     "hex": "#1d3354",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Satin Silver",
+     "codigo": "940",
+     "hex": "#b5b7b8",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Almond Fawn",
+     "codigo": "920",
+     "hex": "#b8a886",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Desert Beige",
+     "codigo": "938",
+     "hex": "#d3c8ae",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Saddle Tan",
+     "codigo": "932",
+     "hex": "#b08f62",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Goldwood Yellow",
+     "codigo": "943",
+     "hex": "#e3dfa6",
+     "tono": "muestra"
+    },
+    {
+     "nombre": "Meadow Green",
+     "codigo": "905",
+     "hex": "#6d8f78",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Bahama Green",
+     "codigo": "908",
+     "hex": "#2f4a2a",
+     "tono": "muestra"
+    }
+   ]
+  },
   "m_lada_niva": {
    "version": "Lada Niva VAZ-2121 1600, 1977-1993",
    "mercado": "Europa (no se encontró una lista de Ecuador)",
