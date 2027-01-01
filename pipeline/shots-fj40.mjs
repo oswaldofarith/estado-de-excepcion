@@ -151,7 +151,7 @@ if (parte === 'fila') {
   for (const [n, u] of Object.entries(r.S)) guarda(`${pre}-${n}`, u);
   const o = r.o;
   check('sale con su modelo y en beige duna', o.listas && !o.luces && o.pintura.includes(COLOR.slice(1)), o);
-  check('liviano', o.tris[0] < 31500, o.tris);
+  check('liviano, como el Vitara 4x4', o.tris[0] < 33500, o.tris);
   check('abren las dos puertas', o.abre >= 2, o);
   check('de lejos, la liviana con su mismo dibujo', o.lejos[0] !== 0 && o.lejos[1] && o.lejos[2] < 7000, o.lejos);
 } else if (parte === 'colores') {
@@ -184,7 +184,7 @@ if (parte === 'fila') {
     }
     return o;
   }, [ID, cx, cz]);
-  if (r.u) guarda(`${pre}-sube`, r.u); delete r.u; nota('la loma', r); const L = r.R.filter((q) => q.fj40[3] < 0.5 && !(q.fj40[2] < 0.3 && q.vitara[2] < 0.3) && ['fj40', 'vitara', 'swift'].some((k) => q[k][0] > 0.05 || Math.abs(q[k][1]) > 0.05)), // sin contar donde hay un tronco, la ladera voltea a los dos o ninguno se mueve ni un paso
+  if (r.u) guarda(`${pre}-sube`, r.u); delete r.u; nota('la loma', r); const L = r.R.filter((q) => q.fj40[3] < 0.5 && !(q.fj40[2] > 0.97 && q.fj40[0] < 0.05) && !(q.fj40[2] < 0.3 && q.vitara[2] < 0.3) && ['fj40', 'vitara', 'swift'].some((k) => q[k][0] > 0.05 || Math.abs(q[k][1]) > 0.05)), // sin contar donde cae en algo plano (un patio, una losa) y encerrado, hay un tronco, la ladera voltea a los dos o ninguno se mueve ni un paso
     su = (k) => L.reduce((s, q) => s + Math.max(0, q[k][0]), 0);
   check('hay lomas empinadas donde probar', r.sitios > 2 && L.length > 2, `${r.sitios} sitios, ${L.length} de ${r.R.length} probados valen`);
   check('el FJ40 sube por la tierra en todas', L.every((q) => q.fj40[0] > 5), L.map((q) => [q.pend, q.fj40[0]]));

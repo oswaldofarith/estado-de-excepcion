@@ -28,8 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Tanteo (con [solo: tanteo])
-        if: contains(github.event.head_commit.message, '[solo: tanteo')
+      - name: Tanteo
+        if: "contains(github.event.head_commit.message, '[solo: tanteo')"
         run: bash pipeline/tanteo-fj40.sh
       - run: node pipeline/prueba-rapier.mjs
       - run: node pipeline/vuelca-manejo.mjs m_toyota_land_cruiser_fj40
@@ -104,7 +104,7 @@ jobs:
           - { n: rend-tel, c: "fj40 rend tel" }
           - { n: panel, c: "fj40 panel" }
           - { n: panel-tel, c: "fj40 panel tel" }
-          - { n: calle-pc, c: "fj40 calle", parte: "-8380,-2920" }
+          - { n: calle-pc, c: "fj40 calle" }
           - { n: calle-tel, c: "fj40 calle tel" }
           - { n: loco, c: "fj40 loco" }
           - { n: garitas, c: "fj40 garitas" }
