@@ -1,0 +1,18 @@
+{
+ "parte": "trio",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "las tres con su modelo",
+   "ok": true,
+   "extra": "{\"listas\":true,\"tris\":[19652,17563,19073]}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
