@@ -1,0 +1,40 @@
+{
+ "parte": "garitas",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "garitalaestela: entra y sale sin trabarse",
+   "ok": true,
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":5.43,\"d\":6.97,\"cerca\":5.11},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":5.45,\"d\":6.98,\"cerca\":5.67}]"
+  },
+  {
+   "n": "garitalaria: entra y sale sin trabarse",
+   "ok": true,
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":8,\"d\":6.91,\"cerca\":1.75},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":8.02,\"d\":6.98,\"cerca\":1.42}]"
+  },
+  {
+   "n": "garitalacoralia: entra y sale sin trabarse",
+   "ok": true,
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":12.83,\"d\":6.96,\"cerca\":1.13},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":12.85,\"d\":6.95,\"cerca\":0.93}]"
+  },
+  {
+   "n": "garitaestribor: entra y sale sin trabarse",
+   "ok": true,
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":7.22,\"d\":6.9,\"cerca\":4.17},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":7.22,\"d\":6.88,\"cerca\":4.95}]"
+  },
+  {
+   "n": "se probaron varias garitas",
+   "ok": true,
+   "extra": "4"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "garitas del mapa": 18
+ },
+ "fallas": 0
+}

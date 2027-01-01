@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford Mustang GT\",\"sub\":\"Sedán · V8 · deportivo de tracción trasera, V8 de 5 litros\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#0260b0\",\"chips\":11,\"calle\":[\"#90081b\",\"#535457\",\"#edeeee\",\"#0260b0\",\"#141519\",\"#005c91\",\"#c40f1a\",\"#aeb0b3\",\"#3a373b\",\"#4c6478\",\"#d99c1c\"],\"sale\":15}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Ford Mustang GT\",\"sub\":\"Sedán · V8 · deportivo de tracción trasera, V8 de 5 litros\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#0260b0\",\"chips\":11,\"calle\":[\"#90081b\",\"#535457\",\"#edeeee\",\"#0260b0\",\"#141519\",\"#005c91\",\"#c40f1a\",\"#aeb0b3\",\"#3a373b\",\"#4c6478\",\"#d99c1c\"],\"sale\":15}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#005c91\",\"#0260b0\",\"#141519\",\"#3a373b\",\"#4c6478\",\"#535457\",\"#90081b\",\"#aeb0b3\",\"#c40f1a\",\"#d99c1c\",\"#e8e4d8\",\"#edeeee\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

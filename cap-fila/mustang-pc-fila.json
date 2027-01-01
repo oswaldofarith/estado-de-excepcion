@@ -1,0 +1,33 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en el azul Atlas de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_ford_mustang_gt#005c91\",\"tris\":[29326,24456,18672],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,5573]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[29326,24456,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_ford_mustang_gt#005c91\",\"tris\":[29326,24456,18672],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,5573]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,5573]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

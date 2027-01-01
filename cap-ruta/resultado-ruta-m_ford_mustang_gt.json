@@ -1,0 +1,295 @@
+{
+ "parte": "ruta-m_ford_mustang_gt",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":98.27,\"len\":1007.64,\"d\":11.82,\"avance\":0.99,\"dentro\":true,\"dano\":0.56,\"muerto\":false,\"el\":null,\"x\":582.72,\"z\":-772.39,\"sano\":true,\"level\":0,\"choques\":24,\"fuerte\":11,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[[21.3,14.6,0.25,\"basura:ai:0\",-26,-655],[18,14.1,0.13,\"basura:ai:0\",-36,-595],[17.5,12,0.33,\"basura:ai:0\",-20,-695],[15.4,16,0.39,\"m_chevrolet_aveo_tx:ai:0\",441,-619],[13.6,16.1,0.04,\"basura:ai:4\",-36,-594],[13.3,14.7,0.44,\"m_chevrolet_aveo_tx:ai:0\",451,-615]],\"golpe\":0,\"ms\":1186.4,\"n\":5897,\"pico\":92.3,\"pega\":[6.8,15,493,-600]}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":38.95,\"len\":3190.7,\"d\":679.13,\"avance\":0.18,\"dentro\":false,\"dano\":0.17,\"muerto\":false,\"el\":\"Loja\",\"x\":253.77,\"z\":-847.25,\"sano\":true,\"level\":0,\"choques\":38,\"fuerte\":18,\"atasco\":4,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.7,11,0.08,\"pol_sportage:police:16\",485,-781],[10.6,17.9,0.11,\"pol_sportage:police:22\",398,-788],[9.5,0,0.17,\"pol_sportage:police:1,m_vw_escarabajo:ai:0\",254,-847]],\"golpe\":0,\"ms\":1630.6,\"n\":8237,\"pico\":92.3,\"pega\":[9.5,1,254,-847]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":52.08,\"len\":901.34,\"d\":11.99,\"avance\":0.98,\"dentro\":true,\"dano\":0.07,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.18,\"z\":-886,\"sano\":true,\"level\":0,\"choques\":44,\"fuerte\":20,\"atasco\":4,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.3,16.1,0.04,\"m_vw_escarabajo:ai:0\",162,-883],[11.4,16,0.07,\"m_vw_escarabajo:ai:0\",150,-888]],\"golpe\":0,\"ms\":2102.6,\"n\":11363,\"pico\":92.3,\"pega\":[11.4,39,150,-888]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":82.13,\"len\":1125.16,\"d\":11.79,\"avance\":0.99,\"dentro\":true,\"dano\":0.23,\"muerto\":false,\"el\":null,\"x\":-306.65,\"z\":-275.84,\"sano\":true,\"level\":0,\"choques\":76,\"fuerte\":25,\"atasco\":4,\"vuelco\":0,\"arreglos\":0,\"duros\":[[13.1,16.1,0.23,\"m_suzuki_swift:ai:0\",-496,-316],[12.6,16,0.13,\"m_renault_logan:ai:0\",-637,-525],[11.6,15.3,0.16,\"m_renault_logan:ai:0\",-640,-514],[10.4,15.2,0.19,\"m_renault_logan:ai:0\",-644,-504],[8.2,16.9,0.09,\"\",-694,-939]],\"golpe\":0,\"ms\":2728.4,\"n\":16294,\"pico\":92.3,\"pega\":[13.1,36,-496,-316]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 98.26666666666667,
+   "len": 1007.6444702148438,
+   "d": 11.823490612205143,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.56,
+   "muerto": false,
+   "el": null,
+   "x": 582.7243041992188,
+   "z": -772.3855590820312,
+   "sano": true,
+   "level": 0,
+   "choques": 24,
+   "fuerte": 11,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     21.3,
+     14.6,
+     0.25,
+     "basura:ai:0",
+     -26,
+     -655
+    ],
+    [
+     18,
+     14.1,
+     0.13,
+     "basura:ai:0",
+     -36,
+     -595
+    ],
+    [
+     17.5,
+     12,
+     0.33,
+     "basura:ai:0",
+     -20,
+     -695
+    ],
+    [
+     15.4,
+     16,
+     0.39,
+     "m_chevrolet_aveo_tx:ai:0",
+     441,
+     -619
+    ],
+    [
+     13.6,
+     16.1,
+     0.04,
+     "basura:ai:4",
+     -36,
+     -594
+    ],
+    [
+     13.3,
+     14.7,
+     0.44,
+     "m_chevrolet_aveo_tx:ai:0",
+     451,
+     -615
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1186.4000000019441,
+   "n": 5897,
+   "pico": 92.29999999998836,
+   "pega": [
+    6.8,
+    15,
+    493,
+    -600
+   ]
+  },
+  "2": {
+   "s": 38.95,
+   "len": 3190.699462890625,
+   "d": 679.1313005380035,
+   "avance": 0.18497652582159624,
+   "dentro": false,
+   "dano": 0.17,
+   "muerto": false,
+   "el": "Loja",
+   "x": 253.76930236816406,
+   "z": -847.2506103515625,
+   "sano": true,
+   "level": 0,
+   "choques": 38,
+   "fuerte": 18,
+   "atasco": 4,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.7,
+     11,
+     0.08,
+     "pol_sportage:police:16",
+     485,
+     -781
+    ],
+    [
+     10.6,
+     17.9,
+     0.11,
+     "pol_sportage:police:22",
+     398,
+     -788
+    ],
+    [
+     9.5,
+     0,
+     0.17,
+     "pol_sportage:police:1,m_vw_escarabajo:ai:0",
+     254,
+     -847
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1630.6000000044587,
+   "n": 8237,
+   "pico": 92.29999999998836,
+   "pega": [
+    9.5,
+    1,
+    254,
+    -847
+   ]
+  },
+  "3": {
+   "s": 52.083333333333336,
+   "len": 901.3443603515625,
+   "d": 11.985968633808225,
+   "avance": 0.9833887043189369,
+   "dentro": true,
+   "dano": 0.07,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.1765747070312,
+   "z": -886.0023803710938,
+   "sano": true,
+   "level": 0,
+   "choques": 44,
+   "fuerte": 20,
+   "atasco": 4,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.3,
+     16.1,
+     0.04,
+     "m_vw_escarabajo:ai:0",
+     162,
+     -883
+    ],
+    [
+     11.4,
+     16,
+     0.07,
+     "m_vw_escarabajo:ai:0",
+     150,
+     -888
+    ]
+   ],
+   "golpe": 0,
+   "ms": 2102.60000000312,
+   "n": 11363,
+   "pico": 92.29999999998836,
+   "pega": [
+    11.4,
+    39,
+    150,
+    -888
+   ]
+  },
+  "4": {
+   "s": 82.13333333333334,
+   "len": 1125.156494140625,
+   "d": 11.794726070764483,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.23,
+   "muerto": false,
+   "el": null,
+   "x": -306.6452331542969,
+   "z": -275.8419189453125,
+   "sano": true,
+   "level": 0,
+   "choques": 76,
+   "fuerte": 25,
+   "atasco": 4,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     13.1,
+     16.1,
+     0.23,
+     "m_suzuki_swift:ai:0",
+     -496,
+     -316
+    ],
+    [
+     12.6,
+     16,
+     0.13,
+     "m_renault_logan:ai:0",
+     -637,
+     -525
+    ],
+    [
+     11.6,
+     15.3,
+     0.16,
+     "m_renault_logan:ai:0",
+     -640,
+     -514
+    ],
+    [
+     10.4,
+     15.2,
+     0.19,
+     "m_renault_logan:ai:0",
+     -644,
+     -504
+    ],
+    [
+     8.2,
+     16.9,
+     0.09,
+     "",
+     -694,
+     -939
+    ]
+   ],
+   "golpe": 0,
+   "ms": 2728.400000005029,
+   "n": 16294,
+   "pico": 92.29999999998836,
+   "pega": [
+    13.1,
+    36,
+    -496,
+    -316
+   ]
+  },
+  "total": {
+   "s": 271.43333333333334,
+   "m": 6224.844787597656,
+   "kmh": 82.55965087320975
+  }
+ }
+}
