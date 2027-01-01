@@ -1,0 +1,22 @@
+- ✓ [tel] la partida nueva empieza lejos de la puerta y con la vista de arriba {"x":38.93,"z":-6.16,"h":-0.24,"adentro":false,"k":1,"alto":66.3,"baja":0,"pista":"Toca «Subir» para manejar","puertas":""}
+- ✓ [tel] hay camino a pie del punto de partida al portón 63 m
+- ✓ [tel] llega caminando a la peatonal del portón {"x":-3.94,"z":8.7,"h":-0.15,"adentro":false,"k":1,"alto":91.5,"baja":0,"pista":"El portón se abre solo: camina hacia él","puertas":""} en 123 s
+- ✓ [tel] el modelo con interiores ya está 
+- ✓ [tel] al lado de la casa, el personaje y la cámara siguen como siempre {"x":-3.94,"z":8.7,"h":-0.15,"adentro":false,"k":1,"alto":91.5,"baja":0,"pista":"El portón se abre solo: camina hacia él","puertas":""}
+- ✓ [tel] dice cómo se entra, y el portón sigue cerrado El portón se abre solo: camina hacia él
+- ✓ [tel] con E (o «Abrir») se abre desde ahí 
+- ✓ [tel] y no abre el ropero 
+- ✓ [tel] sin nadie cerca se vuelve a cerrar 
+- ✓ [tel] se acerca al portón {"x":-4.8,"z":6.07,"h":-0.15,"adentro":false,"k":1,"alto":91.5,"baja":0,"pista":"El portón se abre solo: camina hacia él","puertas":"garajeA,garajeB"} en 7 s
+- ✓ [tel] y se abre solo 
+- ✓ [tel] entra al patio {"x":-4.42,"z":-0.39,"h":-0.07,"adentro":true,"k":0.64,"alto":34.4,"baja":0,"pista":"Adentro, las puertas también se abren solas: la roja lleva a la sala","puertas":""} en 23 s
+- ✓ [tel] adentro, lo dice Adentro, las puertas también se abren solas: la roja lleva a la sala
+- ✓ [tel] el aviso cabe en la pantalla 16,374,390
+- ✓ [tel] por la puerta roja pasa a la sala {"x":-2.14,"z":-1.33,"h":0,"adentro":true,"k":0.64,"alto":33.6,"baja":0,"pista":"Adentro, las puertas también se abren solas: la roja lleva a la sala","puertas":"principal,bano0"} en 15 s
+- ✓ [tel] está en la sala 
+- ✓ [tel] va al pie de la escalera {"x":-0.87,"z":-1.29,"h":0,"adentro":true,"k":0.64,"alto":33.6,"baja":0,"pista":"","puertas":"bano0"} en 7 s
+- ✓ [tel] sube al otro piso {"x":-1.8,"z":-1.55,"h":2.65,"adentro":true,"k":0.64,"alto":36.1,"baja":0,"pista":"","puertas":"bano1"} en 31 s
+- ✓ [tel] está arriba 2.65
+- ✓ [tel] sin errores en la consola 
+- ✓ [tel] si la casa no baja, lo dice La casa no termina de cargar: revisa tu conexión
+- ✓ [tel] y al volver la conexión se arma sola 6 bajadas cortadas
