@@ -1,0 +1,77 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel",
+  "gas"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta mucho más que una camioneta",
+   "ok": true,
+   "extra": "{\"haval\":23289,\"hilux\":26484,\"camion\":31999}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta mucho más que una camioneta",
+   "ok": true,
+   "extra": "{\"haval\":30539,\"hilux\":32810,\"camion\":33631}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 113,
+   "tris": 252954,
+   "ms": 238
+  },
+  "arriba, un Haval H6": {
+   "calls": 123,
+   "tris": 276243,
+   "ms": 241
+  },
+  "arriba, la Hilux": {
+   "calls": 124,
+   "tris": 279438,
+   "ms": 244
+  },
+  "arriba, el camión": {
+   "calls": 123,
+   "tris": 284953,
+   "ms": 249
+  },
+  "detras, nada": {
+   "calls": 209,
+   "tris": 414939,
+   "ms": 320
+  },
+  "detras, un Haval H6": {
+   "calls": 218,
+   "tris": 445478,
+   "ms": 332
+  },
+  "detras, la Hilux": {
+   "calls": 217,
+   "tris": 447749,
+   "ms": 336
+  },
+  "detras, el camión": {
+   "calls": 217,
+   "tris": 448570,
+   "ms": 365
+  }
+ },
+ "fallas": 0
+}
