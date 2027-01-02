@@ -121,6 +121,8 @@ const D = {
   'Kia Pregio': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel',
     forma: { belt: 1.16, hoodFront: 1.02, noseTop: 0.94, xf: 2.2, roofF: 1.28, roofR: -2.14, xr: -2.37, fxw: 1.246, rxw: -1.277, r: 0.345 } },
   'Aymesa Andino': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', rollbar: 1, step: 1, fog: 1 },
+  'Aymesa Cóndor': { hl: 'classic', gr: 'none', tl: 'vertical', wh: 'five', chrome: 1,
+    forma: { belt: 0.87, hoodFront: 0.84, noseTop: 0.72, deckY: 0.88, xf: 0.93, roofF: 0.28, roofR: -0.75, xr: -1.38, fxw: 1.3193, rxw: -1.064, r: 0.287 } },
   'Suzuki Forsa 1': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', hood: 'flat', rr: 0.8, hm: 1.1 },
   'Suzuki Forsa 1 tuneado': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', hood: 'flat', rr: 0.8, hm: 1.1, flares: 1, spoiler: 1, fog: 1 },
   // de una sola curva: lo arma escarabajo.js

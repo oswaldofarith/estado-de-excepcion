@@ -78,7 +78,7 @@ const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
 const { handling } = await import('../src/actors.js'), { specDe, FisicaCarro } = await import('../src/rapierfisica.js'), { fichaDe } = await import('../src/fichas.js');
 const env = { heightAt, muros: () => {}, vias: () => [] }, DT = 1 / 60;
-const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_ford_f_350', 'm_chevrolet_c10_silverado', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
+const VARIOS = ['m_chevrolet_aveo', 'm_toyota_hilux', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_ford_f_350', 'm_chevrolet_c10_silverado', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_aymesa_condor', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_chiva_fiestera', 'bus_urbano', 'camion', 'rig_p0', 'moto_c1121f'].filter((k) => CAR_TYPES[k]);
 check('de entrada salen otros vehículos sin personas, y se puede cambiar', MODOS.map((m) => m.g).join() === '2,1,0');
 check('un punto del mapa sale donde se encontró sitio', salida({ id: 'mapa', d: { x: 5, z: 6 }, pos: { x: 1, z: 2, h: 3 } }).h === 3 && salida({ id: 'mapa', d: { x: 5, z: 6 }, road: { x: 7, z: 8, d: 3 } }).x === 7);
 check('ocho lugares, con nombre propio cada uno', LUGARES.length === 8 && new Set(LUGARES.map((l) => l.id)).size === 8 && new Set(LUGARES.map((l) => l.name)).size === 8);
@@ -120,7 +120,7 @@ for (const L of LUGARES) {
     check(`${L.name}: ${t.name || id} a fondo hasta lo alto no se vuelca`, min > 0.65, `el más ladeado ${min.toFixed(2)}, sube ${(f.pos.y - y0).toFixed(0)} m`);
     f.destruir();
   }
-  check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 19 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
+  check(`${L.name}: ${VARIOS.length} vehículos distintos se quedan quietos, arrancan y suben sin volcarse`, VARIOS.length === 20 && !no.length, no.join(' / ') || `suben ${hizo.join(', ')} m`);
 }
 console.log(bad ? `${bad} fallas` : 'todo bien');
 process.exit(bad ? 1 : 0);
