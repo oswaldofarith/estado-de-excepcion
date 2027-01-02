@@ -80,7 +80,7 @@ const s = MC.preparaModelo(j, null, null);
 pon([v]);
 check('de cerca: carrocería, manubrio, dos ruedas y vidrio', ud.nivel === 0 && ud.dir.visible && ud.glass.visible && ud.wheels.filter((w) => w.visible).length === 2);
 check('parada: una persona con casco y el pie en el piso', ud.piloto.visible && ud.partes.length === 2 && ud.partes[0].geometry === ud.poses[1].geos[0]);
-v.vel.x = 6; v.speed = 6; v.sync();
+v.vel.x = 6; v.sync();
 check('andando: los dos pies arriba', ud.partes[0].geometry === ud.poses[v.absSpeed < 0.9 ? 1 : 0].geos[0] && v.absSpeed > 0.9, `${v.absSpeed}`);
 pon([v], 100);
 check('de lejos: una sola malla, con su conductor', ud.nivel === 1 && !ud.dir.visible && !ud.glass.visible && ud.piloto.visible && ud.partes[0].geometry === ud.poses[0].geos[1]);
