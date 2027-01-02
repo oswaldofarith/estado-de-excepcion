@@ -1,0 +1,30 @@
+{
+ "parte": "musica",
+ "op": [
+  "20"
+ ],
+ "pruebas": [
+  {
+   "n": "tú en él",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "a bordo suena su canción",
+   "ok": true,
+   "extra": "{\"estado\":\"running\",\"suena\":true,\"abordo\":true,\"vol\":0.5,\"radio\":false,\"radioEstado\":[[\"clock\",\"()=>WZ.label\"],[\"idx\",\"-1\"],[\"on\",\"false\"],[\"rng\",\"()=>(t^=t<<13,t>>>=0,t^=t>>>17\"],[\"mono\",\"false\"],[\"speaking\",\"false\"],[\"offline\",\"false\"],[\"wantOff\",\"false\"],[\"primed\",\"true\"],[\"muted\",\"false\"],[\"paintKey\",\"false|📻 Radio|Radio apagada ·\"]],\"abajo\":true,\"afuera\":{\"abordo\":false,\"near\":0.98,\"lp\":8477.81},\"a45\":{\"near\":0.49,\"lp\":1767.5,\"vol\":0.11},\"lejos\":true}"
+  },
+  {
+   "n": "al bajarte sigue sonando desde el gusanito, más lejos se apaga",
+   "ok": true,
+   "extra": "{\"estado\":\"running\",\"suena\":true,\"abordo\":true,\"vol\":0.5,\"radio\":false,\"radioEstado\":[[\"clock\",\"()=>WZ.label\"],[\"idx\",\"-1\"],[\"on\",\"false\"],[\"rng\",\"()=>(t^=t<<13,t>>>=0,t^=t>>>17\"],[\"mono\",\"false\"],[\"speaking\",\"false\"],[\"offline\",\"false\"],[\"wantOff\",\"false\"],[\"primed\",\"true\"],[\"muted\",\"false\"],[\"paintKey\",\"false|📻 Radio|Radio apagada ·\"]],\"abajo\":true,\"afuera\":{\"abordo\":false,\"near\":0.98,\"lp\":8477.81},\"a45\":{\"near\":0.49,\"lp\":1767.5,\"vol\":0.11},\"lejos\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

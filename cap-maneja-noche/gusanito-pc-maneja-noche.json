@@ -17,12 +17,12 @@
   {
    "n": "dobla con los vagones detrás, enganchados y sin cruzarse",
    "ok": true,
-   "extra": "{\"rel\":0.68,\"gancho\":0,\"up\":1,\"doblando\":{\"gancho\":0,\"rel\":[0.57,0.6,0.53],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0.27,0,0]},\"vel\":29.15}"
+   "extra": "{\"rel\":0.67,\"gancho\":0,\"up\":1,\"doblando\":{\"gancho\":0,\"rel\":[0.57,0.59,0.53],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0.27,0,0]},\"vel\":29.15}"
   },
   {
    "n": "en reversa no se cruza",
    "ok": true,
-   "extra": "{\"rel\":0.47,\"atras\":16.81,\"tren\":{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]}}"
+   "extra": "{\"rel\":0.47,\"atras\":16.82,\"tren\":{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]}}"
   },
   {
    "n": "frena con todo el peso atrás",
@@ -31,10 +31,10 @@
   },
   {
    "n": "sin errores en la consola",
-   "ok": true,
-   "extra": ""
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
   }
  ],
  "medidas": {},
- "fallas": 0
+ "fallas": 1
 }

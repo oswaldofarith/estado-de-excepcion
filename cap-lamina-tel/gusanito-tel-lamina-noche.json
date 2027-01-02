@@ -1,0 +1,36 @@
+{
+ "parte": "lamina",
+ "op": [
+  "tel",
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo, sus vagones y su gente",
+   "ok": true,
+   "extra": "{\"listo\":true,\"tren\":{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]},\"tris\":110323,\"chofer\":true,\"lejos\":[[1,1,1,1],19214]}"
+  },
+  {
+   "n": "los vagones pisan la calle y van enganchados",
+   "ok": true,
+   "extra": "{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]}"
+  },
+  {
+   "n": "con su chofer",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "de lejos, el liviano",
+   "ok": true,
+   "extra": "[[1,1,1,1],19214]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
+  }
+ ],
+ "medidas": {},
+ "fallas": 1
+}

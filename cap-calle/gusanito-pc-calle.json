@@ -7,24 +7,24 @@
   {
    "n": "el tráfico lo saca, uno a la vez, con su gente",
    "ok": true,
-   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":811.31,\"quieto\":4.78,\"peor\":4.75,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":9,\"sigue\":true}"
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":901.74,\"quieto\":3.78,\"peor\":3.78,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":6,\"sigue\":true}"
   },
   {
    "n": "pasea por el barrio sin trabarse y dobla las esquinas",
    "ok": true,
-   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":811.31,\"quieto\":4.78,\"peor\":4.75,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":9,\"sigue\":true}"
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":901.74,\"quieto\":3.78,\"peor\":3.78,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":6,\"sigue\":true}"
   },
   {
    "n": "de tarde y de noche sale solo, pocas veces",
    "ok": true,
-   "extra": "{\"n\":26,\"otros\":1407,\"hora\":17.01}"
+   "extra": "{\"n\":22,\"otros\":1437,\"hora\":17.01}"
   },
   {
    "n": "sin errores en la consola",
-   "ok": true,
-   "extra": ""
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
   }
  ],
  "medidas": {},
- "fallas": 0
+ "fallas": 1
 }

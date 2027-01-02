@@ -5,50 +5,50 @@
   {
    "n": "arriba: no se dispara lo que cuesta",
    "ok": true,
-   "extra": "{\"nada\":{\"calls\":156,\"tris\":442604,\"ms\":1135},\"el articulado\":{\"calls\":172,\"tris\":466537,\"ms\":1144},\"el gusanito\":{\"calls\":197,\"tris\":589110,\"ms\":1173}}"
+   "extra": "{\"nada\":{\"calls\":154,\"tris\":430358,\"ms\":949},\"el articulado\":{\"calls\":170,\"tris\":456231,\"ms\":967},\"el gusanito\":{\"calls\":195,\"tris\":576908,\"ms\":990}}"
   },
   {
    "n": "detras: no se dispara lo que cuesta",
    "ok": true,
-   "extra": "{\"nada\":{\"calls\":281,\"tris\":652289,\"ms\":1830},\"el articulado\":{\"calls\":295,\"tris\":681266,\"ms\":1899},\"el gusanito\":{\"calls\":320,\"tris\":804181,\"ms\":2145}}"
+   "extra": "{\"nada\":{\"calls\":280,\"tris\":648991,\"ms\":1632},\"el articulado\":{\"calls\":294,\"tris\":677968,\"ms\":1688},\"el gusanito\":{\"calls\":318,\"tris\":798141,\"ms\":1927}}"
   },
   {
    "n": "sin errores en la consola",
-   "ok": true,
-   "extra": ""
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
   }
  ],
  "medidas": {
   "arriba, nada": {
-   "calls": 156,
-   "tris": 442604,
-   "ms": 1135
+   "calls": 154,
+   "tris": 430358,
+   "ms": 949
   },
   "arriba, el articulado": {
-   "calls": 172,
-   "tris": 466537,
-   "ms": 1144
+   "calls": 170,
+   "tris": 456231,
+   "ms": 967
   },
   "arriba, el gusanito": {
-   "calls": 197,
-   "tris": 589110,
-   "ms": 1173
+   "calls": 195,
+   "tris": 576908,
+   "ms": 990
   },
   "detras, nada": {
-   "calls": 281,
-   "tris": 652289,
-   "ms": 1830
+   "calls": 280,
+   "tris": 648991,
+   "ms": 1632
   },
   "detras, el articulado": {
-   "calls": 295,
-   "tris": 681266,
-   "ms": 1899
+   "calls": 294,
+   "tris": 677968,
+   "ms": 1688
   },
   "detras, el gusanito": {
-   "calls": 320,
-   "tris": 804181,
-   "ms": 2145
+   "calls": 318,
+   "tris": 798141,
+   "ms": 1927
   }
  },
- "fallas": 0
+ "fallas": 1
 }

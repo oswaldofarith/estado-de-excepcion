@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "trailer40 (trailer40)",
+   "ok": true,
+   "extra": "{\"id\":\"trailer40\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":3.27,\"vm\":39.7,\"giro\":0.16,\"y1\":0.09,\"s\":1.48,\"resto\":0.03,\"sano\":true,\"rear\":7.99,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "trailer40": {
+   "id": "trailer40",
+   "y": 0.09226655960083008,
+   "quieto": 0.0014720262189554375,
+   "d0": 0,
+   "con": true,
+   "a": 3.2666666666666666,
+   "vm": 39.70374121556728,
+   "giro": 0.15544081609283508,
+   "y1": 0.0902327299118042,
+   "s": 1.4833333333333334,
+   "resto": 0.027855621010036868,
+   "sano": true,
+   "rear": 7.994870036368123,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

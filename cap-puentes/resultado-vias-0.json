@@ -1,0 +1,72 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"gusanito\",\"dir\":1,\"L\":541.07,\"s\":34.52,\"seg\":89.3,\"d\":6.8,\"en\":1,\"dy\":0.18,\"v\":63.23,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.33,\"z\":-1413.63,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"gusanito\",\"dir\":-1,\"L\":541.07,\"s\":34.37,\"seg\":89.3,\"d\":6.78,\"en\":1,\"dy\":0.24,\"v\":63.26,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.66,\"z\":-929.94,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"gusanito\",\"dir\":1,\"L\":735.61,\"s\":46.72,\"seg\":117.09,\"d\":6.82,\"en\":1,\"dy\":0.19,\"v\":63.25,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.25,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"gusanito\",\"dir\":-1,\"L\":735.61,\"s\":46.43,\"seg\":117.09,\"d\":6.99,\"en\":1,\"dy\":0.19,\"v\":63.49,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.04,\"z\":-1451.66,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"gusanito\",\"dir\":1,\"L\":1298.33,\"s\":82.53,\"seg\":197.48,\"d\":6.91,\"en\":1,\"dy\":0.18,\"v\":61.67,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.98,\"z\":-1697.44,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"gusanito\",\"dir\":-1,\"L\":1298.33,\"s\":74.08,\"seg\":197.48,\"d\":6.95,\"en\":1,\"dy\":0.18,\"v\":64.82,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.21,\"z\":-2956.88,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"gusanito\",\"dir\":1,\"L\":1294.95,\"s\":73.9,\"seg\":196.99,\"d\":6.76,\"en\":1,\"dy\":0.19,\"v\":64.81,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.06,\"z\":-2948.82,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"gusanito\",\"dir\":-1,\"L\":1294.95,\"s\":82.4,\"seg\":196.99,\"d\":6.99,\"en\":1,\"dy\":0.18,\"v\":61.63,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.02,\"z\":-1693.22,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"gusanito\",\"dir\":1,\"L\":176.33,\"s\":12.23,\"seg\":37.19,\"d\":6.88,\"en\":1,\"dy\":0.29,\"v\":63.35,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":527.98,\"z\":-5232.2,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"gusanito\",\"dir\":-1,\"L\":176.33,\"s\":12.05,\"seg\":37.19,\"d\":6.93,\"en\":1,\"dy\":0.19,\"v\":62.56,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.58,\"z\":-5093.3,\"dano\":0}"
+  },
+  {
+   "n": "vía 32",
+   "ok": false,
+   "extra": "{\"i\":32,\"n\":\"Avenida 5 de Junio\",\"id\":\"gusanito\",\"dir\":-1,\"L\":171.3,\"s\":13.72,\"seg\":36.47,\"d\":6.91,\"en\":1,\"dy\":0.23,\"v\":64.95,\"choques\":1,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[22.2,18,0.1,\"mil_poer:police:11\",-1914,-659]],\"pega\":[22.2,26,-1914,-659],\"x\":-1916.05,\"z\":-658.62,\"dano\":0.1}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}

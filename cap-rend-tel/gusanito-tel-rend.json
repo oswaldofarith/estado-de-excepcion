@@ -1,0 +1,56 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: no se dispara lo que cuesta",
+   "ok": true,
+   "extra": "{\"nada\":{\"calls\":106,\"tris\":246614,\"ms\":361},\"el articulado\":{\"calls\":118,\"tris\":262268,\"ms\":371},\"el gusanito\":{\"calls\":141,\"tris\":349619,\"ms\":392}}"
+  },
+  {
+   "n": "detras: no se dispara lo que cuesta",
+   "ok": true,
+   "extra": "{\"nada\":{\"calls\":200,\"tris\":406171,\"ms\":465},\"el articulado\":{\"calls\":209,\"tris\":421869,\"ms\":504},\"el gusanito\":{\"calls\":228,\"tris\":493744,\"ms\":520}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:80: '#' : invalid character\nERROR: 0:80: 'include' : syntax error\n\n  75:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  76:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  77:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  78:   if (juego < 2.5) return exp(-f * 2.6);\n  79:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 80: }#include <common>\n  81: #ifdef USE_BATCHING\n  82: \t#if ! defined( GL_ANGLE_multi_draw )\n  83: \t#define gl_DrawID _gl_DrawID\n  84: \tuniform int _gl_DrawID;\n  85: \t#endif\n  86: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 106,
+   "tris": 246614,
+   "ms": 361
+  },
+  "arriba, el articulado": {
+   "calls": 118,
+   "tris": 262268,
+   "ms": 371
+  },
+  "arriba, el gusanito": {
+   "calls": 141,
+   "tris": 349619,
+   "ms": 392
+  },
+  "detras, nada": {
+   "calls": 200,
+   "tris": 406171,
+   "ms": 465
+  },
+  "detras, el articulado": {
+   "calls": 209,
+   "tris": 421869,
+   "ms": 504
+  },
+  "detras, el gusanito": {
+   "calls": 228,
+   "tris": 493744,
+   "ms": 520
+  }
+ },
+ "fallas": 1
+}

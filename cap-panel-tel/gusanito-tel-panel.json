@@ -1,0 +1,20 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, entre los hechos con Tripo, con sus vagones y su gente",
+   "ok": false,
+   "extra": "{\"n\":1,\"cur\":\"Gusanito\",\"grupo\":\"Hechos con Tripo\",\"gente\":0,\"vag\":3,\"ficha\":\"🛠️ Administración\\n🚗 Vehículos\\n🧍 Personas\\n🏛️ Edificios\\n📍 Lugares\\n📻 Radio\\n✕\\nLo que cambies en esta página solo lo ves tú. Para cambiarlo para todos, usa el Admin de la página de GitHub.\\n🔄 Girar\\n🎯 Centrar\\nArrastra para girar\\nGusanito\\n▲ Acelerar\\n📣 Pito\\n🔊\\n🎨 Opciones\\n📋 Lista 109\\n✨ Tripo (59)\\n⚙️ Reglas del juego\\nTU CARRO\\nDeepal S05\\nSUV eléctrico: el carro con que empiezas, estacionado a tu lado\\nsiempre\\nHECHOS CON TRIPO\\nAymesa Andino\\nCamioneta · clásica ecuatoriana de 1972, de una cabina\\nAymesa Cóndor\\nSedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\\nBus articulado de la Metrovía\\nEl que recorre las troncales, con su fuelle\\nsiempre\\nBus de la Troncal 4 (Metrovía)\\nRecorre la Troncal 4\\nsiempre\\nBus urbano de calle\\nEs el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado\\nsiempre\\nBYD Yuan Pro\\nSUV · eléctrico\\nCamioneta de CNEL EP (Great Wall Poer)\\nLa de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle\\nsiempre\\nChery Tiggo 2\\nSUV\\nChevrolet Aveo\\nSedán · también taxi\\nChevrolet Blazer K5\\nSUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\\nChevrolet C10 Silverado\\nCamioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\\nChevrolet D-Max\\nCamioneta · diésel\\nChevrolet Impala 64\\nSedán · V8 · clásico de 1964, V8 y caja de dos marchas\\nChevrolet Kodiak 4x4\\nCamión · diésel · camioneta de los 80 restaurada, con tracción en las cuatro ruedas y balde\\nChevrolet Kodiak tanquero\\nCamión · \"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:79: '#' : invalid character\nERROR: 0:79: 'include' : syntax error\n\n  74:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  75:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  76:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  77:   if (juego < 2.5) return exp(-f * 2.6);\n  78:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 79: }#include <common>\n  80: #ifdef USE_BATCHING\n  81: \t#if ! defined( GL_ANGLE_multi_draw )\n  82: \t#define gl_DrawID _gl_DrawID\n  83: \tuniform int _gl_DrawID;\n  84: \t#endif\n  85: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
+  }
+ ],
+ "medidas": {},
+ "fallas": 2
+}

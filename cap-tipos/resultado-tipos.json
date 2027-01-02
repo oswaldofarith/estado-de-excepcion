@@ -4,13 +4,13 @@
  "pruebas": [
   {
    "n": "gusanito (gusanito)",
-   "ok": true,
-   "extra": "{\"id\":\"gusanito\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.58,\"vm\":39.75,\"giro\":0.35,\"y1\":0.09,\"s\":1.52,\"resto\":0.01,\"sano\":true,\"rear\":4.77,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+   "ok": false,
+   "extra": "{\"id\":\"gusanito\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.58,\"vm\":39.75,\"giro\":0.35,\"y1\":0.09,\"s\":1.4,\"resto\":2.21,\"sano\":true,\"rear\":4.05,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
   },
   {
    "n": "sin errores en la página",
-   "ok": true,
-   "extra": ""
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
   },
   {
    "n": "Rapier no se cayó",
@@ -22,17 +22,17 @@
   "gusanito": {
    "id": "gusanito",
    "y": 0.09338146448135376,
-   "quieto": 0.0000035117815495291024,
+   "quieto": 0.000003508613544843894,
    "d0": 0,
    "con": true,
    "a": 2.5833333333333335,
-   "vm": 39.74718179464,
-   "giro": 0.3451906941289573,
+   "vm": 39.74719948905335,
+   "giro": 0.3451906934455457,
    "y1": 0.09386193752288818,
-   "s": 1.5166666666666666,
-   "resto": 0.012368236542354924,
+   "s": 1.4,
+   "resto": 2.2104300731785504,
    "sano": true,
-   "rear": 4.769996892054551,
+   "rear": 4.05274412231457,
    "dano": 0,
    "baja": true,
    "suelta": true,

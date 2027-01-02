@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "metro (metro)",
+   "ok": true,
+   "extra": "{\"id\":\"metro\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":3.85,\"vm\":39.62,\"giro\":0.23,\"y1\":0.09,\"s\":1.2,\"resto\":0.02,\"sano\":true,\"rear\":7.75,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "metro": {
+   "id": "metro",
+   "y": 0.09243190288543701,
+   "quieto": 0.0009367362059519451,
+   "d0": 0,
+   "con": true,
+   "a": 3.85,
+   "vm": 39.62106217894344,
+   "giro": 0.22994330177803188,
+   "y1": 0.09314548969268799,
+   "s": 1.2,
+   "resto": 0.02190625858712213,
+   "sano": true,
+   "rear": 7.754590375607387,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

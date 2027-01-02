@@ -1,0 +1,166 @@
+{
+ "parte": "ruta-gusanito",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":68.67,\"len\":1007.64,\"d\":11.96,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.15,\"z\":-772,\"sano\":true,\"level\":1,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1305.9,\"n\":4121,\"pico\":96.8}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":49.42,\"len\":3191.03,\"d\":795.41,\"avance\":0.12,\"dentro\":false,\"dano\":0.02,\"muerto\":false,\"el\":null,\"x\":437.34,\"z\":-733.55,\"sano\":true,\"level\":0,\"choques\":9,\"fuerte\":1,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[8.8,9.4,0.02,\"\",439,-733]],\"golpe\":0,\"ms\":2220.5,\"n\":7089,\"pico\":96.8,\"pega\":[8.8,10,439,-733]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":150.83,\"len\":1140.98,\"d\":11.93,\"avance\":0.99,\"dentro\":true,\"dano\":0.07,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.42,\"z\":-885.33,\"sano\":true,\"level\":0,\"choques\":36,\"fuerte\":2,\"atasco\":15,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":4450.5,\"n\":16140,\"pico\":96.8,\"pega\":[6,39,-611,-885]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":105.13,\"len\":1128.95,\"d\":11.79,\"avance\":0.99,\"dentro\":true,\"dano\":0.11,\"muerto\":false,\"el\":null,\"x\":-306.82,\"z\":-275.22,\"sano\":true,\"level\":0,\"choques\":70,\"fuerte\":3,\"atasco\":16,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":5729.8,\"n\":22451,\"pico\":96.8,\"pega\":[6.3,39,-667,-430]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": false,
+   "extra": "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: Vertex shader is not compiled.\nVERTEX\n\nERROR: 0:82: '#' : invalid character\nERROR: 0:82: 'include' : syntax error\n\n  77:   float b = uRitmo, f = fract(b), juego = mod(floor(b / 8.0), 4.0);\n  78:   if (juego < 0.5) return step(0.5, fract((i + floor(b)) * 0.5)) * (0.55 + 0.45 * exp(-f * 3.0));\n  79:   if (juego < 1.5) { float q = mod(i + floor(b * 4.0), 4.0); return q < 0.5 ? 1.0 : q < 1.5 ? 0.35 : 0.0; }\n  80:   if (juego < 2.5) return exp(-f * 2.6);\n  81:   return pow(0.5 + 0.5 * sin(i * 0.55 + b * 3.14159), 2.0);\n> 82: }#include <common>\n  83: #ifdef USE_BATCHING\n  84: \t#if ! defined( GL_ANGLE_multi_draw )\n  85: \t#define gl_DrawID _gl_DrawID\n  86: \tuniform int _gl_DrawID;\n  87: \t#endif\n  88: \tuniform highp sampler2D batchingTexture;\n http://localhost:4173/assets/index-DLPSpMBq.js"
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 68.66666666666667,
+   "len": 1007.6444702148438,
+   "d": 11.96042594214388,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.152587890625,
+   "z": -772.0017700195312,
+   "sano": true,
+   "level": 1,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1305.9000000002488,
+   "n": 4121,
+   "pico": 96.80000000000291
+  },
+  "2": {
+   "s": 49.416666666666664,
+   "len": 3191.03125,
+   "d": 795.4138365544018,
+   "avance": 0.11924882629107982,
+   "dentro": false,
+   "dano": 0.02,
+   "muerto": false,
+   "el": null,
+   "x": 437.3358154296875,
+   "z": -733.5523071289062,
+   "sano": true,
+   "level": 0,
+   "choques": 9,
+   "fuerte": 1,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     8.8,
+     9.4,
+     0.02,
+     "",
+     439,
+     -733
+    ]
+   ],
+   "golpe": 0,
+   "ms": 2220.500000000342,
+   "n": 7089,
+   "pico": 96.80000000000291,
+   "pega": [
+    8.8,
+    10,
+    439,
+    -733
+   ]
+  },
+  "3": {
+   "s": 150.83333333333334,
+   "len": 1140.981201171875,
+   "d": 11.934933808034149,
+   "avance": 0.9868766404199475,
+   "dentro": true,
+   "dano": 0.07,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.4216918945312,
+   "z": -885.3341064453125,
+   "sano": true,
+   "level": 0,
+   "choques": 36,
+   "fuerte": 2,
+   "atasco": 15,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 4450.499999999891,
+   "n": 16140,
+   "pico": 96.80000000000291,
+   "pega": [
+    6,
+    39,
+    -611,
+    -885
+   ]
+  },
+  "4": {
+   "s": 105.13333333333334,
+   "len": 1128.9453125,
+   "d": 11.79462644264992,
+   "avance": 0.9866666666666667,
+   "dentro": true,
+   "dano": 0.11,
+   "muerto": false,
+   "el": null,
+   "x": -306.81793212890625,
+   "z": -275.2186279296875,
+   "sano": true,
+   "level": 0,
+   "choques": 70,
+   "fuerte": 3,
+   "atasco": 16,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 5729.799999999501,
+   "n": 22451,
+   "pico": 96.80000000000291,
+   "pega": [
+    6.3,
+    39,
+    -667,
+    -430
+   ]
+  },
+  "total": {
+   "s": 374.05,
+   "m": 6468.602233886719,
+   "kmh": 62.256297398722594
+  }
+ }
+}
