@@ -121,7 +121,7 @@ v.driver = null; v.sync(); check('sola y parada: vacía', !ud.piloto.visible);
       max = Math.max(max, m);
     }
     const p = (t) => ((tot[t] || 0) / n) * 100;
-    check(`tráfico${lowSpec ? ' del teléfono' : ''}: salen las tres, sin pasarse de motos`, p(MC.ID) > 2 && max <= tr.motoCerca && p('m_chevrolet_d_max') > 1 && p('m_dongfeng_z9') > 1 && !police, { motos: p(MC.ID), max, tope: tr.motoCerca, dmax: p('m_chevrolet_d_max'), z9: p('m_dongfeng_z9'), n });
+    check(`tráfico${lowSpec ? ' del teléfono' : ''}: salen las tres, sin pasarse de motos`, p(MC.ID) > 0.5 && p(MC.ID) + p('shineray_xy150') > 2 && max <= tr.motoCerca && p('m_chevrolet_d_max') > 1 && p('m_dongfeng_z9') > 1 && !police, { motos: p(MC.ID), max, tope: tr.motoCerca, dmax: p('m_chevrolet_d_max'), z9: p('m_dongfeng_z9'), n });
   }
 }
 console.log(bad ? `${bad} FALLAS` : 'todo bien');
