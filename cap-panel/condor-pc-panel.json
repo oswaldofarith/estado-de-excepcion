@@ -5,12 +5,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Aymesa Cóndor\",\"sub\":\"Sedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e2dcc8\",\"chips\":8,\"calle\":[\"#e2dcc8\",\"#a98659\",\"#a9bd9c\",\"#8a2027\",\"#eeebdf\",\"#151516\",\"#9db9cb\",\"#245a99\"],\"sale\":40}"
+   "extra": "{\"n\":1,\"cur\":\"Aymesa Cóndor\",\"sub\":\"Sedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e2dcc8\",\"chips\":8,\"calle\":[\"#245a99\",\"#8a2027\",\"#a9bd9c\",\"#9db9cb\",\"#e2dcc8\",\"#eeebdf\",\"#151516\",\"#a98659\"],\"sale\":31}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Aymesa Cóndor\",\"sub\":\"Sedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e2dcc8\",\"chips\":8,\"calle\":[\"#e2dcc8\",\"#a98659\",\"#a9bd9c\",\"#8a2027\",\"#eeebdf\",\"#151516\",\"#9db9cb\",\"#245a99\"],\"sale\":40}"
+   "extra": "{\"n\":1,\"cur\":\"Aymesa Cóndor\",\"sub\":\"Sedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e2dcc8\",\"chips\":8,\"calle\":[\"#245a99\",\"#8a2027\",\"#a9bd9c\",\"#9db9cb\",\"#e2dcc8\",\"#eeebdf\",\"#151516\",\"#a98659\"],\"sale\":31}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",
