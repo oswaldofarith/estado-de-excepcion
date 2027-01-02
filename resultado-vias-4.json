@@ -1,0 +1,22 @@
+{
+ "parte": "vias-4",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 52",
+   "ok": false,
+   "extra": "{\"i\":52,\"n\":\"\",\"id\":\"metro\",\"dir\":1,\"L\":125.86,\"s\":29.98,\"seg\":29.98,\"d\":101.51,\"en\":1,\"dy\":0.07,\"v\":0.14,\"choques\":0,\"fuerte\":0,\"atasco\":7,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-1267.53,\"z\":-4157.51,\"dano\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
