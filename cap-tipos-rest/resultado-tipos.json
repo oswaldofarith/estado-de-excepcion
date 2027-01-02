@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_datsun_1200 (m_datsun_1200)",
+   "ok": true,
+   "extra": "{\"id\":\"m_datsun_1200\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.78,\"vm\":39.93,\"giro\":0.51,\"y1\":0.09,\"s\":1.02,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_datsun_1200": {
+   "id": "m_datsun_1200",
+   "y": 0.09386235475540161,
+   "quieto": 0.0002458739429917754,
+   "d0": 0,
+   "con": true,
+   "a": 1.7833333333333334,
+   "vm": 39.92520738674993,
+   "giro": 0.5075049100445699,
+   "y1": 0.09383460879325867,
+   "s": 1.0166666666666666,
+   "resto": 0.014548842562645211,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

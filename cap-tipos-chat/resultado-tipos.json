@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_datsun_1200_chatarrera (m_datsun_1200_chatarrera)",
+   "ok": true,
+   "extra": "{\"id\":\"m_datsun_1200_chatarrera\",\"y\":0.1,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.98,\"vm\":39.67,\"giro\":0.38,\"y1\":0.09,\"s\":1.25,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_datsun_1200_chatarrera": {
+   "id": "m_datsun_1200_chatarrera",
+   "y": 0.09504914283752441,
+   "quieto": 0.0002048238210497165,
+   "d0": 0,
+   "con": true,
+   "a": 2.9833333333333334,
+   "vm": 39.667531987082114,
+   "giro": 0.38221187267047085,
+   "y1": 0.09350943565368652,
+   "s": 1.25,
+   "resto": 0.011973893196973989,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

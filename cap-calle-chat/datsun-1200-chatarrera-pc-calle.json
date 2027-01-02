@@ -1,0 +1,34 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_datsun_1200_chatarrera#b48a3a\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 30,
+   "vistas": 2,
+   "parqueadas": 0,
+   "anda": [
+    [
+     132.98,
+     12.5
+    ],
+    [
+     203.4,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}

@@ -1,0 +1,30 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_datsun_1200_cocos#70a6be\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 63,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     25.62,
+     9.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}

@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Datsun 1200 coco helado\",\"sub\":\"Camioneta · la que vende coco helado, cargada de cocos verdes\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#70a6be\",\"chips\":1,\"calle\":[\"#70a6be\"],\"sale\":46}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Datsun 1200 coco helado\",\"sub\":\"Camioneta · la que vende coco helado, cargada de cocos verdes\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#70a6be\",\"chips\":1,\"calle\":[\"#70a6be\"],\"sale\":46}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#70a6be\",\"#e8e4d8\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
