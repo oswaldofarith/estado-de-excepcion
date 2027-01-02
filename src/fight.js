@@ -29,6 +29,7 @@
 import { FIGHT, PASO, comboMove, FightLayer } from './fightanim.js';
 
 const TAU = Math.PI * 2;
+const PATADAS = new Set([FIGHT.kickLow, FIGHT.kickFront, FIGHT.kickHigh, FIGHT.jumpKick]); // suenan distinto de un puñete
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
 export const HP = 3, PLAYER_HP = 5;
 const NAMES = { punchR: 'derecha', punchL: 'izquierda', hookR: 'gancho', kickLow: 'patada baja', kickFront: 'patada de frente', kickHigh: 'patada alta', jumpKick: 'patada con salto', hookSideR: 'gancho lateral', hookSideL: 'gancho lateral', jumpPunch: 'puñete volador' };
@@ -425,7 +426,7 @@ export class Fight {
     if (t.kind === 'ped') ko = this.hitPed(t.ref, c, fin, ux, uz);
     else if (t.kind === 'cj') ko = this.hitVictim(t.ref, c, fin, ux, uz);
     else ko = this.hitCop(t.ref, c, fin, ux, uz);
-    if (ko) this.stats.kos++;
+    if (ko) { this.stats.kos++; if (t.kind !== 'ped') this.sfx('caida'); }
     if (fin && pl.seq.length === 3) {
       this.stats.combos++;
       if (this.hud) this.hud.flash(`Combo: ${NAMES[pl.seq[0]]}, ${NAMES[pl.seq[1]]} y ${NAMES[pl.seq[2]]}`, 2.2);
@@ -475,7 +476,7 @@ export class Fight {
     fi.vx = ux * v; fi.vz = uz * v;
     if (ko) {
       D.over = true; this.stats.kos++;
-      fi.st = 'ko'; fi.t = Infinity; fi.lay.play('fall', { fade: 0.06 });
+      fi.st = 'ko'; fi.t = Infinity; fi.lay.play('fall', { fade: 0.06 }); this.sfx('caida');
       if (D.onKO) D.onKO(p);
       return true;
     }
@@ -502,7 +503,7 @@ export class Fight {
     const ko = fi.hp <= 0 || fin;
     const v = c.push * Sp * (ko ? 5.5 : 4);
     fi.vx = ux * v; fi.vz = uz * v;
-    if (ko) { fi.st = 'ko'; fi.hp = 0; fi.t = 3.6 + this.rnd() * 1.6; fi.lay.play('fall', { fade: 0.06 }); }
+    if (ko) { fi.st = 'ko'; fi.hp = 0; fi.t = 3.6 + this.rnd() * 1.6; fi.lay.play('fall', { fade: 0.06 }); this.sfx('caida'); }
     else { const r = c.who === 'hi' ? 'hitHigh' : 'hitMid'; fi.st = 'hit'; fi.t = FIGHT[r].dur * 0.9; fi.lay.play(r, { fade: 0.05 }); }
     // (la alerta sube por cada persona que tumbas a la vista de la policía, no por cada golpe)
     if (ko && this.police) this.police.crime(1, 'Tumbaste a alguien frente a la policía', p.pos.x, p.pos.z);
@@ -666,7 +667,7 @@ export class Fight {
     this.sfx('hit', c);
     if (pl.hp <= 0) {
       pl.st = 'ko'; pl.stT = 2.4; pl.hp = 0;
-      lay.play('fall', { fade: 0.06 });
+      lay.play('fall', { fade: 0.06 }); this.sfx('caida');
       pl.kx = ux * 3.4 * S; pl.kz = uz * 3.4 * S;
       this.stats.down++;
       if (D) { D.over = true; if (D.onLose) D.onLose(p); }
@@ -684,7 +685,14 @@ export class Fight {
     const s = this.sound;
     if (!s || !s.ctx || s.ctx.state !== 'running') return;
     try {
-      if (kind === 'swing') s.burst({ f: 420, f1: c.dmg > 1 ? 1700 : 1300, q: 1.3, dur: 0.15 + c.hit * 0.25, vol: 0.07 * gain, attack: 0.05 });
+      // los grabados (sonidos.js); si no han llegado, los fabricados de abajo
+      const fuerte = !!c && c.dmg > 1, tono = 0.94 + this.rnd() * 0.12;
+      if (kind === 'swing' ? s.grabada('golpes', 'aire', { vol: (fuerte ? 1.1 : 0.85) * gain, tono: fuerte ? tono * 0.85 : tono })
+        : kind === 'block' ? s.grabada('golpes', 'bloqueo', { vol: 1, tono })
+        : kind === 'caida' ? s.grabada('golpes', 'caida', { vol: 0.9, tono, at: 0.42 })
+        : s.grabada('golpes', PATADAS.has(c) ? 'patada' : 'puno', { vol: fuerte ? 1 : 0.75, tono: fuerte ? tono * 0.92 : tono })) return;
+      if (kind === 'caida') s.burst({ buf: s.brown, type: 'lowpass', f: 300, dur: 0.2, vol: 0.4, at: 0.42 });
+      else if (kind === 'swing') s.burst({ f: 420, f1: c.dmg > 1 ? 1700 : 1300, q: 1.3, dur: 0.15 + c.hit * 0.25, vol: 0.07 * gain, attack: 0.05 });
       else if (kind === 'block') { s.thud(2.2); s.burst({ f: 900, f1: 400, q: 0.9, dur: 0.06, vol: 0.14 }); }
       else { s.thud(c.dmg > 1 ? 6.5 : 4); s.burst({ f: 1500 + this.rnd() * 500, f1: 500, q: 0.8, dur: 0.07, vol: c.dmg > 1 ? 0.3 : 0.2 }); }
     } catch { /* sin sonido, se pelea igual */ }

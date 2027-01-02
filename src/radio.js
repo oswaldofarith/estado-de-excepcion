@@ -691,7 +691,7 @@ export class Radio {
 
   say(line, tk) {
     const u = utter(line, this.voices, this.station && this.station.am);
-    u.volume = 0.95 * (this.audio && this.audio.voiceVol !== undefined ? this.audio.voiceVol : 1);
+    u.volume = this.callada ? 0 : 0.95 * (this.audio && this.audio.voiceVol !== undefined ? this.audio.voiceVol : 1);
     const end = () => { if (this.talk === tk) { this.speaking = false; tk.lineEnd = Math.min(tk.lineEnd, this.ctx.currentTime + 0.25); } };
     u.onend = end; u.onerror = end;
     this.speaking = true;

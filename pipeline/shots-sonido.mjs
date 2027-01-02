@@ -1,7 +1,7 @@
 // Prueba del sonido del juego en un Chromium sin pantalla (computadora 1440×900 y teléfono 390×844):
 // 1) al empezar el audio corre, sin lluvia no suena lluvia y el ambiente tiene un barrio válido;
 // 2) caminando suenan pasos; el nivel de salida no se satura ni queda en silencio;
-// 3) Opciones (O o ⚙️) muestra las cuatro barras de volumen; al moverlas cambia el canal, se guarda y sigue tras recargar;
+// 3) Opciones (O o ⚙️) muestra las cinco barras de volumen; al moverlas cambia el canal, se guarda y sigue tras recargar;
 // 4) al subir al carro suenan puerta y arranque, la calle se apaga un poco y la radio sigue saliendo por su canal;
 // 5) N apaga todo y lo devuelve al volumen elegido;
 // 6) con ?lluvia=si suena la lluvia, y en el carro el techo y las plumas;
@@ -101,7 +101,7 @@ async function run(size, phone) {
   await start(page, '?hora=12&lluvia=no', phone);
   let s = await snd(page);
   check(size, 'el audio corre al empezar a jugar', s.ctx === 'running', s.ctx);
-  check(size, 'volúmenes de fábrica (80) y canales armados', s.vol.general === 80 && s.vol.carro === 80 && s.vol.ambiente === 80 && s.vol.radio === 80 && Math.abs(s.master - 0.8) < 0.02 && s.fx === 1 && s.amb === 1 && s.radio === 1, JSON.stringify(s.vol));
+  check(size, 'volúmenes de fábrica (80) y canales armados', s.vol.general === 80 && s.vol.carro === 80 && s.vol.ambiente === 80 && s.vol.radio === 80 && s.vol.musica === 80 && Math.abs(s.master - 0.8) < 0.02 && s.fx === 1 && s.amb === 1 && s.radio === 1, JSON.stringify(s.vol));
   check(size, 'sin lluvia no suena lluvia', s.hiss < 0.005 && s.low < 0.005 && s.roof < 0.005, `siseo ${s.hiss} · fondo ${s.low} · techo ${s.roof}`);
   check(size, 'el ambiente sabe en qué tipo de barrio estás', ['centro', 'popular', 'medio', 'alto', 'mixto', 'monte'].includes(s.perfil), s.perfil);
   check(size, 'el rumor de la ciudad suena', s.city > 0.01, `rumor ${s.city}`);
@@ -126,7 +126,7 @@ async function run(size, phone) {
   check(size, 'se abren las opciones', await openOpts(page, phone));
   await page.waitForTimeout(500);
   let v = await vols(page);
-  check(size, 'cuatro barras de volumen: general, carro, calle y radio', v.map((x) => x.key).join() === 'general,carro,ambiente,radio' && v.every((x) => x.value === 80 && x.text === '80 %'), v.map((x) => `${x.key}=${x.text}`).join(' '));
+  check(size, 'cinco barras de volumen: general, carro, calle, radio y música', v.map((x) => x.key).join() === 'general,carro,ambiente,radio,musica' && v.every((x) => x.value === 80 && x.text === '80 %'), v.map((x) => `${x.key}=${x.text}`).join(' '));
   check(size, 'las barras caben en la hoja y son cómodas de tocar', v.every((x) => x.inside && x.w >= 120 && x.h >= 24), v.map((x) => `${x.w}×${x.h}`).join(' '));
   check(size, 'con las opciones abiertas el juego calla', (await snd(page)).ctx === 'suspended');
   await shot(page, `${out}/${size}-opciones-volumen.png`);

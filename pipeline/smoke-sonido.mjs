@@ -4,6 +4,8 @@
 // Revisa además: volumen por canal y que se guarde, que la lluvia suene solo cuando llueve, pasos, puertas,
 // arranque, plumas, choques, que cada barrio suene a lo suyo y que nunca se amontonen demasiados sonidos.
 // Y los motores grabados (motormuestras.js): que cada archivo esté, cuándo suenan y cuándo queda el sintetizado.
+// Y los sonidos y músicas grabados (sonidos.js, musica.js, algarabia.js, discoteca.js): choques según la fuerza, frenadas,
+// explosiones, golpes, quién manda en la música, la de fondo, la gente que mira la pelea y las luces de la discoteca.
 // Uso: node pipeline/smoke-sonido.mjs
 let errors = 0, nodes = 0;
 const fail = (msg) => { if (errors++ < 30) console.log('FALLA', msg); };
@@ -212,14 +214,15 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
 // ---- 5. volumen por canal, apagar todo y que se guarde ----
 {
   const a = mk();
-  if (VOLUMES.length !== 4) fail('deberían ser cuatro volúmenes');
+  if (VOLUMES.map((v) => v.key).join() !== 'general,carro,ambiente,radio,musica') fail('deberían ser cinco volúmenes');
   for (const v of VOLUMES) if (a.vol[v.key] !== v.def) fail(`volumen de fábrica de ${v.key}: ${a.vol[v.key]}`);
-  if (a.fx.gain.value !== 1 || a.ambOut.gain.value !== 1 || a.radioBus.gain.value !== 1 || a.master.gain.value !== 0.8) fail('las ganancias de fábrica no son las esperadas');
+  if (a.fx.gain.value !== 1 || a.ambOut.gain.value !== 1 || a.radioBus.gain.value !== 1 || a.musBus.gain.value !== 1 || a.master.gain.value !== 0.8) fail('las ganancias de fábrica no son las esperadas');
   a.setVolume('carro', 40); a.setVolume('ambiente', 0); a.setVolume('radio', 100); a.setVolume('general', 50);
   if (a.fx.gain.last !== 0.5 || a.ambOut.gain.last !== 0 || a.radioBus.gain.last !== 1.25 || a.master.gain.last !== 0.5) fail(`ganancias tras mover: ${a.fx.gain.last} ${a.ambOut.gain.last} ${a.radioBus.gain.last} ${a.master.gain.last}`);
   a.setVolume('general', 250); a.setVolume('carro', -5); a.setVolume('nada', 50);
   if (a.vol.general !== 100 || a.vol.carro !== 0) fail('el volumen se sale de 0 a 100');
-  for (const k of ['general', 'carro', 'ambiente', 'radio']) a.sample(k);
+  a.setVolume('musica', 40); if (a.musBus.gain.last !== 0.5) fail('el volumen de la música del juego no cambia su canal');
+  for (const { key } of VOLUMES) a.sample(key);
   a.setMuted(true);
   if (a.master.gain.last !== 0 || a.voiceVol !== 0) fail('apagado y sigue sonando');
   a.setVolume('general', 70);
@@ -241,7 +244,7 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   const e = mk();
   if (e.setVolume('radio', 30) !== false || e.vol.radio !== 30) fail('sin almacenamiento debería cambiar y avisar que no guardó');
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
-  console.log('volumen: cuatro canales, de 0 a 100, se guarda y se recupera; apagar con N no se pisa');
+  console.log('volumen: cinco canales, de 0 a 100, se guarda y se recupera; apagar con N no se pisa');
 }
 
 // ---- 6. con el contexto en pausa (menú abierto) no programa nada, y todos los perfiles tienen las mismas claves ----
@@ -265,13 +268,13 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
     a.soloCarro(); if (!antes) a.start();
     a.soloCarro(); // dos veces no hace nada más
     run(a, 20, () => env(16.7, nafta));
-    if (a.ambOut.gain.value !== 0 || a.radioBus.gain.value !== 0) fail('en la prueba se oye la calle o la radio');
+    if (a.ambOut.gain.value !== 0 || a.radioBus.gain.value !== 0 || a.musBus.gain.value !== 0) fail('en la prueba se oye la calle, la radio o la música');
     if (a.pass.gain.last || a.passTire.g.gain.last || a.passWhine.gain.last) fail('en la prueba se oyen los carros que pasan');
     if (!(a.eng.gain.last > 0.03) || !(a.road.g.gain.last > 0.1)) fail(`en la prueba no se oyen motor y llantas: ${a.eng.gain.last} ${a.road.g.gain.last}`);
     run(a, 5, () => env(16.7, ev));
     if (a.eng.gain.last !== 0 || !(a.road.g.gain.last > 0.1) || !(a.whine.gain.last > 0.01)) fail('un eléctrico en la prueba: llantas y zumbido, sin motor');
-    a.setVolume('ambiente', 60); a.setVolume('radio', 60);
-    if (a.ambOut.gain.last || a.radioBus.gain.last) fail('mover un volumen en la prueba prende la calle o la radio');
+    a.setVolume('ambiente', 60); a.setVolume('radio', 60); a.setVolume('musica', 60);
+    if (a.ambOut.gain.last || a.radioBus.gain.last || a.musBus.gain.last) fail('mover un volumen en la prueba prende la calle o la radio');
     if (a.fx.gain.value !== 1 || a.master.gain.value !== 0.8) fail('la prueba cambia el volumen del carro o el general');
   }
   store.delete('gye-volumen');
@@ -301,7 +304,7 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   // con los archivos a la mano
   const pedidos = [];
   Ctx.prototype.decodeAudioData = async () => ({ duration: 15 });
-  globalThis.fetch = async (u) => { pedidos.push(u); return { ok: !/tuk/.test(u), arrayBuffer: async () => new ArrayBuffer(8) }; };
+  globalThis.fetch = async (u) => { if (/motores/.test(u)) pedidos.push(u); return { ok: !/tuk|sonidos/.test(u), arrayBuffer: async () => new ArrayBuffer(8) }; };
   const ya = () => new Promise((r) => setTimeout(r, 5));
   const a = mk(); let sint = 0; const ig = a.ignition.bind(a); a.ignition = (...p) => { sint++; ig(...p); };
   const v = car({ t: { max: 40, snd: { p: 1, rough: 0.5, motor: 'i6' } } });
@@ -330,6 +333,129 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   sint = 0; const k = car({ t: { max: 20, snd: { motor: 'tuk' } } }); run(a, 2, { ...base, vehicle: k }); await ya(); run(a, 1, { ...base, vehicle: k });
   if (a.mm || sint !== 1 || !(a.eng.gain.last > 0)) fail('si la grabación no baja, debía quedar el sintetizado');
   console.log(`motores grabados: ${Object.keys(MOTORES).length}, con arranque, cuesta, híbridos, eléctricos y respaldo`);
+}
+
+// ---- 9. los sonidos y músicas grabados ----
+{
+  const fs = await import('node:fs');
+  const S = await import('../src/sonidos.js');
+  const { Musica } = await import('../src/musica.js');
+  const { Algarabia } = await import('../src/algarabia.js');
+  const { clubVol, CLUBS, addClub } = await import('../src/discoteca.js');
+  const real = (k) => { const f = new URL(`../public/sonidos/${k}.mp3`, import.meta.url); return fs.existsSync(f) ? fs.statSync(f).size : 0; };
+  let peso = 0;
+  for (const b in S.BANCOS) {
+    const n = real(b); peso += n; if (!n) { fail(`falta public/sonidos/${b}.mp3`); continue; }
+    const l = Object.values(S.BANCOS[b]).flat();
+    l.forEach(([ini, dur], i) => { if (!(ini >= 0.05 && dur > 0.05) || (i && ini < l[i - 1][0] + l[i - 1][1])) fail(`${b}: el pedazo ${i} se monta en el anterior`); });
+  }
+  for (const k in S.PISTAS) {
+    const P = S.PISTAS[k], n = real('m-' + k); peso += n; if (!n) fail(`falta public/sonidos/m-${k}.mp3`);
+    if (P.vuelta) { const c = ((P.vuelta[1] - P.vuelta[0]) * P.bpm) / 240; if (Math.abs(c - Math.round(c)) > 0.005) fail(`${k}: la vuelta dura ${c.toFixed(3)} compases`); }
+  }
+  if (peso > 8e6) fail(`los sonidos pesan ${(peso / 1e6).toFixed(1)} MB`);
+  // lo que va sonando: qué pedazo de qué archivo
+  const son = []; let pedidos = [], falla = null;
+  const duras = { carro: 25.3, explosion: 17.7, golpes: 9.7, gente: 43.9 };
+  for (const k in S.PISTAS) duras['m-' + k] = (S.PISTAS[k].vuelta ? S.PISTAS[k].vuelta[1] : S.PISTAS[k].dura) + 0.3;
+  globalThis.fetch = async (u) => { const k = /sonidos\/(.+)\.mp3/.exec(u); if (k) pedidos.push(k[1]); return { ok: !(falla && falla.test(u)), arrayBuffer: async () => { const b = { k: k ? k[1] : 'motor', slice: () => b }; return b; } }; };
+  const ahora = Date.now; let salto = 60000; Date.now = () => ahora() + salto; // (lo que falló arriba ya se puede volver a pedir)
+  Ctx.prototype.decodeAudioData = async (b) => ({ k: b.k, duration: duras[b.k] || 15 });
+  const start0 = Src.prototype.start;
+  Src.prototype.start = function (t = 0, off = 0) { start0.call(this, t, off); if (this.buffer && this.buffer.k && this.buffer.k !== 'motor') son.push(this), (this.off = off), (this.t0 = t); };
+  const clave = (s) => { const B = S.BANCOS[s.buffer.k]; if (!B) return s.buffer.k; for (const c in B) if (B[c].some(([i, d]) => s.off >= i - 1e-6 && s.off < i + d)) return c; return '?'; };
+  const van = () => { const r = son.splice(0).map(clave); return r; };
+  const ya = () => new Promise((r) => setTimeout(r, 5));
+
+  // el carro
+  const a = mk(), v = car({ absSpeed: 12 }), env = { ...base, vehicle: v };
+  run(a, 6, env); await ya();
+  if (!pedidos.includes('carro')) fail('manejando debían bajar las frenadas y los choques');
+  if (pedidos.some((k) => k !== 'carro')) fail(`manejando tranquilo bajó de más: ${pedidos}`);
+  van();
+  const choca = (f) => { v.impact = f; run(a, 0.1, env); v.impact = 0; run(a, 2, env); return van().join(); };
+  const ch = [5, 10, 20].map(choca);
+  if (ch.join('|') !== 'choque1|choque2|choque3') fail(`choques según la fuerza: ${ch}`);
+  v.impact = 20; run(a, 0.1, env); v.impact = 0; run(a, 0.5, env); v.impact = 20; run(a, 0.1, env); v.impact = 0; run(a, 2, env);
+  const dos = van().join(); if (dos !== 'choque3,choque2') fail(`rebotando: ${dos}`);
+  v.slip = 1; v.braking = true; run(a, 3, env);
+  const fr = son.slice(); if (van().join() !== 'frenazo' || !fr[0].loop || !(a.chirrido && a.chirrido.g.gain.last > 0.05)) fail('patinando tres segundos debía sonar una frenada que se repite');
+  if (a.skid && a.skid.g.gain.last > 0) fail('la frenada fabricada suena encima de la grabada');
+  v.slip = 0; v.braking = false; run(a, 2, env); if (a.chirrido || !(fr[0].stopT > 0)) fail('la frenada no se apaga');
+  // explosiones
+  a.boom(10); await ya(); van(); pedidos = [];
+  a.boom(10); a.boom(200); const ex = son.slice(), bo = van().join();
+  if (bo !== 'cerca,lejos' || !(ex[1].t0 > a.ctx.currentTime + 0.4)) fail(`explosiones: ${bo}`);
+
+  // la música: quién manda
+  const radio = { callada: false, callar(x) { this.callada = x; } };
+  const M = new Musica(a, radio), T = (s, e, f) => { for (let t = 0; t < s; t += DT) { if (f) f(); M.update(DT, { hour: 12, ...e }); advance(a.ctx, DT); } };
+  pedidos = []; van();
+  T(1, { pelea: true, ocupado: true }); await ya(); T(1, { pelea: true, ocupado: true });
+  if (M.tema !== 'combate' || van().join() !== 'm-pelea' || !radio.callada || clubVol.k > 0.2) fail('peleando en la calle debía sonar la de pelea y bajar la radio');
+  const sp = M.s.src; if (!sp.loop || sp.loopStart !== S.PISTAS.pelea.vuelta[0]) fail('la música de pelea no da la vuelta');
+  T(2, { ocupado: true }); if (M.tema !== 'combate') fail('la música se corta en un respiro de la pelea');
+  T(4, { ocupado: true }); if (M.tema || radio.callada || clubVol.k !== 1 || !sp.stopT) fail('terminada la pelea debía callarse y devolver la radio');
+  T(1, { nivel: 2, pelea: true }); await ya(); T(1, { nivel: 2, pelea: true });
+  if (M.tema !== 'persecucion' || van().join() !== 'm-persecucion') fail('con la policía atrás manda la de persecución');
+  T(1, { nivel: 2, perdido: 6 }); if (!(M.s.out.gain.last < 0.3)) fail('escondido, la persecución debía bajar');
+  T(1, { nivel: 2, perdido: 0 }, () => M.pon('combate')); if (M.tema !== 'combate') fail('la misión manda sobre la policía');
+  M.pon(null); T(6, { ocupado: true }); van();
+  T(1, { alcanza: true }); if (M.tema !== 'persecucion') fail('persiguiendo a alguien en una misión debía sonar la de persecución');
+  T(6, { ocupado: true }); van();
+  // en cero: ni suena, ni baja, ni calla la radio
+  a.setVolume('musica', 0); pedidos = []; T(3, { nivel: 3 }); if (M.tema || radio.callada || son.length || pedidos.length) fail('con la música en cero igual se mete');
+  a.setVolume('musica', 80); M.fondoT = 15;
+  // la de fondo: según la hora, entera, con descanso, y se aparta
+  const fondo = async (hour) => { M.fondoT = 14; M.f = null; T(4, { hour }); await ya(); T(14, { hour }); return van().join(); };
+  const fo = []; for (const h of [10, 18, 23, 2]) fo.push(await fondo(h));
+  if (fo.join() !== 'm-dia,m-tarde,m-noche,m-noche') fail(`la de fondo según la hora: ${fo}`);
+  M.f = null; await fondo(10); T(3, { ocupado: true }); if (!M.f || M.f.out.gain.last !== 0) fail('con la radio prendida, la de fondo debía apartarse');
+  T(2, {}); if (!(M.f && M.f.out.gain.last > 0)) fail('si fue un momento, la de fondo vuelve');
+  T(10, { pelea: true }); if (M.f) fail('con la pelea, la de fondo no se va');
+  T(5, {}); van(); await fondo(10); van(); T(88, {}); let calla = 0; while (!son.length && calla < 300) { T(1, {}); await ya(); calla++; }
+  if (!(calla >= 55 && calla <= 130)) fail(`entre una pieza de fondo y la otra descansa ${calla} s`);
+  // si el archivo no llega, la fabricada
+  const M2 = new Musica(a, radio); falla = /m-/; for (const k in S.PISTAS) S.cargaPista(a.ctx, k); await ya();
+  for (let i = 0; i < 9; i++) { M2.update(DT, { pelea: true }); } // (baja de nuevo: todas salieron de la lista)
+  await ya(); son.length = 0; const n0 = nodes;
+  for (let t = 0; t < 7; t += DT) { M2.update(DT, { pelea: true }); advance(a.ctx, DT); }
+  if (!M2.s || M2.s.src || nodes - n0 < 50) fail('sin la grabación debía tocarse la música fabricada');
+  M2.update(DT, {}); M2.para(); falla = null; salto += 60000;
+
+  // la gente
+  const st = { hits: 0, kos: 0, combos: 0, hurt: 0, down: 0 }, F = { stats: st, duel: null, threat: null }, G = new Algarabia(a, F);
+  const P0 = { x: 0, z: 0 }, peds = (n) => Array.from({ length: n }, (_, i) => ({ pos: { x: 3 + (i % 5), z: 3 }, down: 0 }));
+  const U = (s, e) => { for (let t = 0; t < s; t += DT) { G.update(DT, { pos: P0, peds: [], ...e }); advance(a.ctx, DT); } };
+  van(); U(3, { peds: peds(8) }); if (son.length) fail('sin pelea la gente grita');
+  F.duel = { over: false }; U(1, { ruedo: 14, viene: true }); await ya(); U(2, { ruedo: 14, viene: true });
+  if (van().join() !== 'fondo' || !(G.f.g.gain.last > 0.3)) fail('en el duelo debía oírse la gente alrededor');
+  const gt = []; for (let i = 0; i < 20; i++) { st.hits++; if (i % 4 === 0) st.combos++; U(1, { ruedo: 14 }); gt.push(...van()); }
+  if (!(gt.filter((x) => x === 'uuh').length >= 3) || gt.length > 14) fail(`veinte golpes: ${gt}`);
+  st.kos++; U(0.5, { ruedo: 14 }); if (van().join() !== 'grito') fail('al caer uno debía gritar la gente');
+  const g0 = G.f; F.duel = null; U(10, { ruedo: 14 }); if (G.f || !g0.src.stopT) fail('terminada la pelea la gente sigue gritando');
+  st.hits++; U(0.2, { peds: peds(8) }); if (!van().includes('panico')) fail('un golpe en plena vereda debía asustar a la gente');
+  U(10, {}); van(); G.sustoT = 0; st.hits++; U(1, { peds: [] }); if (son.length) fail('sin nadie cerca no debe haber gritos');
+
+  // la discoteca: la grabada, sus luces y el cambio de ritmo
+  for (const k of Object.keys(S.PISTAS)) await S.cargaPista(a.ctx, k);
+  CLUBS.length = 0; const club = { key: 'x', x: 30, z: 0, h: 0, r: 200, area: [], groups: [], line: [], walk: 0 }; addClub(club);
+  const noche = { ...base, hour: 1, night: 1, ear }; van();
+  await S.cargaPista(a.ctx, 'house'); await S.cargaPista(a.ctx, 'perreo');
+  run(a, 2, noche); await ya(); run(a, 7, noche);
+  const cs = () => a.ambiente.club.s, mus = son.splice(0).filter((s) => /m-(house|perreo)/.test(s.buffer.k));
+  if (mus.length !== 1 || !cs() || !cs().rec) fail(`en la discoteca debía sonar una grabada: ${mus.map(clave)}`);
+  else {
+    const pulsos = (secs) => { let n = 0, antes = 0; run(a, secs, noche, () => { const p = club.pulse(); if (p > antes + 0.3) n++; antes = p; }); return n; };
+    const bpm = S.PISTAS[cs().rec.cual].bpm, n = pulsos(30);
+    if (Math.abs(n - bpm / 2) > 2) fail(`las luces pulsan ${n} veces en 30 s, no ${bpm / 2}`);
+    const e0 = cs().style; run(a, 90, noche); await ya(); run(a, 20, noche);
+    const otra = son.splice(0).filter((s) => /m-(house|perreo)/.test(s.buffer.k));
+    if (cs().style === e0 || otra.length !== 1) fail(`tras una pasada debía cambiar de ritmo (${e0} a ${cs().style}, ${otra.length})`);
+    const b2 = S.PISTAS[cs().rec.cual].bpm, n2 = pulsos(30); if (Math.abs(n2 - b2 / 2) > 2) fail(`tras el cambio las luces pulsan ${n2} veces en 30 s, no ${b2 / 2}`);
+  }
+  CLUBS.length = 0; Src.prototype.start = start0; Date.now = ahora;
+  console.log(`grabados: ${Object.keys(S.BANCOS).length} archivos de efectos y ${Object.keys(S.PISTAS).length} músicas, ${(peso / 1e6).toFixed(1)} MB; choques, frenadas, explosiones, música, gente y discoteca`);
 }
 
 console.log(errors ? `\n${errors} FALLAS` : '\nSonido: todo en orden');

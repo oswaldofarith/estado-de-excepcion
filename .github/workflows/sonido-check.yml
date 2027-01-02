@@ -35,7 +35,9 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          node pipeline/shots-sonido.mjs capturas
+          a=0; node pipeline/shots-grabados.mjs capturas & g=$!
+          node pipeline/shots-sonido.mjs capturas || a=$?
+          wait $g && exit $a
       - name: Guardar capturas en la rama capturas-sonido
         if: always()
         run: |
