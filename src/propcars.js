@@ -65,7 +65,7 @@ const shade = (col, k) => '#' + new THREE.Color(col).multiplyScalar(k).getHexStr
 // ---------- el circo: los tres camiones con su cajón pintado y las dos casas rodantes ----------
 for (const col of ['#2f6db5', '#d0342c', '#f2c230']) {
   const L = 13, W = 2.6;
-  prop('circo_semi_' + col.slice(1), 'circo_semi', { L, W, H: 4.1, max: 21, acc: 4.2, grip: 7, turn: 1.1, mass: 5.5, big: true, cargo: true, paint: col, circles: [-4.6, -1.5, 1.5, 4.6], snd: { p: 0.6, rough: 0.7 } }, (k) => {
+  prop('circo_semi_' + col.slice(1), 'circo_semi', { L, W, H: 4.1, max: 21, acc: 4.2, grip: 7, turn: 1.1, mass: 5.5, big: true, cargo: true, paint: col, circles: [-4.6, -1.5, 1.5, 4.6], snd: { motor: 'bus', p: 0.6, rough: 0.7 } }, (k) => {
     k.box(-1.5, 1.1, 0, L - 3, 3.0, W, col);
     k.box(-1.5, 2.2, 0, L - 2.9, 0.5, W + 0.04, '#f4f1e8');
     k.box(L / 2 - 1.3, 0.5, 0, 2.6, 2.6, W - 0.1, '#e8e8e8');
@@ -76,7 +76,7 @@ for (const col of ['#2f6db5', '#d0342c', '#f2c230']) {
 }
 for (const col of ['#f4f1e8', '#e8e2cf']) {
   const L = 8, W = 2.5;
-  prop('circo_casa_' + col.slice(1), 'circo_casa', { L, W, H: 2.9, max: 23, acc: 4.8, grip: 7, turn: 1.3, mass: 3, big: true, paint: col, circles: [-2.6, 0, 2.6], snd: { p: 0.7, rough: 0.5 } }, (k) => {
+  prop('circo_casa_' + col.slice(1), 'circo_casa', { L, W, H: 2.9, max: 23, acc: 4.8, grip: 7, turn: 1.3, mass: 3, big: true, paint: col, circles: [-2.6, 0, 2.6], snd: { motor: 'v8', p: 0.7, rough: 0.5 } }, (k) => {
     k.box(0, 0.45, 0, L, 2.4, W, col);
     k.box(0, 1.4, 0, L + 0.02, 0.3, W + 0.02, '#2f6db5');
     for (const x of [-2.2, 0.5, 2.6]) for (const s of [-1, 1]) k.box(x, 1.7, s * W / 2, 1.1, 0.7, 0.05, '#7fb8d8');
@@ -89,7 +89,7 @@ for (const col of ['#f4f1e8', '#e8e2cf']) {
 // ---------- los carros chocones de la feria (lentos: van a 20 km/h como mucho) ----------
 const CHOCON = ['#d0342c', '#2f6db5', '#f2c230', '#5fae4f', '#e87aa8', '#f08a24'];
 for (const col of CHOCON) {
-  prop('chocon_' + col.slice(1), 'chocon', { L: 2.3, W: 1.6, H: 1.1, max: 5.5, acc: 4, grip: 9, turn: 2.4, mass: 0.5, paint: col, circles: [-0.5, 0.5], ly: 0.4, lw: 0.2, beamW: 3, snd: { p: 1.6, rough: 0.2 } }, (k) => {
+  prop('chocon_' + col.slice(1), 'chocon', { L: 2.3, W: 1.6, H: 1.1, max: 5.5, acc: 4, grip: 9, turn: 2.4, mass: 0.5, paint: col, circles: [-0.5, 0.5], ly: 0.4, lw: 0.2, beamW: 3, snd: { motor: null, p: 1.6, rough: 0.2 } }, (k) => {
     k.box(0, 0.075, 0, 2.1, 0.45, 1.4, col);
     k.box(0, 0.01, 0, 2.3, 0.22, 1.6, '#1d1f22'); // el parachoques de caucho alrededor
     k.box(-0.35, 0.5, 0, 0.6, 0.5, 0.9, col); // el respaldo
@@ -108,7 +108,7 @@ const rider = (k) => {
   k.b.addGeometry(PRIM.sphere, M(0.08, 1.68, 0, 0.32, 0.32, 0.32), '#1d1d1d');
 };
 for (const col of MOTO) {
-  prop('moto_' + col.slice(1), 'moto', { L: 2.0, W: 0.8, H: 1.2, max: 31, acc: 8.5, grip: 6.5, turn: 2.0, mass: 0.6, paint: col, circles: [-0.45, 0.45], ly: 0.85, lw: 0.14, beamW: 4, rider, snd: { p: 1.35, rough: 0.45 } }, (k) => {
+  prop('moto_' + col.slice(1), 'moto', { L: 2.0, W: 0.8, H: 1.2, max: 31, acc: 8.5, grip: 6.5, turn: 2.0, mass: 0.6, paint: col, circles: [-0.45, 0.45], ly: 0.85, lw: 0.14, beamW: 4, rider, snd: { motor: 'mono', p: 1.35, rough: 0.45 } }, (k) => {
     for (const x of [-0.62, 0.62]) k.cyl(x, 0.31, 0, 0.6, 0.12, 0.6, '#151515', 0, Math.PI / 2);
     k.box(0, 0.41, 0, 1.0, 0.28, 0.24, col);
     k.box(0.2, 0.68, 0, 0.38, 0.2, 0.3, col);
@@ -122,7 +122,7 @@ for (const col of MOTO) {
 // ---------- el mixer de cemento de Holcim ----------
 {
   const L = 12.4, W = 2.5, cab = '#2f5d8a';
-  prop('mixer_0', 'mixer', { L, W, H: 3.9, max: 21, acc: 4.4, grip: 7, turn: 1.15, mass: 5, big: true, cargo: true, paint: cab, circles: [-4.4, -1.5, 1.5, 4.4], snd: { p: 0.6, rough: 0.75 } }, (k) => {
+  prop('mixer_0', 'mixer', { L, W, H: 3.9, max: 21, acc: 4.4, grip: 7, turn: 1.15, mass: 5, big: true, cargo: true, paint: cab, circles: [-4.4, -1.5, 1.5, 4.4], snd: { motor: 'bus', p: 0.6, rough: 0.75 } }, (k) => {
     k.box(0, 0.4, 0, 12, 0.8, 2.4, '#5d6268'); // chasis
     k.box(4.75, 0.6, 0, 2.5, 2.8, W, cab); // cabina
     k.box(6.01, 1.8, 0, 0.06, 0.9, W - 0.4, '#1e2a35');
@@ -135,7 +135,7 @@ for (const col of MOTO) {
 // ---------- la volqueta amarilla de las canteras ----------
 {
   const L = 7.6, W = 2.8;
-  prop('volqueta_0', 'volqueta', { L, W: 3.0, H: 3.6, max: 20, acc: 4.2, grip: 7.5, turn: 1.25, mass: 4.5, big: true, cargo: true, paint: '#e3b21b', circles: [-2.4, 0, 2.4], snd: { p: 0.55, rough: 0.8 } }, (k) => {
+  prop('volqueta_0', 'volqueta', { L, W: 3.0, H: 3.6, max: 20, acc: 4.2, grip: 7.5, turn: 1.25, mass: 4.5, big: true, cargo: true, paint: '#e3b21b', circles: [-2.4, 0, 2.4], snd: { motor: 'bus', p: 0.55, rough: 0.8 } }, (k) => {
     k.box(0, 0, 0, 7.4, 1.1, 2.6, '#3a3a3a');
     k.box(2.6, 0.9, 0, 2.4, 2.2, W, '#e3b21b'); // cabina
     k.box(3.81, 1.9, 0, 0.06, 0.8, W - 0.5, '#1e2a35');

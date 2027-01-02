@@ -1741,7 +1741,7 @@ function soundEnv(dt) {
   const m = camera.matrixWorld.elements, l = Math.hypot(m[0], m[2]) || 1;
   e.ear.x = x; e.ear.z = z; e.ear.rx = m[0] / l; e.ear.rz = m[2] / l;
   return {
-    vehicle: player.vehicle, night: NIGHT.value, hour: daynight.hour, rain: lluvia.rain, wet: lluvia.wet,
+    vehicle: player.vehicle, cerca: player.near, night: NIGHT.value, hour: daynight.hour, rain: lluvia.rain, wet: lluvia.wet,
     nearRiver: riverDist(x, z, world), near: traffic.nearestAudible(x, z), burn: damage.nearFire,
     foot: player.vehicle ? 0 : (player.fMove ? Math.hypot(player.fMove.x, player.fMove.z) : player.speed) / gente.k,
     zone: e.zone, tier: e.tier, wild: e.wild, airport: e.airport, scene: e.scene, ear: e.ear,

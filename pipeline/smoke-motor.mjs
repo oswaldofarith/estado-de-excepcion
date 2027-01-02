@@ -32,6 +32,15 @@ const ad = Object.create(Admin.prototype);
 ad.getLandmarks = () => null; ad.catalog();
 const autos = ad.items.filter((i) => i.tab === 'car');
 
+// el motor grabado que le toca a cada uno (motormuestras.js)
+const { MOTORES, motorDe } = await import('../src/motormuestras.js');
+const porMotor = {};
+for (const i of autos) { const k = motorDe(CAR_TYPES[i.type]); (porMotor[k] ||= []).push(i.type); }
+for (const k in porMotor) console.log(`     ${k === 'null' ? 'sin grabar' : k}: ${porMotor[k].join(', ')}`);
+check('los doce motores grabados tienen quién los lleve', Object.keys(MOTORES).every((k) => porMotor[k]));
+check('ningún eléctrico lleva motor grabado', autos.every((i) => !(CAR_TYPES[i.type].snd || {}).ev || motorDe(CAR_TYPES[i.type]) === null));
+check('la Metrovía suena a diésel de bus', Object.keys(CAR_TYPES).filter((k) => /^metro/.test(k) && !(CAR_TYPES[k].snd || {}).ev).every((k) => motorDe(CAR_TYPES[k]) === 'bus'));
+
 const juego = new CityAudio(); juego.start();
 const m = new Motor(() => juego);
 check('antes del primer toque no hay sonido', !m.suena && !m.a);

@@ -3,6 +3,7 @@
 // varios minutos de juego en cada zona, de día, de noche, con toque de queda y con aguacero.
 // Revisa además: volumen por canal y que se guarde, que la lluvia suene solo cuando llueve, pasos, puertas,
 // arranque, plumas, choques, que cada barrio suene a lo suyo y que nunca se amontonen demasiados sonidos.
+// Y los motores grabados (motormuestras.js): que cada archivo esté, cuándo suenan y cuándo queda el sintetizado.
 // Uso: node pipeline/smoke-sonido.mjs
 let errors = 0, nodes = 0;
 const fail = (msg) => { if (errors++ < 30) console.log('FALLA', msg); };
@@ -275,6 +276,60 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   }
   store.delete('gye-volumen');
   console.log('probando un vehículo: motor y llantas, sin radio ni calle');
+}
+
+// ---- 8. los motores grabados: archivos, capas, arranque, cuesta, motor callado donde toca y el sintetizado de respaldo ----
+{
+  const fs = await import('node:fs');
+  const { MOTORES, motorDe, vueltas, mezcla } = await import('../src/motormuestras.js');
+  for (const k in MOTORES) {
+    const m = MOTORES[k], f = new URL(`../public/motores/${k}.mp3`, import.meta.url);
+    if (!fs.existsSync(f)) { fail(`falta public/motores/${k}.mp3`); continue; }
+    const seg = (fs.statSync(f).size * 8) / 80000; // van a 80 kbps
+    for (const [ini, dur] of [...m.capas.map((c) => c.slice(2)), m.sube.slice(1), m.arr]) if (!(ini >= 0.05 && dur > 0.9 && ini + dur < seg + 0.1)) fail(`${k}: un pedazo se sale del archivo (${ini} + ${dur} de ${seg.toFixed(1)} s)`);
+    for (let r = 0.14; r <= 1; r += 0.02) {
+      const g = mezcla(m, vueltas(m, r)), e = g.reduce((q, x) => q + x * x, 0);
+      if (Math.abs(e - 1) > 0.01) fail(`${k}: a la aguja ${r.toFixed(2)} las capas suman ${e.toFixed(2)}`);
+      g.forEach((x, i) => { const q = vueltas(m, r) / m.capas[i][1]; if (x > 0.3 && !(q > 0.33 && q < 3)) fail(`${k}: la capa ${i} se estira ${q.toFixed(2)} veces a la aguja ${r.toFixed(2)}`); });
+    }
+  }
+  const es = (t, k) => { if (motorDe(t) !== k) fail(`motorDe(${JSON.stringify(t)}) da ${motorDe(t)}, no ${k}`); };
+  es({}, 'c4'); es({ snd: { ev: true } }, null); es({ snd: { v8: true } }, 'v8'); es({ big: true }, 'bus'); es({ snd: { motor: null } }, null); es({ big: true, snd: { motor: 'v8d' } }, 'v8d');
+  // sin nada que bajar (así corrió todo lo de arriba) queda el sintetizado
+  const s = mk(); run(s, 2, { ...base, vehicle: car({ throttle: 0.5, absSpeed: 9 }) });
+  if (s.mm || !(s.eng.gain.last > 0)) fail('sin grabación debería sonar el motor sintetizado');
+  // con los archivos a la mano
+  const pedidos = [];
+  Ctx.prototype.decodeAudioData = async () => ({ duration: 15 });
+  globalThis.fetch = async (u) => { pedidos.push(u); return { ok: !/tuk/.test(u), arrayBuffer: async () => new ArrayBuffer(8) }; };
+  const ya = () => new Promise((r) => setTimeout(r, 5));
+  const a = mk(); let sint = 0; const ig = a.ignition.bind(a); a.ignition = (...p) => { sint++; ig(...p); };
+  const v = car({ t: { max: 40, snd: { p: 1, rough: 0.5, motor: 'i6' } } });
+  run(a, 1, { ...base, cerca: v }); await ya();
+  if (pedidos.join() !== './motores/i6.mp3') fail(`al acercarse debía bajar el i6: ${pedidos}`);
+  run(a, 0.3, { ...base, vehicle: v });
+  if (!a.mm || !a.mm.arr || a.mm.sal.gain.last !== 0) fail('al subirse debía girar el arranque grabado antes de que prenda');
+  run(a, 2, { ...base, vehicle: v });
+  if (!(a.mm.sal.gain.last > 0) || sint) fail(`debía prender con la grabación (arranques sintetizados ${sint})`);
+  if (a.eng.gain.last !== 0 || a.intake.g.gain.last !== 0 || a.rough.g.gain.last !== 0) fail('el sintetizado suena encima del grabado');
+  const sube = () => a.mm.capas[a.mm.capas.length - 1].g.gain.last;
+  v.absSpeed = 8; v.throttle = 1; run(a, 2, { ...base, vehicle: v });
+  const llano = a.rpm; if (sube() > 0.01) fail('en lo llano no debería oírse forzado');
+  v.fis = { cuesta: 0.25 }; run(a, 2, { ...base, vehicle: v });
+  if (!(sube() > 0.5 && a.rpm > llano + 0.1)) fail(`en la cuesta debería oírse forzado y más arriba de vueltas (${sube().toFixed(2)}, ${llano.toFixed(2)} a ${a.rpm.toFixed(2)})`);
+  v.fis.cuesta = -0.25; run(a, 2, { ...base, vehicle: v });
+  if (sube() > 0.01) fail('de bajada no debería oírse forzado');
+  const mm = a.mm; run(a, 1, { ...base });
+  if (a.mm || mm.sal.gain.last !== 0) fail('al bajarse el motor grabado debía callarse');
+  const e = car({ t: { max: 40, snd: { ev: true } } }); run(a, 2, { ...base, vehicle: e });
+  if (a.mm || pedidos.length !== 1) fail('un eléctrico no lleva motor grabado');
+  const h = car({ t: { max: 40, snd: { hybrid: true } } }); run(a, 1, { ...base, vehicle: h }); await ya(); run(a, 1, { ...base, vehicle: h });
+  if (!a.mm || a.mm.sal.gain.last !== 0) fail('el híbrido despacio va callado');
+  h.absSpeed = 20; h.throttle = 1; run(a, 1, { ...base, vehicle: h });
+  if (!(a.mm.sal.gain.last > 0)) fail('el híbrido pisado debía prender el motor');
+  sint = 0; const k = car({ t: { max: 20, snd: { motor: 'tuk' } } }); run(a, 2, { ...base, vehicle: k }); await ya(); run(a, 1, { ...base, vehicle: k });
+  if (a.mm || sint !== 1 || !(a.eng.gain.last > 0)) fail('si la grabación no baja, debía quedar el sintetizado');
+  console.log(`motores grabados: ${Object.keys(MOTORES).length}, con arranque, cuesta, híbridos, eléctricos y respaldo`);
 }
 
 console.log(errors ? `\n${errors} FALLAS` : '\nSonido: todo en orden');

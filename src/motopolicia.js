@@ -355,4 +355,4 @@ function alMover(v) {
   w.position.x = 0.77 + dx; w.position.z = dz;
 }
 
-CAR_TYPES[ID] = { L, W, H, group: ID, moto: MOTO, max: 35, acc: 13.5, grip: 6.8, turn: 2.0, mass: 0.7, circles: [-0.6, 0, 0.6], snd: { p: 1.05, rough: 0.5 }, paint: '#e9ecef', tag: 'moto de la Policía', fijo: true, make: arma, onSync: alMover, vitrina };
+CAR_TYPES[ID] = { L, W, H, group: ID, moto: MOTO, max: 35, acc: 13.5, grip: 6.8, turn: 2.0, mass: 0.7, circles: [-0.6, 0, 0.6], snd: { motor: 'mono', p: 1.05, rough: 0.5 }, paint: '#e9ecef', tag: 'moto de la Policía', fijo: true, make: arma, onSync: alMover, vitrina };

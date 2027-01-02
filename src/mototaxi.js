@@ -349,4 +349,4 @@ export const sectorDeMototaxi = (sectors, x, z) => buscaSector(SECTORES_MOTOTAXI
 // ¿una calle por donde andan? Las de barrio de esos sectores, nunca las avenidas
 export const calleDeMototaxi = (e, sectors) => !e.major && CALLES.test(e.t) && !!sectorDeMototaxi(sectors, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
 
-CAR_TYPES[ID] = { L, W, H, group: ID, max: 16, acc: 5.2, grip: 7, turn: 2.1, mass: 0.42, circles: [-0.7, 0.7], snd: { p: 1.4, rough: 0.5 }, paint: AMARILLO, make: arma, onSync: alMover, vitrina };
+CAR_TYPES[ID] = { L, W, H, group: ID, max: 16, acc: 5.2, grip: 7, turn: 2.1, mass: 0.42, circles: [-0.7, 0.7], snd: { motor: 'tuk', p: 1.4, rough: 0.5 }, paint: AMARILLO, make: arma, onSync: alMover, vitrina };

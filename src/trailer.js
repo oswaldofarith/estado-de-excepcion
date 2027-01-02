@@ -251,7 +251,7 @@ function syncTrailer(v) {
 for (const [type, len] of Object.entries(KINDS)) {
   CAR_TYPES[type] = {
     L: LC, W, H: type === 'trailerVan' ? 4.1 : 3.9, max: 22, acc: 4.5, grip: 7, turn: 1.1, mass: 6,
-    make: makeTrailerMesh, onSync: syncTrailer, circles: [-1.6, 1.6], art: true, snd: { p: 0.6, rough: 0.7 },
+    make: makeTrailerMesh, onSync: syncTrailer, circles: [-1.6, 1.6], art: true, snd: { motor: 'bus', p: 0.6, rough: 0.7 },
     rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6], trailer: true, cargo: true,
   };
 }
@@ -325,7 +325,7 @@ export function makeCamionMesh(f) {
 }
 CAR_TYPES.camion = {
   L: LT, W, H: 3.7, max: 25, acc: 5.5, grip: 7.5, turn: 1.35, mass: 4,
-  make: makeCamionMesh, circles: [-3.3, -1.1, 1.1, 3.3], big: true, cargo: true, snd: { p: 0.65, rough: 0.6 },
+  make: makeCamionMesh, circles: [-3.3, -1.1, 1.1, 3.3], big: true, cargo: true, snd: { motor: 'bus', p: 0.65, rough: 0.6 },
 };
 for (const [i, f] of PARKED_CAMION.entries()) {
   CAR_TYPES['camion_p' + i] = { ...CAR_TYPES.camion, make: () => makeCamionMesh(f), parkGeo: () => [camionGeo(...f), mat], paint: f[0] };
