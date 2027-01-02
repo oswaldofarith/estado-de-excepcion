@@ -128,7 +128,7 @@ function realDoor(v) {
   const q = g.boundingBox;
   return { hx: m.position.x, len: -q.min.x, y0: m.position.y + q.min.y, y1: m.position.y + q.max.y, d: Math.abs(m.position.z) + 0.03 };
 }
-const noDoor = (t) => t.group === 'moto' || t.group === 'chocon' || t.group === 'mototaxi' || t.L < 2.6;
+const noDoor = (t) => t.group === 'moto' || t.group === 'chocon' || t.group === 'mototaxi' || !!t.abierto || t.L < 2.6;
 // las medidas para subir y bajar de este vehículo (subir.js)
 export function specOf(v) {
   const t = v.t;

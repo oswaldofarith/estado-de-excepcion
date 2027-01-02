@@ -128,7 +128,7 @@ function decodePart(p) {
   return { n, pos, nrm, col, uv: uq && Float32Array.from(uq, (v) => v / 65535), idx };
 }
 export function decode(j) {
-  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, aro: j.aro ? 1 : 0, parts: {} };
+  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, aro: j.aro ? 1 : 0, volante: j.volante || null, parts: {} };
   for (const [k, p] of Object.entries(j.parts)) d.parts[k] = decodePart(p);
   // altura del techo en el medio (para el letrero del taxi)
   const b = d.parts.body;
@@ -268,7 +268,8 @@ export function detailedShared(d) {
     g.computeBoundingSphere();
     return g;
   };
-  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wheelR: d.parts.wheelR ? geo(d.parts.wheelR, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33, aro: d.aro };
+  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wheelR: d.parts.wheelR ? geo(d.parts.wheelR, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33, aro: d.aro,
+    glass: d.parts.glass ? plain(d.parts.glass) : null, volante: d.parts.volante && d.volante ? ejeVolante(geo(d.parts.volante, null), d.volante) : null };
   if (d.mat) for (const g of [s.f, s.b]) g.userData.tapas = tapas(g);
   shared.set(d.id, s);
   return s;
@@ -317,6 +318,38 @@ export function detachWheels(body) {
   if (!ws) return;
   for (const w of ws) body.remove(w);
   body.userData.wheels = null;
+}
+// ---------- lo suelto de los descapotados: el parabrisas transparente y el volante que gira (abierto.js) ----------
+const vidrioClaro = new THREE.MeshPhongMaterial({ color: '#dfeeee', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, specular: '#ffffff', shininess: 90 });
+// el volante con su centro en el origen y su eje en z: así gira con un solo ángulo
+function ejeVolante(g, v) {
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...v.eje).normalize());
+  g.translate(-v.c[0], -v.c[1], -v.c[2]).applyQuaternion(q.clone().invert());
+  g.computeBoundingSphere();
+  return { g, c: v.c, q };
+}
+export function attachSueltas(body, s) {
+  if (body.userData.sueltas || (!s.glass && !s.volante)) return;
+  const o = (body.userData.sueltas = {}), negro = !!body.userData.liveMat;
+  if (s.volante) {
+    const p = (o.pie = new THREE.Group()); // inclinado como la columna; adentro, el aro
+    p.position.set(...s.volante.c); p.quaternion.copy(s.volante.q);
+    o.volante = body.userData.volante = new THREE.Mesh(s.volante.g, negro ? body.material : s.mat);
+    o.volante.layers.mask = body.layers.mask;
+    p.add(o.volante); body.add(p);
+  }
+  if (s.glass) {
+    o.glass = new THREE.Mesh(s.glass, vidrioClaro);
+    o.glass.renderOrder = 1; o.glass.visible = !negro; o.glass.layers.mask = body.layers.mask;
+    body.add(o.glass);
+  }
+}
+export function detachSueltas(body) {
+  const o = body.userData.sueltas;
+  if (!o) return;
+  if (o.pie) body.remove(o.pie);
+  if (o.glass) body.remove(o.glass);
+  body.userData.sueltas = body.userData.volante = null;
 }
 // giro y dirección de las ruedas (actors.js, en cada cuadro)
 export function spinWheels(v, body) {

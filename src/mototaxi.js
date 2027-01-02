@@ -159,9 +159,10 @@ function suelaY(E, d, j, lado) {
   for (const v of d.suela) y = Math.min(y, _v.set(v[0], v[1], v[2] * lado).applyQuaternion(_qh).y);
   return E.p[1] + (E.T[j * 3 + 1] + y) * E.s;
 }
-export function horneaChofer(m) {
+// E: la pose ya puesta en su cuerpo (los carros abiertos traen la suya: abierto.js)
+export function horneaChofer(m, E = posaChofer(m.d)) {
   const mt = new Float64Array(NB * 12), A = m.attrs, n = A.position.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
-  matrices(posaChofer(m.d), m.d, mt, 0);
+  matrices(E, m.d, mt, 0);
   for (let i = 0; i < n; i++) {
     const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i), a = A.normal.getX(i), b = A.normal.getY(i), c = A.normal.getZ(i);
     let t = 0;

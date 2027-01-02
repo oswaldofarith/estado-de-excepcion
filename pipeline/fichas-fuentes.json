@@ -650,6 +650,21 @@
   ],
   "nota": "Potencia, torque, velocidad, peso, medidas y giro de auto-data; 0-100 de unos 20 s, de la prueba de un FJ40 de 1976 en cars.co.za. No se encontró cuánto sube: se puso por encima del Niva por su torque y su reductora."
  },
+ "m_jeep_cj_5_v8": {
+  "version": "CJ-5 de 1977, V8 304 (5.0) gasolina, MT 3 velocidades, 4x4 con reductora / 1977",
+  "fuentes": [
+   "https://www.ultimatespecs.com/car-specs/Jeep/19848/Jeep-CJ-5-50-V8.html",
+   "https://www.carsguide.com.au/jeep/cj5/price/1977/4x4-2d"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "nm",
+   "kg",
+   "pendiente"
+  ],
+  "nota": "Potencia de auto-data (121 hp). Torque (296 Nm) y peso (1.209 kg) de ultimatespecs, que son del V8 de 1979, el mismo motor; giro de 10 m entre paredes de carsguide, del CJ-5 de 1977 de seis cilindros, mismo chasis. No se encontraron la velocidad máxima ni el 0 a 100: se estimaron por su peso y su potencia. La pendiente, algo por debajo del FJ40."
+  },
  "m_chevrolet_blazer_k5": {
   "version": "Blazer K5 Silverado V10, 350 V8 5.7 gasolina, 4x4 con reductora / 1987",
   "fuentes": [

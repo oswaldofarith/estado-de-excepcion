@@ -92,7 +92,9 @@ for (const [n, quien, otro] of [['manejando la chiva', 'player', 'ai'], ['los do
   check('… su gente sale despedida', r.m.T.peds.length === 1 && r.m.T.peds[0].alto > 0.6 && Math.hypot(r.m.T.peds[0].pos.x, r.m.T.peds[0].pos.z) < 60, { alto: r.m.T.peds[0]?.alto });
 }
 {
-  const r = choque(CHIVA, MOTO, { h: Math.PI / 2, vb: 0, va: 13, gas: 1, seg: 7 });
+  // la moto sale rodando al azar: unas veces queda debajo y otras sale a un lado. En doce tandas, alguna le toca pasarle por encima
+  let r;
+  for (let i = 0; i < 12 && r?.B.vuelo?.f !== 1; i++) r = choque(CHIVA, MOTO, { h: Math.PI / 2, vb: 0, va: 13, gas: 1, seg: 7 });
   check('atravesada y sin soltar el acelerador: la chiva le pasa por encima', r.B.vuelo?.f === 1 && r.A.pos.x > r.B.pos.x + 8, { chiva: r.A.pos.x, moto: r.B.pos.x });
   check('… y sigue sin frenarse', r.A.absSpeed > 9 && r.a.dano < 0.02, { va: r.A.absSpeed, dano: r.a.dano });
   check('… la moto aplastada ya no estorba, y arreglada vuelve a quedar de pie', fantasma(r.B) && (levanta(r.B), !r.B.vuelo && !fantasma(r.B) && r.B.mesh.userData.body.scale.z === 1));

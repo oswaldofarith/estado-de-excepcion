@@ -102,6 +102,8 @@ export function boardSpec(t, real = null, cab = null) {
   if (id === 'moto' || (W < 1 && L < 2.6)) return { kind: 'moto', hx: 0.42, len: 0.6, d: 0.18, seat: { x: -0.16, d: 0, y: 0.86 }, floor: 0.32, grip: { x: 0.24, y: 1.03, d: 0.28 }, estribo: { x: 0.04, d: 0.2, y: 0.3 }, suelo: { x: 0, d: 0.3 }, W2: W / 2, ...t.moto }; // grip: las muñecas; el manubrio queda 5 cm delante (propcars.js)
   // la mototaxi (mototaxi.js): sin puertas y con techo; se entra por el lado abierto, entre el respaldo y el tablero
   if (id === 'mototaxi') return { kind: 'open', tri: true, hx: 0.65, len: 1, d: W / 2, seat: { x: 0.14, d: 0, y: 0.81 }, floor: 0.32, grip: { x: 0.455, y: 1.045, d: 0.27 }, agarre: { x: 0.503, y: 1.03, d: 0.27 }, roof: 1.6, W2: W / 2 };
+  // los descapotados sin puertas (abierto.js): piso alto, asiento suelto y volante de verdad. Sus medidas vienen en la ficha (carmodels.js)
+  if (t.abierto) return { kind: 'open', alto: true, hx: 0.42, len: 1, d: W / 2, W2: W / 2, ...t.abierto };
   if (id === 'chocon' || (L < 2.6 && W < 1.8)) return { kind: 'open', hx: 0.65, len: 1, d: W / 2, seat: { x: -0.3, d: 0.02, y: 0.62 }, floor: 0.34, sill: 0.62, W2: W / 2 };
   const big = L > 6.6 || H > 3;
   const van = !big && H > 2.15;
@@ -117,18 +119,20 @@ export function boardSpec(t, real = null, cab = null) {
 // dónde se para para abrir, en el carro: detrás de la manija, sin estorbar a la puerta. s: tamaño del cuerpo
 export function standPoint(S, s) {
   if (S.tri) return { x: S.seat.x + 0.1, d: S.d + 0.44 + 0.12 * s, yaw: 0.95 };
+  if (S.alto) return { x: S.paso.x + 0.02, d: S.d + 0.34 + 0.1 * s, yaw: 1.1 };
   if (S.kind === 'moto') return { x: S.seat.x - 0.02, d: 0.42 + 0.08 * s, yaw: 0.5 };
   if (S.kind === 'open') return { x: S.seat.x + 0.05, d: S.d + 0.3 + 0.08 * s, yaw: 1.0 };
   return { x: S.hx - S.len - 0.12 - 0.05 * s, d: S.d + 0.26 + 0.14 * s, yaw: 1.2 };
 }
 // adónde queda parado al bajar (d hacia afuera): al lado de la puerta
 export function exitPoint(S) {
-  const x = S.kind === 'moto' || S.kind === 'open' ? S.seat.x : S.hx - 0.62 * S.len;
+  const x = S.alto ? S.paso.x : S.kind === 'moto' || S.kind === 'open' ? S.seat.x : S.hx - 0.62 * S.len;
   return { x, d: Math.max(S.d, S.W2) + (S.kind === 'moto' ? 0.75 : 1.0) };
 }
 // tamaño del cuerpo ya sentado, para que quepa bajo el techo
 export function seatScale(S, s) {
   if (S.tri) return Math.min(s, 0.86);
+  if (S.alto) return Math.min(s, S.talla || 1);
   if (S.kind === 'moto' || S.kind === 'open') return Math.min(s, 1);
   return Math.min(s, 1, S.kind === 'climb' ? 1 : Math.max(0.8, (S.roof - S.seat.y) / 0.97));
 }
@@ -256,18 +260,46 @@ function planTri(S, s0, s1) {
   return { T, open: null, close: null, s1, pose: (t) => ({ hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), yaw: yaw(t), lean: lean(t), tilt: tilt(t), head: head(t), headYaw: 0, L: L(t), R: R(t),
     handL: [[{ ...grip }, gL(t)]], handR: [[{ ...grip, d: -grip.d }, gR(t)]], fistL: gL(t), fistR: gR(t) }) };
 }
+// descapotado alto y sin puertas (Jeep): se agarra del marco del parabrisas, sube la pierna derecha al piso, pasa la cadera por encima del
+// umbral hasta el asiento, recoge la izquierda y toma el volante
+function planAlto(S, s0, s1) {
+  const p = standPoint(S, s0), f = feetAt(p, s0, p.yaw), { seat, floor, d, paso, pies, marco } = S;
+  const T = 1.75;
+  const hipX = curve([0, p.x], [0.5, paso.x], [0.86, paso.x - 0.02], [1.2, seat.x], [T, seat.x]);
+  const hipD = curve([0, p.d], [0.24, p.d + 0.02], [0.6, d + 0.2], [0.86, d - 0.1], [1.16, seat.d + 0.02], [1.3, seat.d], [T, seat.d]);
+  const sit = curve([0, 0], [0.5, 0.05], [0.72, 0.6], [0.92, 1.25], [1.1, 1.2], [1.32, 1], [T, 1]);
+  const yaw = curve([0, p.yaw], [0.4, 0.8], [0.8, 0.45], [1.25, 0], [T, 0]);
+  const lean = curve([0, 0.08], [0.3, 0.2], [0.6, 0.42], [0.9, 0.4], [1.2, 0.1], [T, S.tronco]);
+  const tilt = curve([0, 0], [0.5, 0.12], [0.8, 0.14], [1.15, 0], [T, 0]);
+  const head = curve([0, 0.2], [0.5, 0.4], [0.9, 0.35], [1.25, 0.1], [T, 0]);
+  const L = foot(f.L, { t0: 0.9, t1: 1.38, to: { x: pies.L.x, d: seat.d + pies.L.d, y: floor, yaw: -0.05 }, via: { x: paso.x + 0.16, d: d - 0.02 }, lift: 0.22, early: 2.1 });
+  const R = foot(f.R, { t0: 0.26, t1: 0.74, to: { x: pies.R.x, d: seat.d - pies.R.d, y: floor, yaw: 0.05 }, via: { x: paso.x + 0.14, d: d - 0.05 }, lift: 0.26, early: 2 });
+  const mL = curve([0, 0], [0.3, 1], [0.95, 1], [1.16, 0], [T, 0]), gL = curve([0, 0], [1.1, 0], [1.46, 1], [T, 1]), gR = curve([0, 0], [0.46, 0], [0.8, 1], [T, 1]);
+  const [HL, HR] = manosVolante(S, 0);
+  return { T, open: null, close: null, s1, pose: (t) => ({ hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), yaw: yaw(t), lean: lean(t), tilt: tilt(t), head: head(t), headYaw: 0, L: L(t), R: R(t),
+    handL: [[marco, mL(t)], [HL, gL(t)]], handR: [[HR, gR(t)]], fistL: Math.max(mL(t), gL(t)), fistR: gR(t) }) };
+}
+// Dónde van las muñecas en el volante girado (rad, + a la derecha): [izquierda, derecha], en { x, y, d }. volante: { c, eje, r } (eje: hacia
+// adelante y abajo); toma: { alto: a cuántos radianes sobre el medio va la mano, atras y fuera: de la muñeca al aro }.
+export function puntoVolante(S, lado, vuelta, atras = 0, fuera = 0) {
+  const { c, eje: e, r } = S.volante, q = (lado > 0 ? S.toma.alto : PI - S.toma.alto) - vuelta, R = r + fuera, u = Math.cos(q) * R, w = Math.sin(q) * R;
+  return [c[0] - e[1] * w - e[0] * atras, c[1] + e[0] * w - e[1] * atras, c[2] + u]; // el plano del aro: z y la perpendicular al eje
+}
+export function manosVolante(S, vuelta) {
+  return [-1, 1].map((l) => { const q = puntoVolante(S, l, vuelta, S.toma.atras, S.toma.fuera); return { x: q[0], y: q[1] - S.toma.baja, d: -q[2] }; });
+}
 export function planBoard(S, s0) {
   const s1 = seatScale(S, s0);
-  return S.tri ? planTri(S, s0, s1) : S.kind === 'moto' ? planMoto(S, s0, s1) : S.kind === 'open' ? planOpen(S, s0, s1) : S.kind === 'climb' ? planClimb(S, s0, s1) : planCar(S, s0, s1);
+  return S.tri ? planTri(S, s0, s1) : S.alto ? planAlto(S, s0, s1) : S.kind === 'moto' ? planMoto(S, s0, s1) : S.kind === 'open' ? planOpen(S, s0, s1) : S.kind === 'climb' ? planClimb(S, s0, s1) : planCar(S, s0, s1);
 }
 // Bajar: del asiento a quedar parado al lado, de espaldas al carro. La pierna izquierda sale primero, se empuja
 // hacia afuera, se endereza y da un paso para alejarse de la puerta.
 export function planExit(S, s0) {
   const e = exitPoint(S), s1 = seatScale(S, s0), { seat, floor, d } = S, out = -PI / 2;
   const hx = S.hx, high = S.kind === 'climb', moto = S.kind === 'moto';
-  const T = high ? 1.25 : 1.0, ls = moto ? 0 : S.tri ? 0.14 : S.kind === 'open' ? 0.4 : 0.14;
+  const T = high ? 1.25 : 1.0, ls = moto ? 0 : S.tri || S.alto ? 0.14 : S.kind === 'open' ? 0.4 : 0.14;
   const K = (...a) => curve(...a.map(([t, v]) => [t * T, v]));
-  const x0 = moto || S.kind === 'open' ? seat.x : hx - 0.6 * S.len;
+  const x0 = S.alto ? S.paso.x : moto || S.kind === 'open' ? seat.x : hx - 0.6 * S.len;
   const hipX = K([0, seat.x], [0.35, lerp(seat.x, x0, 0.8)], [0.6, x0], [1, e.x]);
   const hipD = K([0, seat.d], [0.12, seat.d + 0.04], [0.42, Math.max(d, 0.3) + 0.08], [0.62, Math.max(d, 0.3) + 0.4], [1, e.d]);
   const sit = K([0, 1], [0.12, 0.97], [0.4, 0.45], [0.66, 0.04], [1, 0]);
@@ -283,10 +315,10 @@ export function planExit(S, s0) {
   const L = high
     ? foot(lf, { t0: 0.04 * T, t1: 0.36 * T, to: { x: x0 + 0.05, d: d + 0.06, y: S.step, yaw: -0.8 }, lift: 0.1 }, { t0: 0.46 * T, t1: 0.92 * T, to: fe.L, lift: 0.06 })
     : foot(lf, { t0: 0.04 * T, t1: 0.36 * T, to: lg, lift: ls }, { t0: 0.64 * T, t1: 0.94 * T, to: fe.L, lift: 0.07 });
-  const R = foot(rf, { t0: (moto ? 0.12 : 0.34) * T, t1: 0.68 * T, to: fe.R, via: moto ? { x: seat.x - 0.6, d: 0.1 } : undefined, lift: moto ? 0.7 : high ? 0.12 : ls + 0.04, early: 1.4 });
+  const R = foot(rf, { t0: (moto ? 0.12 : 0.34) * T, t1: 0.68 * T, to: fe.R, via: moto ? { x: seat.x - 0.6, d: 0.1 } : S.alto ? { x: S.paso.x + 0.08, d: d - 0.02 } : undefined, lift: moto ? 0.7 : high ? 0.12 : ls + 0.04, early: 1.4 });
   const push = moto ? K([0, 1], [0.4, 1], [0.6, 0], [1, 0]) : K([0, 0], [0.14, 1], [0.4, 1], [0.6, 0], [1, 0]);
   const suelta = moto ? K([0, 1], [0.12, 1], [0.38, 0], [1, 0]) : null; // en la moto la derecha suelta primero
-  const pt = moto ? { x: S.grip.x, y: S.grip.y, d: S.grip.d } : { x: hx - S.len * 0.95, y: seat.y + 0.42, d: d - 0.03 };
+  const pt = moto ? { x: S.grip.x, y: S.grip.y, d: S.grip.d } : S.alto ? S.marco : { x: hx - S.len * 0.95, y: seat.y + 0.42, d: d - 0.03 };
   return { T, s1, pose: (t) => ({ hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), up: up ? up(t) : 0, yaw: yaw(t), lean: lean(t), tilt: tilt(t), head: head(t), headYaw: 0, L: L(t), R: R(t),
     handL: [[pt, push(t) * (moto ? 1 : 0)]], handR: [[moto ? { ...pt, d: -pt.d } : pt, moto ? suelta(t) : push(t) * 0.8]], fistL: moto ? push(t) : 0.3, fistR: push(t) }) };
 }

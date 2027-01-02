@@ -1464,6 +1464,25 @@
     {"nombre": "Azul Nordic", "codigo": "857", "hex": "#004161", "tono": "muestra", "muestra": "https://www.carross.eu"}
    ]
   },
+  "m_jeep_cj_5_v8": {
+   "version": "Jeep CJ-5, 1977",
+   "mercado": "Estados Unidos (no se encontró una lista de Ecuador)",
+   "lista": "parcial",
+   "nota": "Los nombres y códigos son los de fábrica de 1977. Los tonos de pantalla no se pudieron medir en ninguna muestra: el naranja es el de la lámina de Oswaldo y los demás están puestos por su nombre.",
+   "fuentes": ["https://birtydastards.com/frm/index.php?action=ezportal&sa=page&p=15", "https://www.paintscratch.com/touch_up_paint/Jeep/1977.html"],
+   "tonos": [
+    {"nombre": "Naranja Sol", "codigo": "7Z", "hex": "#f57c14", "tono": "lámina"},
+    {"nombre": "Amarillo Sol", "codigo": "6V", "hex": "#efbf22", "tono": "nombre"},
+    {"nombre": "Rojo Firecracker", "codigo": "6P", "hex": "#b3201c", "tono": "nombre"},
+    {"nombre": "Azul brillante", "codigo": "6R", "hex": "#1f58a6", "tono": "nombre"},
+    {"nombre": "Blanco alpino", "codigo": "G7", "hex": "#e9e8e1", "tono": "nombre"},
+    {"nombre": "Negro clásico", "codigo": "P1", "hex": "#0c0d0e", "tono": "nombre"},
+    {"nombre": "Arena", "codigo": "6D", "hex": "#b99f76", "tono": "nombre"},
+    {"nombre": "Verde Loden metálico", "codigo": "7L", "hex": "#36493a", "tono": "nombre"},
+    {"nombre": "Azul pálido", "codigo": "7D", "hex": "#8fb0c4", "tono": "nombre"},
+    {"nombre": "Café hoja de roble", "codigo": "7E", "hex": "#5a3d29", "tono": "nombre"}
+    ]
+   },
   "m_chevrolet_blazer_k5": {
    "version": "Chevrolet Blazer K5 Silverado, 1987",
    "mercado": "Estados Unidos (carta de las camionetas Chevrolet; no se encontró una de Ecuador)",
