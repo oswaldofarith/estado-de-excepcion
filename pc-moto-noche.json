@@ -1,0 +1,60 @@
+{
+ "parte": "moto",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "bajó el modelo y su gente",
+   "ok": true,
+   "extra": "{\"listas\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":12.9,\"y\":0.09},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":-0.11,\"giro\":0.52,\"vel\":13,\"y\":0.09},\"lejos\":{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.01},\"mia\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0},\"dobla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":-0.41,\"giro\":0.09,\"vel\":1.7,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.09}}"
+  },
+  {
+   "n": "parada, andando y en curva va alguien con casco",
+   "ok": true,
+   "extra": "{\"listas\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":12.9,\"y\":0.09},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":-0.11,\"giro\":0.52,\"vel\":13,\"y\":0.09},\"lejos\":{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.01},\"mia\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0},\"dobla\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":-0.41,\"giro\":0.09,\"vel\":1.7,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.09}}"
+  },
+  {
+   "n": "se acuesta en la curva",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":-0.11,\"giro\":0.52,\"vel\":13,\"y\":0.09}"
+  },
+  {
+   "n": "de lejos es una malla con su conductor",
+   "ok": true,
+   "extra": "{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.01}"
+  },
+  {
+   "n": "contigo encima, sin nadie más",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0}"
+  },
+  {
+   "n": "doblando sigues encima",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":-0.41,\"giro\":0.09,\"vel\":1.7,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0}"
+  },
+  {
+   "n": "doblando gira el manubrio",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":-0.41,\"giro\":0.09,\"vel\":1.7,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0}"
+  },
+  {
+   "n": "contigo no va el otro",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.2,\"z\":0}"
+  },
+  {
+   "n": "quemada no lleva a nadie",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.09}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
