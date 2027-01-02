@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_ford_f_350 (m_ford_f_350)",
+   "ok": true,
+   "extra": "{\"id\":\"m_ford_f_350\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.18,\"vm\":39.69,\"giro\":0.32,\"y1\":0.09,\"s\":1.27,\"resto\":0,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_ford_f_350": {
+   "id": "m_ford_f_350",
+   "y": 0.09374701976776123,
+   "quieto": 0.000011637733370028319,
+   "d0": 0,
+   "con": true,
+   "a": 1.1833333333333333,
+   "vm": 39.68647382936281,
+   "giro": 0.31646031738791236,
+   "y1": 0.09180855751037598,
+   "s": 1.2666666666666666,
+   "resto": 0.0005315503538875999,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

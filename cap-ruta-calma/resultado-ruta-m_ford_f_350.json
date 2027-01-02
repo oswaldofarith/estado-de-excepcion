@@ -1,0 +1,214 @@
+{
+ "parte": "ruta-m_ford_f_350",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":67.87,\"len\":1007.64,\"d\":11.86,\"avance\":0.99,\"dentro\":true,\"dano\":0.07,\"muerto\":false,\"el\":null,\"x\":583.1,\"z\":-772.16,\"sano\":true,\"level\":0,\"choques\":10,\"fuerte\":3,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[11.8,14.8,0.03,\"m_swm_g01:ai:0\",461,-612]],\"golpe\":0,\"ms\":1031.8,\"n\":4073,\"pico\":90.5,\"pega\":[6.1,19,476,-606]}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3190.42,\"d\":96.14,\"avance\":0.86,\"dentro\":true,\"dano\":0.24,\"muerto\":false,\"el\":null,\"x\":296.4,\"z\":-1611.47,\"sano\":true,\"level\":0,\"choques\":33,\"fuerte\":9,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.6,14.3,0.2,\"m_kia_pregio:ai:0\",251,-1567],[12.1,16.4,0.11,\"metro2_T4:ai:8\",498,-812],[10.9,18,0.13,\"bus_urbano:ai:0\",-284,-909],[8.9,16,0.15,\"m_chevrolet_vitara:ai:0,m_renault_logan_tx:ai:0\",-564,-934]],\"golpe\":0,\"ms\":3493.2,\"n\":16075,\"pico\":90.5,\"pega\":[7.4,20,257,-1572]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":188.03,\"len\":2304.68,\"d\":11.77,\"avance\":0.99,\"dentro\":true,\"dano\":0.36,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.52,\"z\":-885.74,\"sano\":true,\"level\":0,\"choques\":65,\"fuerte\":12,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[8.7,17,0.33,\"metro2_T1:ai:11\",518,-1707]],\"golpe\":0,\"ms\":6316.8,\"n\":27358,\"pico\":90.5,\"pega\":[6.5,1,128,-864]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":85.35,\"len\":1124.3,\"d\":11.78,\"avance\":0.99,\"dentro\":true,\"dano\":0.37,\"muerto\":false,\"el\":null,\"x\":-306.78,\"z\":-275.23,\"sano\":true,\"level\":0,\"choques\":83,\"fuerte\":12,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":7183.9,\"n\":32482,\"pico\":90.5,\"pega\":[6.5,1,128,-864]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 67.86666666666666,
+   "len": 1007.6444702148438,
+   "d": 11.857033332826536,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.07,
+   "muerto": false,
+   "el": null,
+   "x": 583.0985107421875,
+   "z": -772.16064453125,
+   "sano": true,
+   "level": 0,
+   "choques": 10,
+   "fuerte": 3,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     11.8,
+     14.8,
+     0.03,
+     "m_swm_g01:ai:0",
+     461,
+     -612
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1031.8000000002503,
+   "n": 4073,
+   "pico": 90.5,
+   "pega": [
+    6.1,
+    19,
+    476,
+    -606
+   ]
+  },
+  "2": {
+   "s": 200,
+   "len": 3190.424560546875,
+   "d": 96.14095318501639,
+   "avance": 0.8647887323943662,
+   "dentro": true,
+   "dano": 0.24,
+   "muerto": false,
+   "el": null,
+   "x": 296.3973083496094,
+   "z": -1611.467529296875,
+   "sano": true,
+   "level": 0,
+   "choques": 33,
+   "fuerte": 9,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.6,
+     14.3,
+     0.2,
+     "m_kia_pregio:ai:0",
+     251,
+     -1567
+    ],
+    [
+     12.1,
+     16.4,
+     0.11,
+     "metro2_T4:ai:8",
+     498,
+     -812
+    ],
+    [
+     10.9,
+     18,
+     0.13,
+     "bus_urbano:ai:0",
+     -284,
+     -909
+    ],
+    [
+     8.9,
+     16,
+     0.15,
+     "m_chevrolet_vitara:ai:0,m_renault_logan_tx:ai:0",
+     -564,
+     -934
+    ]
+   ],
+   "golpe": 0,
+   "ms": 3493.20000000055,
+   "n": 16075,
+   "pico": 90.5,
+   "pega": [
+    7.4,
+    20,
+    257,
+    -1572
+   ]
+  },
+  "3": {
+   "s": 188.03333333333333,
+   "len": 2304.6767578125,
+   "d": 11.771023717714835,
+   "avance": 0.9934895833333334,
+   "dentro": true,
+   "dano": 0.36,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.5196533203125,
+   "z": -885.7390747070312,
+   "sano": true,
+   "level": 0,
+   "choques": 65,
+   "fuerte": 12,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     8.7,
+     17,
+     0.33,
+     "metro2_T1:ai:11",
+     518,
+     -1707
+    ]
+   ],
+   "golpe": 0,
+   "ms": 6316.799999999115,
+   "n": 27358,
+   "pico": 90.5,
+   "pega": [
+    6.5,
+    1,
+    128,
+    -864
+   ]
+  },
+  "4": {
+   "s": 85.35,
+   "len": 1124.298583984375,
+   "d": 11.777440043391035,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.37,
+   "muerto": false,
+   "el": null,
+   "x": -306.7825622558594,
+   "z": -275.2320251464844,
+   "sano": true,
+   "level": 0,
+   "choques": 83,
+   "fuerte": 12,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 7183.900000000547,
+   "n": 32482,
+   "pico": 90.5,
+   "pega": [
+    6.5,
+    1,
+    128,
+    -864
+   ]
+  },
+  "total": {
+   "s": 541.25,
+   "m": 7627.044372558594,
+   "kmh": 50.729533009165706
+  }
+ }
+}

@@ -2,10 +2,10 @@ ok    [pc] el audio corre al empezar a jugar running
 ok    [pc] volúmenes de fábrica (80) y canales armados {"general":80,"carro":80,"ambiente":80,"radio":80}
 ok    [pc] sin lluvia no suena lluvia siseo 0 · fondo 0 · techo 0
 ok    [pc] el ambiente sabe en qué tipo de barrio estás medio
-ok    [pc] el rumor de la ciudad suena rumor 0.11
+ok    [pc] el rumor de la ciudad suena rumor 0.107
 ok    [pc] al empezar no suena puerta ni arranque {"step":0,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
-ok    [pc] caminando suenan los pasos 5 pasos en 7.7 m
-ok    [pc] a pie: se oye y no se satura promedio 0.0183 · pico 0.067
+ok    [pc] caminando suenan los pasos 5 pasos en 8.1 m
+ok    [pc] a pie: se oye y no se satura promedio 0.017 · pico 0.063
 ok    [pc] se abren las opciones 
 ok    [pc] cuatro barras de volumen: general, carro, calle y radio general=80 % carro=80 % ambiente=80 % radio=80 %
 ok    [pc] las barras caben en la hoja y son cómodas de tocar 257×30 257×30 257×30 257×30
@@ -20,46 +20,46 @@ ok    [pc] al cerrar vuelve el sonido
 ok    [pc] el volumen general quedó en 70 salida 0.7
 ok    [pc] tras recargar sigue el volumen elegido {"general":70,"carro":80,"ambiente":0,"radio":40}
 FALLA [pc] sube al carro 
-FALLA [pc] al subir suenan la puerta y el arranque {"step":2,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
+FALLA [pc] al subir suenan la puerta y el arranque {"step":3,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
 FALLA [pc] dentro del carro la calle se oye apagada filtro 16000 Hz
 FALLA [pc] la radio sigue prendiendo en el carro {"on":false,"idx":-1,"out":0}
-ok    [pc] en el carro con la radio: se oye y no se satura promedio 0.0193 · pico 0.07
+ok    [pc] en el carro con la radio: se oye y no se satura promedio 0.0176 · pico 0.069
 ok    [pc] N apaga todo salida 0
 ok    [pc] y lo devuelve al volumen que estaba salida 0.8
-ok    [pc] junto al Parque Seminario el ambiente es de centro {"perfil":"centro","sector":"Centro","espera":15}
-ok    [pc] en un barrio popular el ambiente es de barrio {"perfil":"popular","sector":"Guasmo Norte","espera":5,"n":"Guasmo Norte"}
+ok    [pc] junto al Parque Seminario el ambiente es de centro {"perfil":"centro","sector":"Centro","espera":12}
+ok    [pc] en un barrio popular el ambiente es de barrio {"perfil":"popular","sector":"Guasmo Norte","espera":3,"n":"Guasmo Norte"}
 nota  [pc] sonidos de ambiente que alcanzaron a sonar {}
 ok    [pc] los sonidos cortos no se amontonan 0 sonando
-ok    [pc] motor grabado c4 {"seg":15.4,"ral":0.0724,"sube":0.2583}
-ok    [pc] motor grabado tri {"seg":12.4,"ral":0.074,"sube":0.1871}
-ok    [pc] motor grabado c4v {"seg":10.9,"ral":0.0786,"sube":0.1704}
-ok    [pc] motor grabado box {"seg":9.6,"ral":0.0723,"sube":0.2114}
-ok    [pc] motor grabado i6 {"seg":12.1,"ral":0.0796,"sube":0.1955}
-ok    [pc] motor grabado v8 {"seg":11.1,"ral":0.0795,"sube":0.2189}
-ok    [pc] motor grabado v8v {"seg":11,"ral":0.0749,"sube":0.2252}
-ok    [pc] motor grabado dl {"seg":11.3,"ral":0.0654,"sube":0.2051}
-ok    [pc] motor grabado bus {"seg":13.1,"ral":0.0681,"sube":0.2218}
-ok    [pc] motor grabado v8d {"seg":12.2,"ral":0.074,"sube":0.1685}
-ok    [pc] motor grabado psd {"seg":11.2,"ral":0.0736,"sube":0.1634}
-ok    [pc] motor grabado mono {"seg":12.9,"ral":0.0757,"sube":0.1687}
-ok    [pc] motor grabado tuk {"seg":14.2,"ral":0.0682,"sube":0.2229}
+ok    [pc] motor grabado c4 {"seg":15.4,"ral":0.0747,"sube":0.2554}
+ok    [pc] motor grabado tri {"seg":12.4,"ral":0.0754,"sube":0.212}
+ok    [pc] motor grabado c4v {"seg":10.9,"ral":0.0808,"sube":0.1668}
+ok    [pc] motor grabado box {"seg":9.6,"ral":0.0728,"sube":0.1956}
+ok    [pc] motor grabado i6 {"seg":12.1,"ral":0.081,"sube":0.1958}
+ok    [pc] motor grabado v8 {"seg":11.1,"ral":0.0799,"sube":0.2193}
+ok    [pc] motor grabado v8v {"seg":11,"ral":0.075,"sube":0.229}
+ok    [pc] motor grabado dl {"seg":11.3,"ral":0.0652,"sube":0.2014}
+ok    [pc] motor grabado bus {"seg":13.1,"ral":0.0686,"sube":0.2168}
+ok    [pc] motor grabado v8d {"seg":12.2,"ral":0.0739,"sube":0.1733}
+ok    [pc] motor grabado psd {"seg":11.2,"ral":0.0744,"sube":0.1628}
+ok    [pc] motor grabado mono {"seg":12.9,"ral":0.0756,"sube":0.1667}
+ok    [pc] motor grabado tuk {"seg":14.2,"ral":0.0774,"sube":0.2231}
 ok    [pc] sin errores en la consola 
 ok    [pc] con lluvia: empieza a pie 
 ok    [pc] con aguacero suena la lluvia lluvia 1 · siseo 0.16 · fondo 0.13
 ok    [pc] a pie no suena el techo del carro techo 0
-ok    [pc] a pie con aguacero: se oye y no se satura promedio 0.0568 · pico 0.247
+ok    [pc] a pie con aguacero: se oye y no se satura promedio 0.0579 · pico 0.252
 FALLA [pc] sube al carro con lluvia 
 ok    [pc] en el carro suena la lluvia en el techo y las plumas techo 0.137 · plumas 1
-ok    [pc] en el carro con aguacero y radio: no se satura promedio 0.0346 · pico 0.196
-ok    [pc] la lluvia dentro del carro no tapa la radio promedio 0.0279 · pico 0.16
+ok    [pc] en el carro con aguacero y radio: no se satura promedio 0.1659 · pico 0.616
+ok    [pc] la lluvia dentro del carro no tapa la radio promedio 0.0273 · pico 0.147
 ok    [pc] con lluvia: sin errores en la consola 
 ok    [tel] el audio corre al empezar a jugar running
 ok    [tel] volúmenes de fábrica (80) y canales armados {"general":80,"carro":80,"ambiente":80,"radio":80}
 ok    [tel] sin lluvia no suena lluvia siseo 0 · fondo 0 · techo 0
 ok    [tel] el ambiente sabe en qué tipo de barrio estás medio
-ok    [tel] el rumor de la ciudad suena rumor 0.11
+ok    [tel] el rumor de la ciudad suena rumor 0.117
 ok    [tel] al empezar no suena puerta ni arranque {"step":0,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
-ok    [tel] a pie: se oye y no se satura promedio 0.0181 · pico 0.07
+ok    [tel] a pie: se oye y no se satura promedio 0.0196 · pico 0.069
 ok    [tel] se abren las opciones 
 ok    [tel] cuatro barras de volumen: general, carro, calle y radio general=80 % carro=80 % ambiente=80 % radio=80 %
 ok    [tel] las barras caben en la hoja y son cómodas de tocar 179×30 179×30 179×30 179×30
@@ -75,36 +75,36 @@ FALLA [tel] sube al carro
 FALLA [tel] al subir suenan la puerta y el arranque {"step":3,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
 FALLA [tel] dentro del carro la calle se oye apagada filtro 16000 Hz
 FALLA [tel] la radio sigue prendiendo en el carro {"on":false,"idx":-1,"out":0}
-ok    [tel] en el carro con la radio: se oye y no se satura promedio 0.0212 · pico 0.128
+ok    [tel] en el carro con la radio: se oye y no se satura promedio 0.0164 · pico 0.123
 ok    [tel] el botón 🔊 apaga todo salida 0
 ok    [tel] y lo devuelve al volumen que estaba salida 0.8
-ok    [tel] junto al Parque Seminario el ambiente es de centro {"perfil":"centro","sector":"Centro","espera":8}
+ok    [tel] junto al Parque Seminario el ambiente es de centro {"perfil":"centro","sector":"Centro","espera":7}
 ok    [tel] en un barrio popular el ambiente es de barrio {"perfil":"popular","sector":"Guasmo Norte","espera":3,"n":"Guasmo Norte"}
-nota  [tel] sonidos de ambiente que alcanzaron a sonar {"pajaro":1}
-ok    [tel] los sonidos cortos no se amontonan 0 sonando
-ok    [tel] motor grabado c4 {"seg":15.4,"ral":0.0739,"sube":0.2506}
-ok    [tel] motor grabado tri {"seg":12.4,"ral":0.0741,"sube":0.1584}
-ok    [tel] motor grabado c4v {"seg":10.9,"ral":0.0834,"sube":0.1749}
-ok    [tel] motor grabado box {"seg":9.6,"ral":0.0737,"sube":0.1963}
-ok    [tel] motor grabado i6 {"seg":12.1,"ral":0.08,"sube":0.1963}
-ok    [tel] motor grabado v8 {"seg":11.1,"ral":0.0806,"sube":0.2184}
-ok    [tel] motor grabado v8v {"seg":11,"ral":0.0737,"sube":0.2263}
-ok    [tel] motor grabado dl {"seg":11.3,"ral":0.0651,"sube":0.2018}
-ok    [tel] motor grabado bus {"seg":13.1,"ral":0.0689,"sube":0.2177}
-ok    [tel] motor grabado v8d {"seg":12.2,"ral":0.0749,"sube":0.1629}
-ok    [tel] motor grabado psd {"seg":11.2,"ral":0.0743,"sube":0.1644}
-ok    [tel] motor grabado mono {"seg":12.9,"ral":0.0749,"sube":0.1676}
-ok    [tel] motor grabado tuk {"seg":14.2,"ral":0.0667,"sube":0.2202}
-ok    [tel] manejando suena el motor grabado y no el sintetizado {"nivel":0.0364,"sintetizado":0}
+nota  [tel] sonidos de ambiente que alcanzaron a sonar {"pajaro":2}
+ok    [tel] los sonidos cortos no se amontonan 5 sonando
+ok    [tel] motor grabado c4 {"seg":15.4,"ral":0.0761,"sube":0.2483}
+ok    [tel] motor grabado tri {"seg":12.4,"ral":0.074,"sube":0.1638}
+ok    [tel] motor grabado c4v {"seg":10.9,"ral":0.0808,"sube":0.1736}
+ok    [tel] motor grabado box {"seg":9.6,"ral":0.0728,"sube":0.1996}
+ok    [tel] motor grabado i6 {"seg":12.1,"ral":0.0791,"sube":0.1969}
+ok    [tel] motor grabado v8 {"seg":11.1,"ral":0.0799,"sube":0.2197}
+ok    [tel] motor grabado v8v {"seg":11,"ral":0.0718,"sube":0.2266}
+ok    [tel] motor grabado dl {"seg":11.3,"ral":0.0652,"sube":0.202}
+ok    [tel] motor grabado bus {"seg":13.1,"ral":0.0691,"sube":0.2232}
+ok    [tel] motor grabado v8d {"seg":12.2,"ral":0.0738,"sube":0.1687}
+ok    [tel] motor grabado psd {"seg":11.2,"ral":0.0736,"sube":0.1628}
+ok    [tel] motor grabado mono {"seg":12.9,"ral":0.0745,"sube":0.1668}
+ok    [tel] motor grabado tuk {"seg":14.2,"ral":0.0695,"sube":0.2215}
+ok    [tel] manejando suena el motor grabado y no el sintetizado {"nivel":0.0367,"sintetizado":0}
 ok    [tel] sin errores en la consola 
 ok    [tel] con lluvia: empieza a pie 
 ok    [tel] con aguacero suena la lluvia lluvia 1 · siseo 0.16 · fondo 0.13
 ok    [tel] a pie no suena el techo del carro techo 0
-ok    [tel] a pie con aguacero: se oye y no se satura promedio 0.0606 · pico 0.385
+ok    [tel] a pie con aguacero: se oye y no se satura promedio 0.0589 · pico 0.281
 FALLA [tel] sube al carro con lluvia 
 ok    [tel] en el carro suena la lluvia en el techo y las plumas techo 0.137 · plumas 1
-ok    [tel] en el carro con aguacero y radio: no se satura promedio 0.0363 · pico 0.197
-ok    [tel] la lluvia dentro del carro no tapa la radio promedio 0.0291 · pico 0.169
+ok    [tel] en el carro con aguacero y radio: no se satura promedio 0.0713 · pico 0.677
+ok    [tel] la lluvia dentro del carro no tapa la radio promedio 0.0279 · pico 0.133
 ok    [tel] con lluvia: sin errores en la consola 
 
 10 fallas

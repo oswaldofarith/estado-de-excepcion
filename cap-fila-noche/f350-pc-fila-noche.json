@@ -1,0 +1,40 @@
+{
+ "parte": "fila",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en rojo",
+   "ok": true,
+   "extra": "{\"plano\":0,\"listas\":true,\"pintura\":\"m_ford_f_350#ba161a\",\"tris\":[22750,26416,18672],\"luces\":false,\"ejes\":[0,0,0,0],\"ruedas\":[0.72,0.72,0,0],\"abre\":3,\"lejos\":[1,true,3182]}"
+  },
+  {
+   "n": "las cuatro llantas en el piso",
+   "ok": true,
+   "extra": "{\"ejes\":[0,0,0,0],\"plano\":0}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[22750,26416,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"plano\":0,\"listas\":true,\"pintura\":\"m_ford_f_350#ba161a\",\"tris\":[22750,26416,18672],\"luces\":false,\"ejes\":[0,0,0,0],\"ruedas\":[0.72,0.72,0,0],\"abre\":3,\"lejos\":[1,true,3182]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,3182]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

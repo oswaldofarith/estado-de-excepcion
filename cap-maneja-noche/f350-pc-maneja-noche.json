@@ -1,0 +1,30 @@
+{
+ "parte": "maneja",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":15.94,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford F-350\",\"kind\":\"Diésel\"}}"
+  },
+  {
+   "n": "detras: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":15.94,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford F-350\",\"kind\":\"Diésel\"}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
