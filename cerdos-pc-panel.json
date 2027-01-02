@@ -1,0 +1,35 @@
+{
+ "parte": "panel",
+ "op": [
+  "cerdos"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Hino Dutro cerdos\",\"sub\":\"Camión · diésel · con jaula de dos pisos, llena de chanchos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eceff2\",\"agrega\":true,\"calle\":[\"#eceff2\"],\"sale\":15}"
+  },
+  {
+   "n": "sale a la calle, poco y con su pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Hino Dutro cerdos\",\"sub\":\"Camión · diésel · con jaula de dos pisos, llena de chanchos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eceff2\",\"agrega\":true,\"calle\":[\"#eceff2\"],\"sale\":15}"
+  },
+  {
+   "n": "deja cambiarle el color",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Hino Dutro cerdos\",\"sub\":\"Camión · diésel · con jaula de dos pisos, llena de chanchos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#eceff2\",\"agrega\":true,\"calle\":[\"#eceff2\"],\"sale\":15}"
+  },
+  {
+   "n": "con otro color en el panel, sale también en ese",
+   "ok": true,
+   "extra": "[\"#1f4fa3\",\"#eceff2\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
