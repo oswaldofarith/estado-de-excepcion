@@ -103,6 +103,7 @@ export const REAL = {
   m_ford_f_350: ['F-350 Crew Cab 4x4 de balde largo, V8 7.3 turbodiésel Power Stroke, 1994', 'pickup', 150, 17, 210, 576, 3110, '4', 8.4, 0, 'vakgpcz', { cz: 82, cl: 110, cmax: 1617 }],
   m_chevrolet_c10_silverado: ['C10 Silverado de cabina simple y balde corto, 350 V8 5.7 gasolina, automática de 3 velocidades, 1979', 'clasico', 160, 11.5, 165, 366, 1640, 'T', 6, 0, 'vapg'],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
+  m_aymesa_condor: ['Aymesa Cóndor 1.4 gasolina con carburador, MT 4 velocidades, 1980', 'clasico', 143, 16.5, 63, 101, 836, 'T', 4.6, 0, 'a'],
   m_suzuki_forsa_1: ['1.0 G10 gasolina MT, 1986-1988', 'clasico', 145, 15.9, 49, 75, 670, 'D', 0, 0, ''],
   m_kia_pregio: ['2.7 diésel MT, 1997-2004', 'van', 140, 22, 82, 172, 1774, 'T', 0, 0, 'a'],
   bus_urbano: ['Mercedes-Benz OF 1721 (153 kW) carrozado urbano de 12 m', 'bus', 111, 59.6, 205, 780, 9800, 'T', 12.2, 37, 'akz', { cz: 115, cl: 135, cmax: 5600 }],
@@ -164,6 +165,7 @@ const AJUSTE = {
   m_ford_f_350: { cg: 66, agarre: 0.92, freno: 9.2, pend: 82, giro: 6.6, acel: 135 }, // larga, levantada y de más de tres toneladas: fuerza de sobra desde abajo, pero dobla abierto y frena largo
   m_chevrolet_c10_silverado: { cg: 38, agarre: 1.08, freno: 7.3, giro: 5.3, acel: 130, pend: 36 }, // bajada y con llantas anchas: pegada al piso, pero con el balde vacío se va de cola
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
+  m_aymesa_condor: { vmax: 120, cg: 34, agarre: 1.14, freno: 7.2, giro: 4.3, pend: 38 }, // cupé liviano, de rally: bajo y vivo en la curva, de cola suelta y con poco motor
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
   m_ford_mustang_gt: { cg: 28, agarre: 1.55, freno: 4.8, giro: 4.9, acel: 130, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes

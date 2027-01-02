@@ -37,7 +37,7 @@ const { MOTORES, motorDe } = await import('../src/motormuestras.js');
 const porMotor = {};
 for (const i of autos) { const k = motorDe(CAR_TYPES[i.type]); (porMotor[k] ||= []).push(i.type); }
 for (const k in porMotor) console.log(`     ${k === 'null' ? 'sin grabar' : k}: ${porMotor[k].join(', ')}`);
-check('los doce motores grabados tienen quién los lleve', Object.keys(MOTORES).every((k) => porMotor[k]));
+check('todos los motores grabados tienen quién los lleve', Object.keys(MOTORES).every((k) => porMotor[k]));
 check('ningún eléctrico lleva motor grabado', autos.every((i) => !(CAR_TYPES[i.type].snd || {}).ev || motorDe(CAR_TYPES[i.type]) === null));
 check('la Metrovía suena a diésel de bus', Object.keys(CAR_TYPES).filter((k) => /^metro/.test(k) && !(CAR_TYPES[k].snd || {}).ev).every((k) => motorDe(CAR_TYPES[k]) === 'bus'));
 
