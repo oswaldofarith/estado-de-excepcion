@@ -130,10 +130,10 @@ function suelaY(E, d, j, lado) {
 // El que va atrás, en las rondas de dos: la cadera, los estribos de atrás con las rodillas abiertas a los lados del que
 // maneja, y las manos en los costados de su chaleco.
 const ATRAS = { x: -0.67, y: 1.045, lean: 0.1, estribo: { x: -0.5, d: 0.27, y: 0.53, yaw: 0.35, abre: 0.62 }, mano: [-0.4, 1.17, 0.215] };
-// detenido: el pie izquierdo en el piso; atras: el acompañante, que va siempre igual
-export function posaPolicia(d, detenido, atras = false) {
-  const E = cuerpoVacio(), S = SPEC, s = ESCALA, o = { q: new Float32Array(56), h: new Float32Array(3) }, P = pideEnMoto({ ...quieto(), pie: detenido ? 1 : 0 }, S);
-  const A = atras ? ATRAS : null, asiento = A || S.seat, estribo = A ? A.estribo.y : S.estribo.y, m = A ? A.mano : PUNO;
+// detenido: el pie izquierdo en el piso; atras: el acompañante, que va siempre igual; S y puno: las medidas de otra moto (motocivil.js)
+export function posaPolicia(d, detenido, atras = false, S = SPEC, puno = PUNO) {
+  const E = cuerpoVacio(), s = ESCALA, o = { q: new Float32Array(56), h: new Float32Array(3) }, P = pideEnMoto({ ...quieto(), pie: detenido ? 1 : 0 }, S);
+  const A = atras ? ATRAS : null, asiento = A || S.seat, estribo = A ? A.estribo.y : S.estribo.y, m = A ? A.mano : puno;
   if (A) {
     const pie = (l) => ({ ...P.R, x: A.estribo.x, d: l * A.estribo.d, yaw: -l * A.estribo.yaw, abre: A.estribo.abre });
     Object.assign(P, { hip: { x: A.x, d: 0 }, lean: A.lean, L: pie(1), R: pie(-1) });

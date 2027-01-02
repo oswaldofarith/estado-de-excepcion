@@ -17,7 +17,7 @@ await R.init();
 const { CAR_TYPES, Vehicle } = await import('../src/actors.js');
 await import('../src/carmodels.js');
 const { Traffic } = await import('../src/traffic.js'), { Manejo } = await import('../src/manejo.js'), { Damage } = await import('../src/damage.js');
-for (const f of ['motocivil', 'motopolicia', 'mototaxi', 'propcars']) await import(`../src/${f}.js`);
+for (const f of ['motocivil', 'motoxy150', 'motopolicia', 'mototaxi', 'propcars']) await import(`../src/${f}.js`);
 const { cuadro: vuelos, vuelaPeaton, porElAire, levanta, fantasma } = await import('../src/vuelo.js');
 const { adminPrefs } = await import('../src/adminprefs.js');
 let bad = 0;

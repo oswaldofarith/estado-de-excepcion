@@ -126,6 +126,7 @@ export const REAL = {
   ambulancia: ['Hyundai H350 Cargo L2 2.5 CRDi 150 PS equipado como ambulancia', 'van', 170, 19.4, 148, 373, 2850, 'T', 6, 0, 'akcz', { cz: 78, cl: 85, cmax: 650 }],
   moto_policia: ['Suzuki DR 650 SE (644 cc)', 'moto', 160, 5.4, 43, 54, 166, 'T', 0, 0, 'az', { cz: 56, cl: 80, cmax: 191 }],
   moto_civil: ['Shineray XY200GY-5 (200 cc doble propósito)', 'moto', 95, 0, 15, 15, 128, 'T', 0, 0, 'ahnz', { cz: 52, cl: 80, cmax: 150, a50: 5.5 }],
+  shineray_xy150: ['Shineray XY150-15 (149 cc, de calle)', 'moto', 85, 0, 13, 10.8, 115, 'T', 0, 0, 'az', { cz: 48, cl: 74, cmax: 150, a50: 6.5 }],
   mototaxi: ['Bajaj RE 4S a gasolina (ficha de Ecuador)', 'mototaxi', 65, 0, 10.2, 17, 362, 'T', 2.88, 0, 'az', { cz: 52, cl: 68, cmax: 310, a50: 14.6 }],
   chocon: ['Carro chocón de pista eléctrica para 2 adultos (1,2 kW)', 'chocon', 12.6, 0, 1.6, 15, 200, 'D', 1, 0, 'ntgz', { cz: 35, cl: 48, cmax: 140 }],
   circo_casa: ['Motorhome clase C sobre Ford E-450 7.3 V8, tipo Winnebago 25B de 8 m', 'camion', 130, 14.8, 350, 610, 5300, 'T', 8, 0, 'avnkcgz', { cz: 115, cl: 125, cmax: 1277 }],
@@ -193,7 +194,7 @@ const AJUSTE = {
   camion: { carga: 5000 }, volqueta: { carga: 7000 }, mixer: { carga: 12000 }, basura: { carga: 4500, gente: 3 }, cisterna: { carga: 4800, gente: 3 },
   rig_box: { de: 'tracto', carga: 18000 }, rig_box20: { de: 'tracto', carga: 14000 }, rig_van: { de: 'tracto', carga: 12000 }, rig_flat: { de: 'tracto', carga: 0 },
   circo_semi: { carga: 5000, gente: 2 }, circo_casa: { carga: 400, gente: 3, acel: 130 },
-  chocon: { vmax: 20 }, moto_civil: { acel: 170 }, moto: { de: 'moto_civil', acel: 170 }, // más viva que la de verdad, para colarse entre los carros
+  chocon: { vmax: 20 }, moto_civil: { acel: 170 }, shineray_xy150: { acel: 170, pend: 50, agarre: 1.3, freno: 6.4 }, moto: { de: 'moto_civil', acel: 170 }, // más viva que la de verdad, para colarse entre los carros
   // las formas sencillas de antes (salen si no baja la lista de modelos)
   sedan: { de: 'm_chevrolet_aveo' }, taxi: { de: 'm_kia_soluto' }, compact: { de: 'm_chevrolet_spark' }, pickup: { de: 'm_toyota_hilux' },
 };

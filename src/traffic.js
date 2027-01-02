@@ -22,6 +22,7 @@ import { updateMototaxis, calleDeMototaxi, cupoMototaxis } from './mototaxi.js';
 import { updateAbiertos } from './abierto.js';
 import { updateMotosPolicia } from './motopolicia.js';
 import { ID as MOTO_CIVIL, updateMotosCiviles } from './motocivil.js';
+import { ID as XY150 } from './motoxy150.js';
 import { updateRecolectores } from './recolector.js';
 import { updateCnel, ID as CNEL } from './cnelpoer.js';
 import { calleDeExpreso, ID as EXPRESO } from './expreso.js';
@@ -191,8 +192,9 @@ export class Traffic {
       if (q) { this.nace(EXPRESO, q.e, q.from, q.to); return; }
     }
     if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
-    // una de cada diez es una moto (motocivil.js), hasta motoCerca a la vez
-    if (!type && Math.random() < 0.1 && this.vehicles.filter((o) => o.type === MOTO_CIVIL && o.driver === 'ai').length < this.motoCerca) type = MOTO_CIVIL;
+    // una de cada ocho es una moto (motocivil.js), hasta motoCerca a la vez. Siete de cada diez son la Shineray XY150-15, la que
+    // más se vende en el país (motoxy150.js)
+    if (!type && Math.random() < 0.125 && this.vehicles.filter((o) => (o.type === MOTO_CIVIL || o.type === XY150) && o.driver === 'ai').length < this.motoCerca) type = Math.random() < 0.7 ? XY150 : MOTO_CIVIL;
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // los camiones con modelo propio (Ford F-600, chiva, Chevrolet Kodiak e Hino Dutro) no nacen en callejones
     if (!plan && CAR_TYPES[type].model && CAR_TYPES[type].cargo && !e.major && (e.w < 6 || /service|living_street/.test(e.t))) type = randomModelType(1);

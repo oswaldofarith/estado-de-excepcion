@@ -224,7 +224,7 @@ async function run(size, phone) {
       for (let i = 0; i < 12; i++) { await espera(40); an.getFloatTimeDomainData(b); for (const x of b) { q += x * x; k++; } }
       n.disconnect(an); return +Math.sqrt(q / k).toFixed(4);
     };
-    for (const tipo of ['c4', 'tri', 'c4v', 'c4r', 'box', 'i6', 'v8', 'v8v', 'dl', 'bus', 'v8d', 'psd', 'mono', 'tuk']) {
+    for (const tipo of ['c4', 'tri', 'c4v', 'c4r', 'box', 'i6', 'v8', 'v8v', 'dl', 'bus', 'v8d', 'psd', 'mono', 'mono150', 'tuk']) {
       // se pide como lo pide el juego y se saca a un lado, para que el juego no lo apague
       const otro = { t: { snd: { motor: tipo } } }, de = s.mm, deQuien = s.mmDe; s.mm = null;
       const mm = await hasta(() => { const x = s.grabado(otro); s.mm = null; return x; }, 15000);
