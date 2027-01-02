@@ -6,7 +6,7 @@
 // de fábrica) y léela con prefs.<clave> donde haga falta. options.onChange(clave, valor) avisa al cambiar.
 // En el teclado: flechas o W/S para moverse, Enter o Espacio para cambiarla (o el número), O o Esc cierran.
 //
-// VOLUMEN: debajo de los interruptores van las barras de volumen (general, carro, calle y radio). La lista y los
+// VOLUMEN: debajo de los interruptores van las barras de volumen (general, carro, calle, radio y música). La lista y los
 // valores los pone el juego en options.volume = { items, get(clave), set(clave, 0 a 100) } (audio.js los guarda
 // aparte, en 'gye-volumen'). Con el teclado, las flechas izquierda y derecha suben y bajan la barra elegida.
 

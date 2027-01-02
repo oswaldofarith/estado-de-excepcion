@@ -1,13 +1,15 @@
 // Discotecas con vida propia de noche (por ahora una: Sociedad Anónima, en el rooftop del edificio Del Portal,
 // src/delportal.js). Aquí va lo que comparten el modelo, el sonido y la gente, sin three.js:
 //   · CLUBS: dónde está cada una, hasta dónde se oye y dónde se para la gente en la puerta;
-//   · la música (ClubSound, la usa ambiente.js): sintetizada con Web Audio, sin grabaciones. Alterna un tramo de
-//     electrónica (bombo en cada tiempo, a 124) con uno de ritmo de reguetón (el dembow, a 96). Los ritmos son los
-//     del género y las notas son inventadas: no copia ninguna canción. Lejos llega solo el bombo; cerca se abre todo;
+//   · la música (ClubSound, la usa ambiente.js): dos pistas hechas con Higgsfield para este juego (sonidos.js), una de
+//     electrónica (a 124) y una de ritmo de reguetón (el dembow, a 96), que se alternan. Mientras llegan, o si no llegan,
+//     se tocan aquí mismo con Web Audio, con los mismos ritmos y notas inventadas: no copian ninguna canción. Lejos llega
+//     solo el bombo; cerca se abre todo;
 //   · la gente de la puerta (fiestaUpdate, la llama citylife.js): jóvenes vestidos de fiesta que conversan en grupos,
 //     hacen fila y miran el celular. Usan la multitud de siempre (crowd.js), así que un carro los puede atropellar.
 // El modelo lee de su club el pulso del bombo (club.pulse()) para que las luces vayan con la música.
 import { MANGA, BASTA, PAT } from './ropa.js';
+import { PISTAS, cargaPista, pistaLista, pistaCaida, tocaPista } from './sonidos.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
@@ -125,6 +127,8 @@ const ESTILOS = {
   // reguetón: el dembow (bombo en cada tiempo, caja en 3-3-2), bajo largo y un motivo corto
   dembow: { bpm: 96, bars: 12, prog: [0, 0, -4, -5], mot: [[0, 12], [3, 15], [6, 14], [10, 12], [12, 10]] },
 };
+// la grabación de cada estilo, y cuánto suena al lado de la fabricada
+const GRABADAS = { electro: 'house', dembow: 'perreo' }, FUERZA = 0.85;
 // cuánto suena la discoteca (0 a 1): la música de una misión la baja un rato (musica.js)
 export const clubVol = { k: 1 };
 export class ClubSound {
@@ -138,7 +142,7 @@ export class ClubSound {
     const bass = ctx.createBiquadFilter(); bass.type = 'lowpass'; bass.frequency.value = 380; bass.Q.value = 0.9;
     bass.connect(inp);
     const pan = a.route(inp.connect(lp).connect(g), a.amb, 0.001);
-    const s = { club, inp, lp, g, bass, pan, next: ctx.currentTime + 0.12, step: 0, bar: 0, style: R() < 0.5 ? 'electro' : 'dembow', root: 45 + Math.floor(R() * 4), kicks: [], off: 0 };
+    const s = { club, inp, lp, g, bass, pan, next: ctx.currentTime + 0.12, step: 0, bar: 0, style: R() < 0.5 ? 'electro' : 'dembow', root: 45 + Math.floor(R() * 4), kicks: [], off: 0, rec: null, hasta: ctx.currentTime + 6 };
     club.pulse = () => {
       if (!a.ctx || a.ctx.state !== 'running' || this.s !== s) return -1;
       const now = a.ctx.currentTime, K = s.kicks;
@@ -156,6 +160,7 @@ export class ClubSound {
     this.s = null;
     s.club.pulse = null; s.club.style = null;
     const g = s.g;
+    if (s.rec) s.rec.src.stop(this.amb.a.ctx.currentTime + 1.4);
     setTimeout(() => { try { g.disconnect(); } catch { /* ya no está */ } }, 1500);
   }
 
@@ -176,8 +181,42 @@ export class ClubSound {
     if (s.pan) s.pan.pan.setTargetAtTime(this.amb.pan(env, club.x, club.z) * 0.7, t, 0.3);
     if (!on) { s.off += dt; if (s.off > 3) this.stop(); return; }
     s.off = 0;
-    if (s.next < t) { s.next = t + 0.06; s.kicks.length = 0; } // el juego estuvo en pausa
-    while (s.next < t + 0.35) this.tick(s);
+    if (!s.rec && s.next < t) { s.next = t + 0.06; s.kicks.length = 0; } // el juego estuvo en pausa
+    while (!this.graba(s, t) && s.next < t + 0.35) this.tick(s);
+  }
+
+  // la pista grabada del estilo que toca. Devuelve false si hay que tocar la fabricada
+  graba(s, t) {
+    const a = this.amb.a, ctx = a.ctx;
+    if (!s.rec) {
+      if (s.step || s.bar) return false; // un tramo fabricado ya empezado se termina
+      const cual = GRABADAS[s.style], buf = pistaLista(cual);
+      if (!buf) { cargaPista(ctx, cual); return t < s.hasta && !pistaCaida(ctx, cual); } // recién llegaste: un momento, que ya baja
+      this.pone(s, cual, buf, s.next);
+    }
+    const r = s.rec, P = PISTAS[r.cual], beat = 60 / P.bpm;
+    // los bombos, para las luces: el tramo que se repite dura un número entero de tiempos, así que la cuenta sigue derecho
+    while (r.t0 + P.golpe + r.n * beat < t + 0.35) { const k = r.t0 + P.golpe + r.n++ * beat; if (k > t - 0.5) s.kicks.push(k); if (s.kicks.length > 12) s.kicks.shift(); }
+    // después de una pasada entera entra la otra, cuando haya llegado; mientras tanto, esta se repite
+    const queda = r.t0 + P.vuelta[1] - t;
+    if (queda < 20) {
+      const otro = s.style === 'electro' ? 'dembow' : 'electro', cual = GRABADAS[otro], buf = pistaLista(cual);
+      if (!buf) cargaPista(ctx, cual);
+      else if (queda < 0.1) {
+        const compas = 4 * beat, en = r.t0 + P.golpe + Math.ceil((t + 0.1 - r.t0 - P.golpe) / compas) * compas; // en el primer tiempo de un compás
+        r.g.gain.setTargetAtTime(0, en, 0.5); r.src.stop(en + 4);
+        while (s.kicks.length && s.kicks[s.kicks.length - 1] >= en) s.kicks.pop();
+        s.style = otro;
+        this.pone(s, cual, buf, en);
+      }
+    }
+    return true;
+  }
+  pone(s, cual, buf, en) {
+    const ctx = this.amb.a.ctx, g = ctx.createGain();
+    g.gain.value = FUERZA; g.connect(s.inp);
+    cargaPista(ctx, cual); // (la deja como la última usada)
+    s.rec = { cual, g, n: 0, ...tocaPista(ctx, cual, buf, g, 0, en) };
   }
 
   // un paso (semicorchea) del compás

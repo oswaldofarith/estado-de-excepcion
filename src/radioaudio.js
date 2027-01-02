@@ -2,10 +2,10 @@
 // el teléfono en mono, para no llenar la memoria: cuatro minutos ocupan unos 23 MB en mono y 46 en estéreo.
 const SR = 24000;
 
-export async function decode(bytes, mono, ctx) {
+export async function decode(bytes, mono, ctx, sr = SR) { // sr: la usan los sonidos del juego (sonidos.js)
   let c = ctx;
   const Off = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
-  try { c = new Off(1, 1, SR); } catch { /* sin contexto a 24 kHz: el que haya */ }
+  try { c = new Off(1, 1, sr); } catch { /* sin contexto a esa frecuencia: el que haya */ }
   if (!c) throw new Error('sin audio');
   // decodeAudioData se queda con los bytes: se le da una copia
   let buf = await new Promise((ok, no) => { const p = c.decodeAudioData(bytes.slice(0), ok, no); if (p && p.then) p.then(ok, no); });

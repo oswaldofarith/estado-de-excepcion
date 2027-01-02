@@ -1,19 +1,22 @@
-// Sonido del juego con Web Audio. Casi todo se sintetiza aquí mismo; lo único grabado es el motor y el arranque del vehículo que
-// se maneja (motormuestras.js, hechos con Higgsfield), así que no hay licencias de terceros de por medio.
+// Sonido del juego con Web Audio. Casi todo se sintetiza aquí mismo; lo grabado está hecho con Higgsfield para este juego, así que
+// no hay licencias de terceros de por medio: el motor y el arranque del vehículo que se maneja (motormuestras.js) y los frenazos,
+// choques, explosiones, golpes, la gente y las músicas (sonidos.js). Mientras algo grabado llega, o si no llega, suena el sintetizado.
 // Motor sintetizado (el de los carros que pasan, y el propio mientras llega el grabado), ruido de llantas y viento, chirrido de llantas, golpes con
 // latas y vidrios, puertas, arranque, pito, frenos de aire de los buses, pasos, lluvia (afuera, sobre el techo
 // del carro, plumas y llantas en la calle mojada), olas del río y el ambiente de cada zona (ambiente.js).
 // Arranca con el toque de "Jugar" (iOS lo exige).
 //
-// Canales: todo pasa por `master` (volumen general y silencio). Debajo hay tres con su propio volumen:
+// Canales: todo pasa por `master` (volumen general y silencio). Debajo hay cuatro con su propio volumen:
 //   fx    → motor, llantas, golpes, pito, sirenas, pasos
 //   amb   → calle, lluvia, río, gente, animales (dentro del carro suena más apagado: `cabin`)
 //   radioBus → la radio del carro (radio.js)
+//   musBus → la música del juego: peleas, persecuciones y la de fondo (musica.js)
 // Los volúmenes (0 a 100) se guardan en este navegador ('gye-volumen') y se cambian en Opciones.
 import { esMovil } from './equipo.js';
 import { Ambiente } from './ambiente.js';
 import { maxDe, fichaDe } from './fichas.js';
 import { MotorMuestras, motorDe, cargaMotor, motorListo } from './motormuestras.js';
+import { cargaBanco, bancoListo, escoge } from './sonidos.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
@@ -23,6 +26,7 @@ export const VOLUMES = [
   { key: 'carro', icon: '🚗', label: 'Motor y carro', def: 80 },
   { key: 'ambiente', icon: '🌧️', label: 'Calle, lluvia y ambiente', def: 80 },
   { key: 'radio', icon: '📻', label: 'Radio', def: 80 },
+  { key: 'musica', icon: '🎵', label: 'Música del juego', def: 80 },
 ];
 const VOL_KEY = 'gye-volumen';
 
@@ -44,7 +48,7 @@ export class CityAudio {
   }
 
   // ganancia de cada canal según su volumen (80 = como salió de fábrica)
-  busGain(key) { return this.solo && (key === 'ambiente' || key === 'radio') ? 0 : key === 'general' ? this.vol.general / 100 : this.vol[key] / 80; }
+  busGain(key) { return this.solo && key !== 'general' && key !== 'carro' ? 0 : key === 'general' ? this.vol.general / 100 : this.vol[key] / 80; }
   // volumen de la voz de los locutores (speechSynthesis no pasa por Web Audio)
   get voiceVol() { return this.muted ? 0 : clamp((this.vol.general / 80) * (this.vol.radio / 80), 0, 1); }
 
@@ -56,7 +60,7 @@ export class CityAudio {
     if (this.ctx) {
       const t = this.ctx.currentTime;
       if (key === 'general') { if (!this.muted) this.master.gain.setTargetAtTime(this.busGain('general'), t, 0.04); }
-      else ({ carro: this.fx, ambiente: this.ambOut, radio: this.radioBus })[key].gain.setTargetAtTime(this.busGain(key), t, 0.04);
+      else ({ carro: this.fx, ambiente: this.ambOut, radio: this.radioBus, musica: this.musBus })[key].gain.setTargetAtTime(this.busGain(key), t, 0.04);
     }
     return ok;
   }
@@ -67,7 +71,7 @@ export class CityAudio {
     if (this.solo) return;
     this.solo = true;
     if (!this.ctx) return; // lo que falta lo pone start()
-    for (const b of [this.ambOut, this.radioBus]) { b.gain.cancelScheduledValues(this.ctx.currentTime); b.gain.value = 0; }
+    for (const b of [this.ambOut, this.radioBus, this.musBus]) { b.gain.cancelScheduledValues(this.ctx.currentTime); b.gain.value = 0; }
     this.aclara(1.8);
   }
 
@@ -98,6 +102,7 @@ export class CityAudio {
     this.fx = ctx.createGain(); this.fx.gain.value = this.busGain('carro'); this.fx.connect(this.master);
     this.ambOut = ctx.createGain(); this.ambOut.gain.value = this.busGain('ambiente'); this.ambOut.connect(this.master);
     this.radioBus = ctx.createGain(); this.radioBus.gain.value = this.busGain('radio'); this.radioBus.connect(this.master);
+    this.musBus = ctx.createGain(); this.musBus.gain.value = this.busGain('musica'); this.musBus.connect(this.master);
     // la calle oída desde dentro del carro: más baja y sin agudos (vidrios arriba)
     this.cabin = ctx.createBiquadFilter(); this.cabin.type = 'lowpass'; this.cabin.frequency.value = 16000; this.cabin.Q.value = 0.5;
     this.amb = ctx.createGain(); this.amb.gain.value = 1;
@@ -261,6 +266,8 @@ export class CityAudio {
       for (let i = 0; i < 3; i++) this.blip({ f0: 2600 + i * 320, f1: 3500 + i * 260, dur: 0.09, vol: 0.07, at: i * 0.12, bus: this.ambOut });
     } else if (key === 'radio') {
       [330, 415, 494].forEach((f, i) => this.blip({ type: 'triangle', f0: f, f1: f, dur: 0.24, vol: 0.09, at: i * 0.11, bus: this.radioBus }));
+    } else if (key === 'musica') {
+      [220, 262, 330, 440].forEach((f, i) => this.blip({ type: 'triangle', f0: f, f1: f, dur: 0.3, vol: 0.09, at: i * 0.13, bus: this.musBus }));
     } else {
       this.blip({ f0: 660, f1: 660, dur: 0.16, vol: 0.1, bus: this.master });
       this.blip({ f0: 880, f1: 880, dur: 0.2, vol: 0.09, at: 0.13, bus: this.master });
@@ -325,6 +332,52 @@ export class CityAudio {
     if (out) src.connect(fl).connect(g).connect(out); else this.route(src.connect(fl).connect(g), bus || this.fx, pan);
     src.start(t, R() * 1.2); src.stop(t + dur + 0.03);
     this.track(src);
+  }
+
+  // un sonido grabado corto (sonidos.js). Devuelve la fuente, o null si todavía no llega: entonces quien lo pide hace sonar el
+  // sintetizado, y el grabado queda pedido para la próxima
+  grabada(banco, clave, { vol = 1, tono = 1, at = 0, pan = 0, bus } = {}) {
+    const buf = bancoListo(banco);
+    if (!buf) { cargaBanco(this.ctx, banco); return null; }
+    const ctx = this.ctx, t = ctx.currentTime + at, [ini, dur] = escoge(banco, clave);
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; src.playbackRate.value = tono; g.gain.value = vol;
+    this.route(src.connect(g), bus || this.fx, pan);
+    src.start(t, ini); src.stop(t + dur / tono);
+    this.track(src);
+    return src;
+  }
+
+  // un choque, según lo fuerte que fue: toque, lata que se arruga, o vidrios y pedazos que caen
+  choque(strength) {
+    const t = this.ctx.currentTime, seguido = t - (this.choqueT ?? -9) < 1.2; // rebotando contra lo mismo no se repite el estruendo
+    const clave = strength > 13 && !seguido ? 'choque3' : strength > 7.5 ? 'choque2' : 'choque1';
+    if (!this.grabada('carro', clave, { vol: clamp(0.45 + strength / 26, 0.5, 1.15), tono: 0.94 + R() * 0.12 })) return false;
+    if (clave === 'choque3') this.choqueT = t;
+    return true;
+  }
+
+  // el chirrido de las llantas: una de las frenadas grabadas, que se repite mientras dure. k: 0 a 1. Devuelve false si no ha llegado
+  frenazo(k, slip, wet, pesado) {
+    const ctx = this.ctx, t = ctx.currentTime, c = this.chirrido, buf = bancoListo('carro');
+    if (!buf) return false;
+    if (k > 0.02) {
+      if (c) c.fin = 0;
+      else {
+        const [ini, dur] = escoge('carro', 'frenazo'), src = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        src.buffer = buf; src.loop = true; src.loopStart = ini; src.loopEnd = ini + dur;
+        g.gain.value = 0; f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.value = 9000;
+        src.connect(f).connect(g).connect(this.fx); src.start(t, ini + R() * dur * 0.8);
+        this.chirrido = { src, g, f, fin: 0, base: 0.96 + R() * 0.08 };
+      }
+    } else if (!c) return true;
+    else if (!c.fin) c.fin = t + 0.5; // se apaga; si vuelve a patinar antes, sigue la misma
+    else if (t > c.fin) { c.src.stop(t); this.chirrido = null; return true; }
+    const q = this.chirrido, S = (p, v, h) => p.setTargetAtTime(v, t, h);
+    S(q.g.gain, k * 0.5 * (1 - wet * 0.55), k > 0.02 ? 0.05 : 0.09); // mojado, patina más callado y sin el agudo
+    S(q.f.frequency, 9000 - wet * 6500, 0.1);
+    S(q.src.playbackRate, q.base * (pesado ? 0.8 : 1) * (0.94 + clamp(slip, 0, 12) * 0.012), 0.08);
+    return true;
   }
 
   thud(strength) {
@@ -403,7 +456,8 @@ export class CityAudio {
   boom(dist) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const ctx = this.ctx, t = ctx.currentTime;
-    const k = clamp(1 - dist / 260, 0.05, 1);
+    const k = clamp(1 - dist / 260, 0.05, 1), lejos = dist > 95;
+    if (this.grabada('explosion', lejos ? 'lejos' : 'cerca', { vol: lejos ? 0.2 + k * 0.9 : 0.25 + k, tono: 0.95 + R() * 0.1, at: lejos ? dist / 340 : 0 })) return;
     const src = ctx.createBufferSource(); src.buffer = this.brown;
     const f = ctx.createBiquadFilter(); f.type = 'lowpass';
     f.frequency.setValueAtTime(1800 * k + 200, t); f.frequency.exponentialRampToValueAtTime(90, t + 1.6);
@@ -556,12 +610,13 @@ export class CityAudio {
       // llantas
       const slip = vehicle.slip || 0;
       const screech = sp > 4 ? clamp((slip - 2.2) / 6, 0, 1) + (vehicle.braking && sp > 9 ? 0.5 : 0) : 0;
-      S(this.skid.g.gain, clamp(screech, 0, 1) * 0.22, 0.05);
+      const big = !!vehicle.metro || !!vehicle.t.trailer || !!vehicle.t.big;
+      const grabado = !env.soloMotor && this.frenazo(clamp(screech, 0, 1), slip, wet, big);
+      S(this.skid.g.gain, grabado ? 0 : clamp(screech, 0, 1) * 0.22, 0.05);
       S(this.skid.f.frequency, 1600 + Math.sin(t * 13) * 180 + slip * 30 - wet * 500, 0.05);
       // calle mojada: el agua que levantan las llantas
       S(this.spray.g.gain, clamp(wet * 1.4, 0, 1) * clamp(sp / 16, 0, 1.2) * 0.06, 0.2);
       // bus o tráiler que se detiene: sueltan el aire de los frenos
-      const big = !!vehicle.metro || !!vehicle.t.trailer || !!vehicle.t.big;
       if (sp > 4) this.wasFast = !env.soloMotor;
       else if (sp < 0.6 && this.wasFast) { this.wasFast = false; if (big && !dead) this.airBrake(0.07); }
       // lluvia sobre el techo y las plumas
@@ -573,7 +628,7 @@ export class CityAudio {
       // golpes
       this.hitCool -= dt;
       const imp = Math.max(vehicle.impact, vehicle.choque || 0); // suena lo que fue el choque, aunque adentro casi no se sienta
-      if (imp > 4 && this.hitCool <= 0) { this.thud(imp); this.hitCool = 0.3; }
+      if (imp > 4 && this.hitCool <= 0) { if (!this.choque(imp)) this.thud(imp); this.hitCool = 0.3; }
     } else {
       S(this.spray.g.gain, 0, 0.2);
       S(this.roof.g.gain, 0, 0.25);
@@ -593,6 +648,18 @@ export class CityAudio {
       S(this.boxer.gain, 0, 0.15);
       S(this.soplador.g.gain, 0, 0.15);
       S(this.skid.g.gain, 0, 0.05);
+      if (this.chirrido) this.frenazo(0, 0, wet);
+    }
+    // lo grabado se baja cuando va a hacer falta: manejando, los frenazos y choques; con un carro que arde o muy golpeado, las
+    // explosiones; a pie un rato, los golpes (los pide fight.js)
+    if (!env.soloMotor) {
+      this.pideT = (this.pideT ?? 4) - dt;
+      if (this.pideT <= 0) {
+        this.pideT = 1;
+        if (vehicle) cargaBanco(this.ctx, 'carro');
+        else if (!this.solo) cargaBanco(this.ctx, 'golpes');
+        if (burn || (vehicle && (vehicle.damage || 0) > 0.45)) cargaBanco(this.ctx, 'explosion');
+      }
     }
     // el carro de la calle más cercano: se oye pasar (los eléctricos, apenas las llantas)
     if (near && this.passPan && env.ear && near.x !== undefined) S(this.passPan.pan, clamp(((near.x - env.ear.x) * env.ear.rx + (near.z - env.ear.z) * env.ear.rz) / 22, -1, 1), 0.12);

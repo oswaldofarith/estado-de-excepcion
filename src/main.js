@@ -71,6 +71,7 @@ import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
 import { Missions } from './missions.js';
 import { Musica } from './musica.js';
+import { Algarabia } from './algarabia.js';
 import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
@@ -141,7 +142,7 @@ const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
 const salpica = new Salpica(scene, { tier: look.tier, lowSpec, sound }); // el agua que tiran las llantas al pisar un charco (salpica.js)
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo, militares, umos, vestuario, entradas;
+let algarabia, traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo, militares, umos, vestuario, entradas;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -432,6 +433,7 @@ async function boot() {
   }
   // «Las Cafivas» (cafivas.js): peleas, música, la hora, el salto al comienzo y el carro cuando queda destrozado
   Object.assign(missions, { fight, daynight, musica: new Musica(sound, radio), camK: 1 });
+  algarabia = new Algarabia(sound, fight);
   missions.onSalto = (m, done) => travelTo({ x: m.salto.x, z: m.salto.z, name: m.salto.name }, { x: m.salto.road[0], z: m.salto.road[1] }, { hora: m.salto.hora, aPie: true, done });
   // repetir una misión completada (historial.js): te deja frente a quien la da, en tu carro si la misión lo pide y vas en él
   missions.onIr = (p, m, done) => travelTo({ x: p.x + Math.cos(p.h + Math.PI) * 3, z: p.z + Math.sin(p.h + Math.PI) * 3, name: p.label }, { x: p.x, z: p.z }, { aPie: !m.car, done });
@@ -472,7 +474,7 @@ async function boot() {
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
-  // volumen por canal (general, carro, calle, radio): se oye una muestra al moverlo aunque el juego esté en pausa
+  // volumen por canal (general, carro, calle, radio, música): se oye una muestra al moverlo aunque el juego esté en pausa
   let volT = 0;
   options.volume = {
     items: VOLUMES,
@@ -1563,7 +1565,7 @@ function frame(now) {
     if (ml && !enPrueba) hud.toast(`<b>${escH(ml.name)}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
   }
   sound.update(dt, soundEnv(dt));
-  if (!enPrueba) radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
+  if (!enPrueba) { radio.update(dt, { vehicle: player.vehicle, muted: sound.muted }); musicaYGente(dt); }
   hud.update(dt, player);
   updateCamera(dt);
   if (corte) { corte = false; if (!vacio) { traffic.p3d.emite(camera); traffic.crowd.flush(0); } } // la gente se escogió con la cámara de antes del corte
@@ -1750,4 +1752,16 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { LUGARES, skids, alumbra, interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+// la música del juego (musica.js) y la gente que mira una pelea (algarabia.js)
+function musicaYGente(dt) {
+  const am = missions.active, paso = am && !missions.talk.isOpen && am.m.steps[am.i];
+  const caf = missions.caf, enRuedo = !!caf && caf.cerca === 'pelea', club = sound.ambiente.club.s;
+  missions.musica.update(dt, {
+    nivel: police.level, perdido: police.hidden, alcanza: !!paso && paso.type === 'chase', pelea: !!fight.threat || !!(fight.duel && !fight.duel.over), hour: daynight.hour,
+    // ya hay otra música: la radio prendida, la discoteca, la cumbia de los Cangrejales o el parlante de un vecino
+    ocupado: (!!player.vehicle && radio.on && radio.idx >= 0 && sound.vol.radio > 0) || !!(club && club.near > 0.04) || cangrejales.cumbia > 0.01 || !!sound.ambiente.music,
+  });
+  algarabia.update(dt, { ruedo: enRuedo ? caf.ring.length : 0, peds: traffic.peds, pos: player.pos, viene: enRuedo });
+}
+
+window.__gye = { get algarabia() { return algarabia; }, LUGARES, skids, alumbra, interior: { yo, casas }, radioPrefs, adminPrefs, get vestuario() { return vestuario; }, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get prueba() { return prueba; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

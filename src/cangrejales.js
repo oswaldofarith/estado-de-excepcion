@@ -951,7 +951,8 @@ export class Cangrejales {
     // música: más fuerte de noche y de cerca; dentro del carro se oye apagada
     if (this.music) {
       const prox = Math.max(0, 1 - far / 150);
-      this.music.update(0.32 * prox * prox * (0.3 + 0.7 * n) * (o.vehicle ? 0.55 : 1), !!o.vehicle || far > 60);
+      this.cumbia = 0.32 * prox * prox * (0.3 + 0.7 * n) * (o.vehicle ? 0.55 : 1); // (la música de fondo del juego se aparta: main.js)
+      this.music.update(this.cumbia, !!o.vehicle || far > 60);
     }
     if (far > 330) { this.sit.count = 0; this.walk.count = 0; this.walkers.length = 0; this.sel = this.cookSel = this.tripSel = null; if (this.vivos.size) this.despide(() => true); return; }
     // los que comen: los asientos más cercanos que están ocupados (de noche, casi todos)

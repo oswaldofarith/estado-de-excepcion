@@ -676,7 +676,8 @@ export class Cafivas {
     // la música de cada momento
     if (mis.musica) {
       mis.musica.pon(!st || mis.talk.isOpen ? null : st.type === 'pelea' ? 'combate' : st.type === 'huida' ? 'persecucion' : null);
-      mis.musica.update(dt);
+      const viene = st && a.m.steps.slice(a.i).find((x) => x.type === 'pelea' || x.type === 'huida'); // la que sigue, que vaya bajando
+      if (viene) mis.musica.prepara(viene.type === 'pelea' ? 'combate' : 'persecucion');
     }
     const pelea = !!st && st.type === 'pelea';
     const alto = typeof innerHeight !== 'undefined' && innerHeight > innerWidth;
