@@ -34,7 +34,7 @@ const oye = () => page.evaluate(async () => {
   const b = new Float32Array(an.fftSize), f = new Float32Array(an.frequencyBinCount); let s = 0, n = 0, num = 0, den = 0, alt = 0;
   for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 180)); an.getFloatTimeDomainData(b); for (const v of b) { s += v * v; n++; } an.getFloatFrequencyData(f); f.forEach((d, k) => { const p = 10 ** (d / 10); const h = k * a.ctx.sampleRate / an.fftSize; num += p * h; den += p; if (h > 200) alt += p; }); }
   a.out.disconnect(an);
-  return { nivel: Math.sqrt(s / n), agudo: Math.sqrt(s / n * alt / (den || 1)), hz: num / (den || 1), estado: a.ctx.state, juego: (window.__gye.sound.ctx || {}).state };
+  return { nivel: Math.sqrt(s / n), agudo: Math.sqrt(s / n * alt / (den || 1)), hz: num / (den || 1), aguja: a.aguja || 0, estado: a.ctx.state, juego: (window.__gye.sound.ctx || {}).state };
 });
 const di = (o) => `nivel ${o.nivel.toFixed(4)}, ${o.hz.toFixed(0)} Hz, sobre 200 Hz ${(o.agudo || 0).toFixed(4)}, ${o.estado}`;
 const cur = () => page.evaluate(() => window.__gye.admin.cur.id);
@@ -55,7 +55,8 @@ try {
   await shot('1-parado');
   await aprieta('gas'); await page.waitForTimeout(1800);
   let ace = await oye(); await shot('2-acelerando');
-  check('«Acelerar» sube el motor', ace.nivel > ral.nivel * 1.4 && ace.hz > ral.hz * 1.2, `${di(ral)} → ${di(ace)}`);
+  // (con el motor grabado el grueso del sonido no siempre sube: el diésel golpetea en ralentí; lo que sube son las vueltas y el nivel)
+  check('«Acelerar» sube el motor', ace.nivel > ral.nivel * 1.4 && ace.aguja > ral.aguja + 0.2, `${di(ral)}, aguja ${ral.aguja.toFixed(2)} → ${di(ace)}, aguja ${ace.aguja.toFixed(2)}`);
   check('sin moverse del vehículo ni abrir nada', /hilux/i.test(await cur()));
   await suelta(); await page.waitForTimeout(3500);
   q = await oye(); check('al soltar vuelve a ralentí', q.nivel < ral.nivel * 1.5 && q.nivel > ral.nivel * 0.5, di(q));

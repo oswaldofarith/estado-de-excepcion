@@ -8,7 +8,7 @@ const cla = (v, a, b) => Math.max(a, Math.min(b, v));
 const BASE = './motores/';
 
 // min y max: las vueltas de verdad con la aguja del juego en 0,14 y en 1. capas: [vueltas donde manda, vueltas de la grabación,
-// segundo donde empieza, cuánto dura]. sube: lo mismo, el motor forzado. esf: cuánto suena esa. arr: el arranque y su volumen.
+// segundo donde empieza, cuánto dura]. sube: lo mismo, el motor forzado. esf: cuánto suena esa. ral: más bajo en ralentí (1 si no dice). arr: el arranque y su volumen.
 export const MOTORES = {
   // gasolina de cuatro cilindros de hoy: la mayoría (y los híbridos, cuando prenden)
   c4: { min: 800, max: 6300, vol: 2.6, capas: [[800, 600.5, 0.09, 4.196313], [2300, 2227.6, 4.46631, 3.447625], [4100, 4148.6, 8.09394, 1.099156], [6000, 9299.7, 9.37309, 1.348437]], sube: [3946.2, 10.90153, 1.702906], esf: 1, arr: [12.79444, 2.5, 0.5] },
@@ -25,7 +25,7 @@ export const MOTORES = {
   // V8 de antes: Impala 64, Ford F-600, chiva
   v8v: { min: 550, max: 4000, vol: 2.6, capas: [[550, 491.3, 0.09, 2.808875], [1300, 1177.9, 3.07888, 1.528094], [3200, 3053.2, 6.81716, 1.355938]], sube: [3891.4, 4.78697, 1.850188], esf: 1, arr: [8.36309, 2.5, 0.7] },
   // turbodiésel liviano: Hilux, D-Max, Poer, Z9, Tasman, Pregio, ambulancia
-  dl: { min: 800, max: 4100, vol: 2.6, capas: [[800, 880.4, 0.09, 4.08925], [1850, 1871.2, 4.35925, 1.186406], [3800, 3916.3, 5.72566, 1.103094]], sube: [3566.2, 7.00875, 2.018937], esf: 0.8, arr: [9.21769, 2.0, 0.5] },
+  dl: { min: 800, max: 4100, vol: 4, ral: 0.5, capas: [[800, 880.4, 0.09, 4.08925], [1850, 1871.2, 4.35925, 1.186406], [3800, 3916.3, 5.72566, 1.103094]], sube: [3566.2, 7.00875, 2.018937], esf: 0.8, arr: [9.21769, 2.0, 0.5] },
   // diésel grande de seis cilindros: buses, Metrovía, camiones, tráiler, recolector, bomberos
   bus: { min: 600, max: 2300, vol: 2.4, capas: [[600, 791.6, 0.09, 3.79], [1000, 790.5, 4.06, 1.821562], [1850, 1753.6, 6.06156, 1.5055]], sube: [1976.6, 7.74706, 2.549844], esf: 1, arr: [10.48691, 2.5, 0.5] },
   // V8 diésel: las Chevrolet Kodiak
@@ -101,7 +101,7 @@ export class MotorMuestras {
       S(c.s.playbackRate, rv / c.v, 0.04);
     });
     S(this.tono.frequency, (700 + rpm * 2600 + carga * (2500 + rpm * 5000)) * brillo, 0.08); // al soltar el pie se apagan los agudos
-    S(this.sal.gain, vol * m.vol * (0.34 + rpm * 0.3) * (0.5 + 0.5 * Math.max(carga, rpm < 0.2 ? 0.55 : 0)) * (1 + 0.3 * e), vol ? 0.06 : 0.03);
+    S(this.sal.gain, vol * m.vol * (0.34 * (m.ral || 1) + rpm * 0.3) * (0.5 + 0.5 * Math.max(carga, rpm < 0.2 ? 0.55 : 0)) * (1 + 0.3 * e), vol ? 0.06 : 0.03);
   }
   // se apaga y suelta todo
   quita(k = 0.06) {
