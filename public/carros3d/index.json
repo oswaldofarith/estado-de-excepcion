@@ -182,6 +182,27 @@
   "url": ""
  },
  {
+  "id": "m_hino_dutro_furgon",
+  "title": "Hino Dutro con furgón cerrado (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hino_dutro_gas",
+  "title": "Hino Dutro con jaula de cilindros de gas (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hino_dutro_cerdos",
+  "title": "Hino Dutro con jaula de cerdos (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
   "id": "m_aymesa_andino",
   "title": "Aymesa Andino de 1972 (hecha para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
