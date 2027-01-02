@@ -1,0 +1,18 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "Admin: shineray_xy150 sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Shineray XY150-15\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"partes\":2}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": false,
+   "extra": "Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:4173/version.json?1798883986578"
+  }
+ ],
+ "medidas": {},
+ "fallas": 1
+}
