@@ -1,0 +1,77 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_aymesa_condor\",\"dir\":1,\"L\":541.07,\"s\":31.78,\"seg\":89.3,\"d\":6.98,\"en\":1,\"dy\":0.19,\"v\":64.86,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.44,\"z\":-1413.47,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":541.07,\"s\":31.68,\"seg\":89.3,\"d\":6.96,\"en\":1,\"dy\":0.22,\"v\":64.86,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.56,\"z\":-930.09,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_aymesa_condor\",\"dir\":1,\"L\":735.61,\"s\":42.9,\"seg\":117.09,\"d\":6.99,\"en\":1,\"dy\":0.19,\"v\":64.86,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.41,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":735.61,\"s\":42.53,\"seg\":117.09,\"d\":6.8,\"en\":1,\"dy\":0.19,\"v\":64.84,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.11,\"z\":-1451.84,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_aymesa_condor\",\"dir\":1,\"L\":1298.33,\"s\":81.65,\"seg\":197.48,\"d\":6.8,\"en\":1,\"dy\":0.18,\"v\":64.83,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.95,\"z\":-1697.32,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":1298.33,\"s\":73.8,\"seg\":197.48,\"d\":6.87,\"en\":1,\"dy\":0.18,\"v\":64.89,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.17,\"z\":-2956.95,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_aymesa_condor\",\"dir\":1,\"L\":1294.95,\"s\":73.57,\"seg\":196.99,\"d\":6.99,\"en\":1,\"dy\":0.17,\"v\":64.95,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.17,\"z\":-2948.62,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":1294.95,\"s\":81.47,\"seg\":196.99,\"d\":6.74,\"en\":1,\"dy\":0.19,\"v\":64.81,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.05,\"z\":-1692.96,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_aymesa_condor\",\"dir\":1,\"L\":176.33,\"s\":11.53,\"seg\":37.19,\"d\":6.91,\"en\":1,\"dy\":0.31,\"v\":64.87,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":527.89,\"z\":-5231.33,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":176.33,\"s\":11.35,\"seg\":37.19,\"d\":6.88,\"en\":1,\"dy\":0.2,\"v\":64.84,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.54,\"z\":-5093.27,\"dano\":0}"
+  },
+  {
+   "n": "vía 32",
+   "ok": false,
+   "extra": "{\"i\":32,\"n\":\"Avenida 5 de Junio\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":171.3,\"s\":13.07,\"seg\":36.47,\"d\":36.04,\"en\":1,\"dy\":0.24,\"v\":64.9,\"choques\":1,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":[0,false],\"duros\":[[34.2,17.9,1,\"mil_poer:police:1\",-1887,-661]],\"pega\":[34.2,14,-1887,-661],\"x\":-1886.9,\"z\":-661.53,\"dano\":0}"
+  },
+  {
+   "n": "vía 96",
+   "ok": false,
+   "extra": "{\"i\":96,\"n\":\"\",\"id\":\"m_aymesa_condor\",\"dir\":-1,\"L\":392.06,\"s\":38.28,\"seg\":68.01,\"d\":6.77,\"en\":1,\"dy\":0.14,\"v\":64.9,\"choques\":12,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"pega\":[6.3,28,2132,-4520],\"x\":2065.5,\"z\":-4436.92,\"dano\":0.01}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}

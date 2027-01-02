@@ -5,7 +5,7 @@
   {
    "n": "joystick: el carro va hacia donde apunta",
    "ok": true,
-   "extra": "{\"v\":6.95505708724717,\"h\":1.6598616904475558,\"x\":52.849884033203125,\"z\":-562.606689453125,\"fis\":true}"
+   "extra": "{\"v\":5.548831589363835,\"h\":1.6964277054059944,\"x\":52.88923645019531,\"z\":-563.4343872070312,\"fis\":true}"
   },
   {
    "n": "por debajo de un paso elevado: pasa entre las columnas",
@@ -15,12 +15,12 @@
   {
    "n": "bajar y volver a subir",
    "ok": true,
-   "extra": "{\"fuera\":true,\"d\":1.9855371760662586,\"dentro\":true}"
+   "extra": "{\"fuera\":true,\"d\":1.9855371760662524,\"dentro\":true}"
   },
   {
    "n": "tomar un carro con conductor y manejarlo",
    "ok": true,
-   "extra": "{\"tomado\":true,\"tipo\":\"m_chery_tiggo_2_pro\",\"fis\":true,\"v\":18.830153676632943}"
+   "extra": "{\"tomado\":true,\"tipo\":\"m_datsun_1200_chatarrera\",\"fis\":true,\"v\":11.01892257038118}"
   },
   {
    "n": "choque con un carro parado: daña a los dos (menos al más pesado) y lo empuja",
@@ -35,7 +35,7 @@
   {
    "n": "frenado desde afuera, sin gasolina y trasladado",
    "ok": true,
-   "extra": "{\"v\":20.267980887777856,\"frenado\":0.1807567485047532,\"seco\":2.6278657090015796e-8,\"lleno\":16.156443744755975,\"lejos\":19.52175252016086,\"y\":0.07782681514310352}"
+   "extra": "{\"v\":20.267980887777856,\"frenado\":0.1807567485047532,\"seco\":2.6278657090015796e-8,\"lleno\":16.156443744755975,\"lejos\":19.517976046037557,\"y\":0.07675587090045655}"
   },
   {
    "n": "arresto manejando",

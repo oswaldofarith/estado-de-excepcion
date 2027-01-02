@@ -5,7 +5,7 @@
   {
    "n": "sale en el tráfico con su modelo, su conductor y andando",
    "ok": true,
-   "extra": "{\"era\":\"ai\",\"max\":12.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_aymesa_condor#e2dcc8\"}"
+   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_aymesa_condor#a9bd9c\"}"
   },
   {
    "n": "sin errores en la consola",
@@ -15,10 +15,15 @@
  ],
  "medidas": {
   "el tráfico": {
-   "n": 72,
-   "vistas": 0,
+   "n": 59,
+   "vistas": 1,
    "parqueadas": 0,
-   "anda": []
+   "anda": [
+    [
+     25.49,
+     9.5
+    ]
+   ]
   }
  },
  "fallas": 0

@@ -12,7 +12,7 @@
   {
    "n": "arriba: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":10.88,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Aymesa Cóndor\",\"kind\":\"Sedán\"}}"
+   "extra": "{\"vel\":12.13,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Aymesa Cóndor\",\"kind\":\"Sedán\"}}"
   },
   {
    "n": "detras: se maneja y giran las ruedas",
