@@ -1,5 +1,5 @@
 {
- "rev": 1798867186031,
+ "rev": 1798867224465,
  "admin": {
   "sec": 2,
   "pal": 2,
@@ -61,7 +61,11 @@
    "nombre:m_ceibo_chongon": "Tahoe"
   },
   "pick": {},
-  "manejo": {}
+  "manejo": {
+   "m_chevrolet_vitara_4x4": {
+    "cg": 58
+   }
+  }
  },
  "radio": {
   "st": {
