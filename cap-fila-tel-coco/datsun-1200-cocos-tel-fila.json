@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "salen las tres con su modelo, y esta en el color de su lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_datsun_1200_cocos#70a6be\",\"tris\":[26693,19129,20579],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,4739]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[26693,19129,20579]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_datsun_1200_cocos#70a6be\",\"tris\":[26693,19129,20579],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,4739]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4739]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

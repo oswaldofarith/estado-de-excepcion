@@ -1,0 +1,30 @@
+{
+ "parte": "maneja",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":8.09,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Datsun 1200 chatarrera\",\"kind\":\"Camioneta\"}}"
+  },
+  {
+   "n": "detras: se maneja y giran las ruedas",
+   "ok": true,
+   "extra": "{\"vel\":8.09,\"y\":0.1,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Datsun 1200 chatarrera\",\"kind\":\"Camioneta\"}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

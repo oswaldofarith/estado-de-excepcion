@@ -1,0 +1,262 @@
+{
+ "parte": "ruta-m_datsun_1200",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":88.47,\"len\":1007.64,\"d\":11.98,\"avance\":0.99,\"dentro\":true,\"dano\":0.34,\"muerto\":false,\"el\":null,\"x\":583.62,\"z\":-771.81,\"sano\":true,\"level\":0,\"choques\":26,\"fuerte\":13,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[11.3,9.1,0.11,\"m_renault_duster:ai:0\",264,-687],[11.3,9.1,0.21,\"m_renault_duster:ai:0\",360,-651],[11.2,9.5,0.04,\"m_renault_duster:ai:0\",199,-710],[11,9.1,0.25,\"m_renault_duster:ai:0\",393,-638],[11,9.1,0.32,\"m_renault_duster:ai:0\",457,-613],[8.2,14,0.06,\"m_renault_duster:ai:0\",223,-701]],\"golpe\":0,\"ms\":1548.4,\"n\":5309,\"pico\":124.3,\"pega\":[11,11,457,-613]}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3190.55,\"d\":119.86,\"avance\":0.88,\"dentro\":true,\"dano\":0.65,\"muerto\":false,\"el\":null,\"x\":326.77,\"z\":-1641.82,\"sano\":true,\"level\":0,\"choques\":147,\"fuerte\":25,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[11.2,10.2,0.61,\"m_chevrolet_aveo_tx:ai:0\",274,-1588],[10.8,17.8,0.38,\"m_renault_duster:ai:0\",-310,-918],[9.8,7.7,0.4,\"m_renault_duster:ai:0\",-319,-921],[8.3,14.1,0.63,\"m_chevrolet_aveo_tx:ai:0\",297,-1611]],\"golpe\":0,\"ms\":3883.9,\"n\":17311,\"pico\":124.3,\"pega\":[7.2,7,302,-1616]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2263.06,\"d\":1238.5,\"avance\":0.32,\"dentro\":true,\"dano\":0.34,\"muerto\":false,\"el\":null,\"x\":501.86,\"z\":-1406.92,\"sano\":true,\"level\":0,\"choques\":176,\"fuerte\":45,\"atasco\":27,\"vuelco\":0,\"arreglos\":0,\"duros\":[[14.7,14.8,0.1,\"\",503,-1404],[10.5,17.9,0.03,\"\",534,-1479]],\"golpe\":0,\"ms\":6001.8,\"n\":29311,\"pico\":124.3,\"pega\":[6.2,3,501,-1404]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1796.2,\"d\":1383.62,\"avance\":0,\"dentro\":true,\"dano\":0.65,\"muerto\":false,\"el\":null,\"x\":500.57,\"z\":-1404.67,\"sano\":true,\"level\":0,\"choques\":212,\"fuerte\":52,\"atasco\":62,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":8207.3,\"n\":41313,\"pico\":124.3,\"pega\":[6.1,5,501,-1405]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 88.46666666666667,
+   "len": 1007.6444702148438,
+   "d": 11.983576296789833,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.34,
+   "muerto": false,
+   "el": null,
+   "x": 583.6245727539062,
+   "z": -771.8096923828125,
+   "sano": true,
+   "level": 0,
+   "choques": 26,
+   "fuerte": 13,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     11.3,
+     9.1,
+     0.11,
+     "m_renault_duster:ai:0",
+     264,
+     -687
+    ],
+    [
+     11.3,
+     9.1,
+     0.21,
+     "m_renault_duster:ai:0",
+     360,
+     -651
+    ],
+    [
+     11.2,
+     9.5,
+     0.04,
+     "m_renault_duster:ai:0",
+     199,
+     -710
+    ],
+    [
+     11,
+     9.1,
+     0.25,
+     "m_renault_duster:ai:0",
+     393,
+     -638
+    ],
+    [
+     11,
+     9.1,
+     0.32,
+     "m_renault_duster:ai:0",
+     457,
+     -613
+    ],
+    [
+     8.2,
+     14,
+     0.06,
+     "m_renault_duster:ai:0",
+     223,
+     -701
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1548.4000000000378,
+   "n": 5309,
+   "pico": 124.30000000000291,
+   "pega": [
+    11,
+    11,
+    457,
+    -613
+   ]
+  },
+  "2": {
+   "s": 200,
+   "len": 3190.554931640625,
+   "d": 119.85868375320531,
+   "avance": 0.8779342723004695,
+   "dentro": true,
+   "dano": 0.65,
+   "muerto": false,
+   "el": null,
+   "x": 326.77032470703125,
+   "z": -1641.8189697265625,
+   "sano": true,
+   "level": 0,
+   "choques": 147,
+   "fuerte": 25,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     11.2,
+     10.2,
+     0.61,
+     "m_chevrolet_aveo_tx:ai:0",
+     274,
+     -1588
+    ],
+    [
+     10.8,
+     17.8,
+     0.38,
+     "m_renault_duster:ai:0",
+     -310,
+     -918
+    ],
+    [
+     9.8,
+     7.7,
+     0.4,
+     "m_renault_duster:ai:0",
+     -319,
+     -921
+    ],
+    [
+     8.3,
+     14.1,
+     0.63,
+     "m_chevrolet_aveo_tx:ai:0",
+     297,
+     -1611
+    ]
+   ],
+   "golpe": 0,
+   "ms": 3883.9000000019005,
+   "n": 17311,
+   "pico": 124.30000000000291,
+   "pega": [
+    7.2,
+    7,
+    302,
+    -1616
+   ]
+  },
+  "3": {
+   "s": 200,
+   "len": 2263.064208984375,
+   "d": 1238.501187558791,
+   "avance": 0.3249336870026525,
+   "dentro": true,
+   "dano": 0.34,
+   "muerto": false,
+   "el": null,
+   "x": 501.86224365234375,
+   "z": -1406.9166259765625,
+   "sano": true,
+   "level": 0,
+   "choques": 176,
+   "fuerte": 45,
+   "atasco": 27,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     14.7,
+     14.8,
+     0.1,
+     "",
+     503,
+     -1404
+    ],
+    [
+     10.5,
+     17.9,
+     0.03,
+     "",
+     534,
+     -1479
+    ]
+   ],
+   "golpe": 0,
+   "ms": 6001.800000002651,
+   "n": 29311,
+   "pico": 124.30000000000291,
+   "pega": [
+    6.2,
+    3,
+    501,
+    -1404
+   ]
+  },
+  "4": {
+   "s": 200,
+   "len": 1796.196533203125,
+   "d": 1383.615035102859,
+   "avance": 0.0016722408026755853,
+   "dentro": true,
+   "dano": 0.65,
+   "muerto": false,
+   "el": null,
+   "x": 500.56829833984375,
+   "z": -1404.668701171875,
+   "sano": true,
+   "level": 0,
+   "choques": 212,
+   "fuerte": 52,
+   "atasco": 62,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 8207.300000003728,
+   "n": 41313,
+   "pico": 124.30000000000291,
+   "pega": [
+    6.1,
+    5,
+    501,
+    -1405
+   ]
+  },
+  "total": {
+   "s": 688.4666666666667,
+   "m": 8257.460144042969,
+   "kmh": 43.17835264629808
+  }
+ }
+}

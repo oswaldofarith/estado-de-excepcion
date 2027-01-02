@@ -1,0 +1,286 @@
+{
+ "parte": "ruta-m_datsun_1200",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":80.1,\"len\":1007.64,\"d\":11.76,\"avance\":0.99,\"dentro\":true,\"dano\":0.14,\"muerto\":false,\"el\":null,\"x\":583.09,\"z\":-772.26,\"sano\":true,\"level\":0,\"choques\":7,\"fuerte\":4,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.9,16.7,0.1,\"basura:ai:3\",542,-672],[9.3,10.5,0.14,\"basura:ai:6\",563,-725],[8.3,6.1,0.12,\"basura:ai:0\",553,-701]],\"golpe\":0,\"ms\":1111.5,\"n\":4807,\"pico\":103.3,\"pega\":[9.3,9,563,-725]}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":53.7,\"len\":3191.58,\"d\":679.51,\"avance\":0.24,\"dentro\":false,\"dano\":0.41,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":94.53,\"z\":-885.09,\"sano\":true,\"level\":0,\"choques\":34,\"fuerte\":15,\"atasco\":1,\"vuelco\":1.3,\"arreglos\":0,\"duros\":[[13.4,2.4,0.36,\"m_datsun_1200_chatarrera:ai:0,mil_poer:police:9\",121,-891],[12.2,10.5,0.3,\"m_datsun_1200_chatarrera:ai:0\",122,-891],[10.3,16.8,0.18,\"pol_tasman:police:23\",373,-798],[9,11.1,0.41,\"pol_tasman:police:4,m_datsun_1200_chatarrera:ai:0\",97,-886],[8.5,18,0.22,\"pol_tasman:police:22\",272,-840],[8.5,17.9,0.25,\"pol_tasman:police:23\",158,-885]],\"golpe\":0,\"ms\":1889.1,\"n\":8032,\"pico\":103.3,\"pega\":[9,19,97,-886]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":98.3,\"len\":734.01,\"d\":12,\"avance\":0.98,\"dentro\":true,\"dano\":0.75,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.06,\"z\":-886.14,\"sano\":true,\"level\":0,\"choques\":90,\"fuerte\":36,\"atasco\":1,\"vuelco\":1.3,\"arreglos\":1,\"duros\":[[13.3,10.6,0.06,\"m_datsun_1200_chatarrera:ai:0\",29,-864],[12.2,9.9,0.3,\"m_datsun_1200_chatarrera:ai:0\",-169,-887],[12.1,9.9,0.56,\"m_datsun_1200_chatarrera:ai:0\",-426,-907],[12,9.8,0.25,\"m_datsun_1200_chatarrera:ai:0\",-131,-881],[12,9.8,0.42,\"m_datsun_1200_chatarrera:ai:0\",-290,-908],[12,9.8,0.61,\"m_datsun_1200_chatarrera:ai:0\",-465,-898]],\"golpe\":0.7,\"ms\":3223.9,\"n\":13931,\"pico\":103.3,\"pega\":[11.7,12,-589,-879]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":89.93,\"len\":1126.31,\"d\":11.98,\"avance\":0.99,\"dentro\":true,\"dano\":0.77,\"muerto\":false,\"el\":null,\"x\":-306.99,\"z\":-275.14,\"sano\":true,\"level\":0,\"choques\":223,\"fuerte\":37,\"atasco\":1,\"vuelco\":1.3,\"arreglos\":1,\"duros\":[],\"golpe\":0.7,\"ms\":4083.5,\"n\":19330,\"pico\":103.3,\"pega\":[6,35,-694,-939]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 80.1,
+   "len": 1007.6444702148438,
+   "d": 11.756586250729264,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.14,
+   "muerto": false,
+   "el": null,
+   "x": 583.0941772460938,
+   "z": -772.2560424804688,
+   "sano": true,
+   "level": 0,
+   "choques": 7,
+   "fuerte": 4,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.9,
+     16.7,
+     0.1,
+     "basura:ai:3",
+     542,
+     -672
+    ],
+    [
+     9.3,
+     10.5,
+     0.14,
+     "basura:ai:6",
+     563,
+     -725
+    ],
+    [
+     8.3,
+     6.1,
+     0.12,
+     "basura:ai:0",
+     553,
+     -701
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1111.5000000008004,
+   "n": 4807,
+   "pico": 103.30000000000291,
+   "pega": [
+    9.3,
+    9,
+    563,
+    -725
+   ]
+  },
+  "2": {
+   "s": 53.7,
+   "len": 3191.57666015625,
+   "d": 679.5119579929797,
+   "avance": 0.2375586854460094,
+   "dentro": false,
+   "dano": 0.41,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": 94.52565002441406,
+   "z": -885.0941772460938,
+   "sano": true,
+   "level": 0,
+   "choques": 34,
+   "fuerte": 15,
+   "atasco": 1,
+   "vuelco": 1.3000000000003769,
+   "arreglos": 0,
+   "duros": [
+    [
+     13.4,
+     2.4,
+     0.36,
+     "m_datsun_1200_chatarrera:ai:0,mil_poer:police:9",
+     121,
+     -891
+    ],
+    [
+     12.2,
+     10.5,
+     0.3,
+     "m_datsun_1200_chatarrera:ai:0",
+     122,
+     -891
+    ],
+    [
+     10.3,
+     16.8,
+     0.18,
+     "pol_tasman:police:23",
+     373,
+     -798
+    ],
+    [
+     9,
+     11.1,
+     0.41,
+     "pol_tasman:police:4,m_datsun_1200_chatarrera:ai:0",
+     97,
+     -886
+    ],
+    [
+     8.5,
+     18,
+     0.22,
+     "pol_tasman:police:22",
+     272,
+     -840
+    ],
+    [
+     8.5,
+     17.9,
+     0.25,
+     "pol_tasman:police:23",
+     158,
+     -885
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1889.1000000010972,
+   "n": 8032,
+   "pico": 103.30000000000291,
+   "pega": [
+    9,
+    19,
+    97,
+    -886
+   ]
+  },
+  "3": {
+   "s": 98.3,
+   "len": 734.0059814453125,
+   "d": 11.998998522722914,
+   "avance": 0.9795918367346939,
+   "dentro": true,
+   "dano": 0.75,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.0643920898438,
+   "z": -886.1438598632812,
+   "sano": true,
+   "level": 0,
+   "choques": 90,
+   "fuerte": 36,
+   "atasco": 1,
+   "vuelco": 1.3000000000003769,
+   "arreglos": 1,
+   "duros": [
+    [
+     13.3,
+     10.6,
+     0.06,
+     "m_datsun_1200_chatarrera:ai:0",
+     29,
+     -864
+    ],
+    [
+     12.2,
+     9.9,
+     0.3,
+     "m_datsun_1200_chatarrera:ai:0",
+     -169,
+     -887
+    ],
+    [
+     12.1,
+     9.9,
+     0.56,
+     "m_datsun_1200_chatarrera:ai:0",
+     -426,
+     -907
+    ],
+    [
+     12,
+     9.8,
+     0.25,
+     "m_datsun_1200_chatarrera:ai:0",
+     -131,
+     -881
+    ],
+    [
+     12,
+     9.8,
+     0.42,
+     "m_datsun_1200_chatarrera:ai:0",
+     -290,
+     -908
+    ],
+    [
+     12,
+     9.8,
+     0.61,
+     "m_datsun_1200_chatarrera:ai:0",
+     -465,
+     -898
+    ]
+   ],
+   "golpe": 0.7001234386719416,
+   "ms": 3223.9000000009255,
+   "n": 13931,
+   "pico": 103.30000000000291,
+   "pega": [
+    11.7,
+    12,
+    -589,
+    -879
+   ]
+  },
+  "4": {
+   "s": 89.93333333333334,
+   "len": 1126.31494140625,
+   "d": 11.981417725015392,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.77,
+   "muerto": false,
+   "el": null,
+   "x": -306.98931884765625,
+   "z": -275.1435852050781,
+   "sano": true,
+   "level": 0,
+   "choques": 223,
+   "fuerte": 37,
+   "atasco": 1,
+   "vuelco": 1.3000000000003769,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 0.7001234386719416,
+   "ms": 4083.5000000005384,
+   "n": 19330,
+   "pico": 103.30000000000291,
+   "pega": [
+    6,
+    35,
+    -694,
+    -939
+   ]
+  },
+  "total": {
+   "s": 322.03333333333336,
+   "m": 6059.542053222656,
+   "kmh": 67.73942053079877
+  }
+ }
+}

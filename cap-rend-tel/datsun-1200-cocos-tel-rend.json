@@ -1,0 +1,76 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":24589,\"dmax\":20907,\"datsun\":26705}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":28511,\"dmax\":23803,\"datsun\":26693}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 106,
+   "tris": 241962,
+   "ms": 434
+  },
+  "arriba, un Haval H6": {
+   "calls": 114,
+   "tris": 266551,
+   "ms": 446
+  },
+  "arriba, la D-Max": {
+   "calls": 116,
+   "tris": 262869,
+   "ms": 440
+  },
+  "arriba, la Datsun": {
+   "calls": 116,
+   "tris": 268667,
+   "ms": 443
+  },
+  "detras, nada": {
+   "calls": 206,
+   "tris": 410727,
+   "ms": 589
+  },
+  "detras, un Haval H6": {
+   "calls": 217,
+   "tris": 439238,
+   "ms": 601
+  },
+  "detras, la D-Max": {
+   "calls": 216,
+   "tris": 434530,
+   "ms": 608
+  },
+  "detras, la Datsun": {
+   "calls": 214,
+   "tris": 437420,
+   "ms": 617
+  }
+ },
+ "fallas": 0
+}
