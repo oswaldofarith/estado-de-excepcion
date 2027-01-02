@@ -1,0 +1,12 @@
+{
+ "parte": "pares",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "medidas": {}
+}
