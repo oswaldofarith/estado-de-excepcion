@@ -1,5 +1,5 @@
 // Prueba de los colores de fábrica de cada carro (src/colores.js y pipeline/colores-fuentes.json): que todos los modelos tengan su
-// lista con sus fuentes, que en la calle y en los parqueos salgan solo con esos, que la F-600, la chiva y las Kodiak sigan con los de sus láminas,
+// lista con sus fuentes, que en la calle y en los parqueos salgan solo con esos, que la F-600, la chiva, las Kodiak y las Datsun de trabajo sigan con los de sus láminas,
 // y que las listas viejas guardadas en el panel no tapen a las de fábrica.  node pipeline/smoke-colores.mjs
 import fs from 'node:fs';
 const mem = new Map([['gye-admin', JSON.stringify({ own: true, sec: 2, off: [], colors: { m_kia_rio: ['#f3f3f0', '#a51f24'] }, freq: { m_kia_rio: { centro: 2 } }, pick: { m_deepal_propio: '#a51f24' } })]]);
@@ -16,7 +16,7 @@ const { COLORES, nombreColor } = await import('../src/colores.js');
 const { adminPrefs } = await import('../src/adminprefs.js');
 const F = JSON.parse(fs.readFileSync(new URL('./colores-fuentes.json', import.meta.url), 'utf8')).modelos;
 
-const LAMINA = { m_ford_f_600: ['#c4302a'], m_chiva_fiestera: ['#a683bb'], m_chevrolet_kodiak_4x4: ['#2664ca'], m_chevrolet_kodiak_volqueta: ['#4a74ac'], m_chevrolet_kodiak_tanquero: ['#cec8b6'] };
+const LAMINA = { m_ford_f_600: ['#c4302a'], m_chiva_fiestera: ['#a683bb'], m_chevrolet_kodiak_4x4: ['#2664ca'], m_chevrolet_kodiak_volqueta: ['#4a74ac'], m_chevrolet_kodiak_tanquero: ['#cec8b6'], m_datsun_1200_chatarrera: ['#b48a3a'], m_datsun_1200_cocos: ['#70a6be'] };
 const faltan = [], malos = [], sinFuente = [], distintos = [], calle = [];
 for (const m of [...MODELS, CAR_TYPES.m_deepal_propio.model]) {
   if (LAMINA[m.id]) continue;

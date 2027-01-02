@@ -56,6 +56,18 @@ const LIST = [
   ['Chevrolet Impala 64', 's', 5.33, 2.02, 1.41, 0.7, { v8: 1, raro: 1, lejos: 1, max: 43, acc: 11.5, mass: 1.18, zonas: { centro: 1.4, sur: 1.5, samborondon: 1.4, costa: 1.5, duran: 0.9, daule: 0.8, oeste: 0.6 },
     man: { agarre: 0.84, giro: 0.96, volante: 0.72, inercia: 1.12, freno: 0.8, rolido: 1.9, resorte: 0.62, comprime: 0.85, rebota: 1.2, barra: 0.6, subida: 0.17, traccion: 0, delante: 0.97, atras: 1.02, peso: 0.06, cg: 0.4, r: 0.332, bajo: 0.28 },
     snd: { p: 0.74, rough: 0.14, cruce: 1, vol: 1.08, brillo: 0.78, aire: 0.9, marchas: 2 }, note: 'clásico de 1964, V8 y caja de dos marchas' }],
+  // La Datsun 1200 de balde largo, hecha de las tres láminas de Oswaldo (pipeline/datsun-1200): la misma camioneta restaurada y vacía, de
+  // chatarrero (con refrigeradora, televisor de tubo, lavadora, tanques y zinc) y de coco helado (cocos verdes y dos sacos de desperdicios).
+  // Las dos de trabajo van siempre con la pintura gastada de su lámina, y cargadas: corren menos, frenan más largo y se ladean más.
+  ['Datsun 1200', 'p', 4.14, 1.5, 1.395, 0.9, { cs: 1, raro: 1, lejos: 1, max: 31, acc: 9, mass: 0.55, note: 'de los 70, restaurada y con el balde vacío', zonas: { centro: 1.1, sur: 1.3, samborondon: 0.7, costa: 1.4, duran: 1.2, daule: 1.3, oeste: 0.9 },
+    man: { agarre: 0.84, giro: 1.14, volante: 1.08, inercia: 0.95, freno: 0.82, rolido: 1.8, resorte: 0.72, rebota: 1.1, subida: 0.19, traccion: 0, delante: 1.02, atras: 0.97, peso: 0.1, cg: 0.34, r: 0.2755, bajo: 0.28 },
+    snd: { p: 1.1, rough: 0.14, vol: 0.92, brillo: 1.1, marchas: 4 } }],
+  ['Datsun 1200 chatarrera', 'p', 4.18, 1.5, 1.6, 0.9, { cs: 1, raro: 1, lejos: 1, fijo: 1, max: 24.5, acc: 6, mass: 0.76, note: 'vieja y oxidada, con chatarra en el balde', cols: ['#b48a3a'], zonas: { sur: 1.9, oeste: 2, duran: 1.8, daule: 1.4, centro: 0.9, costa: 0.8, samborondon: 0.2 },
+    man: { agarre: 0.72, giro: 1.06, volante: 0.86, inercia: 1, freno: 0.68, rolido: 2.5, resorte: 0.56, rebota: 0.7, subida: 0.18, traccion: 0, delante: 0.96, atras: 1, peso: -0.06, cg: 0.42, r: 0.2755, bajo: 0.28 },
+    snd: { p: 0.98, rough: 0.55, vol: 1.15, brillo: 0.9, aire: 0.8, petardeo: 0.45, marchas: 4 } }],
+  ['Datsun 1200 coco helado', 'p', 4.14, 1.5, 1.44, 0.9, { id: 'm_datsun_1200_cocos', cs: 1, raro: 1, lejos: 1, fijo: 1, max: 26, acc: 6.5, mass: 0.84, note: 'la que vende coco helado, cargada de cocos verdes', cols: ['#70a6be'], zonas: { costa: 2.4, sur: 1.5, duran: 1.5, centro: 1.3, daule: 1.2, oeste: 1.1, samborondon: 0.8 },
+    man: { agarre: 0.76, giro: 1.08, volante: 0.9, inercia: 1, freno: 0.74, rolido: 2.2, resorte: 0.6, rebota: 0.85, subida: 0.18, traccion: 0, delante: 0.97, atras: 1.02, peso: -0.08, cg: 0.4, r: 0.2755, bajo: 0.28 },
+    snd: { p: 1.04, rough: 0.32, vol: 1.02, brillo: 1, aire: 0.9, petardeo: 0.12, marchas: 4 } }],
   // dos camiones de trompa, hechos de sus láminas (pipeline/f600-chiva). La chiva va siempre con su pintura: no se repinta (sinPintar)
   ['Ford F-600 1977', 'p', 6.9, 2.5, 2.55, 0.8, { id: 'm_ford_f_600', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 4.7, mass: 2.9, note: 'camión viejo de trompa, con el cajón de madera vacío',
     circles: [-2.3, 0, 2.3], cols: ['#c4302a'], cabina: { piso: 0.8, x: 0.76, y: 1.32, d: 0.42 },
@@ -154,7 +166,7 @@ const LIST = [
 ];
 
 // Los colores con que puede salir un modelo: los que se le escogieron en el panel de administración, los de la fábrica (colores.js)
-// o los de su lámina (cols: la F-600, la chiva y las Kodiak). Cada uno con su peso: cuántas veces sale.
+// o los de su lámina (cols: la F-600, la chiva, las Kodiak y las dos Datsun de trabajo). Cada uno con su peso: cuántas veces sale.
 const GRIS = [['', '#b9bec3']];
 function paleta(id) {
   const t = CAR_TYPES[id], suyos = !(t && t.sinPintar) && adminPrefs.colors(id);
@@ -297,7 +309,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
