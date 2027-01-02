@@ -1,0 +1,13 @@
+name: afina (temporal)
+on: { push: { branches: [jeep-cj5-afina] } }
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          for s in 7 1 2 3 4 5; do sed "s/let semilla = 7;/let semilla = $s;/" pipeline/smoke-masas.mjs > pipeline/mm-$s.mjs; echo $s; done | xargs -P4 -I{} sh -c 'timeout 300 node pipeline/mm-{}.mjs > /tmp/o-{}.txt 2>&1; echo ">>> semilla {}: $? $(grep -c ^FALLA /tmp/o-{}.txt) fallas: $(grep ^FALLA /tmp/o-{}.txt | cut -c1-90 | tr "\n" "|") $(grep -c ^ok /tmp/o-{}.txt) ok"'
