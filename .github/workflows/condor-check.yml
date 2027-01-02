@@ -9,7 +9,7 @@ on:
       base: { description: 'La dirección ya publicada donde probar (vacío: el juego recién armado)', default: '' }
       solo: { description: 'Las partes, separadas por espacios (vacío: todas)', default: '' }
   push:
-    branches: [aymesa-condor]
+    branches: [condor-barrido]
 
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node pipeline/prueba-rapier.mjs
+      - run: node pipeline/zz.mjs; for i in 1 2 3; do node pipeline/smoke-cars.mjs 2>&1 | grep neutros & done; wait
       - run: node pipeline/vuelca-manejo.mjs m_aymesa_condor
       - if: "!cancelled()"
         run: node pipeline/golpes-manejo.mjs m_aymesa_condor
