@@ -1,0 +1,30 @@
+{
+ "parte": "maneja",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "shineray_xy150: con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "shineray_xy150, arriba: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":8.66,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "shineray_xy150, detras: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":8.66,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
