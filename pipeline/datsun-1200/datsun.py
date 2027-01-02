@@ -55,9 +55,12 @@ for s in Zs: llanta('far',10,XF,RY,s*ZW,s,True);llanta('far',10,XT,RY,s*ZW,s,Tru
 # ---- faros, luces de atrás
 for s in Zs:
     z=s*float(mz(207));y=float(mfy(737))
-    for k,n in(('head',18),('far',8)): redondo(M,k,'faro',(y,z),.066,.066,n,1,None,.006,x=float(np.median(rayo(TB,0,[(y+.045*np.sin(a_),z+.045*np.cos(a_)) for a_ in np.arange(12)*np.pi/6],1))))
-    zc=s*(-float(mz(107)));x=rayo(TB,0,[(mfy(t),zc+d) for t in(650,730,810) for d in(-.03,0,.03)],-1);x=float(np.median(x))-.006;b=sorted((s*-float(mz(58)),s*-float(mz(156))));u=(0,1) if s>0 else (1,0);u=(1,0) if s>0 else (0,1)
-    for k in('tail','far'): c2(k,[(x,mfy(834),b[0]),(x,mfy(834),b[1]),(x,mfy(624),b[1]),(x,mfy(624),b[0])],'cola',[(u[0],1),(u[1],1),(u[1],0),(u[0],0)],(-1,0,0))
+    a_=np.arange(16)*np.pi/8;q=np.concatenate([[(y+r*np.sin(t),z+r*np.cos(t)) for t in a_] for r in(0,.02,.04,.058)]);x=float(np.nanmax(rayo(TB,0,q,1)))  # por delante del vidrio de Tripo, que es abombado
+    for k,n in(('head',18),('far',8)): redondo(M,k,'faro',(y,z),.066,.066,n,1,None,.004,x=x)
+    zc=s*(-float(mz(107)));x=rayo(TB,0,[(mfy(t),zc+d) for t in(650,730,810) for d in(-.03,0,.03)],-1);x=float(np.median(x))-.006;b=sorted((s*-float(mz(58)),s*-float(mz(156))))
+    def cola(k,x,v0,v1,w0=0,w1=1):  # v y w: la parte de la luz que se dibuja (0 a 1, desde arriba y desde afuera)
+        y0,y1=(mfy(624+210*v) for v in(v1,v0));z0,z1=((b[1]-(b[1]-b[0])*w if s>0 else b[0]+(b[1]-b[0])*w) for w in(w0,w1));c2(k,[(x,y0,z0),(x,y0,z1),(x,y1,z1),(x,y1,z0)],'cola',[(w0,v1),(w1,v1),(w1,v0),(w0,v0)],(-1,0,0))
+    cola('far',x,0,1);cola('body',x,0,1);cola('tail',x-.004,.325,.70,.07,.90)                                      # alumbra solo la roja; la ámbar y la blanca se ven siempre
 # ---- espejos: en la restaurada, sobre los guardafangos; en las otras, junto a la puerta
 def espejos(k,lejos=False):
     for s in Zs:

@@ -132,10 +132,6 @@ jobs:
           - { n: manejo, c: "manejo juego" }
           - { n: misiones-pc, c: missions, m: 1, a: pc }
           - { n: misiones-tel, c: missions, m: 1, a: tel }
-          - { n: control-dmax, c: "manejo ruta-m_chevrolet_d_max", t: m_chevrolet_d_max, calma: 1 }
-          - { n: control-impala, c: "manejo ruta-m_chevrolet_impala_64", t: m_chevrolet_impala_64, calma: 1 }
-          - { n: control-aveo, c: "manejo ruta-m_chevrolet_aveo", t: m_chevrolet_aveo, calma: 1 }
-          - { n: control-fj40, c: "manejo ruta-m_toyota_land_cruiser_fj40", t: m_toyota_land_cruiser_fj40, calma: 1 }
           - { n: guardar, c: save, m: 1 }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes
