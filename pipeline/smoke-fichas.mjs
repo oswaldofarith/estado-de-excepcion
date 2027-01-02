@@ -61,7 +61,7 @@ check('el bus lleno arranca más lento que vacío', M.bus_urbano.a60 > vacio.a60
 // que se noten entre ellos
 check('un eléctrico potente sale mucho antes que un sedán, y el sedán que un clásico', M.m_byd_seal.a60 < M.m_chevrolet_aveo.a60 * 0.6 && M.m_chevrolet_aveo.a60 < M.m_vw_escarabajo.a60 * 0.7, `${M.m_byd_seal.a60.toFixed(1)}, ${M.m_chevrolet_aveo.a60.toFixed(1)} y ${M.m_vw_escarabajo.a60.toFixed(1)} s`);
 // las cuestas
-for (const [c, si, no] of [['m_toyota_hilux', 0.6, 0.85], ['m_chevrolet_aveo', 0.3, 0.45], ['bus_urbano', 0.28, 0.42], ['m_chevrolet_vitara_4x4', 0.6, 0], ['m_lada_niva', 0.7, 0.95], ['m_toyota_land_cruiser_fj40', 0.75, 1.02]]) {
+for (const [c, si, no] of [['m_toyota_hilux', 0.6, 0.85], ['m_chevrolet_aveo', 0.3, 0.45], ['bus_urbano', 0.28, 0.42], ['m_chevrolet_vitara_4x4', 0.6, 0], ['m_lada_niva', 0.7, 0.95], ['m_toyota_land_cruiser_fj40', 0.75, 1.02], ['m_jeep_cj_5_v8', 0.72, 1.0]]) {
   const a = sube(R, S[c], si), b = no ? sube(R, S[c], no) : -1;
   check(`${c}: arranca en una cuesta de ${Math.round(si * 100)} %${no ? ` y en una de ${Math.round(no * 100)} % no puede` : ''}`, a > 4 && b < 1, `${a.toFixed(0)} y ${b.toFixed(0)} m`);
 }

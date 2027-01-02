@@ -19,6 +19,7 @@ import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, cupoMototaxis } from './mototaxi.js';
+import { updateAbiertos } from './abierto.js';
 import { updateMotosPolicia } from './motopolicia.js';
 import { ID as MOTO_CIVIL, updateMotosCiviles } from './motocivil.js';
 import { updateRecolectores } from './recolector.js';
@@ -706,6 +707,7 @@ export class Traffic {
     updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
     updateMotosPolicia(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
     updateMotosCiviles(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
+    updateAbiertos(this.vehicles, px, pz, this.p3d.alCrear);
     updateRecolectores(this.vehicles, px, pz, this.busCerca);
     updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
   }

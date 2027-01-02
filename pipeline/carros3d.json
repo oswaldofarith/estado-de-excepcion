@@ -110,6 +110,14 @@
    "author": "Estado de Excepción",
    "license": "propio",
    "url": ""
+  },
+  {
+   "id": "m_jeep_cj_5_v8",
+   "file": "(no se convierte: lo arma pipeline/jeep-cj5)",
+   "title": "Jeep CJ-5 V8 de 1977 (hecho para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
   }
  ]
 }

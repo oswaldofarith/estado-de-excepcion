@@ -37,7 +37,7 @@ import { PARAMS, claveDe, realDe, realParam, deFabrica, limpiaManejo, valoresDe,
 import { buildCarBody, buildCarLights, buildCarga } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, attachSueltas, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
@@ -1001,7 +1001,7 @@ export class Admin {
     this.own.push(geo);
     const body = new THREE.Mesh(geo, s.mat);
     body.add(new THREE.Mesh(s.f, headMat), new THREE.Mesh(s.b, tailMat));
-    attachWheels(body, s, color);
+    attachWheels(body, s, color); attachSueltas(body, s);
     const dr = detailedDoors(dd, color);
     if (dr) {
       this.own.push(...doorGeos(dr)); attachDoors(body, dr);
