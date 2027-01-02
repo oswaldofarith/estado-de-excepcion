@@ -294,7 +294,7 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
     }
   }
   const es = (t, k) => { if (motorDe(t) !== k) fail(`motorDe(${JSON.stringify(t)}) da ${motorDe(t)}, no ${k}`); };
-  es({}, 'c4'); es({ snd: { ev: true } }, null); es({ snd: { v8: true } }, 'v8'); es({ big: true }, 'bus'); es({ snd: { motor: null } }, null); es({ big: true, snd: { motor: 'v8d' } }, 'v8d');
+  es({}, 'c4'); es({ snd: { ev: true } }, null); es({ snd: { v8: true } }, 'v8'); es({ big: true }, 'bus'); es({ snd: { motor: null } }, null); es({ big: true, snd: { motor: 'v8d' } }, 'v8d'); es({ snd: { motor: 'psd' } }, 'psd');
   // sin nada que bajar (así corrió todo lo de arriba) queda el sintetizado
   const s = mk(); run(s, 2, { ...base, vehicle: car({ throttle: 0.5, absSpeed: 9 }) });
   if (s.mm || !(s.eng.gain.last > 0)) fail('sin grabación debería sonar el motor sintetizado');
