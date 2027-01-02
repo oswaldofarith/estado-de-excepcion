@@ -1,0 +1,76 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuestan más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":22627,\"otra\":19454,\"moto\":24546}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuestan más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":28809,\"otra\":21428,\"moto\":26532}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 116,
+   "tris": 249878,
+   "ms": 342
+  },
+  "arriba, un Haval H6": {
+   "calls": 122,
+   "tris": 272505,
+   "ms": 346
+  },
+  "arriba, la otra moto con su gente": {
+   "calls": 123,
+   "tris": 269332,
+   "ms": 345
+  },
+  "arriba, la XY150 con su gente": {
+   "calls": 121,
+   "tris": 274424,
+   "ms": 344
+  },
+  "detras, nada": {
+   "calls": 207,
+   "tris": 407959,
+   "ms": 453
+  },
+  "detras, un Haval H6": {
+   "calls": 214,
+   "tris": 436768,
+   "ms": 458
+  },
+  "detras, la otra moto con su gente": {
+   "calls": 214,
+   "tris": 429387,
+   "ms": 450
+  },
+  "detras, la XY150 con su gente": {
+   "calls": 212,
+   "tris": 434491,
+   "ms": 453
+  }
+ },
+ "fallas": 0
+}
