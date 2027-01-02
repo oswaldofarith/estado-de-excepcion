@@ -1,0 +1,27 @@
+{
+ "parte": "vias-7",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 47",
+   "ok": false,
+   "extra": "{\"i\":47,\"n\":\"\",\"id\":\"rig_p0\",\"dir\":-1,\"L\":185.01,\"s\":49,\"seg\":49,\"d\":182.09,\"en\":1,\"dy\":0.14,\"v\":0.04,\"choques\":0,\"fuerte\":0,\"atasco\":12,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-5886.6,\"z\":-5759.25,\"dano\":0}"
+  },
+  {
+   "n": "vía 127",
+   "ok": false,
+   "extra": "{\"i\":127,\"n\":\"Viaducto Flavio Alfaro\",\"id\":\"rig_p0\",\"dir\":1,\"L\":1208,\"s\":86.12,\"seg\":253.6,\"d\":6.95,\"en\":1,\"dy\":0.6,\"v\":61.69,\"choques\":1,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[16.4,15.4,0.04,\"\",-5745,-5548]],\"pega\":[16.4,31,-5745,-5548],\"x\":-5574.51,\"z\":-5522.18,\"dano\":0.04}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
