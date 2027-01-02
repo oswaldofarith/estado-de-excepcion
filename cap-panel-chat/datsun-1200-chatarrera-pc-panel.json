@@ -5,12 +5,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Datsun 1200 chatarrera\",\"sub\":\"Camioneta · vieja y oxidada, con chatarra en el balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b48a3a\",\"chips\":1,\"calle\":[\"#b48a3a\"],\"sale\":23}"
+   "extra": "{\"n\":1,\"cur\":\"Datsun 1200 chatarrera\",\"sub\":\"Camioneta · vieja y oxidada, con chatarra en el balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b48a3a\",\"chips\":1,\"calle\":[\"#b48a3a\"],\"sale\":24}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Datsun 1200 chatarrera\",\"sub\":\"Camioneta · vieja y oxidada, con chatarra en el balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b48a3a\",\"chips\":1,\"calle\":[\"#b48a3a\"],\"sale\":23}"
+   "extra": "{\"n\":1,\"cur\":\"Datsun 1200 chatarrera\",\"sub\":\"Camioneta · vieja y oxidada, con chatarra en el balde\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b48a3a\",\"chips\":1,\"calle\":[\"#b48a3a\"],\"sale\":24}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",

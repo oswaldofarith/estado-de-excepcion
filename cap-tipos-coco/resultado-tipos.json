@@ -5,7 +5,7 @@
   {
    "n": "m_datsun_1200_cocos (m_datsun_1200_cocos)",
    "ok": true,
-   "extra": "{\"id\":\"m_datsun_1200_cocos\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.97,\"vm\":39.73,\"giro\":0.4,\"y1\":0.09,\"s\":1.23,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+   "extra": "{\"id\":\"m_datsun_1200_cocos\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.97,\"vm\":39.73,\"giro\":0.37,\"y1\":0.09,\"s\":1.23,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
   },
   {
    "n": "sin errores en la página",
@@ -21,16 +21,16 @@
  "medidas": {
   "m_datsun_1200_cocos": {
    "id": "m_datsun_1200_cocos",
-   "y": 0.09489792585372925,
-   "quieto": 0.0002697802969595074,
+   "y": 0.0948951244354248,
+   "quieto": 0.00013133278572655796,
    "d0": 0,
    "con": true,
    "a": 2.966666666666667,
-   "vm": 39.731054501368504,
-   "giro": 0.39682550921225657,
-   "y1": 0.09236857295036316,
+   "vm": 39.731644393368434,
+   "giro": 0.3747937120217626,
+   "y1": 0.0934135913848877,
    "s": 1.2333333333333334,
-   "resto": 0.011923780664816728,
+   "resto": 0.006957606474955119,
    "sano": true,
    "rear": null,
    "dano": 0,

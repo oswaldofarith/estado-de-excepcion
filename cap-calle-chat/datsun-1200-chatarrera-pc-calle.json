@@ -15,16 +15,12 @@
  ],
  "medidas": {
   "el tráfico": {
-   "n": 30,
-   "vistas": 2,
+   "n": 50,
+   "vistas": 1,
    "parqueadas": 0,
    "anda": [
     [
-     132.98,
-     12.5
-    ],
-    [
-     203.4,
+     26,
      12.5
     ]
    ]

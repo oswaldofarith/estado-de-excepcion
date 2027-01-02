@@ -15,12 +15,12 @@
   {
    "n": "dos minutos y medio a lo loco y no se vuelca",
    "ok": true,
-   "extra": "{\"up\":0.97,\"vuelco\":0,\"max\":57.45,\"sano\":true,\"dentro\":true,\"fin\":[78.71,-546.92]}"
+   "extra": "{\"up\":0.96,\"vuelco\":0,\"max\":57.72,\"sano\":true,\"dentro\":true,\"fin\":[72.73,-525.11]}"
   },
   {
    "n": "te bajas junto a él y te vuelves a subir",
    "ok": true,
-   "extra": "{\"abre\":1.15,\"baja\":true,\"lejos\":1.78,\"sube\":2.42,\"dentro\":true}"
+   "extra": "{\"abre\":1.15,\"baja\":true,\"lejos\":1.78,\"sube\":2.18,\"dentro\":true}"
   },
   {
    "n": "acelera con su propio sonido",

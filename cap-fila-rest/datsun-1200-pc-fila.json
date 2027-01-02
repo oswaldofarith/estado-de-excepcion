@@ -5,17 +5,17 @@
   {
    "n": "salen las tres con su modelo, y esta en el color de su lámina",
    "ok": true,
-   "extra": "{\"listas\":true,\"pintura\":\"m_datsun_1200#e26214\",\"tris\":[19133,20583,26697],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,2445]}"
+   "extra": "{\"listas\":true,\"pintura\":\"m_datsun_1200#e26214\",\"tris\":[19129,20579,29073],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,2445]}"
   },
   {
    "n": "liviano",
    "ok": true,
-   "extra": "[19133,20583,26697]"
+   "extra": "[19129,20579,29073]"
   },
   {
    "n": "abren las dos puertas",
    "ok": true,
-   "extra": "{\"listas\":true,\"pintura\":\"m_datsun_1200#e26214\",\"tris\":[19133,20583,26697],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,2445]}"
+   "extra": "{\"listas\":true,\"pintura\":\"m_datsun_1200#e26214\",\"tris\":[19129,20579,29073],\"luces\":false,\"ruedas\":[0.59,0.59,0,0],\"abre\":3,\"lejos\":[1,true,2445]}"
   },
   {
    "n": "de lejos, la liviana con su mismo dibujo",

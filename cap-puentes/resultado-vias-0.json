@@ -5,52 +5,57 @@
   {
    "n": "vía 0",
    "ok": true,
-   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":541.07,\"s\":34.35,\"seg\":89.3,\"d\":6.84,\"en\":1,\"dy\":0.2,\"v\":63.46,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.38,\"z\":-1413.6,\"dano\":0}"
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":541.07,\"s\":34.38,\"seg\":89.3,\"d\":6.91,\"en\":1,\"dy\":0.2,\"v\":63.35,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.37,\"z\":-1413.53,\"dano\":0}"
   },
   {
    "n": "vía 0",
    "ok": true,
-   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":541.07,\"s\":34.18,\"seg\":89.3,\"d\":6.75,\"en\":1,\"dy\":0.22,\"v\":63.35,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.68,\"z\":-929.91,\"dano\":0}"
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":541.07,\"s\":34.18,\"seg\":89.3,\"d\":6.86,\"en\":1,\"dy\":0.22,\"v\":63.34,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.62,\"z\":-930,\"dano\":0}"
   },
   {
    "n": "vía 1",
    "ok": true,
-   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":735.61,\"s\":46.63,\"seg\":117.09,\"d\":6.96,\"en\":1,\"dy\":0.19,\"v\":63.38,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.39,\"dano\":0}"
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":735.61,\"s\":46.65,\"seg\":117.09,\"d\":6.82,\"en\":1,\"dy\":0.19,\"v\":63.38,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.25,\"dano\":0}"
   },
   {
    "n": "vía 1",
    "ok": true,
-   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":735.61,\"s\":46.13,\"seg\":117.09,\"d\":6.77,\"en\":1,\"dy\":0.19,\"v\":63.52,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.13,\"z\":-1451.87,\"dano\":0}"
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":735.61,\"s\":46.13,\"seg\":117.09,\"d\":6.83,\"en\":1,\"dy\":0.19,\"v\":63.55,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.11,\"z\":-1451.82,\"dano\":0}"
   },
   {
    "n": "vía 2",
    "ok": true,
-   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":1298.33,\"s\":82.72,\"seg\":197.48,\"d\":6.9,\"en\":1,\"dy\":0.19,\"v\":61.69,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.99,\"z\":-1697.43,\"dano\":0}"
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":1298.33,\"s\":82.73,\"seg\":197.48,\"d\":6.77,\"en\":1,\"dy\":0.19,\"v\":61.67,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4779,\"z\":-1697.3,\"dano\":0}"
   },
   {
    "n": "vía 2",
    "ok": true,
-   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":1298.33,\"s\":74.32,\"seg\":197.48,\"d\":6.79,\"en\":1,\"dy\":0.18,\"v\":64.83,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.13,\"z\":-2957.02,\"dano\":0}"
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":1298.33,\"s\":74.32,\"seg\":197.48,\"d\":6.87,\"en\":1,\"dy\":0.18,\"v\":64.85,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.17,\"z\":-2956.96,\"dano\":0}"
   },
   {
    "n": "vía 3",
    "ok": true,
-   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":1294.95,\"s\":74.07,\"seg\":196.99,\"d\":6.99,\"en\":1,\"dy\":0.18,\"v\":64.86,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.18,\"z\":-2948.62,\"dano\":0}"
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":1294.95,\"s\":74.08,\"seg\":196.99,\"d\":6.86,\"en\":1,\"dy\":0.18,\"v\":64.85,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.11,\"z\":-2948.74,\"dano\":0}"
   },
   {
    "n": "vía 3",
    "ok": true,
-   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":1294.95,\"s\":82.6,\"seg\":196.99,\"d\":6.78,\"en\":1,\"dy\":0.19,\"v\":61.62,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.06,\"z\":-1693,\"dano\":0}"
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":1294.95,\"s\":82.6,\"seg\":196.99,\"d\":6.81,\"en\":1,\"dy\":0.19,\"v\":61.63,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.05,\"z\":-1693.03,\"dano\":0}"
   },
   {
    "n": "vía 4",
    "ok": true,
-   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":176.33,\"s\":12.37,\"seg\":37.19,\"d\":6.96,\"en\":1,\"dy\":0.3,\"v\":63.42,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":527.89,\"z\":-5232.1,\"dano\":0}"
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_datsun_1200_cocos\",\"dir\":1,\"L\":176.33,\"s\":12.4,\"seg\":37.19,\"d\":6.99,\"en\":1,\"dy\":0.3,\"v\":63.42,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":527.95,\"z\":-5232.66,\"dano\":0}"
   },
   {
    "n": "vía 4",
    "ok": true,
-   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":176.33,\"s\":12.2,\"seg\":37.19,\"d\":6.98,\"en\":1,\"dy\":0.23,\"v\":62.63,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.6,\"z\":-5093.34,\"dano\":0}"
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":176.33,\"s\":12.22,\"seg\":37.19,\"d\":7,\"en\":1,\"dy\":0.23,\"v\":62.47,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.61,\"z\":-5093.36,\"dano\":0}"
+  },
+  {
+   "n": "vía 96",
+   "ok": false,
+   "extra": "{\"i\":96,\"n\":\"\",\"id\":\"m_datsun_1200_cocos\",\"dir\":-1,\"L\":392.06,\"s\":42.5,\"seg\":68.01,\"d\":6.75,\"en\":1,\"dy\":0.16,\"v\":64.88,\"choques\":10,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"pega\":[6.1,23,2173,-4562],\"x\":2065.4,\"z\":-4437,\"dano\":0.01}"
   },
   {
    "n": "sin errores en la página",

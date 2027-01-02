@@ -5,12 +5,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Datsun 1200\",\"sub\":\"Camioneta · de los 70, restaurada y con el balde vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e26214\",\"chips\":8,\"calle\":[\"#e26214\",\"#e6ddc4\",\"#a6b23c\",\"#b8391f\",\"#3b6a94\",\"#c6b48f\",\"#eceae3\",\"#1f3b2b\"],\"sale\":47}"
+   "extra": "{\"n\":1,\"cur\":\"Datsun 1200\",\"sub\":\"Camioneta · de los 70, restaurada y con el balde vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e26214\",\"chips\":8,\"calle\":[\"#e26214\",\"#eceae3\",\"#e6ddc4\",\"#1f3b2b\",\"#c6b48f\",\"#a6b23c\",\"#b8391f\",\"#3b6a94\"],\"sale\":44}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Datsun 1200\",\"sub\":\"Camioneta · de los 70, restaurada y con el balde vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e26214\",\"chips\":8,\"calle\":[\"#e26214\",\"#e6ddc4\",\"#a6b23c\",\"#b8391f\",\"#3b6a94\",\"#c6b48f\",\"#eceae3\",\"#1f3b2b\"],\"sale\":47}"
+   "extra": "{\"n\":1,\"cur\":\"Datsun 1200\",\"sub\":\"Camioneta · de los 70, restaurada y con el balde vacío\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e26214\",\"chips\":8,\"calle\":[\"#e26214\",\"#eceae3\",\"#e6ddc4\",\"#1f3b2b\",\"#c6b48f\",\"#a6b23c\",\"#b8391f\",\"#3b6a94\"],\"sale\":44}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",
