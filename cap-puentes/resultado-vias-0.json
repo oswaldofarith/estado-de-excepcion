@@ -1,0 +1,72 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":1,\"L\":541.07,\"s\":30.97,\"seg\":89.3,\"d\":6.94,\"en\":1,\"dy\":0.18,\"v\":64.92,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.39,\"z\":-1413.5,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":-1,\"L\":541.07,\"s\":30.95,\"seg\":89.3,\"d\":6.9,\"en\":1,\"dy\":0.25,\"v\":64.93,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.59,\"z\":-930.04,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":1,\"L\":735.61,\"s\":41.77,\"seg\":117.09,\"d\":6.89,\"en\":1,\"dy\":0.2,\"v\":64.95,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.59,\"z\":-913.32,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":-1,\"L\":735.61,\"s\":41.8,\"seg\":117.09,\"d\":6.81,\"en\":1,\"dy\":0.2,\"v\":64.88,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.12,\"z\":-1451.83,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":1,\"L\":1298.33,\"s\":77.6,\"seg\":197.48,\"d\":6.75,\"en\":1,\"dy\":0.19,\"v\":64.9,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.99,\"z\":-1697.27,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":-1,\"L\":1298.33,\"s\":73.1,\"seg\":197.48,\"d\":6.81,\"en\":1,\"dy\":0.18,\"v\":64.93,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.13,\"z\":-2957,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":1,\"L\":1294.95,\"s\":72.9,\"seg\":196.99,\"d\":6.98,\"en\":1,\"dy\":0.18,\"v\":64.98,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.19,\"z\":-2948.64,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":-1,\"L\":1294.95,\"s\":77.48,\"seg\":196.99,\"d\":6.74,\"en\":1,\"dy\":0.19,\"v\":64.85,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.1,\"z\":-1692.96,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":1,\"L\":176.33,\"s\":10.77,\"seg\":37.19,\"d\":6.83,\"en\":1,\"dy\":0.3,\"v\":64.95,\"choques\":1,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":528.08,\"z\":-5232.36,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":-1,\"L\":176.33,\"s\":10.72,\"seg\":37.19,\"d\":6.89,\"en\":1,\"dy\":0.18,\"v\":64.89,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.56,\"z\":-5093.27,\"dano\":0}"
+  },
+  {
+   "n": "vía 96",
+   "ok": false,
+   "extra": "{\"i\":96,\"n\":\"\",\"id\":\"m_chevrolet_c10_silverado\",\"dir\":-1,\"L\":392.06,\"s\":68,\"seg\":68.01,\"d\":158.25,\"en\":1,\"dy\":0.15,\"v\":52.38,\"choques\":28,\"fuerte\":0,\"atasco\":10,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":2160.11,\"z\":-4555.66,\"dano\":0.06}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}

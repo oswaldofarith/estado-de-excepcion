@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet C10 Silverado\",\"sub\":\"Camioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2a66a6\",\"chips\":8,\"calle\":[\"#4b4e52\",\"#2a66a6\",\"#ad2222\",\"#2f4a37\",\"#6a1c22\",\"#c0a37a\",\"#eceae3\",\"#17181a\"],\"sale\":38}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet C10 Silverado\",\"sub\":\"Camioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2a66a6\",\"chips\":8,\"calle\":[\"#4b4e52\",\"#2a66a6\",\"#ad2222\",\"#2f4a37\",\"#6a1c22\",\"#c0a37a\",\"#eceae3\",\"#17181a\"],\"sale\":38}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#17181a\",\"#2a66a6\",\"#2f4a37\",\"#4b4e52\",\"#6a1c22\",\"#ad2222\",\"#c0a37a\",\"#e8e4d8\",\"#eceae3\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

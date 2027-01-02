@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en azul",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_c10_silverado#2a66a6\",\"tris\":[30130,24255,18672],\"luces\":false,\"ruedas\":[0.64,0.64,0,0],\"abre\":3,\"lejos\":[1,true,3485]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[30130,24255,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_c10_silverado#2a66a6\",\"tris\":[30130,24255,18672],\"luces\":false,\"ruedas\":[0.64,0.64,0,0],\"abre\":3,\"lejos\":[1,true,3485]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,3485]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
