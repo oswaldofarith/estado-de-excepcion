@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Blazer K5\",\"sub\":\"SUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#8e9397\",\"chips\":8,\"calle\":[\"#24354f\",\"#304b38\",\"#8e9397\",\"#eceae4\",\"#7e9bb3\",\"#6b1b24\",\"#b3201f\",\"#bca37a\"],\"sale\":30}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Blazer K5\",\"sub\":\"SUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#8e9397\",\"chips\":8,\"calle\":[\"#24354f\",\"#304b38\",\"#8e9397\",\"#eceae4\",\"#7e9bb3\",\"#6b1b24\",\"#b3201f\",\"#bca37a\"],\"sale\":30}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#24354f\",\"#304b38\",\"#6b1b24\",\"#7e9bb3\",\"#8e9397\",\"#b3201f\",\"#bca37a\",\"#e8e4d8\",\"#eceae4\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

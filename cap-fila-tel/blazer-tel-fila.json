@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en plata",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_blazer_k5#8e9397\",\"tris\":[24255,30334,18672],\"luces\":false,\"ruedas\":[0.6,0.6,0,0],\"abre\":3,\"lejos\":[1,true,3630]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[24255,30334,18672]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_chevrolet_blazer_k5#8e9397\",\"tris\":[24255,30334,18672],\"luces\":false,\"ruedas\":[0.6,0.6,0,0],\"abre\":3,\"lejos\":[1,true,3630]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,3630]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

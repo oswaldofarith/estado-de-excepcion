@@ -1,0 +1,32 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":8.16,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_blazer_k5#8e9397\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 29,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     100.41,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
