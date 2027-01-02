@@ -28,6 +28,7 @@ const { CAR_TYPES } = await import('../src/actors.js');
 const { Admin } = await import('../src/admin.js');
 const { CityAudio } = await import('../src/audio.js');
 const { Motor } = await import('../src/motor.js');
+await import('../src/motoxy150.js'); // (las motos las trae el tráfico)
 const ad = Object.create(Admin.prototype);
 ad.getLandmarks = () => null; ad.catalog();
 const autos = ad.items.filter((i) => i.tab === 'car');
