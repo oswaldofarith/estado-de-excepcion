@@ -111,6 +111,9 @@ export const REAL = {
   m_chevrolet_kodiak_4x4: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L, con balde y pasada a tracción en las cuatro', 'camion', 110, 27, 214, 655, 4700, '4', 7.6, 0, 'vakctgz', { cz: 98, cl: 125, cmax: 3000 }],
   m_chevrolet_kodiak_volqueta: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (214 hp), con tolva de unos 5 m³', 'camion', 100, 36, 214, 655, 6300, 'T', 7.8, 0, 'vakcgz', { cz: 105, cl: 142, cmax: 6200 }],
   m_chevrolet_kodiak_tanquero: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (177 hp), con tanque de agua de unos 1300 galones', 'camion', 95, 44, 177, 540, 6100, 'T', 7.8, 0, 'vakcgz', { cz: 104, cl: 130, cmax: 5600 }],
+  m_hino_dutro_furgon: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con furgón de aluminio', 'camion', 115, 20, 150, 420, 3150, 'T', 6.3, 44, 'vakcgz', { cz: 96, cl: 132, cmax: 3350 }],
+  m_hino_dutro_gas: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula para cilindros de gas', 'camion', 110, 20, 150, 420, 3000, 'T', 6.3, 44, 'vakcgz', { cz: 92, cl: 115, cmax: 4000 }],
+  m_hino_dutro_cerdos: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula de dos pisos para cerdos', 'camion', 110, 20, 150, 420, 3300, 'T', 6.3, 44, 'vakcgz', { cz: 104, cl: 126, cmax: 3200 }],
   camion: ['Hino GD8JLSA (7,7 L, 247 hp) con furgón', 'camion', 115, 31.4, 247, 739, 5800, 'T', 8.5, 0, 'avkcgz', { cz: 105, cl: 170, cmax: 7400 }],
   volqueta: ['Hino GH 1826, GH8J 4x2 (191 kW) con tolva de 8 m³', 'camion', 111, 36.8, 256, 794, 8100, 'T', 10.1, 54, 'akcz', { cz: 110, cl: 160, cmax: 9900 }],
   mixer: ['Foton Auman 3535 6x4 (350 hp) con tambor de 8 m³', 'camion', 90, 0, 350, 1800, 13000, 'T', 8.3, 0, 'avkcgz', { cz: 135, cl: 195, cmax: 18800, a50: 11 }],
@@ -168,6 +171,10 @@ const AJUSTE = {
   m_chevrolet_kodiak_4x4: { acel: 85, freno: 10, agarre: 0.88, pend: 66 }, // alta y pesada, pero sube por donde los otros camiones no
   m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva
   m_chevrolet_kodiak_tanquero: { carga: 5000, gente: 2, acel: 135, freno: 11.8, cg: 84, agarre: 0.7, pend: 27 }, // lleno de agua: se ladea bastante, pero no se vuelca solo por doblar
+  // las Hino Dutro son angostas y van cargadas arriba: el chasis, con el peso bien abajo, para que se ladeen sin volcarse solas al doblar
+  m_hino_dutro_furgon: { carga: 900, acel: 100, freno: 9.6, cg: 55, agarre: 0.76, pend: 34 }, // a medio repartir: el más vivo de los camiones
+  m_hino_dutro_gas: { carga: 3600, gente: 3, acel: 120, freno: 11, cg: 50, agarre: 0.68, pend: 28 }, // tres pisos de cilindros: pesado y de frenada larga
+  m_hino_dutro_cerdos: { carga: 2000, acel: 110, freno: 10.5, cg: 52, agarre: 0.68, pend: 30 }, // dos pisos de chanchos: la carga va alta y se ladea
   m_chiva_fiestera: { gente: 35, acel: 140, freno: 12, agarre: 0.74, pend: 24 },
   // los que van llenos
   expreso: { de: 'm_kia_pregio', gente: 15 },

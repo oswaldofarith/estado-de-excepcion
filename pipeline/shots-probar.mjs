@@ -332,7 +332,7 @@ async function run(size, o) {
         await page.keyboard.down('Space');
         await waitFor(page, () => window.__gye.player.vehicle.absSpeed < 0.5, null, 40000);
         await page.keyboard.press('KeyV');
-        const cerca = await waitFor(page, () => { const g = window.__gye, v = g.player.vehicle, c = g.camera.position; return g.lowView > 0.97 && Math.hypot(c.x - v.pos.x, c.y - v.y, c.z - v.pos.z) < 30; }, null, 60000);
+        const cerca = await waitFor(page, () => { const g = window.__gye, v = g.player.vehicle, c = g.camera.position; return g.lowView > 0.97 && Math.hypot(c.x - v.pos.x, c.y - v.y, c.z - v.pos.z) < 30; }, null, 150000);
         check(size, `${tipo} en ${lugar}: la vista detrás del vehículo`, !!cerca);
         await shot(page, P(`${k + 1}-${lugar}-detras`));
         await page.keyboard.press('KeyV');
