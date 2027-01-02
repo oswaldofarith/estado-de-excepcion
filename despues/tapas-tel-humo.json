@@ -1,0 +1,14 @@
+{
+ "parte": "humo",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "medidas": {}
+}
