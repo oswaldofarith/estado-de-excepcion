@@ -69,6 +69,8 @@ const D = {
     forma: { belt: 1.02, hoodFront: 0.98, noseTop: 0.93, deckY: 1.02, xf: 0.62, roofF: 0.12, roofR: -1.3, xr: -1.72, fxw: 1.165, rxw: -1.043, r: 0.343 } },
   'Toyota Land Cruiser FJ40': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', flares: 1,
     forma: { cl: 0.42, belt: 1.27, hoodFront: 1.08, noseTop: 1.0, deckY: 1.27, xf: 0.52, roofF: 0.34, roofR: -1.5, xr: -1.66, fxw: 1.297, rxw: -0.988, r: 0.3785 } },
+  'Chevrolet Blazer K5': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', flares: 1, chrome: 1, step: 1,
+    forma: { cl: 0.5, faceLo: 0.66, belt: 1.47, hoodFront: 1.34, noseTop: 1.26, deckY: 1.47, xf: 1.05, roofF: 0.5, roofR: -1.95, xr: -2.2, fxw: 1.5016, rxw: -1.1977, r: 0.4425 } },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Ford Mustang GT': { hl: 'slim', gr: 'hex', tl: 'vertical', wh: 'five', tone: 'black',

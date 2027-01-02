@@ -650,6 +650,22 @@
   ],
   "nota": "Potencia, torque, velocidad, peso, medidas y giro de auto-data; 0-100 de unos 20 s, de la prueba de un FJ40 de 1976 en cars.co.za. No se encontró cuánto sube: se puso por encima del Niva por su torque y su reductora."
  },
+ "m_chevrolet_blazer_k5": {
+  "version": "Blazer K5 Silverado V10, 350 V8 5.7 gasolina, 4x4 con reductora / 1987",
+  "fuentes": [
+   "https://www.0-60specs.com/index.php/chevrolet/k5-blazer-0-60-times",
+   "https://itstillruns.com/stock-specifications-1987-k5-blazer-7608900.html",
+   "https://ck5.com/forums/resources/k5-blazer-specifications-1980-1991.8/updates",
+   "https://www.iseecars.com/car/1987-chevrolet-blazer-specs"
+  ],
+  "estimado": [
+   "vmax",
+   "nm",
+   "giro",
+   "pendiente"
+  ],
+  "nota": "Potencia (210 hp a 4000), peso (4379 lb), largo, ancho y entre ejes de fábrica. El 0 a 100 sale de la prueba de MotorWeek a la V1500 de 1989 con el mismo motor de 210 hp (0 a 60 mph en 9,7 s). No se encontraron el torque, la velocidad máxima, el giro ni cuánto sube: son estimados. La de la lámina va levantada y con llantas de barro: su alto (2,06 m) y el diámetro de sus llantas (89 cm) también son estimados, y por eso en el juego se ladea más y frena más largo que una de fábrica."
+ },
  "m_aymesa_andino": {
   "version": "1.256 cc gasolina MT 4 velocidades (GM BTV) / 1973-1976",
   "fuentes": [
