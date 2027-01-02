@@ -286,6 +286,8 @@ export function fichaDe(type, t) {
   if (!f) LISTAS.set(type, (f = arma(type, t)));
   return f;
 }
+// la de un vehículo del mundo: el tráiler de 40 pies que salió sin contenedor lleva la plataforma sola
+export const fichaV = (v) => { const p = v.type === 'trailer40' && v.mesh && v.mesh.userData.pinta; return p && !p.box ? fichaDe('rig_flat', v.t) : fichaDe(v.type, v.t); };
 export function arma(type, t, v = null) {
   const clave = claveDe(type, t);
   v = v || valoresDe(clave, t);
@@ -300,7 +302,7 @@ export function arma(type, t, v = null) {
     par: (v.nm * (t.ev ? 38 : d[1] === 'camion' || d[1] === 'bus' ? 55 : 44) * v.acel) / 100, // empuje al arrancar, N
     pot: (v.hp * 745.7 * v.acel) / 100, // W
     ev: !!t.ev,
-    cg: (v.kg * v.cg + carga * hc + gente * hp) / masa / 100,
+    cg: (v.kg * v.cg + carga * hc + gente * hp) / masa / 100, cgv: v.cg / 100, hc: hc / 100, hp: hp / 100, // lleno, y el del vacío, la carga y la gente
     trac: v.trac === 'D' ? 2 : v.trac === 'T' ? 0 : 1,
     pend: v.pend / 100, mu: v.agarre,
     frena: (96.5 / v.freno) * Math.pow((v.kg + PERSONA) / masa, 0.4), // m/s²; lleno frena más largo
@@ -331,4 +333,4 @@ export function ceroA(f, kmh) {
   return s < 120 ? s : null;
 }
 // la máxima del vehículo que maneja el jugador; los demás, la de su tipo (el motor que se oye, la aguja)
-export const maxDe = (v) => (v.driver === 'player' ? fichaDe(v.type, v.t).max : v.t.max);
+export const maxDe = (v) => (v.driver === 'player' ? fichaV(v).max : v.t.max);

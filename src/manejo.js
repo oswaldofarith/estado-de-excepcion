@@ -10,12 +10,13 @@ import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { spinWheels, animDoors } from './car3d.js';
 import { handling, bajaSombra } from './actors.js';
-import { fichaDe } from './fichas.js';
+import { fichaV } from './fichas.js';
 import { tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
 import { pesoDe, golpea, siente, parteDe } from './masas.js';
 import { sinChoque } from './vuelo.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
+import { sueltaRemolque } from './quintarueda.js';
 
 const nada = () => {};
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -54,7 +55,7 @@ export class Manejo {
     if (!this.R || this.apagado) return;
     const v = this.g.player.vehicle || null;
     // le cambiaron el manejo en el panel: sigue donde está, con lo nuevo
-    if (v && v === this.v && this.f && this.f.s.ficha !== fichaDe(v.type, v.t)) { this.seguro(() => this.rearma()); return; }
+    if (v && v === this.v && this.f && this.f.s.ficha !== fichaV(v)) { this.seguro(() => this.rearma()); return; }
     if (v === this.v) return;
     if (this.v) this.soltar();
     if (v) this.seguro(() => this.enganchar(v));
@@ -74,7 +75,7 @@ export class Manejo {
     this.v = v;
     const body = v.mesh.userData.body, ws = body.userData.wheels;
     this.y0 = ws ? ws.map((w) => w.position.y) : null;
-    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws), fichaDe(v.type, v.t)));
+    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws), fichaV(v)));
     v.fis = this.f; // traffic.js ya no resuelve sus choques
     v.drive = (dt, t, s, b) => { if (!this.seguro(() => this.maneja(dt, t, s, b))) v.drive(dt, t, s, b); };
     v.sync = () => { this.acomoda(); this.dibuja(); };
@@ -87,7 +88,7 @@ export class Manejo {
     const v = this.v, y = v.y - this.g.elevated.surface(v), steer = v.steerIn;
     if (this.f) for (const e of this.f.otros.values()) if (e.antes) this.suelta(e);
     const ws = v.mesh.userData.body.userData.wheels, viejo = this.f;
-    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws), fichaDe(v.type, v.t)));
+    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws), fichaV(v)));
     v.fis = this.f;
     if (viejo && viejo.w) viejo.destruir();
     this.coloca(Math.max(0, Math.min(0.4, y)));
@@ -104,6 +105,7 @@ export class Manejo {
     if (!v.mesh) return;
     const body = v.mesh.userData.body, ws = body.userData.wheels;
     v.mesh.quaternion.identity(); body.quaternion.identity();
+    if (v.t.remolque) sueltaRemolque(v);
     if (ws && this.y0) ws.forEach((w, i) => { w.position.y = this.y0[i] ?? w.position.y; });
     v.sliding = false; v.yawRate = 0; v.pitchVis = v.rollVis = 0; v.steerIn = 0;
     v.apoyo = { k: 1, y: v.apoyo ? v.apoyo.y : 0.1 }; // se queda a la altura a la que lo dejaste (actors.js)
@@ -115,7 +117,13 @@ export class Manejo {
   coloca(sobre = 0) {
     const v = this.v;
     v.y = this.g.elevated.surface(v);
-    this.f.poner(v.pos.x, v.y + (sobre ? sobre - 0.03 : 0), v.pos.z, v.heading, v.vel.x, v.vel.z);
+    let atras = v.heading;
+    if (this.f.rem) { // lo que arrastra, doblado como estaba; si el vehículo apareció en otra parte, derecho detrás
+      const r = v.rear, m = this.f.s.rem, hx = v.pos.x - Math.cos(v.heading) * m.gancho, hz = v.pos.z - Math.sin(v.heading) * m.gancho;
+      if (r && Number.isFinite(r.h) && Math.hypot(r.x - hx, r.z - hz) < m.perno * 3) { const d = angD(v.heading, r.h); atras = v.heading + Math.max(-m.dobla, Math.min(m.dobla, d)); }
+      this.cola = { pos: { x: v.pos.x, z: v.pos.z }, y: v.y, el: v.el, elQ: v.elQ, lift: v.lift || 0 }; // en qué vía va él
+    }
+    this.f.poner(v.pos.x, v.y + (sobre ? sobre - 0.03 : 0), v.pos.z, v.heading, v.vel.x, v.vel.z, atras);
     this.calma = 0.35; // al aparecer pegado a otro carro o a una pared, separarse no es un choque
     this.escribe();
   }
@@ -148,6 +156,16 @@ export class Manejo {
       }
       return { id: p.id, tunel, w: p.w, hw: p.w / 2 + 0.8, S };
     };
+    // en qué va v (el vehículo o lo que arrastra; q: su cuerpo) y en qué vía
+    const enCapa = (v, q) => {
+      v.pos.x = q.pos.x; v.pos.z = q.pos.z; v.y = q.pos.y;
+      const y = elegirVia(elevated, v);
+      if (v.el && Math.abs(y - q.pos.y) > 1.6) { v.el = null; v.elQ = null; v.lift = 0; } // voló fuera de la vía
+      q.yVia = v.el && v.el.kind === 'o' ? y : null;
+      if (!v.el) return 'suelo';
+      if (v.el.kind === 't') return v.lift < -1.2 ? 'hondo' : v.lift < -0.08 ? 'tunel' : 'suelo';
+      return v.lift > 1.2 ? 'alto' : 'paso';
+    };
     const C = world.C, R = 62;
     return {
       heightAt,
@@ -167,21 +185,20 @@ export class Manejo {
         }
         for (const m of maps) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
           const l = m.get(i * 100003 + j);
-          if (l) for (let k = 0; k < l.length; k += 4) f(l[k], l[k + 1], l[k + 2], l[k + 3]);
+          if (l) for (let k = 0; k < l.length; k += 4) f(l[k], l[k + 1], l[k + 2], l[k + 3], m === world.waterSegs);
         }
       },
       vias: (x, z, r) => this.vias.filter((e) => x > e.x0 - r && x < e.x1 + r && z > e.z0 - r && z < e.z1 + r).map((e) => e.d || (e.d = arma(e))),
       enVia: () => (this.v.el ? this.v.el.id : null),
       capa: (f) => {
         const v = this.v;
-        v.pos.x = f.pos.x; v.pos.z = f.pos.z; v.y = f.pos.y;
-        const y = elegirVia(elevated, v);
-        if (v.el && Math.abs(y - f.pos.y) > 1.6) { v.el = null; v.elQ = null; v.lift = 0; } // voló fuera de la vía
-        f.yVia = v.el && v.el.kind === 'o' ? y : null;
-        if (!v.el) return 'suelo';
-        if (v.el.kind === 't') return v.lift < -1.2 ? 'hondo' : v.lift < -0.08 ? 'tunel' : 'suelo';
-        return v.lift > 1.2 ? 'alto' : 'paso';
+        return enCapa(v, f);
       },
+      // lo que arrastra puede ir todavía en la rampa, o ya en el suelo
+      capaCola: (q) => enCapa(this.cola, q),
+      enViaCola: () => (this.cola.el ? this.cola.el.id : null),
+      // dónde queda el piso detrás de él, al ponerlo: el de su misma vía
+      sueloCola: (x, z) => { const { el, elQ, lift, y } = this.v; return elevated.altura({ pos: { x, z }, y, el, elQ, lift }); },
     };
   }
 
@@ -204,12 +221,12 @@ export class Manejo {
     v.impact = v.choque = 0;
     tickSuelo(v.pos.x, v.pos.z); // para sentir aceras y bordillos
     f.ponerOtros(this.cercanos());
-    if (v.rear && Number.isFinite(v.rear.h)) {
+    if (!f.rem && v.rear && Number.isFinite(v.rear.h)) {
       const c = v.t.rearCircles || [-2, 1.4], L = Math.max(...c) - Math.min(...c) + v.t.W, m = (Math.max(...c) + Math.min(...c)) / 2, s = v.speed, cx = Math.cos(v.rear.h), cz = Math.sin(v.rear.h);
       f.ponerCola({ x: v.rear.x + cx * m, y: v.y, z: v.rear.z + cz * m, h: v.rear.h, vx: cx * s, vz: cz * s, L, W: v.t.W, H: Math.min(3.4, v.t.H || 3) });
     }
     f.paso(dt, { gas: throttle, dir: Math.max(-1, Math.min(1, v.steerIn + v.pull * Math.min(1, Math.abs(v0) / 12))), freno: brake, max: fi.max * (1 - 0.3 * sick), k: 1 - 0.25 * sick });
-    if (!(Number.isFinite(f.pos.x + f.pos.y + f.pos.z + f.q.w + f.vel.x + f.vel.z))) throw new Error('posición perdida');
+    if (!(Number.isFinite(f.pos.x + f.pos.y + f.pos.z + f.q.w + f.vel.x + f.vel.z + (f.rem ? f.rem.pos.x + f.rem.pos.y + f.rem.q.w : 0)))) throw new Error('posición perdida');
     this.escribe();
     v.accel = dt > 0 ? (v.speed - v0) / dt : 0;
     v.throttle = throttle;
@@ -218,7 +235,7 @@ export class Manejo {
     this.calma = Math.max(0, this.calma - dt);
     this.golpes();
     // de lado o de cabeza y ya casi quieto: se para solo. También si se cayó del mapa
-    this.caido = f.up < 0.35 ? this.caido + dt * (v.absSpeed < 2 ? 1 : 0.35) : 0;
+    this.caido = Math.min(f.up, f.rem ? f.rem.up : 1) < 0.35 ? this.caido + dt * (v.absSpeed < 2 ? 1 : 0.35) : 0;
     if (this.caido > 1.4 || (!v.el && f.pos.y < heightAt(f.pos.x, f.pos.z) - 4)) this.enderezar();
     this.dibuja();
     this.ms = performance.now() - a;

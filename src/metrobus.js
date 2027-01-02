@@ -11,6 +11,7 @@ import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
+import { dibujaRemolque } from './quintarueda.js';
 import { lodBus, doblaFuelle, fueraBus, busEntero, busQuieto } from './bus3d.js';
 
 const L2 = 12.8; // bus rígido nuevo
@@ -133,6 +134,12 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 export function syncRear(v) {
   const rear = v.mesh.userData.rear;
   if (!rear) return;
+  if (dibujaRemolque(v, rear)) { // el que maneja el jugador: va donde lo lleva Rapier
+    const u = v.mesh.userData.body.userData, ws = rear.userData.body.userData.wheels;
+    if (ws) for (const w of ws) w.rotation.z = u.spin || 0;
+    doblaFuelle(v);
+    return;
+  }
   const { LF, LR, GAP } = NUEVO, HITCH = LF / 2 + GAP, TRAIL = LR / 2 + GAP, DOBLA = 0.68;
   const h = v.heading, fx = Math.cos(h), fz = Math.sin(h);
   const hx = v.pos.x - fx * HITCH, hz = v.pos.z - fz * HITCH;
@@ -180,6 +187,8 @@ export function metroCircles(v, out) {
 
 CAR_TYPES.metro = {
   L: NUEVO.LF, W: NUEVO.W, H: NUEVO.H, max: 22, acc: 5, grip: 7, turn: 1.0, mass: 5, circles: [-2.85, -0.95, 0.95, 2.85], rearCircles: [-1.3, 1.3],
+  // el cuerpo de atrás, para la física (quintarueda.js): va sobre un solo eje y el fuelle dobla 39°
+  remolque: { ejes: NUEVO.rf, gancho: NUEVO.LF / 2 + NUEVO.GAP, perno: NUEVO.LR / 2 + NUEVO.GAP, alto: 0.9, eje: NUEVO.rr[0], L: NUEVO.LR, W: NUEVO.W, H: NUEVO.H, via: 2.2, r: 0.5, base: 0.5, dobla: 0.68, cabecea: 0.2, kg: 0.36, carga: 0.38, gente: 0.38 },
   make: makeMetroMesh, onSync: syncRear, art: true, big: true, lod: lodBus, suelta: fueraBus, completo: () => busEntero(makeMetroMesh),
   izq: true, // puertas solo a la izquierda (citylife.js): dónde quedan desde el centro de la cabina
   puertas: [...NUEVO.pf, NUEVO.pr[0] - (NUEVO.LF / 2 + NUEVO.GAP * 2 + NUEVO.LR / 2)],

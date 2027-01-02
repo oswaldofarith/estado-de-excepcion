@@ -5,21 +5,24 @@
 //
 //   env.heightAt(x, z)            altura del terreno
 //   env.piso(x, z, ref)           (opcional) altura de lo dibujado: acera, bordillo, parterre
-//   env.muros(x, z, r, f)         llama f(ax, az, bx, bz) por cada pared cerca del punto
+//   env.muros(x, z, r, f)         llama f(ax, az, bx, bz, agua) por cada pared cerca del punto; agua: es la orilla
 //   env.vias(x, z, r)             pasos a desnivel y túneles cerca: { id, tunel, hw, w, S: [{ x, y, z, tx, tz, alto, g }] }
 //   env.limites                   (opcional) { minX, maxX, minZ, maxZ }: el borde del mapa
 //   env.version()                 (opcional) número que cambia cuando se cargan más calles cerca
 //   env.capa(carro)               'suelo' | 'paso' | 'alto' | 'tunel' | 'hondo': en qué va el carro; deja en carro.yVia la
 //                                 altura de su vía, o null
 //   env.enVia()                   (opcional) la id de su vía, o null si va por el suelo
+//   env.capaCola(q), env.enViaCola(), env.sueloCola(x, z)   (opcional) lo mismo para lo que arrastra, que puede ir todavía en la
+//                                 rampa cuando el de adelante ya salió; y a qué altura queda el piso detrás de él
 //
 // Ejes: x y z como en el juego, y hacia arriba; el carro mira hacia su +x y su lado derecho es +z.
 
 import { empuje, enCuesta } from './fichas.js';
+import { SUELO, MURO, PASO, TUNEL, CARRO, OTRO, COLA, PASO2, TUNEL2, ORILLA, gr, cruz, rot } from './fisicabase.js';
+import { Remolque, reparte, postura } from './quintarueda.js';
+export { rot };
 
 const G = 9.81;
-const SUELO = 1, MURO = 2, PASO = 4, TUNEL = 8, CARRO = 16, OTRO = 32, COLA = 64;
-const gr = (soy, choco) => ((soy << 16) | choco) >>> 0;
 const FILTRO = {
   suelo: SUELO | MURO | PASO | OTRO,
   paso: SUELO | MURO | PASO | OTRO, // en la rampa, todavía bajo
@@ -29,9 +32,6 @@ const FILTRO = {
 };
 const LADO = 160, PASO_T = 5, NT = LADO / PASO_T; // retazo de terreno alrededor del carro
 const CERCA = 62, LEJOS = 85; // paredes y barandas: se ponen a esta distancia y se quitan a la otra
-
-// el agarre de la llanta según cuánto se cruza (rad): sube hasta unos 8° y después baja un poco
-const cruz = (a) => Math.sin(1.4 * Math.atan(14.9 * a));
 
 export const KG = 1500; // lo que pesa un carro de masa 1 en el juego
 
@@ -59,6 +59,7 @@ export function specDe(t, h, ruedas = null, ficha = null) {
   const m = t.mass || 1, H = t.H || 1.5, moto = t.W < 1, alto = H > 2.3, art = !!t.art, p = t.man || {}, por = (k) => p[k] ?? 1;
   let L = t.L;
   if (art && t.circles) L = Math.min(L, 2 * (Math.max(...t.circles) + t.W / 2 + 0.05)); // solo el cuerpo de adelante
+  if (!ruedas && t.remolque) { const [d, a] = t.remolque.ejes, z = t.W / 2 - 0.2; ruedas = [[d, z], [d, -z], [a, z], [a, -z]]; }
   if (!ruedas) {
     const d = alto && L > 7 ? L / 2 - 1.8 : moto ? L * 0.34 : L / 2 - 0.85, a = alto && L > 7 ? -L / 2 + 2.2 : -d, z = moto ? 0.42 : t.W / 2 - 0.12;
     ruedas = [[d, z], [d, -z], [a, z], [a, -z]];
@@ -78,7 +79,7 @@ export function specDe(t, h, ruedas = null, ficha = null) {
   // cargado se hunde y se mece más: los resortes son los del vehículo con media carga
   const blando = ficha ? Math.pow((ficha.vacio + masa) / 2 / masa, 0.6) : 1;
   const w2 = t.W * t.W, l2 = L * L, h2 = 1.7 + (alto ? 2 : 0);
-  return {
+  const s = {
     L, W: t.W, H, r, ruedas, masa, cg, moto, alto, bat, via,
     ix: (masa * (w2 + h2)) / 12, iy: ((masa * (l2 + w2)) / 12) * por('inercia'), iz: (masa * (l2 + h2)) / 12,
     k: ((masa * G) / 4 / 0.0976) * por('resorte') * blando, cComp: masa * 1.69 * por('comprime'), cReb: masa * 2.51 * por('rebota'), barra: (masa * (alto ? (ficha ? 8 : 14) : 7.7) * por('barra') * blando * blando) / por('rolido'), // resorte, amortiguador y barra estabilizadora
@@ -92,6 +93,15 @@ export function specDe(t, h, ruedas = null, ficha = null) {
     bajo: p.bajo ?? (moto ? 0.3 : alto ? (L > 7 ? 0.5 : 0.36) : 0.28),
     vira: Math.min(0.85, ficha ? Math.atan(bat / Math.max(0.9, ficha.giro - 0.55)) : Math.atan(bat / (4.2 + Math.max(0, L - 4.4) * 0.35)) * por('giro')), // lo que doblan las ruedas de adelante
   };
+  return t.remolque && ficha ? conRemolque(s, t, ficha) : s;
+}
+// El que arrastra algo (t.remolque, quintarueda.js): `masa`, el motor y los resortes siguen siendo los del conjunto; el cuerpo de
+// adelante se queda con su parte del peso (`propia`) y cada eje con lo que carga (`ejes`, 1: un cuarto del conjunto por rueda)
+function conRemolque(s, t, ficha) {
+  const { ma, cg, ejes, rem } = reparte(t, ficha, s), k = ma / s.masa;
+  // se vuelcan juntos, y el de atrás va más alto: en la curva aguantan lo que aguante él, con la ayuda del de adelante
+  const vuelca = Math.min(s.vuelca, (1.05 * rem.via) / 2 / rem.cg);
+  return { ...s, vuelca, propia: ma, cgPropio: cg, ejes: ejes.map((e) => (2 * e) / s.masa), rem, ix: s.ix * k, iy: s.iy * k, iz: s.iz * k };
 }
 // el Deepal S05 del personaje (carmodels.js y public/carros3d/m_deepal_s05.json), para las pruebas en Node
 export const PROPIO = specDe({ L: 4.62, W: 1.9, H: 1.6, mass: 1.265, acc: 12, max: 42, grip: 9, ev: true }, { lat: 16.7, brakeK: 0.65 }, [[1.4276, 0.8165], [1.4276, -0.8165], [-1.4484, 0.8165], [-1.4484, -0.8165]]);
@@ -127,14 +137,14 @@ export class FisicaCarro {
     const hx = spec.L / 2 - 0.05, hz = spec.W / 2 - 0.02;
     this.cols = spec.moto ? [box(hx, spec.bajo, spec.H, hz, 0.1, 0)] : spec.alto ? [box(hx, spec.bajo, spec.H, hz, 0.1, 0)]
       : [box(hx, spec.bajo, Math.min(1, spec.H - 0.3), hz, 0.1, 0), box(spec.L * 0.273, spec.H - 0.7, spec.H - 0.02, spec.W / 2 - 0.14, 0.12, -0.057 * spec.L)];
-    b.setAdditionalMassProperties(spec.masa, { x: spec.cx, y: spec.cg, z: 0 }, { x: spec.ix, y: spec.iy, z: spec.iz }, { x: 0, y: 0, z: 0, w: 1 }, true);
-    this.ruedas = spec.ruedas.map(([x, z], i) => ({ x, z, del: i < 2, comp: this.sag, toca: false, N: 0, desl: 0, giro: 0, hub: spec.r, piso: null }));
+    b.setAdditionalMassProperties(spec.propia ?? spec.masa, { x: spec.cx, y: spec.cgPropio ?? spec.cg, z: 0 }, { x: spec.ix, y: spec.iy, z: spec.iz }, { x: 0, y: 0, z: 0, w: 1 }, true);
+    this.ruedas = spec.ruedas.map(([x, z], i) => ({ x, z, del: i < 2, p: spec.ejes ? spec.ejes[i >> 1] : 1, comp: this.sag, toca: false, N: 0, desl: 0, giro: 0, hub: spec.r, piso: null }));
     this.fijos = w.createRigidBody(R.RigidBodyDesc.fixed());
     if (env.limites) { // el borde del mapa
       const { minX, maxX, minZ, maxZ } = env.limites, cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, a = (maxX - minX) / 2 + 9, d = (maxZ - minZ) / 2 + 9;
       for (const [x, z, p, q] of [[minX - 4, cz, 4, d], [maxX + 4, cz, 4, d], [cx, minZ - 4, a, 4], [cx, maxZ + 4, a, 4]]) w.createCollider(R.ColliderDesc.cuboid(p, 400, q).setTranslation(x, 0, z).setFriction(0.25).setCollisionGroups(gr(MURO | PASO | TUNEL, CARRO | OTRO)), this.fijos);
     }
-    this.cola = null; // el cuerpo de atrás de un articulado
+    this.cola = null; // el cuerpo de atrás de un articulado que no trae `remolque`
     this.muros = new Map(); this.vias = new Map(); this.otros = new Map();
     this.ray = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     this.golpes = []; // { dv, nx, nz, x, z } de este cuadro
@@ -143,6 +153,7 @@ export class FisicaCarro {
     this.pos = { x: 0, y: 0, z: 0 }; this.q = { x: 0, y: 0, z: 0, w: 1 };
     this.vel = { x: 0, y: 0, z: 0 }; this.heading = 0; this.yawRate = 0; this.up = 1; this.slip = 0; this.derrapa = false; this.enPiso = 4;
     this.tc = null; this.ec = null; this.cuesta = 0;
+    this.rem = spec.rem ? new Remolque(this) : null; // lo que arrastra, con su propio peso
   }
 
   // Qué puentes y rampas cuentan. El carro va por el suyo (el que dice elevated.js). Donde dos se juntan a la misma altura,
@@ -151,17 +162,19 @@ export class FisicaCarro {
   // debajo de una rampa todavía baja (la boca del túnel del Carmen y la rampa de Loja). Las columnas son
   // solo dibujo: por donde están pasan el tráfico y la línea del GPS, y desde arriba la losa las tapa.
   cruces() {
-    const id = this.env.enVia ? this.env.enVia() : undefined, { x, y, z } = this.pos;
+    const env = this.env, rem = this.rem, id = env.enVia ? env.enVia() : undefined, { x, y, z } = this.pos;
+    const sobra = (k, e, id, { x, y, z }) => {
+      if (id === null) return !e.v.tunel;
+      if (id === undefined || k === id) return false;
+      for (const q of e.v.S) { const dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2) return true; }
+      return false;
+    };
     for (const [k, e] of this.vias) {
-      let off = id === null && !e.v.tunel;
-      if (id !== null && id !== undefined && k !== id) {
-        const S = e.v.S;
-        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2) off = true; }
-      }
-      if (off === e.off) continue;
-      e.off = off;
-      e.c.setEnabled(!off);
-      for (const l of e.b.values()) for (const c of l) c.setEnabled(!off);
+      const off = sobra(k, e, id, this.pos), off2 = rem ? sobra(k, e, env.enViaCola ? env.enViaCola() : id, rem.pos) : off;
+      if (off === e.off && off2 === e.off2) continue;
+      e.off = off; e.off2 = off2;
+      this.sirve(e, e.c);
+      for (const l of e.b.values()) for (const c of l) this.sirve(e, c);
     }
     // recién sube a una vía que en ese punto ya va un poco más alta que él: queda encima y no debajo de la calzada
     const v = this.yVia;
@@ -172,17 +185,32 @@ export class FisicaCarro {
     this.idAnt = id;
   }
 
+  // si esa calzada o baranda cuenta para el vehículo y para lo que arrastra
+  sirve(e, c) {
+    c.setEnabled(!(e.off && e.off2));
+    if (!this.rem) return;
+    const t = e.v.tunel;
+    c.setCollisionGroups(gr((e.off ? 0 : t ? TUNEL : PASO) | (e.off2 ? 0 : t ? TUNEL2 : PASO2), CARRO | COLA));
+  }
+
   destruir() { this.w.free(); this.w = null; }
 
-  poner(x, y, z, h, vx = 0, vz = 0) {
-    const b = this.b;
-    // apoyado según la pendiente que hay debajo
+  // atras: hacia dónde mira lo que arrastra (si no se dice, va derecho detrás)
+  poner(x, y, z, h, vx = 0, vz = 0, atras = h) {
+    const b = this.b, rem = this.rem, env = this.env;
     b.setTranslation({ x, y: y + 0.03, z }, true);
     b.setRotation({ x: 0, y: Math.sin(-h / 2), z: 0, w: Math.cos(h / 2) }, true);
+    // con remolque, además, apoyado según la pendiente que hay debajo: los dos tienen que quedar enganchados
+    const suelo = env.sueloCola ? (a, o) => env.sueloCola(a, o) : (a, o) => env.heightAt(a, o), alza = rem ? y - suelo(x, z) : 0;
+    if (rem) {
+      const c = Math.cos(h), n = Math.sin(h), [[x1, z1], , [x2]] = this.s.ruedas, k = Math.abs(z1), e = (a, o) => suelo(x + c * a - n * o, z + n * a + c * o);
+      b.setRotation(postura(h, Math.max(-0.5, Math.min(0.5, (e(x1, 0) - e(x2, 0)) / (x1 - x2))), Math.max(-0.6, Math.min(0.6, (e(0, k) - e(0, -k)) / 2 / k))), true);
+    }
     b.setLinvel({ x: vx, y: 0, z: vz }, true); b.setAngvel({ x: 0, y: 0, z: 0 }, true);
     for (const r of this.ruedas) { r.comp = this.sag; r.piso = null; }
     this.cuesta = 0;
     this.leer();
+    if (rem) rem.poner(atras, vx, vz, (a, o) => suelo(a, o) + alza);
     this.entorno(true);
   }
 
@@ -192,7 +220,7 @@ export class FisicaCarro {
     if (ya || !this.tc || Math.abs(x - this.tc.x) > LADO / 2 - 45 || Math.abs(z - this.tc.z) > LADO / 2 - 45) {
       const cx = Math.round(x / 10) * 10, cz = Math.round(z / 10) * 10, h = new Float32Array((NT + 1) * (NT + 1));
       for (let j = 0; j <= NT; j++) for (let i = 0; i <= NT; i++) h[i + j * (NT + 1)] = this.env.heightAt(cx - LADO / 2 + j * PASO_T, cz - LADO / 2 + i * PASO_T);
-      const c = w.createCollider(R.ColliderDesc.heightfield(NT, NT, h, { x: LADO, y: 1, z: LADO }).setTranslation(cx, 0, cz).setFriction(0.5).setCollisionGroups(gr(SUELO, CARRO)), this.fijos);
+      const c = w.createCollider(R.ColliderDesc.heightfield(NT, NT, h, { x: LADO, y: 1, z: LADO }).setTranslation(cx, 0, cz).setFriction(0.5).setCollisionGroups(gr(SUELO, CARRO | COLA)), this.fijos);
       if (this.tc) w.removeCollider(this.tc.c, false);
       this.tc = { x: cx, z: cz, c };
     }
@@ -200,14 +228,14 @@ export class FisicaCarro {
     if (!ya && this.ec && ver === this.ec.ver && Math.hypot(x - this.ec.x, z - this.ec.z) < 10) return;
     this.ec = { x, z, ver };
     // paredes de edificios y orillas
-    this.env.muros(x, z, CERCA, (ax, az, bx, bz) => {
+    this.env.muros(x, z, CERCA, (ax, az, bx, bz, agua) => {
       const k = ax + ',' + az + ',' + bx + ',' + bz;
       if (this.muros.has(k)) return;
       const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz);
       if (l < 0.05) return;
       // solo lo que queda cerca, aunque la pared sea larga
       const mx = (ax + bx) / 2, mz = (az + bz) / 2, y0 = Math.min(this.env.heightAt(ax, az), this.env.heightAt(bx, bz)) - 1.5, y1 = Math.max(this.env.heightAt(ax, az), this.env.heightAt(bx, bz)) + 7;
-      this.muros.set(k, { x: mx, z: mz, l, c: this.caja(l / 2, (y1 - y0) / 2, 0.12, mx, (y0 + y1) / 2, mz, Math.atan2(-dz, dx), 0, MURO) });
+      this.muros.set(k, { x: mx, z: mz, l, c: this.caja(l / 2, (y1 - y0) / 2, 0.12, mx, (y0 + y1) / 2, mz, Math.atan2(-dz, dx), 0, agua ? MURO | ORILLA : MURO) });
     });
     for (const [k, m] of this.muros) if (Math.hypot(m.x - x, m.z - z) > LEJOS + m.l / 2) { w.removeCollider(m.c, false); this.muros.delete(k); }
     // pasos a desnivel y túneles: la calzada entera, y las barandas cercanas
@@ -220,7 +248,8 @@ export class FisicaCarro {
         const n = v.S.length, p = new Float32Array(n * 6), t = new Uint32Array((n - 1) * 6);
         v.S.forEach((q, i) => p.set([q.x - q.tz * v.hw, q.y, q.z + q.tx * v.hw, q.x + q.tz * v.hw, q.y, q.z - q.tx * v.hw], i * 6));
         for (let i = 0; i < n - 1; i++) { const a = i * 2; t.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6); }
-        e = { c: w.createCollider(R.ColliderDesc.trimesh(p, t).setFriction(0.5).setCollisionGroups(gr(g, CARRO)), this.fijos), v, b: new Map(), off: false };
+        e = { c: w.createCollider(R.ColliderDesc.trimesh(p, t).setFriction(0.5).setCollisionGroups(gr(g, CARRO)), this.fijos), v, b: new Map(), off: false, off2: false };
+        if (this.rem) this.sirve(e, e.c);
         this.vias.set(v.id, e);
       }
       for (let i = 0; i < v.S.length - 1; i++) {
@@ -238,7 +267,7 @@ export class FisicaCarro {
           const up = v.tunel ? 5.5 : 1.0, dn = v.tunel ? 0.5 : Math.min(A.alto, B.alto) < 2 ? Math.max(A.alto, B.alto) + 0.3 : 1.1;
           l.push(this.caja(L / 2 + 0.06, (up + dn) / 2, 0.22, (ax + bx) / 2, (A.y + B.y) / 2 + (up - dn) / 2, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), Math.atan2(B.y - A.y, L), g));
         }
-        if (e.off) for (const c of l) c.setEnabled(false);
+        if (e.off || this.rem) for (const c of l) this.sirve(e, c);
         e.b.set(i, l);
       }
     }
@@ -253,7 +282,7 @@ export class FisicaCarro {
   caja(hx, hy, hz, x, y, z, yaw, pitch, g) {
     const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2), cp = Math.cos(pitch / 2), sp = Math.sin(pitch / 2);
     return this.w.createCollider(this.R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation({ x: sy * sp, y: sy * cp, z: cy * sp, w: cy * cp })
-      .setFriction(0.25).setRestitution(0.1).setCollisionGroups(gr(g, CARRO | OTRO)), this.fijos);
+      .setFriction(0.25).setRestitution(0.1).setCollisionGroups(gr(g, CARRO | OTRO | COLA)), this.fijos);
   }
 
   // ---------- los demás carros ----------
@@ -300,7 +329,7 @@ export class FisicaCarro {
   }
 
   // alguien le cambió la velocidad desde afuera (un cono, una misión que lo detiene)
-  frenar(vx, vz) { const v = this.b.linvel(); this.b.setLinvel({ x: vx, y: v.y, z: vz }, true); if (!vx && !vz) this.b.setAngvel({ x: 0, y: 0, z: 0 }, true); this.leer(); }
+  frenar(vx, vz) { const v = this.b.linvel(); this.b.setLinvel({ x: vx, y: v.y, z: vz }, true); if (!vx && !vz) this.b.setAngvel({ x: 0, y: 0, z: 0 }, true); this.leer(); if (this.rem) this.rem.frenar(vx, vz); }
 
   // ---------- un cuadro ----------
   // c: { gas -1..1, dir -1..1, freno, max, acc }
@@ -311,6 +340,7 @@ export class FisicaCarro {
     this.entorno();
     const capa = (this.capa = this.env.capa ? this.env.capa(this) : 'suelo'), f = FILTRO[capa];
     if (f !== this.filtro) { this.filtro = f; for (const q of this.cols) q.setCollisionGroups(gr(CARRO, f)); }
+    if (this.rem) this.rem.cuadro(this.env);
     this.cruces();
     // la acera y lo demás que está dibujado encima del terreno (una vez por cuadro, por rueda)
     if (this.env.piso && (capa === 'suelo')) for (const r of this.ruedas) {
@@ -379,7 +409,7 @@ export class FisicaCarro {
     }
     this.enPiso = toca;
     // con ficha, la fuerza del motor se reparte entre las ruedas que empujan, según el peso que lleva cada una
-    let emp = 0;
+    let emp = 0, jala = 0;
     if (fi && gas) for (const r of this.ruedas) if (r.toca && (r.del ? s.trac : 2 - s.trac)) emp += r.N;
     for (let i = 0; i < 4; i++) {
       const r = this.ruedas[i];
@@ -392,9 +422,9 @@ export class FisicaCarro {
       // velocidad del punto donde apoya
       const vx = lv.x + av.y * rz - av.z * ry, vy = lv.y + av.z * rx - av.x * rz, vz = lv.z + av.x * ry - av.y * rx;
       const vn = vx * N.x + vy * N.y + vz * N.z;
-      let fn = s.k * r.comp - vn * (vn < 0 ? s.cComp : s.cReb) + s.barra * (r.comp - (par.toca ? par.comp : 0));
+      let fn = (s.k * r.comp - vn * (vn < 0 ? s.cComp : s.cReb) + s.barra * (r.comp - (par.toca ? par.comp : 0))) * r.p;
       const pas = r.comp - this.sag - s.subida;
-      if (pas > 0) fn += 260000 * s.tope * pas; // tope de goma
+      if (pas > 0) fn += 260000 * s.tope * r.p * pas; // tope de goma
       fn = Math.max(0, Math.min(fn, s.masa * G * 2.2));
       r.N = fn;
       // hacia dónde rueda, sobre el piso
@@ -405,7 +435,7 @@ export class FisicaCarro {
       const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
       const lx = ay * N.z - az * N.y, ly = az * N.x - ax * N.z, lz = ax * N.y - ay * N.x; // derecha
       const vL = vx * ax + vy * ay + vz * az, vS = vx * lx + vy * ly + vz * lz;
-      const lim = (s.masa / 4 / h) * 0.45; // lo que alcanza para detener el punto en este paso, sin pasarse
+      const lim = (s.masa / 4 / h) * 0.45 * r.p; // lo que alcanza para detener el punto en este paso, sin pasarse
       const tope = s.mu * fn * (r.del ? s.del : s.atr); // las de atrás agarran un poco más: antes de trompear, se abre
       const topeL = s.muL * fn; // a lo largo
       let fl = 0, fs = 0;
@@ -420,7 +450,7 @@ export class FisicaCarro {
         const fr = Math.max(freno, adel);
         if (fr || (c.freno && sp < 1)) fl = -Math.sign(vL) * Math.min(sp < 1 ? topeL : fr * parte, topeL, Math.abs(vL) * lim);
         else if (gas && fi) {
-          if (emp && (r.del ? s.trac : 2 - s.trac)) { const m = s.mu * 1.65 * fn; fl = Math.max(-m, Math.min(m, (s.masa * gas * n0) / emp)); }
+          if (emp && (r.del ? s.trac : 2 - s.trac)) { const m = s.mu * 1.65 * fn; fl = Math.max(-m, Math.min(m, (s.masa * gas * n0) / emp)); jala += fl; }
         } else if (gas) fl = Math.max(-0.95 * topeL, Math.min(0.95 * topeL, gas * parte * (r.del ? s.trac : 2 - s.trac)));
         else fl = -Math.sign(vL) * Math.min(parte * suelta, topeL, Math.abs(vL) * lim); // rodadura
         const a = Math.atan2(Math.abs(vS), Math.abs(vL) + 0.6);
@@ -433,6 +463,10 @@ export class FisicaCarro {
       r.giro += r.trancada ? 0 : (vL / s.r) * h;
       const ix = (N.x * fn + ax * fl + lx * fs) * h, iy = (N.y * fn + ay * fl + ly * fs) * h, iz = (N.z * fn + az * fl + lz * fs) * h;
       b.applyImpulseAtPoint({ x: ix, y: iy, z: iz }, { x: px, y: py, z: pz }, true);
+    }
+    if (this.rem && jala) { // el motor del juego tira el doble que uno de verdad: que la carga no le levante las ruedas de adelante
+      const t = -jala * (s.rem.masa / s.masa) * s.rem.alto * 0.8 * h;
+      b.applyTorqueImpulse({ x: D.x * t, y: D.y * t, z: D.z * t }, true);
     }
     // control de estabilidad, como el de los carros de hoy: si gira más de lo que aguantan las llantas, lo calma.
     // Con el freno de mano se apaga y el carro derrapa a gusto.
@@ -453,9 +487,10 @@ export class FisicaCarro {
     b.applyImpulse({ x: lv.x * k, y: lv.y * k, z: lv.z * k }, true);
     if (quieto && toca > 2) {
       const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-      const m = s.masa * G * h * 0.998;
+      const m = (s.propia ?? s.masa) * G * h * 0.998;
       b.applyImpulse({ x: -nx * ny * m, y: m - ny * ny * m, z: -nz * ny * m }, true);
     }
+    if (this.rem) this.rem.sub(h, { freno, mano: adel, suelta, quieto });
     for (const e of this.otros.values()) {
       if (e.suelto) { // las llantas del otro lo van frenando
         const v = e.b.linvel(), l = Math.hypot(v.x, v.z), q = l > 0 ? Math.max(0, l - 11.5 * h) / l : 0;
@@ -484,6 +519,7 @@ export class FisicaCarro {
     const m = 1.35 * rel + 0.6, D0 = Math.hypot(v1.x - v0.x, v1.z - v0.z);
     if (D0 > m) b.setLinvel({ x: v0.x + ((v1.x - v0.x) * m) / D0, y: v1.y, z: v0.z + ((v1.z - v0.z) * m) / D0 }, true);
     this.leer(); v1 = this.vel3;
+    if (this.rem) this.rem.leer();
     // lo que cambió la velocidad sin que fueran llantas ni gravedad: un golpe
     const dx = v1.x - v0.x, dz = v1.z - v0.z, dv = Math.hypot(dx, dz);
     // no vale más que la rapidez con que iba hacia la pared: el resto es rebote
@@ -506,10 +542,5 @@ export class FisicaCarro {
   }
 
   // lo pone de pie donde está, un poco arriba
-  enderezar(y) { this.poner(this.pos.x, y, this.pos.z, this.heading); }
-}
-
-export function rot(q, x, y, z) {
-  const ix = q.w * x + q.y * z - q.z * y, iy = q.w * y + q.z * x - q.x * z, iz = q.w * z + q.x * y - q.y * x, iw = -q.x * x - q.y * y - q.z * z;
-  return { x: ix * q.w + iw * -q.x + iy * -q.z - iz * -q.y, y: iy * q.w + iw * -q.y + iz * -q.x - ix * -q.z, z: iz * q.w + iw * -q.z + ix * -q.y - iy * -q.x };
+  enderezar(y) { this.poner(this.pos.x, y, this.pos.z, this.heading, 0, 0, this.rem ? this.rem.heading : this.heading); }
 }

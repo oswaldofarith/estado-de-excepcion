@@ -6,11 +6,11 @@
 //   · choque: qué tan rápido se encontraron. Es la misma para los dos (el ruido, la policía).
 //   · impact: lo que sintió este. Entre dos del mismo peso es igual al choque; el pesado siente menos y el liviano más.
 // Contra una pared son lo mismo. Lo usan manejo.js (el del jugador), traffic.js (los demás) y vuelo.js.
-import { fichaDe } from './fichas.js';
+import { fichaV } from './fichas.js';
 
 const cla = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export const pesoDe = (v) => fichaDe(v.type, v.t).masa; // kg
+export const pesoDe = (v) => fichaV(v).masa; // kg
 // qué parte del empujón le toca a uno de `yo` kilos contra otro de `otro` kilos: entre iguales, la mitad
 export const parteDe = (yo, otro) => otro / (yo + otro);
 // cuánto siente de lo que fue el choque: 0 contra algo que no pesa nada, 1 entre iguales, 1,25 contra algo enorme

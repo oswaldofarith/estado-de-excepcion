@@ -14,6 +14,7 @@ import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
+import { dibujaRemolque } from './quintarueda.js';
 import { RIG3D, lodTrailer, fueraTrailer, visteTrailer, trailerEntero, trailerQuieto, trailerEspera } from './trailer3d.js';
 
 const LC = 6.4; // cabezal
@@ -218,6 +219,11 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 function syncTrailer(v) {
   const rear = v.mesh.userData.rear;
   if (!rear) return;
+  if (dibujaRemolque(v, rear)) { // el que maneja el jugador: va donde lo lleva Rapier
+    const u = v.mesh.userData.body.userData, ws = rear.userData.body.userData.wheels;
+    if (ws) for (const w of ws) w.rotation.z = u.spin || 0;
+    return;
+  }
   const len = v.t.len || KINDS[v.type] || 12.2, TRAIL = v.t.trail || len / 2 - 1.2, HITCH = v.t.hitch || LC / 2 - 1.4;
   const h = v.heading, fx = Math.cos(h), fz = Math.sin(h);
   const hx = v.pos.x - fx * HITCH, hz = v.pos.z - fz * HITCH;
@@ -248,17 +254,21 @@ function syncTrailer(v) {
   }
 }
 
+// lo que arrastra, para la física (quintarueda.js). eje: el medio de sus ruedas
+const REMOLQUE = { alto: 1.15, W, via: 2.1, r: 0.52, base: 0.95, plano: 1.4, dobla: 1.3, cabecea: 0.3, kg: 0.42, carga: 1, gente: 0 };
+const EJE = { trailer40: -4.34, trailer20: -1.4, trailerVan: -4 };
 for (const [type, len] of Object.entries(KINDS)) {
   CAR_TYPES[type] = {
     L: LC, W, H: type === 'trailerVan' ? 4.1 : 3.9, max: 22, acc: 4.5, grip: 7, turn: 1.1, mass: 6,
     make: makeTrailerMesh, onSync: syncTrailer, circles: [-1.6, 1.6], art: true, snd: { motor: 'bus', p: 0.6, rough: 0.7 },
     rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6], trailer: true, cargo: true,
+    remolque: { ...REMOLQUE, ejes: [LC / 2 - 1.2, -LC / 2 + 0.9], gancho: HITCH, perno: len / 2 - 1.2, eje: EJE[type], L: len + 0.2, H: type === 'trailerVan' ? 4.1 : 3.88 },
   };
 }
 // el de 40 pies: las medidas y el modelo en 3D
 const RIG = {
   L: RIG3D.L, H: RIG3D.H, len: RIG3D.LEN, hitch: RIG3D.HITCH, trail: RIG3D.TRAIL, circles: [-2.7, -0.9, 0.9, 2.7], rearCircles: [-4.9, -1.6, 1.6, 4.9],
-  lod: lodTrailer, suelta: fueraTrailer,
+  lod: lodTrailer, suelta: fueraTrailer, remolque: { ...REMOLQUE, ejes: [3.13, -2.68], gancho: RIG3D.HITCH, perno: RIG3D.TRAIL, eje: EJE.trailer40, L: RIG3D.LEN, H: 3.88, r: 0.5 },
 };
 Object.assign(CAR_TYPES.trailer40, RIG);
 
