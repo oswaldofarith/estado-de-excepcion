@@ -1,0 +1,28 @@
+{
+ "parte": "maneja",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "shineray_xy150: con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "shineray_xy150, arriba: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":8.66,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "shineray_xy150, detras: se maneja",
+   "ok": true,
+   "extra": "{\"vel\":8.66,\"y\":0.09,\"mia\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": false,
+   "extra": "Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:4173/version.json?1798883644961"
+  }
+ ],
+ "medidas": {},
+ "fallas": 1
+}
