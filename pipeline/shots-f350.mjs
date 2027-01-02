@@ -186,7 +186,14 @@ if (parte === 'fila') {
     for (const s of [...S.slice(0, 3), ...S.slice(3).filter((_, i, l) => i % Math.max(1, Math.floor(l.length / 3)) === 0).slice(0, 3)]) {
       const q = { pend: s[5] }; o.R.push(q);
       for (const [n, t] of [['f350', ID], ['vitara', 'm_chevrolet_vitara'], ['swift', 'm_suzuki_swift']]) {
-        const v = H.nuevo(t, s[0], s[1], s[2]); H.sube(v); H.solo(); await va(s[0], s[1]); H.pon(v, s[0], s[1], s[2]); Object.assign(H.p, { t: 0, s: 0, b: true }); await H.corre(1.2); const y0 = v.mesh.position.y; Object.assign(H.p, { t: 1, b: false }); let up = 1, imp = 0, m = 0;
+        const v = H.nuevo(t, s[0], s[1], s[2]); H.sube(v); H.solo(); const px = s[0] + Math.cos(s[2]) * 4, pz = s[1] + Math.sin(s[2]) * 4; // un paso adelante: atrás de la marca puede acabarse la loma
+        await va(px, pz); H.pon(v, px, pz, s[2]); Object.assign(H.p, { t: 0, s: 0, b: true }); await H.corre(0.05);
+        if (v.fis && v.fis.b) { // acostado sobre la ladera: puesto plano, a uno tan largo la trompa le queda enterrada y no se mueve
+          const c = Math.cos(s[2]), e = Math.sin(s[2]), L = v.t.L / 2, D = alto(px + c * L, pz + e * L), A = alto(px - c * L, pz - e * L), th = Math.atan2(D - A, 2 * L) / 2, yw = -s[2] / 2;
+          v.fis.b.setTranslation({ x: px, y: Math.max(alto(px, pz), (D + A) / 2) + 0.25, z: pz }, true); v.fis.b.setLinvel({ x: 0, y: 0, z: 0 }, true); v.fis.b.setAngvel({ x: 0, y: 0, z: 0 }, true);
+          v.fis.b.setRotation({ x: Math.sin(yw) * Math.sin(th), y: Math.sin(yw) * Math.cos(th), z: Math.cos(yw) * Math.sin(th), w: Math.cos(yw) * Math.cos(th) }, true); v.fis.leer();
+        }
+        await H.corre(1.2); const y0 = v.mesh.position.y; Object.assign(H.p, { t: 1, b: false }); let up = 1, imp = 0, m = 0;
         await H.corre(6, () => { up = Math.min(up, v.fis ? v.fis.up : 1); imp = Math.max(imp, v.impact || 0); m = Math.max(m, v.mesh.position.y - y0); v.fuel = 1; return m > 18; }); q[n] = [m, v.speed, up, imp]; if (n === 'f350' && m > (o.mejor || 5)) { o.mejor = m; await H.puestos([v], 60); o.u = H.hoja(v, [[-7, -4.5, 1.6, 1, 46], [4, -7, 1.2, 1, 46]], 640, 460); H.p.t = 1; }
         H.p.t = 0; if (n === 'f350') g.traffic.vehicles.forEach(() => {}); H.sube(g.ownCar); g.traffic.removeVehicle(v);
       }
