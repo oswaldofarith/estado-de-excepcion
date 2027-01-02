@@ -7,6 +7,7 @@
 // audio.js lo arma y lo llama cada cuadro; todo sale por el canal de ambiente (volumen propio).
 
 import { ClubSound } from './discoteca.js';
+import { GusanitoSound } from './gusanitosonido.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
@@ -51,6 +52,7 @@ export class Ambiente {
     this.t = {}; // relojes de cada sonido
     this.count = {}; // cuántas veces sonó cada uno (para las pruebas)
     this.club = new ClubSound(this); // la música de la discoteca, cuando hay una cerca y es de noche
+    this.gusanito = new GusanitoSound(this); // y la del gusanito que pasa, o en el que vas
     this.lastHour = null;
     this.babble = null; this.music = null; this.honkT = 0;
   }
@@ -162,6 +164,7 @@ export class Ambiente {
     if (this.music) this.updateMusic(dt, env, w.parlante * (fiesta > 0 ? 1 : 0));
 
     this.club.update(dt, env);
+    this.gusanito.update(dt, { ear: env.ear, vehicle: env.vehicle, gusanito: env.gusanito === undefined ? sc.gusanito : env.gusanito });
 
     // ---- el río: de vez en cuando la bocina de un barco ----
     this.cada('barco', dt, water > 0.5 && (env.nearRiver ?? 999) < 400 ? (curfew ? 0.3 : 1) : 0, 50, 140, () => this.barco());

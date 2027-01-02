@@ -11,6 +11,7 @@ import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
+import { traseros } from './remolques.js';
 import { lodBus, doblaFuelle, fueraBus, busEntero, busQuieto } from './bus3d.js';
 
 const L2 = 12.8; // bus rígido nuevo
@@ -170,8 +171,7 @@ export function metroCircles(v, out) {
   const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
   out.length = 0;
   for (const o of v.t.circles) out.push(v.pos.x + fx * o, v.pos.z + fz * o);
-  const r = v.rear;
-  if (r && v.t.art) {
+  if (v.t.art) for (const r of traseros(v)) {
     const rx = Math.cos(r.h), rz = Math.sin(r.h);
     for (const o of v.t.rearCircles || [-2, 1.4]) out.push(r.x + rx * o, r.z + rz * o);
   }

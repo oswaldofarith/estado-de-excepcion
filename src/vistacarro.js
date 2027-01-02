@@ -15,6 +15,7 @@ import { PORTADAS } from './bocatunel.js';
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
 import { calzada } from './haz.js';
+import { traseros } from './remolques.js';
 
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -24,7 +25,8 @@ const LOSA = 1.1; // grosor de la losa de un paso elevado (elevated.js)
 export function largos(v) {
   const t = v.t, m = t.L / 2;
   let atras = m;
-  if (v.rear && Number.isFinite(v.rear.x)) {
+  if (v.vagones && v.vagones.length) { const r = v.vagones[v.vagones.length - 1]; atras = Math.max(m, Math.hypot(r.x - v.pos.x, r.z - v.pos.z) + 1.8); }
+  else if (v.rear && Number.isFinite(v.rear.x)) {
     const c = t.rearCircles || [-2, 1.4];
     atras = Math.max(m, Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z) + Math.max(Math.max(...c), -Math.min(...c)) + t.W / 2);
   }
@@ -55,7 +57,8 @@ export class VistaCarro {
     if (T) for (const o of T.vehicles) {
       if (o === this.v || !(o.t.H >= 2.1) || Math.abs(o.pos.x - x) > 24 || Math.abs(o.pos.z - z) > 24 || y > o.y + o.t.H + 0.3 || y < o.y - 0.5) continue;
       if (dentro(x - o.pos.x, z - o.pos.z, o.heading, o.t.L / 2 + 0.35, o.t.W / 2 + 0.35)) return true;
-      if (o.rear && Number.isFinite(o.rear.h) && dentro(x - o.rear.x, z - o.rear.z, o.rear.h, largos(o).atras - Math.hypot(o.rear.x - o.pos.x, o.rear.z - o.pos.z) + 0.35, o.t.W / 2 + 0.35)) return true;
+      if (o.vagones) { for (const r of traseros(o)) if (dentro(x - r.x, z - r.z, r.h, 2.1, o.t.W / 2 + 0.35)) return true; }
+      else if (o.rear && Number.isFinite(o.rear.h) && dentro(x - o.rear.x, z - o.rear.z, o.rear.h, largos(o).atras - Math.hypot(o.rear.x - o.pos.x, o.rear.z - o.pos.z) + 0.35, o.t.W / 2 + 0.35)) return true;
     }
     return false;
   }

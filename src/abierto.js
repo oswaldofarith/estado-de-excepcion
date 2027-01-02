@@ -69,7 +69,7 @@ export function updateAbiertos(vehicles, px, pz, alCrear) {
 }
 
 // ---------- en cada cuadro ----------
-function alMover(v) {
+export function alMover(v) {
   const body = v.mesh.userData.body, ud = body.userData;
   muestra(v, body);
   ud.vuelta = clamp(v.steerVis || 0, -1, 1) * (v.driver === 'player' ? GIRA : GIRA_IA);

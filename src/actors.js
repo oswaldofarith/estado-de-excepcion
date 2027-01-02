@@ -189,7 +189,7 @@ export function bajaSombra(m, sube) {
   if (!l) {
     l = m.userData.sombras = [];
     const rear = m.userData.rear;
-    for (const g of rear ? [m, rear] : [m]) for (const c of g.children) if (c.isMesh && c.position.y === 0.16 && c.material && c.material.depthWrite === false) l.push(c);
+    for (const g of rear ? [m, rear] : [m, ...(m.userData.vagones || [])]) for (const c of g.children) if (c.isMesh && c.position.y === 0.16 && c.material && c.material.depthWrite === false) l.push(c);
   }
   const y = Math.max(0.03, 0.16 - sube * 1.35);
   for (const c of l) c.position.y = y;

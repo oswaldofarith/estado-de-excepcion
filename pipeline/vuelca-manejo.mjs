@@ -10,7 +10,7 @@ globalThis.addEventListener ||= () => {};
 const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
 const { CAR_TYPES, handling } = await import('../src/actors.js'), { specDe } = await import('../src/rapierfisica.js'), { arma, claveDe, valoresDe } = await import('../src/fichas.js');
-await import('../src/carmodels.js');
+await import('../src/carmodels.js'); await import('../src/gusanito.js');
 const DT = 1 / 60, SUELO = { plano: () => 0, 'de lado 12 %': (x, z) => z * 0.12, 'de lado -12 %': (x, z) => -z * 0.12, 'subida 15 %': (x) => x * 0.15, 'bajada 15 %': (x) => -x * 0.15, ondulado: (x, z) => 0.12 * Math.sin(x * 0.55) + 0.06 * Math.sin(z * 0.8) };
 const MANEJA = { 'curva a fondo': () => [1, 1], 'curva soltando': () => [0, 1], 'curva frenando': () => [-1, 1], 'curva con freno de mano': () => [0.3, 1, true],
   'contravolante': (x) => [0.6, x < 0.8 ? 1 : -1], 'mano y contravolante': (x) => [1, x < 0.7 ? 1 : -1, x < 0.7] };

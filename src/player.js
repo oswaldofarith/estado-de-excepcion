@@ -15,6 +15,7 @@ import { input } from './input.js';
 import { carPanels, panelNombre, panelOpen, setPanel } from './car3d.js';
 import { openDoor, closeDoor, doorAngle, doorK, tickDoors, specOf } from './puerta.js';
 import { standPoint, exitPoint, doorScale, planBoard, planExit, solvePose, mirrorPose, walkPath, roundPath, pathLen, pathAt } from './subir.js';
+import { alcance } from './remolques.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const _push = { x: 0, z: 0, hit: false };
@@ -191,7 +192,7 @@ export class Player {
     // con poco lugar al lado, se arrima más al carro y la puerta abre hasta donde se puede
     const a = this.toCar(f, side, this.pos.x, this.pos.z), b = { x: p.x, z: -p.d };
     const cost = (q) => { const w = this.toWorld(f, side, q.x, q.z); return this.world.blocked(w.x, w.z) ? 6 : this.carAt(w.x, w.z, v, 0.1) ? 5 : 0; };
-    const path = roundPath(walkPath(a, b, v.t.L / 2, v.t.W / 2, cost, v.t.art && v.mesh.userData.rear ? 9 : 0)), len = pathLen(path);
+    const path = roundPath(walkPath(a, b, v.t.L / 2, v.t.W / 2, cost, v.vagones ? alcance(v, 0) - v.t.L / 2 : v.t.art && v.mesh.userData.rear ? 9 : 0)), len = pathLen(path);
     // cerca, camina; si tiene que dar la vuelta, trota: que llegar a la puerta no pase de un par de segundos
     const top = Math.max(clamp(len / 1.05, WALK * gente.k * 1.05, 8.5 * gente.k), len / 2.4) * (1 - this.cojera.peso) + Math.max(WALK * gente.k * this.cojera.anda, len / 4) * this.cojera.peso; // (cojeando no trota)
     heroStop(this.mesh);

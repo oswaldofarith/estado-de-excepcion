@@ -134,7 +134,8 @@ export class FisicaCarro {
       const { minX, maxX, minZ, maxZ } = env.limites, cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, a = (maxX - minX) / 2 + 9, d = (maxZ - minZ) / 2 + 9;
       for (const [x, z, p, q] of [[minX - 4, cz, 4, d], [maxX + 4, cz, 4, d], [cx, minZ - 4, a, 4], [cx, maxZ + 4, a, 4]]) w.createCollider(R.ColliderDesc.cuboid(p, 400, q).setTranslation(x, 0, z).setFriction(0.25).setCollisionGroups(gr(MURO | PASO | TUNEL, CARRO | OTRO)), this.fijos);
     }
-    this.cola = null; // el cuerpo de atrás de un articulado
+    this.colas = []; // el cuerpo de atrás de un articulado, o los vagones
+    this.jala = null; // { x, f }: lo que empujan de lado los vagones (N), x metros adelante del medio
     this.muros = new Map(); this.vias = new Map(); this.otros = new Map();
     this.ray = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     this.golpes = []; // { dv, nx, nz, x, z } de este cuadro
@@ -285,18 +286,21 @@ export class FisicaCarro {
     for (const [k, e] of this.otros) if (!vivos.has(k)) { this.w.removeRigidBody(e.b); this.otros.delete(k); }
   }
 
-  // el cuerpo de atrás de un bus articulado o un tráiler: lo lleva el juego, y aquí empuja a los demás carros
-  // q: { x, y, z, h, vx, vz, L, W, H }
-  ponerCola(q) {
-    if (!q) { if (this.cola) { this.w.removeRigidBody(this.cola); this.cola = null; } return; }
-    const R = this.R;
-    if (!this.cola) {
-      this.cola = this.w.createRigidBody(R.RigidBodyDesc.kinematicVelocityBased());
-      this.w.createCollider(R.ColliderDesc.roundCuboid(q.L / 2 - 0.15, q.H / 2 - 0.25, q.W / 2 - 0.15, 0.1).setTranslation(0, q.H / 2 + 0.05, 0).setFriction(0.3).setCollisionGroups(gr(COLA, OTRO)), this.cola);
-    }
-    this.cola.setTranslation({ x: q.x, y: q.y, z: q.z }, true);
-    this.cola.setRotation({ x: 0, y: Math.sin(-q.h / 2), z: 0, w: Math.cos(q.h / 2) }, true);
-    this.cola.setLinvel({ x: q.vx, y: 0, z: q.vz }, true);
+  // el cuerpo de atrás de un bus articulado o un tráiler, o los vagones del gusanito: los lleva el juego, y aquí empujan a los demás carros
+  // l: uno o varios { x, y, z, h, vx, vz, L, W, H }
+  ponerCola(l) {
+    const R = this.R, q = l ? (Array.isArray(l) ? l : [l]) : [];
+    while (this.colas.length > q.length) this.w.removeRigidBody(this.colas.pop());
+    q.forEach((q, i) => {
+      let b = this.colas[i];
+      if (!b) {
+        b = this.colas[i] = this.w.createRigidBody(R.RigidBodyDesc.kinematicVelocityBased());
+        this.w.createCollider(R.ColliderDesc.roundCuboid(q.L / 2 - 0.15, q.H / 2 - 0.25, q.W / 2 - 0.15, 0.1).setTranslation(0, q.H / 2 + 0.05, 0).setFriction(0.3).setCollisionGroups(gr(COLA, OTRO)), b);
+      }
+      b.setTranslation({ x: q.x, y: q.y, z: q.z }, true);
+      b.setRotation({ x: 0, y: Math.sin(-q.h / 2), z: 0, w: Math.cos(q.h / 2) }, true);
+      b.setLinvel({ x: q.vx, y: 0, z: q.vz }, true);
+    });
   }
 
   // alguien le cambió la velocidad desde afuera (un cono, una misión que lo detiene)
@@ -447,6 +451,10 @@ export class FisicaCarro {
     if (s.moto) { // el que va en la moto la mantiene parada
       const lx = -U.z, lz = U.x, wr = av.x * F.x + av.y * F.y + av.z * F.z, e = lx * F.x + lz * F.z, t = (e * 90 - wr * 14) * s.ix * h;
       b.applyTorqueImpulse({ x: F.x * t, y: F.y * t, z: F.z * t }, true);
+    }
+    if (this.jala && toca > 1) { // en el gancho, a la altura del centro de masa para no acostarlo
+      const { x, f } = this.jala, i = f * h;
+      b.applyImpulseAtPoint({ x: D.x * i, y: 0, z: D.z * i }, { x: cm.x + F.x * x, y: cm.y, z: cm.z + F.z * x }, true);
     }
     // aire, y el freno de mano sostiene el carro en la cuesta
     const v2 = Math.hypot(lv.x, lv.y, lv.z), k = -0.0011 * v2 * h * s.masa;

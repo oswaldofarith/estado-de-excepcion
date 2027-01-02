@@ -54,6 +54,8 @@ export const TRIPO = {
   bus_urbano: ['veh:metro2_T4', 'veh:bus_urbano'],
   recolector: ['veh:basura'],
   mototaxi: ['veh:mototaxi'],
+  gusanito_cabeza: ['veh:gusanito'], // la cabeza y el vagón, que se repite
+  gusanito_vagon: ['veh:gusanito'],
   moto_policia: ['veh:moto_policia'],
   moto_civil: ['veh:moto_civil'],
   cnel_poer: ['veh:cnel_poer'],

@@ -7,6 +7,7 @@
 // si sirve, se recorre tal cual, frenando si algo se cruza. Se arma como mucho una por cuadro.
 import { graph } from './graph.js';
 import { noEstorba } from './vuelo.js';
+import { traseros, alcance } from './remolques.js';
 
 const PASO = 0.5; // metros entre puntos de la huella
 const LARGO = 95; // hasta dónde se mira la calle por delante (Camino)
@@ -31,7 +32,7 @@ export const caja = (x, z, h, hl, hw) => ({ x, z, c: Math.cos(h), s: Math.sin(h)
 export const largoAtras = (t) => (t.rearCircles ? Math.max(...t.rearCircles) + t.W / 2 : 3.8);
 export function cajasDe(o, m = 0, out = []) {
   out.push(caja(o.pos.x, o.pos.z, o.heading, o.t.L / 2 + m, o.t.W / 2 + m));
-  if (o.rear) out.push(caja(o.rear.x, o.rear.z, o.rear.h ?? o.heading, largoAtras(o.t) + m, o.t.W / 2 + m));
+  for (const r of traseros(o)) out.push(caja(r.x, r.z, r.h ?? o.heading, largoAtras(o.t) + m, o.t.W / 2 + m));
   return out;
 }
 export function tocan(a, b) {
@@ -210,16 +211,16 @@ export class Esquiva {
     for (const o of this.tr.vehicles) {
       if (o === v || otroPiso(v, o)) continue;
       mira(o.pos.x, o.pos.z, o.t.L / 2, o);
-      if (o.rear) mira(o.rear.x, o.rear.z, largoAtras(o.t), o);
+      for (const r of traseros(o)) mira(r.x, r.z, largoAtras(o.t), o);
     }
     if (player && !player.vehicle && Math.abs(v.lift || 0) < 1.5) mira(player.pos.x, player.pos.z, 0.5, player);
     return best && this.parado(best) ? best : null;
   }
 
-  // ¿este vehículo puede rodear? La Metrovía no sale de su carril y los buses de los terminales siguen sus andenes
+  // ¿este vehículo puede rodear? La Metrovía no sale de su carril, los buses de los terminales siguen sus andenes y el gusanito no se cruza con sus vagones
   puede(v) {
     const ai = v.ai;
-    return !!(!this.apagada && ai && ai.to && ai.edge && !v.metro && !v.route && !v.pilot && !v.parked && !(ai.pick > 0) && !(v.cargo && v.cargo.dwell > 0));
+    return !!(!this.apagada && ai && ai.to && ai.edge && !v.metro && !v.t.tren && !v.route && !v.pilot && !v.parked && !(ai.pick > 0) && !(v.cargo && v.cargo.dwell > 0));
   }
   // con cuánto espacio se detiene detrás de algo parado: lo que necesita para salir girando
   hueco(v) { return v.t.trailer ? 9 : v.t.L > 7 ? 7.5 : 5.8; }
@@ -428,7 +429,7 @@ export class Esquiva {
       // el que viene detrás en el mismo carril se queda detrás
       if (sg > 0 && u.s < yo.s && !esq && Math.abs(u.lat - yo.lat) < 1.3) continue;
       const vo = sg < 0 ? Math.max(o.absSpeed, o.driver === 'ai' ? (E.major ? 11 : 8.5) : 0) : o.absSpeed;
-      otros.push({ s: u.s, lat, vo: vo * sg, l: hl + o.t.L / 2 + (o.rear ? 9 : 0) + (sg < 0 ? 4 : 2.5), a: hw + o.t.W / 2 + 0.35 });
+      otros.push({ s: u.s, lat, vo: vo * sg, l: hl + o.t.L / 2 + alcance(o, 9) + (sg < 0 ? 4 : 2.5), a: hw + o.t.W / 2 + 0.35 });
     }
     if (!otros.length) return true;
     let t = 0, vel = v.ai.speed;
@@ -481,7 +482,7 @@ export class Esquiva {
     for (const o of this.tr.vehicles) {
       if (o === v || otroPiso(v, o)) continue;
       const rx = o.pos.x - v.pos.x, rz = o.pos.z - v.pos.z;
-      if (rx * rx + rz * rz > (lejosD + hl + o.t.L / 2 + (o.rear ? 14 : 0) + 8) ** 2) continue;
+      if (rx * rx + rz * rz > (lejosD + hl + o.t.L / 2 + alcance(o, 14) + 8) ** 2) continue;
       if ((rx * cd + rz * sd) * sg < -hl - 1 && !o.rear) continue; // quedó atrás
       for (const c of cajasDe(o)) {
         if (tocan(yo, c)) continue;

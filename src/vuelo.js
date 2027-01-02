@@ -11,6 +11,7 @@ import { adminPrefs } from './adminprefs.js';
 import { cualquiera } from './personaje.js';
 import { MOTORIZADOS } from './motocivil.js';
 import { heightAt } from './terrain.js';
+import { traseros, alcance } from './remolques.js';
 
 const G = 9.8, PI = Math.PI, DOBLE = 9; // DOBLE: cuántas veces su peso hace falta para pasarle por encima
 const cla = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -123,9 +124,13 @@ function mueve(T, v, dt, player) {
   }
   let toca = false;
   for (const o of T.vehicles) {
-    if (o === v || o.vuelo || Math.abs(o.y - v.y) > 2.5 || Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) > o.t.L / 2 + (o.rear ? 16 : 3)) continue;
+    if (o === v || o.vuelo || Math.abs(o.y - v.y) > 2.5 || Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) > o.t.L / 2 + Math.max(3, alcance(o, 16))) continue;
     if (encuentra(T, v, u, o, o.pos.x, o.pos.z, o.heading, o.t.L / 2, player)) toca = true;
-    if (o.rear && Number.isFinite(o.rear.h)) { const c = o.t.rearCircles || [-2, 1.4], m = (Math.max(...c) + Math.min(...c)) / 2; if (encuentra(T, v, u, o, o.rear.x + Math.cos(o.rear.h) * m, o.rear.z + Math.sin(o.rear.h) * m, o.rear.h, (Math.max(...c) - Math.min(...c) + o.t.W) / 2, player)) toca = true; }
+    for (const r of traseros(o)) {
+      if (!Number.isFinite(r.h)) continue;
+      const c = o.t.rearCircles || [-2, 1.4], m = (Math.max(...c) + Math.min(...c)) / 2;
+      if (encuentra(T, v, u, o, r.x + Math.cos(r.h) * m, r.z + Math.sin(r.h) * m, r.h, (Math.max(...c) - Math.min(...c) + o.t.W) / 2, player)) toca = true;
+    }
   }
   if (u.st === 'suelo' && !toca) u.solida = true;
   dibuja(v);

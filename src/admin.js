@@ -84,6 +84,7 @@ const OTHER_CARS = [
   ['expreso', 'Expreso escolar (Kia Pregio)', 'Espera frente a las escuelas y los colegios, y anda por las calles de alrededor'],
   ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán'],
+  ['gusanito', 'Gusanito', 'De tarde y de noche pasea de vez en cuando por los barrios de las mototaxis, con sus vagones llenos, sus luces y su música. Adentro lleva un Toyota Land Cruiser FJ40'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['moto_policia', 'Moto de la Policía', 'La de los L 911, con su agente encima: da vueltas por la ciudad, en los barrios peligrosos van dos y se suma a las persecuciones'], ['mil_poer', null], ['muni_dmax', null],
   ['moto_civil', 'Moto de calle', 'La misma de la Policía pero de civil, en varios colores: anda en el tráfico con gente del barrio'],
   ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],

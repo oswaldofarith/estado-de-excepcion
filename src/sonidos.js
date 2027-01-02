@@ -2,7 +2,8 @@
 // sonidos ni copian canciones). Los motores van aparte, en motormuestras.js. Están en public/sonidos/:
 //   · cuatro archivos de sonidos cortos (BANCOS), cada uno con varias versiones pegadas una detrás de otra: el carro (frenazos y
 //     choques), las explosiones, los golpes de la pelea y la gente que mira;
-//   · siete músicas (PISTAS), m-<nombre>.mp3: la pelea, la persecución, dos para la discoteca y tres de fondo según la hora.
+//   · ocho músicas (PISTAS), m-<nombre>.mp3: la pelea, la persecución, dos para la discoteca, la del gusanito y tres de fondo
+//     según la hora.
 // Cada archivo se baja solo cuando va a hacer falta y queda listo para la partida; de las músicas, que son largas, se guardan
 // las últimas que sonaron (TOPE). Mientras llega, o si no llega, el que lo pide sigue con el sonido fabricado de siempre.
 import { esMovil } from './equipo.js';
@@ -44,6 +45,7 @@ export const PISTAS = {
   persecucion: { bpm: 170, golpe: 0.01, vuelta: [24.01, 80.4791] },
   house: { bpm: 124, golpe: 0.01, vuelta: [34.8487, 112.2767] },
   perreo: { bpm: 96, golpe: 0.01, vuelta: [27.51, 107.5122] },
+  gusanito: { bpm: 112, golpe: 0.045, vuelta: [21.4636, 81.4691] },
   dia: { dura: 88.2 },
   tarde: { dura: 88 },
   noche: { dura: 88.6 },

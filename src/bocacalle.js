@@ -2,6 +2,7 @@
 // desde pickNext y updateAI. Antes cada uno apuntaba de esquina a esquina: el que entraba desde una avenida de una vía
 // cruzaba por el medio de la calle, quedaba de trompa con el que salía y los dos se esperaban para siempre.
 import { caja, cajasDe, largoAtras, tocan } from './esquiva.js';
+import { traseros, alcance } from './remolques.js';
 
 const RADIO = 3.5; // el radio con que gira moveAI
 
@@ -66,8 +67,8 @@ export function cede(v, carros, dt) {
 // moveAI solo mira el centro de cada carro: el costado de un bus o de un tráiler que cruza por delante no lo veía, y se le
 // metía de lado. Aquí se miran también puntos a lo largo de su cuerpo (y del remolque).
 export function atravesado(v, o, check) {
-  if (o.t.L < 6) return;
-  const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = 14 + (v.t.L + o.t.L) / 2 + (o.rear ? 12 : 0);
+  if (o.t.L < 6 && !o.vagones) return;
+  const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = 14 + (v.t.L + o.t.L) / 2 + alcance(o, 12);
   if (dx * dx + dz * dz > R * R) return;
   const cuerpo = (x, z, h, medio) => {
     if (Math.abs(Math.sin(h - v.heading)) < 0.5) return; // (si van casi para el mismo lado, lo resuelve pegado)
@@ -75,14 +76,14 @@ export function atravesado(v, o, check) {
     for (let k = -n; k <= n; k++) if (k) check(x + (c * medio * k) / n, z + (s * medio * k) / n, v.t.W / 2 + 0.6, o.t.W / 2, o);
   };
   cuerpo(o.pos.x, o.pos.z, o.heading, o.t.L / 2);
-  if (o.rear) cuerpo(o.rear.x, o.rear.z, o.rear.h ?? o.rear.heading ?? o.heading, largoAtras(o.t));
+  for (const r of traseros(o)) cuerpo(r.x, r.z, r.h ?? r.heading ?? o.heading, largoAtras(o.t));
 }
 
 // dos que van para el mismo lado y quedaron rozándose (uno se metió al costado del otro): el que va más atrás frena hasta
 // que el otro pase. Antes los dos seguían empujándose y avanzaban a paso de hombre con toda la fila detrás.
 export function pegado(v, carros, otroPiso) {
   for (const o of carros) {
-    const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = (v.t.L + o.t.L) / 2 + (o.rear ? 13 : 0.5);
+    const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = (v.t.L + o.t.L) / 2 + 0.5 + alcance(o, 12.5);
     if (dx * dx + dz * dz > R * R || o === v || !o.ai || o.driver !== 'ai' || o.parked || o.ai.stuck > 2 || Math.cos(o.heading - v.heading) < 0.5 || otroPiso(v, o)) continue;
     const mx = Math.cos(v.heading) + Math.cos(o.heading), mz = Math.sin(v.heading) + Math.sin(o.heading), m = Math.hypot(mx, mz);
     const delante = (dx * mx + dz * mz) / m + (o.t.L - v.t.L) / 2; // cuánto más adelante va su trompa

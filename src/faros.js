@@ -6,6 +6,7 @@
 // chiquita a qué distancia choca cada uno de sus RAYOS contra lo que tiene adelante, y los materiales la leen.
 import { NIGHT } from './fx.js';
 import { largoAtras } from './esquiva.js';
+import { traseros } from './remolques.js';
 import { heightAt } from './terrain.js';
 import { RAYOS, ABRE, MAX, FAROS, filas, sube } from './farosluz.js';
 import { gente, cadaPersona } from './gente.js';
@@ -72,7 +73,7 @@ export function alumbra(traffic, player, tier = 1) {
     if (!v.mesh || !v.mesh.visible || Math.abs(v.pos.x - px) > R || Math.abs(v.pos.z - pz) > R) continue;
     const moto = v.t.W < 1.15;
     obst(v.pos.x, v.pos.z, Math.cos(v.heading), Math.sin(v.heading), v.t.L / 2 - 0.1, moto ? 0.24 : v.t.W / 2 - 0.08, v.y, v, moto ? 1 : 0);
-    if (v.rear) { const h = v.rear.h ?? v.heading; obst(v.rear.x, v.rear.z, Math.cos(h), Math.sin(h), largoAtras(v.t) - 0.1, v.t.W / 2 - 0.08, v.y + heightAt(v.rear.x, v.rear.z) - heightAt(v.pos.x, v.pos.z), v); }
+    for (const r of traseros(v)) { const h = r.h ?? v.heading; obst(r.x, r.z, Math.cos(h), Math.sin(h), largoAtras(v.t) - 0.1, v.t.W / 2 - 0.08, v.y + heightAt(r.x, r.z) - heightAt(v.pos.x, v.pos.z), v); }
   }
   for (const c of traffic.multitudes || []) for (let i = 0; i < c.n; i++) {
     const h = c.owners[i], q = h && h.lp;

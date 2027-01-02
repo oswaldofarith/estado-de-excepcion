@@ -16,6 +16,8 @@ import { prefs } from './options.js';
 import { pesoDe, golpea, siente, parteDe } from './masas.js';
 import { sinChoque } from './vuelo.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
+import { traseros } from './remolques.js';
+import { tiron } from './vagones.js';
 
 const nada = () => {};
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -204,7 +206,11 @@ export class Manejo {
     v.impact = v.choque = 0;
     tickSuelo(v.pos.x, v.pos.z); // para sentir aceras y bordillos
     f.ponerOtros(this.cercanos());
-    if (v.rear && Number.isFinite(v.rear.h)) {
+    if (v.vagones) {
+      const s = v.speed;
+      f.ponerCola(v.vagones.map((r) => { const cx = Math.cos(r.h), cz = Math.sin(r.h); return { x: r.x, y: r.alto ?? v.y, z: r.z, h: r.h, vx: cx * s, vz: cz * s, L: 3.5, W: v.t.W, H: v.t.H }; }));
+      f.jala = { x: -v.t.tren.gancho, f: tiron(v) }; // lo que los vagones le tiran de lado a la cabeza
+    } else if (v.rear && Number.isFinite(v.rear.h)) {
       const c = v.t.rearCircles || [-2, 1.4], L = Math.max(...c) - Math.min(...c) + v.t.W, m = (Math.max(...c) + Math.min(...c)) / 2, s = v.speed, cx = Math.cos(v.rear.h), cz = Math.sin(v.rear.h);
       f.ponerCola({ x: v.rear.x + cx * m, y: v.y, z: v.rear.z + cz * m, h: v.rear.h, vx: cx * s, vz: cz * s, L, W: v.t.W, H: Math.min(3.4, v.t.H || 3) });
     }
@@ -267,9 +273,10 @@ export class Manejo {
       let L = o.t.L;
       if (o.t.art && o.t.circles) L = Math.min(L, 2 * (Math.max(...o.t.circles) + o.t.W / 2 + 0.05));
       l.push({ id: o._rid, v: o, x: o.pos.x, y: o.y, z: o.pos.z, h: o.heading, vx: o.vel.x, vz: o.vel.z, L, W: o.t.W, H, kg: pesoDe(o), fijo: !!art, vivo: o.driver !== null });
-      if (o.rear && Number.isFinite(o.rear.h)) {
+      for (const [i, r] of traseros(o).entries()) {
+        if (!Number.isFinite(r.h)) continue;
         const c = o.t.rearCircles || [-2, 1.4], m = (Math.max(...c) + Math.min(...c)) / 2;
-        l.push({ id: -o._rid, v: o, x: o.rear.x + Math.cos(o.rear.h) * m, y: o.y, z: o.rear.z + Math.sin(o.rear.h) * m, h: o.rear.h, vx: o.vel.x, vz: o.vel.z, L: Math.max(...c) - Math.min(...c) + o.t.W, W: o.t.W, H: 3, kg: pesoDe(o), fijo: true });
+        l.push({ id: -(o._rid * 8 + i), v: o, x: r.x + Math.cos(r.h) * m, y: o.y, z: r.z + Math.sin(r.h) * m, h: r.h, vx: o.vel.x, vz: o.vel.z, L: Math.max(...c) - Math.min(...c) + o.t.W, W: o.t.W, H: 3, kg: pesoDe(o), fijo: true });
       }
     }
     return l;

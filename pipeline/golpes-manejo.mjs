@@ -10,7 +10,7 @@ globalThis.addEventListener ||= () => {};
 const mod = await import('@dimforge/rapier3d-compat'), R = mod.default || mod;
 await R.init();
 const { CAR_TYPES, handling } = await import('../src/actors.js'), { arma, claveDe, valoresDe } = await import('../src/fichas.js');
-await import('../src/carmodels.js');
+await import('../src/carmodels.js'); await import('../src/gusanito.js');
 const DT = 1 / 60, S = [];
 for (let x = -200; x <= 600; x += 3) S.push({ x, y: 6.5, z: 0, tx: 1, tz: 0, alto: 6.5, col: false });
 const via = { id: 1, tunel: false, w: 9.8, hw: 5.7, S };

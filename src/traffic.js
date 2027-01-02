@@ -20,6 +20,9 @@ import { metroCircles } from './metrobus.js';
 import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, cupoMototaxis } from './mototaxi.js';
 import { updateAbiertos } from './abierto.js';
+import { updateGusanitos, ID as GUSANITO } from './gusanito.js';
+import { elQueSuena } from './gusanitosonido.js';
+import { traseros, alcance } from './remolques.js';
 import { updateMotosPolicia } from './motopolicia.js';
 import { ID as MOTO_CIVIL, updateMotosCiviles } from './motocivil.js';
 import { updateRecolectores } from './recolector.js';
@@ -157,12 +160,15 @@ export class Traffic {
       if (d < 32) peds += d < 14 ? 1.5 : 1;
       if (p.dog && d < dd) { dd = d; dog = { d, x: p.pos.x, z: p.pos.z }; }
     }
-    return { cars, jam, honk, peds, dog };
+    return { cars, jam, honk, peds, dog, gusanito: elQueSuena(this.vehicles, x, z, pv) };
   }
 
   spawnCar(px, pz) {
     // en sus sectores, primero las mototaxis que falten para el cupo (mototaxi.js)
     if (this.faltanMototaxis(px, pz) && this.spawnMototaxi(px, pz)) return;
+    // de tarde y de noche, rara vez, un gusanito paseando por esos mismos barrios (gusanito.js): uno solo a la vez
+    const hr = this.daynight ? this.daynight.hour : 18;
+    if ((hr > 15 || hr < 1) && Math.random() < 0.025 && this.spawnGusanito(px, pz)) return;
     // más carros en las avenidas que en las calles de barrio
     let e = null, total = 0;
     for (const c of edgesNear(px, pz, 230)) {
@@ -244,6 +250,17 @@ export class Traffic {
     return this.nace('mototaxi', e, forward ? e.a : e.b, forward ? e.b : e.a);
   }
 
+  // el gusanito necesita lugar para sus vagones: una calle larga de dos vías, y él por el medio de ella hacia adelante
+  spawnGusanito(px, pz) {
+    if (this.vehicles.some((v) => v.t.group === GUSANITO && !v.own && v.driver !== 'player')) return null;
+    const e = randomEdgeAround(px, pz, 90, 200, (e) => e.drive && !e.steps && !e.oneway && e.len > 45 && (e.w || 0) >= 6 && this.popular(e) && this.conSalida(e));
+    if (!e) return null;
+    const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2;
+    for (const v of this.vehicles) if (Math.hypot(v.pos.x - mx, v.pos.z - mz) < 26) return null;
+    const viene = Math.hypot(e.b.x - px, e.b.z - pz) < Math.hypot(e.a.x - px, e.a.z - pz);
+    return this.nace(GUSANITO, e, viene ? e.a : e.b, viene ? e.b : e.a);
+  }
+
   // les hace sitio: si el tráfico está completo y faltan, se va el carro más lejano que ya no se ve; y la mototaxi que
   // quedó muy atrás deja su puesto para una más cerca
   sitioMototaxis(px, pz, lleno) {
@@ -295,8 +312,8 @@ export class Traffic {
       const bien = opts.filter((e) => this.aNivel(ai.edge, e, ai.to) && !this.cortada(e, ai.to));
       if (bien.length || !ai.edge.oneway) opts = bien;
     }
-    // la mototaxi no sale de su sector ni se mete a las avenidas: donde se acaban sus calles, da la vuelta
-    if (v.t.group === 'mototaxi') {
+    // la mototaxi no sale de su sector ni se mete a las avenidas: donde se acaban sus calles, da la vuelta. El gusanito, igual
+    if (v.t.group === 'mototaxi' || v.t.group === GUSANITO) {
       const suyas = opts.filter((e) => this.popular(e)), libres = suyas.filter((e) => this.conSalida(e));
       if (libres.length || !ai.edge.oneway) opts = libres;
       else if (suyas.length) opts = suyas;
@@ -382,6 +399,7 @@ export class Traffic {
     }
     let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
     if (v.t.group === 'mototaxi') target = Math.min(target, 7.5);
+    if (v.t.group === GUSANITO) target = Math.min(target, dist < 16 && ai.turn > 0.6 ? 3.6 : 6.5); // de paseo
     if (v.rush) target *= v.rush; // apurado: la camioneta que escapa (missions.js)
     if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
     // el recolector va despacio y se para a recoger
@@ -427,7 +445,7 @@ export class Traffic {
       // (y si lleva rato trabado, avanza despacio igual: los carros le abren paso)
       if (v.metro && !o.metro && (ai.stuck > 6 || (ai.stuck > 4 && o.ai && o.ai.stuck > 2))) continue;
       check(o.pos.x, o.pos.z, suCarril ? costado(v, o) : 2.3, o.t.L / 2, o);
-      if (o.rear) check(o.rear.x, o.rear.z, 2.4, largoAtras(o.t), o); // cuerpo trasero del bus articulado y del tráiler
+      for (const r of traseros(o)) check(r.x, r.z, 2.4, largoAtras(o.t), o); // cuerpo trasero del bus articulado y del tráiler, y los vagones del gusanito
       if (suCarril) atravesado(v, o, check); // el costado de un bus o un camión que le cruza por delante
     }
     if (!v.metro && !v.pilot) {
@@ -708,6 +726,7 @@ export class Traffic {
     updateMotosPolicia(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
     updateMotosCiviles(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
     updateAbiertos(this.vehicles, px, pz, this.p3d.alCrear);
+    updateGusanitos(this.vehicles, px, pz, this.busCerca, this.p3d.alCrear, this.busCerca < 40);
     updateRecolectores(this.vehicles, px, pz, this.busCerca);
     updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
   }
@@ -945,7 +964,7 @@ export class Traffic {
     for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
       const a = vs[i], b = vs[j];
       const dd = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
-      if (dd > a.t.L / 2 + b.t.L / 2 + (a.rear || b.rear ? 15 : 1) || Math.abs(a.y - b.y) > 2 || ((a.vuelo || b.vuelo) && sinChoque(a, b))) continue;
+      if (dd > a.t.L / 2 + b.t.L / 2 + 1 + Math.max(alcance(a, 14), alcance(b, 14)) || Math.abs(a.y - b.y) > 2 || ((a.vuelo || b.vuelo) && sinChoque(a, b))) continue;
       const ca = a._cp, cb = b._cp;
       let touched = false;
       for (let ia = 0; ia < ca.length; ia += 2) for (let ib = 0; ib < cb.length; ib += 2) {

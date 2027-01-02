@@ -182,6 +182,9 @@ const AJUSTE = {
   m_hino_dutro_gas: { carga: 3600, gente: 3, acel: 120, freno: 11, cg: 50, agarre: 0.68, pend: 28 }, // tres pisos de cilindros: pesado y de frenada larga
   m_hino_dutro_cerdos: { carga: 2000, acel: 110, freno: 10.5, cg: 52, agarre: 0.68, pend: 30 }, // dos pisos de chanchos: la carga va alta y se ladea
   m_chiva_fiestera: { gente: 35, acel: 140, freno: 12, agarre: 0.74, pend: 24 },
+  // el gusanito (gusanito.js): el chasis y el motor del FJ40 con carrocería liviana (1,5 t) y tres vagones de 350 kg, lleno: el que maneja y 32
+  // pasajeros, casi 5 t. Preparado para que salga con ganas aun así; vacío (menos gente en el panel) sale mucho más rápido y frena más corto
+  gusanito: { de: 'm_toyota_land_cruiser_fj40', gente: 33, kg: 2550, vmax: 88, acel: 180, cg: 44, agarre: 0.84, freno: 9.6, pend: 34, giro: 4.9 },
   // los que van llenos
   expreso: { de: 'm_kia_pregio', gente: 15 },
   bus_urbano: { gente: 80 }, metro2: { gente: 80 }, metro: { gente: 160, pend: 22 },

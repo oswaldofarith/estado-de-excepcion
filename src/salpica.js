@@ -11,6 +11,7 @@ import { NIGHT } from './fx.js';
 import { LAMP } from './noche.js';
 import { charcoEn } from './charcos.js';
 import { planoConCharcos, pisoAgua } from './suelo.js';
+import { traseros } from './remolques.js';
 
 const V_MIN = 1.4; // m/s: más despacio no salpica
 const V_MAX = 150; // m/s: más rápido que eso no va nada en la calle
@@ -36,10 +37,10 @@ export function llantasDe(v) {
     const s = W / 2 - 0.17;
     out.push([L * 0.31, s, 0, 0], [L * 0.31, -s, 0, 0], [-L * 0.31, s, 1, 0], [-L * 0.31, -s, 1, 0]);
   }
-  // el cuerpo de atrás del bus articulado y la plataforma de los tráileres
+  // el cuerpo de atrás del bus articulado, la plataforma de los tráileres y los vagones del gusanito
   if (v.rear && (t.art || t.trailer)) {
     const c = t.rearCircles || [-2, 1.4], x = t.trailer ? Math.min(...c) * 0.8 : 0.2, s = W / 2 - 0.17;
-    out.push([x, s, 1, 1], [x, -s, 1, 1]);
+    traseros(v).forEach((r, i) => out.push([v.vagones ? -t.tren.medio : x, s, 1, i + 1], [v.vagones ? -t.tren.medio : x, -s, 1, i + 1]));
   }
   return out;
 }
@@ -325,7 +326,7 @@ export class Salpica {
     e.suena -= dt;
     for (let i = 0; i < e.llantas.length; i++) {
       const [a, b, atras, cola] = e.llantas[i];
-      const r = cola ? v.rear : null, h = r ? r.h : v.heading, cx = r ? r.x : v.pos.x, cz = r ? r.z : v.pos.z;
+      const r = cola ? traseros(v)[cola - 1] : null, h = r ? r.h : v.heading, cx = r ? r.x : v.pos.x, cz = r ? r.z : v.pos.z;
       const fx = Math.cos(h), fz = Math.sin(h);
       const x = cx + fx * a - fz * b, z = cz + fz * a + fx * b;
       let agua = charcoEn(x, z, wet);

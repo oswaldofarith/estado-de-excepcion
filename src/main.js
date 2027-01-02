@@ -15,6 +15,8 @@ import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
 import { sientaJugador } from './mototaxi.js';
+import { tickVagones } from './vagones.js';
+import { tickLuces } from './gusanitoluces.js';
 import { sientaEnMoto } from './enmoto.js';
 import { sientaEnAbierto } from './abierto.js';
 import { terminalBuses } from './terminalbuses.js';
@@ -1522,6 +1524,7 @@ function frame(now) {
   if (yo.techo) lluvia.drops.visible = false; // bajo techo no caen gotas
   yo.arriba = lowT < 0.5; // con la vista de arriba, la casa se abre para verlo adentro
   noche.update(dt, daynight);
+  tickVagones(dt, lluvia.wet); // los vagones del gusanito (vagones.js)
   look.update(dt, daynight);
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay, lluvia.raining ? '☂' : lluvia.cloud > 0.6 ? '☁' : null);
@@ -1565,7 +1568,8 @@ function frame(now) {
     if (ml && !enPrueba) hud.toast(`<b>${escH(ml.name)}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
   }
   sound.update(dt, soundEnv(dt));
-  if (!enPrueba) { radio.update(dt, { vehicle: player.vehicle, muted: sound.muted }); musicaYGente(dt); }
+  tickLuces(dt, (renderer.domElement.height * camera.projectionMatrix.elements[5]) / 2); // los focos del gusanito, al compás de su música
+  if (!enPrueba) { radio.update(dt, { vehicle: player.vehicle && player.vehicle.t.group !== 'gusanito' ? player.vehicle : null, muted: sound.muted }); musicaYGente(dt); } // (el gusanito lleva su propia música)
   hud.update(dt, player);
   updateCamera(dt);
   if (corte) { corte = false; if (!vacio) { traffic.p3d.emite(camera); traffic.crowd.flush(0); } } // la gente se escogió con la cámara de antes del corte
@@ -1758,8 +1762,8 @@ function musicaYGente(dt) {
   const caf = missions.caf, enRuedo = !!caf && caf.cerca === 'pelea', club = sound.ambiente.club.s;
   missions.musica.update(dt, {
     nivel: police.level, perdido: police.hidden, alcanza: !!paso && paso.type === 'chase', pelea: !!fight.threat || !!(fight.duel && !fight.duel.over), hour: daynight.hour,
-    // ya hay otra música: la radio prendida, la discoteca, la cumbia de los Cangrejales o el parlante de un vecino
-    ocupado: (!!player.vehicle && radio.on && radio.idx >= 0 && sound.vol.radio > 0) || !!(club && club.near > 0.04) || cangrejales.cumbia > 0.01 || !!sound.ambiente.music,
+    // ya hay otra música: la radio prendida, la discoteca, el gusanito, la cumbia de los Cangrejales o el parlante de un vecino
+    ocupado: sound.ambiente.gusanito.near > 0.25 || (!!player.vehicle && radio.on && radio.idx >= 0 && sound.vol.radio > 0) || !!(club && club.near > 0.04) || cangrejales.cumbia > 0.01 || !!sound.ambiente.music,
   });
   algarabia.update(dt, { ruedo: enRuedo ? caf.ring.length : 0, peds: traffic.peds, pos: player.pos, viene: enRuedo });
 }
