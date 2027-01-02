@@ -5,6 +5,7 @@
 //  calle   el juego solo: sale en el tráfico y se lo ve andando (PARTE = x,z del sitio)
 //  maneja  tú en ella, con las dos cámaras
 //  loco    a lo loco un minuto y quieto otro: no se vuelca solo; tú te subes, te bajas y te vuelves a subir
+//  ruedas  cada llanta contra la calle dibujada, quieta en varias calles, con carga y sin ella (y un carro de siempre, para comparar)
 //  garitas entra y sale por la garita de varias urbanizaciones sin chocar
 //  rend    cuánto cuesta dibujarla, contra un Haval H6 y la D-Max · panel  su ficha en Admin, con sus colores
 import { chromium } from 'playwright';
@@ -37,7 +38,7 @@ await page.addInitScript(() => {
   window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
   window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = reloj(); };
 });
-const LUGAR = parte === 'calle' && process.env.PARTE ? process.env.PARTE : ['fila', 'panel', 'colores'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
+const LUGAR = parte === 'calle' && process.env.PARTE ? process.env.PARTE : ['fila', 'panel', 'colores', 'ruedas'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
 const calidad = parte === 'rend' ? (tel ? '&calidad=baja' : '&calidad=alta') : '';
 await page.goto(`${base}?en=${LUGAR}&hora=${hora}&lluvia=no${calidad}`, { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null);
@@ -184,6 +185,25 @@ if (parte === 'fila') {
     }, [ID, baja]);
     if (!u) { check('sale sola en el tráfico', false, vista); break; }
     if (!baja) { guarda(`${pre}-cerca`, u.u); check('sale en el tráfico con su modelo, su conductor y andando', (u.r.cerca || u.r.abollada) && u.r.era === 'ai' && u.r.max > 3, u.r); } await foto(`${pre}-${vista}`);
+  }
+} else if (parte === 'ruedas') {
+  const SITIOS = [[-7195.6, -9707.4, 1.44], [-7190.4, -9667.7, 1.44], [-7200.8, -9747.1, 1.44], [53, -565, Math.atan2(115, -29)], [-1865, -2130, 0]];
+  for (const [k, [X, Z, h]] of SITIOS.entries()) for (const id of ['m_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_chevrolet_impala_64'].filter((q) => k < 1 || !/cocos/.test(q))) {
+    const r = await E(async ([id, color, X, Z, h]) => {
+      const g = window.__gye, H = window.__H, P = g.player, V3 = g.THREE.Vector3, co = Math.cos(h), si = Math.sin(h); g.setView(true); H.solo();
+      P.vehicle = null; P.pos.x = X - co * 8; P.pos.z = Z - si * 8; await H.listo(); H.sinPatrullas(); for (const v of [...g.traffic.vehicles]) { if (v === g.ownCar) { H.pon(v, X + 4000, Z, h); continue; } v.keep = false; g.traffic.removeVehicle(v); }
+      const v = H.pinta(id, color, X, Z, h); v.keep = true; const listo = await H.puestos([v]); await H.corre(1); v.sync(); v.mesh.updateMatrixWorld(true);
+      const objs = g.scene.children.filter((o) => o !== v.mesh && !g.traffic.vehicles.some((q) => q.mesh === o)), ray = new g.THREE.Raycaster(), capas = new Set(), R = v.mesh.userData.body.userData.wheels || [], ll = [];
+      for (const q of R) {
+        const c = q.getWorldPosition(new V3()), b = new g.THREE.Box3().setFromObject(q); ray.set(new V3(c.x, c.y + 0.1, c.z), new V3(0, -1, 0)); ray.far = 3; ray.camera = g.camera;
+        const t = ray.intersectObjects(objs, true).filter((i) => i.object.visible), m = (i) => [].concat(i.object.material)[0], f = t.find((i) => !m(i).transparent);
+        ll.push({ aire: f ? +(b.min.y - f.point.y).toFixed(3) : null, capas: t.filter((i) => m(i).transparent).map((i) => { capas.add(m(i)); return [+(b.min.y - i.point.y).toFixed(3), m(i).polygonOffsetFactor, m(i).depthWrite]; }) });
+      }
+      const s = { a: H.hoja(v, [[0.01, -9, 1.0, 0.7, 29]], 960, 576) }; for (const m of capas) m.visible = false; s.b = H.hoja(v, [[0.01, -9, 1.0, 0.7, 29]], 960, 576); for (const m of capas) m.visible = true;
+      g.traffic.removeVehicle(v); return { s, o: { listo, pend: +v.mesh.userData.body.rotation.z.toFixed(4), ll } };
+    }, [id, PINTA[id] || '#8a2a2a', X, Z, h]);
+    guarda(`ruedas-${k}-${id}-a`, r.s.a); guarda(`ruedas-${k}-${id}-b`, r.s.b); nota(`${k} ${id}`, JSON.stringify(r.o));
+    check(`${k} ${id}: las cuatro llantas pisan la calle`, r.o.ll.length === 4 && r.o.ll.every((q) => q.aire !== null && Math.abs(q.aire) < 0.03), JSON.stringify(r.o.ll.map((q) => q.aire)));
   }
 } else if (parte === 'maneja') {
   const H0 = Math.atan2(-450 + 565, 24 - 53);
