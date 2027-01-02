@@ -75,7 +75,7 @@ export function camion(cual, color, lejos = false) {
       dos((s) => { for (const y of [1.3, 1.75, 2.2, 2.82]) caja(xm, y, s * 1.04, L, 0.05, 0.05, TUBO); for (let i = 0; i < (lejos ? 2 : 7); i++) caja(x0 + 0.04 + (i * (L - 0.08)) / (lejos ? 1 : 6), 1.88, s * 1.04, 0.06, 1.96, 0.06, TUBO); });
       for (const x of [x0 + 0.03, x1 - 0.03]) for (const y of [1.3, 1.75, 2.2, 2.82]) caja(x, y, 0, 0.05, 0.05, 2.1, TUBO);
       if (cual === 'dutro-gas') caja(xm, 1.67, 0, L - 0.28, 1.5, 1.88, '#c98420');
-      else { caja(xm, 1.88, 0, L, 0.08, 2.08, TUBO); for (const y of [1.28, 2.24]) for (const x of lejos ? [-1.9, -0.3] : [-2.1, -1.3, -0.5, 0.4]) caja(x, y, 0, 0.52, 0.4, 1.7, '#d8a89a'); }
+      else { caja(xm, 1.88, 0, L, 0.08, 2.08, TUBO); for (const y of [1.28, 2.24]) for (const x of lejos ? [-0.83] : [-2.1, -1.3, -0.5, 0.4]) caja(x, y, 0, lejos ? 3.2 : 0.52, 0.4, 1.7, '#d8a89a'); }
     }
   } else if (cual === 'f600') {
     morro(1.62, 3.3, 0.3, 2.44);

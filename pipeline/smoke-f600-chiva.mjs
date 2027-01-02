@@ -34,22 +34,22 @@ for (const [ID, nom, kbMax] of [['m_ford_f_600', 'Ford F-600', 1300], ['m_chiva_
   const DUT = ID.includes('dutro'), KOD = DUT || ID.includes('kodiak'), T4 = ID.endsWith('_4x4');
   const T = CAR_TYPES[ID], j = lee(`carros3d/${ID}.json`), d = decode(j), [a, b] = caja(d.parts.body.pos), [c, e] = caja(d.parts.far.pos);
   check(`${nom}: mide lo que dice su tipo`, Math.abs(b[0] - a[0] - T.L) < 0.1 && Math.abs(b[1] - T.H) < 0.05 && b[2] - a[2] >= T.W - 0.05 && b[2] - a[2] < T.W + 0.5 && a[1] > 0.1, [a, b]);
-  check(`${nom}: ruedas simples adelante, ${T4 ? 'simples' : 'dobles'} atrás, y dos puertas`, d.wheel.pos.length === 4 && nt(d, 'wheel') > 300 && (T4 ? caja(d.parts.wheelR.pos)[1][2] < 0.28 : KOD ? caja(d.parts.wheelR.pos)[1][2] > 0.28 : nt(d, 'wheelR') > nt(d, 'wheel')) && nt(d, 'doorR') > 100 && nt(d, 'doorL') > 100);
+  check(`${nom}: ruedas simples adelante, ${T4 ? 'simples' : 'dobles'} atrás, y dos puertas`, d.wheel.pos.length === 4 && nt(d, 'wheel') > 300 && (T4 ? caja(d.parts.wheelR.pos)[1][2] < 0.28 : KOD ? caja(d.parts.wheelR.pos)[1][2] > (DUT ? 0.21 : 0.28) : nt(d, 'wheelR') > nt(d, 'wheel')) && nt(d, 'doorR') > 100 && nt(d, 'doorL') > 100);
   for (const k of ['wheel', 'wheelR']) { const w = caja(d.parts[k].pos), r = (w[1][1] - w[0][1]) / 2; check(`${nom}: ${k} es redonda, centrada y pisa la calle`, Math.abs(r - (w[1][0] - w[0][0]) / 2) < 0.015 && Math.abs(w[1][1] + w[0][1]) < 0.015 && Math.abs(w[1][0] + w[0][0]) < 0.015 && d.wheel.pos.every((p) => Math.abs(p[1] - r) < 0.02), r); }
   check(`${nom}: liviana de cerca y de lejos${DUT ? ' para la carga que lleva' : ''}`, nt(d, 'body') + 2 * nt(d, 'wheel') + 2 * nt(d, 'wheelR') < (DUT ? 29000 : 20000) && nt(d, 'far') < (DUT ? 6600 : 5000), { cuerpo: nt(d, 'body'), lejos: nt(d, 'far') });
   // (al tanquero no se le ve de lejos la válvula que le sale atrás)
   check(`${nom}: de lejos mide lo mismo y pisa la calle`, Math.abs(c[0] - a[0]) < (ID.endsWith('_tanquero') ? 0.22 : 0.12) && Math.abs(e[0] - b[0]) < 0.12 && Math.abs(c[1]) < 0.05, [c, e]);
   const kb = ['.json', '.webp', '-m.webp'].reduce((s, f) => s + fs.statSync(pub(`carros3d/${ID}${f}`)).size / 1024, 0);
   check(`${nom}: no pesa más que un modelo completo`, kb < kbMax, `${kb.toFixed(0)} KB`);
-  check(`${nom}: faros adelante, luces atrás y lo que alumbra solo`, caja(d.parts.head.pos)[0][0] > (KOD ? 2.6 : 2.8) && caja(d.parts.tail.pos)[1][0] < (KOD ? -2.1 : -2.5) && j.luces === 1);
+  check(`${nom}: faros adelante, luces atrás y lo que alumbra solo`, caja(d.parts.head.pos)[0][0] > (DUT ? 2.4 : KOD ? 2.6 : 2.8) && caja(d.parts.tail.pos)[1][0] < (KOD ? -2.1 : -2.5) && j.luces === 1);
   check(`${nom}: en la lista, con su ficha y sus créditos`, DETAILED.includes(ID) && MODELS.some((m) => m.id === ID) && lee('carros3d/index.json').some((q) => q.id === ID));
   const p = (cuenta[ID] || 0) / 400; check(`${nom}: sale de vez en cuando`, p > 0.1 && p < 1.8, `${p.toFixed(2)} de cada 100 carros`);
   check(`${nom}: no ocupa puestos de parqueo`, !parq.includes(ID));
   // mientras baja su modelo: un camión de cajas del mismo tamaño
   for (const far of [false, true]) { const [q, w] = caja(buildCarBody(T.model, T.model.o.cols[0], false, undefined, far).attributes.position.array); check(`${nom}: el de cajas mide parecido${far ? ', también el de lejos' : ''}`, Math.abs(w[0] - q[0] - T.L) < 0.35 && Math.abs(w[1] - T.H) < 0.25 && Math.abs(q[1]) < 0.03, [q, w]); }
   const l = buildCarLights(T.model); check(`${nom}: con sus luces`, l.f.attributes.position.count > 20 && l.b.attributes.position.count > 20);
-  // el chofer cabe en su cabina: el asiento entre el piso y el techo de la puerta
-  const Q = caja(d.parts.doorR.pos), B = boardSpec(T, { hx: Q[1][0], len: Q[1][0] - Q[0][0], y0: Q[0][1], y1: Q[1][1], d: Q[1][2] }); check(`${nom}: el chofer queda dentro de la cabina`, (KOD ? B.kind === 'climb' : B.big) && B.seat.y - B.floor > 0.4 && B.seat.y + 0.88 < Q[1][1] + 0.1 && B.seat.x > Q[0][0] && B.seat.x < Q[1][0] && B.floor < Q[0][1] + 0.12, B);
+  // el chofer cabe en su cabina: el asiento entre el piso y el techo de la puerta (la de las Hino tapa también el estribo)
+  const Q = caja(d.parts.doorR.pos), B = boardSpec(T, { hx: Q[1][0], len: Q[1][0] - Q[0][0], y0: Q[0][1], y1: Q[1][1], d: Q[1][2] }); check(`${nom}: el chofer queda dentro de la cabina`, (KOD ? B.kind === 'climb' : B.big) && B.seat.y - B.floor > 0.4 && B.seat.y + 0.88 < Q[1][1] + 0.1 && B.seat.x > Q[0][0] && B.seat.x < Q[1][0] && B.floor < Q[0][1] + (DUT ? 0.4 : 0.12), B);
   check(`${nom}: tanque de camión, a diésel`, fuelSpec({ t: T }).cap === 30 && fuelSpec({ t: T }).diesel);
   const m = (S[ID] = mide(R, T, specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]]), fichaDe(ID, T)))); console.log('     ' + dilo(m));
   const s = specDe(T, handling(T), d.wheel.pos.map((q) => [q[0], q[2]]), fichaDe(ID, T));

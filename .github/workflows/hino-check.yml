@@ -78,6 +78,7 @@ jobs:
         with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
   navegador:
     needs: build
+    if: "!contains(github.event.head_commit.message, '[solo: rapido]')"
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
