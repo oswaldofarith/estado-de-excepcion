@@ -519,6 +519,8 @@ export class Damage {
     if (m) for (const k in m) if (m[k] && m[k].isMesh) m[k].material = mat;
     const c = body.userData.carga;
     if (c) c.material = mat === charMat ? charMat : c.userData.mat;
+    const s = body.userData.sueltas; // los descapotados: el volante se quema y el vidrio se va
+    if (s) { if (s.volante) s.volante.material = mat; if (s.glass) s.glass.visible = mat !== charMat; }
   }
 
   // la carcasa queda negra, sin luces

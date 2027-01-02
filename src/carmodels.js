@@ -8,7 +8,7 @@ import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
 import { buildCarBody, buildCarLights, buildCarga, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, attachSueltas, detachSueltas, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi, cargasFor, ponCarga } from './car3d.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { adminPrefs } from './adminprefs.js';
 import { COLORES } from './colores.js';
@@ -145,6 +145,14 @@ const LIST = [
   ['Toyota Land Cruiser FJ40', 'u', 4.01, 1.69, 1.94, 1.2, { box: 1, raro: 1, lejos: 1, max: 29, acc: 7.5, mass: 1.17, snd: { motor: 'i6', p: 0.72, rough: 0.34, vol: 1.12, brillo: 0.92, marchas: 4 },
     zonas: { costa: 2.2, daule: 1.8, oeste: 1.6, duran: 1.4, samborondon: 1.1, centro: 0.5, sur: 0.7 },
     man: { agarre: 0.68, giro: 0.98, volante: 0.82, inercia: 1.0, freno: 0.74, rolido: 2.6, resorte: 0.8, rebota: 2.4, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.42, r: 0.3785, bajo: 0.37 }, note: 'clásico de los 70, 4x4 con reductora' }],
+  // El Jeep CJ-5 V8 de 1977, hecho con la lámina de Oswaldo (pipeline/jeep-cj5). Sin techo ni puertas: quien maneja va a la vista. Corto, liviano y
+  // con un V8 grande: sale disparado, trepa de todo y salta; pide respeto en las curvas. Su manejo sale de src/fichas.js.
+  // abierto: las medidas del puesto de manejo, tomadas de su modelo (subir.js, planAlto). Siempre con su modelo (fijo): el de cajas es cerrado.
+  ['Jeep CJ-5 V8', 'u', 3.682, 1.694, 1.805, 0.8, { box: 1, v8: 1, raro: 1, lejos: 1, fijo: 1, max: 36, acc: 12, mass: 0.84, snd: { motor: 'v8v', p: 0.8, rough: 0.22, cruce: 1, vol: 1.16, brillo: 0.95, aire: 1.1, marchas: 3, barro: 1 },
+    zonas: { costa: 2.4, samborondon: 1.5, daule: 1.6, oeste: 1.2, duran: 1.1, centro: 0.5, sur: 0.6 },
+    man: { agarre: 0.72, giro: 1.12, volante: 0.95, inercia: 0.82, freno: 0.78, rolido: 2.2, resorte: 0.8, rebota: 1.6, subida: 0.28, traccion: 1, peso: 0.08, cg: 0.38, r: 0.4, bajo: 0.37 },
+    abierto: { seat: { x: -0.42, d: 0.39, y: 1.095 }, floor: 0.7, talla: 0.87, tronco: -0.1, paso: { x: -0.06 }, pies: { L: { x: 0.2, d: 0.12 }, R: { x: 0.22, d: 0.12 } }, marco: { x: 0.16, y: 1.42, d: 0.7 },
+      volante: { c: [-0.049, 1.3, -0.39], eje: [0.799, -0.601, 0], r: 0.178 }, toma: { alto: 0.35, atras: 0.075, fuera: 0.02, baja: 0.03, palma: 0.02 } }, note: 'descapotado de 1977, V8 y 4x4 con reductora' }],
   // La Chevrolet Blazer K5 Silverado de 1987, V8 5.7, hecha con la lámina de Oswaldo (pipeline/chevrolet-blazer-k5): levantada, con llantas de
   // barro. Empuja mucho desde abajo y trepa, pero es alta, pesada y de ejes rígidos: se ladea y frena largo. Su manejo sale de src/fichas.js.
   // El color de fábrica va en la banda del medio; arriba y abajo es negra, con la línea roja, en todas.
@@ -221,6 +229,7 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     snd: sound(m),
     make: makeModelMesh,
     ...(o.motorAtras ? { motorAtras: true } : {}), // el humo y el fuego salen por la cola (damage.js)
+    ...(o.abierto ? { abierto: o.abierto } : {}), // sin techo ni puertas: dónde va sentado quien maneja, a la vista (abierto.js)
     ...(o.man ? { man: o.man } : {}), // manejo propio (specDe en rapierfisica.js dice qué lleva)
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
     ...(o.fijo ? { fijo: true } : {}), // de cerca siempre con su modelo, aunque «Carros reales de cerca» esté apagada
@@ -297,7 +306,7 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
 // (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire;
-// cruce: 1, el V8 de cigüeñal cruzado (el Mustang, el Impala y la Blazer), que gorgotea.
+// cruce: 1, el V8 de cigüeñal cruzado (el Mustang, el Impala, el Jeep y la Blazer), que gorgotea.
 // barro: 1, llantas de lodo, que rugen y zumban al rodar. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
@@ -317,7 +326,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_chevrolet_blazer_k5'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
@@ -490,6 +499,7 @@ function setLevel(v, body, e, lv) {
     lamps(body, s.f, s.b);
     attachWheels(body, s, colorOfKey(body.userData.key, t));
     attachDoors(body, e.gdd);
+    attachSueltas(body, s);
     body.userData.level = 0;
     return true;
   }
@@ -502,7 +512,7 @@ function setLevel(v, body, e, lv) {
         const s = detailedShared(dd);
         body.geometry = e.gl;
         bodyMat(body, s.mat); lamps(body, s.f, s.b);
-        detachWheels(body); detachDoors(body);
+        detachWheels(body); detachDoors(body); detachSueltas(body);
       }
       if (t.carga) carga(body, t, 'f');
       body.userData.level = lv;
@@ -518,6 +528,7 @@ function setLevel(v, body, e, lv) {
     bodyMat(body, matCar);
     detachWheels(body);
     detachDoors(body);
+    detachSueltas(body);
   }
   body.userData.level = lv;
   return true;
