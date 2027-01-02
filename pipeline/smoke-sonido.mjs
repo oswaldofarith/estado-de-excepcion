@@ -186,11 +186,11 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   run(a, 2, { ...base, vehicle: bus });
   if (air !== 1) fail(`el bus al detenerse soltó el aire ${air} veces`);
   // todos los modelos de sonido de motor, a fondo y frenando
-  for (const snd of [null, { ev: true }, { hybrid: true }, { v8: true, p: 0.8 }, { rough: 0.8, p: 0.7 }, { boxer: 1, rough: 0.12, p: 0.86, marchas: 4 }, { cruce: 1, p: 0.92, marchas: 6, petardeo: 0.35 }, { cruce: 1, p: 0.74, brillo: 0.78, marchas: 2 }, { p: 0.98, rough: 0.55, vol: 1.15, brillo: 0.9, aire: 0.8, petardeo: 0.45, marchas: 4 }, { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }]) {
+  for (const snd of [null, { ev: true }, { hybrid: true }, { v8: true, p: 0.8 }, { rough: 0.8, p: 0.7 }, { boxer: 1, rough: 0.12, p: 0.86, marchas: 4 }, { cruce: 1, p: 0.92, marchas: 6, petardeo: 0.35 }, { cruce: 1, p: 0.74, brillo: 0.78, marchas: 2 }, { cruce: 1, p: 0.7, rough: 0.2, vol: 1.14, brillo: 0.84, petardeo: 0.12, marchas: 4, barro: 1 }, { p: 0.98, rough: 0.55, vol: 1.15, brillo: 0.9, aire: 0.8, petardeo: 0.45, marchas: 4 }, { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }]) {
     const c = car({ t: { max: 45, snd } });
     run(a, 8, (t) => { c.absSpeed = Math.min(45, t * 8); c.throttle = 1; c.slip = t > 6 ? 9 : 0; c.braking = t > 7; c.damage = t > 4 ? 0.8 : 0; c.mis = t > 5; return { ...base, vehicle: c, near: { d: 12, sp: 14, x: 8, z: 3, snd, big: !snd } }; });
   }
-  console.log('a pie y en carro: pasos, puerta, arranque, choque, freno de aire y los diez tipos de motor');
+  console.log('a pie y en carro: pasos, puerta, arranque, choque, freno de aire y los once tipos de motor');
 }
 
 // ---- 4. te pitan cuando estorbas, el trancón, el perro de cerca y la música del vecino ----
