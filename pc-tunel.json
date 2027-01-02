@@ -1,0 +1,23 @@
+{
+ "parte": "tunel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "túnel arriba: la Z9 y la moto adentro, en la misma capa",
+   "ok": true,
+   "extra": "{\"z9\":\"2\",\"moto\":\"2\",\"lift\":-7.5,\"va\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4},\"n\":\"BUS\"}"
+  },
+  {
+   "n": "túnel detras: la Z9 y la moto adentro, en la misma capa",
+   "ok": true,
+   "extra": "{\"z9\":\"2\",\"moto\":\"2\",\"lift\":-7.5,\"va\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":false,\"partes\":2,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":-7.4},\"n\":\"BUS\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
