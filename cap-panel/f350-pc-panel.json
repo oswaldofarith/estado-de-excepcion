@@ -5,12 +5,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Ford F-350\",\"sub\":\"Camioneta · diésel · doble cabina y balde largo de 1994, 7.3 turbodiésel y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#ba161a\",\"chips\":9,\"calle\":[\"#1f3f8c\",\"#22304c\",\"#55585b\",\"#1f3a2c\",\"#121314\",\"#ba161a\",\"#9a9c99\",\"#7c5f43\",\"#1c5a4a\"],\"sale\":22}"
+   "extra": "{\"n\":1,\"cur\":\"Ford F-350\",\"sub\":\"Camioneta · diésel · doble cabina y balde largo de 1994, 7.3 turbodiésel y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#ba161a\",\"chips\":9,\"calle\":[\"#ba161a\",\"#121314\",\"#1f3a2c\",\"#7c5f43\",\"#1c5a4a\",\"#9a9c99\",\"#1f3f8c\",\"#22304c\",\"#55585b\"],\"sale\":18}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Ford F-350\",\"sub\":\"Camioneta · diésel · doble cabina y balde largo de 1994, 7.3 turbodiésel y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#ba161a\",\"chips\":9,\"calle\":[\"#1f3f8c\",\"#22304c\",\"#55585b\",\"#1f3a2c\",\"#121314\",\"#ba161a\",\"#9a9c99\",\"#7c5f43\",\"#1c5a4a\"],\"sale\":22}"
+   "extra": "{\"n\":1,\"cur\":\"Ford F-350\",\"sub\":\"Camioneta · diésel · doble cabina y balde largo de 1994, 7.3 turbodiésel y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#ba161a\",\"chips\":9,\"calle\":[\"#ba161a\",\"#121314\",\"#1f3a2c\",\"#7c5f43\",\"#1c5a4a\",\"#9a9c99\",\"#1f3f8c\",\"#22304c\",\"#55585b\"],\"sale\":18}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",

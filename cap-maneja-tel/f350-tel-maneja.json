@@ -17,7 +17,7 @@
   {
    "n": "detras: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":15,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford F-350\",\"kind\":\"Diésel\"}}"
+   "extra": "{\"vel\":15.94,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Ford F-350\",\"kind\":\"Diésel\"}}"
   },
   {
    "n": "sin errores en la consola",
