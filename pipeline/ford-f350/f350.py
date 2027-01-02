@@ -236,9 +236,10 @@ def pinta(p,s,pi):
     cer=np.where(X>.2,XF,XT);rw=np.hypot(X-cer,Y-RY)+1e-6;hacia=((X-cer)*NX+(Y-RY)*NY)/rw;arco=(rw<.66)&(Y<1.03)&((A<.86)|(hacia<-.45)&(A<.985)&(np.abs(NZ)<.6))&(X<2.93)&(X>-3.05)
     dentro=(X<-.745)&(X>-3.09)&(A<.965)&(Y>.80)&((NY>.35)&(A<.86)|(Z*NZ<-.25*A)|(NX>.4)&(X<-2.9)|(NX<-.35)&(X>-.95))&~((X>-.80)&(Y>1.50));arco&=~dentro
     riel=(X<-.752)&(X>-3.09)&(Y>1.446)&(A>.80)|(X<-.752)&(X>-3.06)&(Y>1.43)&((A<.90)|(NY>.6))|(X<=-3.06)&(Y>1.478)
+    filo=(X<-.752)&(X>-3.075)&(A>.90)&(Y>1.37)&(Y<1.4475)&(Z*NZ>-.3);riel&=~filo                          # la lata de afuera del balde, hasta donde la tapa la cubre: blanca y derecha
     defd=(X>2.99)&(Y<.915)|(X>2.6)&(Y<.915)&(A>.90)&~az|(X<-3.10)&(Y<.86)&~az|(X<-3.145)&(Y<.88)
     bajo=((Y<.655)&(A<.93))|(NY<-.5)&(Y<.70)&(A<.99)|(Y<.62);sil=lat&(A>.90)&(X>-1.95)&(X<1.85)&(Y>.640)&(Y<.72)&(rw>.60);bajo&=~sil;bajo&=~defd;arco&=~defd;az&=~arco&~bajo&~dentro&~defd&~riel
-    az|=sil|(X<-3.0)&lat&(A>.88)&(Y>1.2)&(Y<1.445)|(X<-.80)&(X>-3.05)&lat&(A>.90)&(Z*NZ>0)&(Y>1.37)&(Y<1.447);tras=(NX<-.5)&(X<-3.0)&(X>-3.145)&(A<.99);az|=tras&(fy_>575)&(fy_<988)&(np.abs(atx-300)>4)&(np.abs(atx-1475)>4)
+    az|=sil|(X<-3.0)&lat&(A>.88)&(Y>1.2)&(Y<1.445)|(X<-.80)&(X>-3.05)&lat&(A>.90)&(Z*NZ>0)&(Y>1.37)&(Y<1.447);tras=(NX<-.5)&(X<-3.0)&(X>-3.145)&(A<.99);az|=filo&~dentro;az|=tras&(fy_>575)&(fy_<988)&(np.abs(atx-300)>4)&(np.abs(atx-1475)>4)
     P2=np.c_[lx,ly]
     def contra(P,pol): return np.maximum(dist(P/50,np.array(pol)/50),-9)*50                             # + dentro, − fuera, en puntos de la lámina
     la=(A>.60)&(X<1.45)&(X>-.60)&(Y>1.40);de_=(NX>-.5)&(X<2.0)&(X>.85)&(Y>1.45)&(np.abs(NZ)<.80);tr=(NX<.3)&(X>-1.)&(X<-.45)&(Y>1.45)&(np.abs(NZ)<.9);Qf=np.c_[f_,fy_];Qt=np.c_[atx,fy_]
@@ -247,6 +248,7 @@ def pinta(p,s,pi):
     vid=va|vb|vf|vt;blan|=~goma&~vid&((X>.85)&(X<1.95)&(Y>1.42)&(A>.45)&(NY>-.6)|(X>-1.)&(X<-.45)&(Y>1.50)&(NX<.3)&(dl<-5));az|=blan&~vid;az&=~vid&~ma;costado=pi<3;k=np.nonzero(az)[0];me=media(p,v,k);r=np.clip((v[k]+3)/(me+3),.12,1.05);r=np.where(r>.86,1,r/.86)
     r=np.where(r>.40,np.minimum(1,.72+(r-.40)*.62),r);r=np.where(blan[k],1,r)
     r=np.where((NY[k]>.55)&(r>.45),1,r)
+    r=np.where(filo[k]&(Y[k]>1.425),1,r)
     r=np.where(sil[k]&(r<.7),.85,r);r=np.where(tras[k]&(fy_[k]>575)&(r<.9),.95,r)
     xc=1024-X[k]*282;yc_=1430-Y[k]*282-(1430-380-1.05*282)                                           # donde Tripo infló la base del espejo y la manija no va su sombra
     r=np.where((xc>660)&(xc<776)&(yc_>258)&(yc_<380)&lat[k],1,r);r=np.where((NX[k]<-.5)&(A[k]<.4)&(Y[k]>.93),1,r)
