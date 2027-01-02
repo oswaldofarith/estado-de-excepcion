@@ -49,7 +49,10 @@ const gancho = (v) => { // cuánto se separa cada lanza de su gancho (m)
 {
   const v = nuevo();
   check(`lleva ${N} vagones y arranca recto`, traseros(v).length === N && v.mesh.userData.vagones.length >= N && v.vagones.every((r) => Math.abs(r.h) < 1e-6), { largo: alcance(v, 0) });
-  const b = new THREE.Box3().setFromObject(v.mesh); check('el tren completo mide', b.max.x - b.min.x > 10 && b.max.x - b.min.x < 21, `${(b.max.x - b.min.x).toFixed(1)} m`);
+const b = new THREE.Box3(), c = new THREE.Box3(), no = []; // (sin la luz que los faros echan en la calle)
+  v.mesh.updateWorldMatrix(true, true);
+  v.mesh.traverse((o) => { if (!o.isMesh) return; c.setFromObject(o); if (o.material.transparent && c.max.x - c.min.x > 6) no.push(+(c.max.x - c.min.x).toFixed(1)); else b.union(c); });
+  check('el tren completo mide', b.max.x - b.min.x > 10 && b.max.x - b.min.x < 21, { largo: b.max.x - b.min.x, luces: no });
 }
 // ---------- con la física de quien maneja ----------
 function corre(gente, seg, maneja, { kmh = 0, suelo = () => 0, cada = null } = {}) {

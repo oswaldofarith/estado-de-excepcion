@@ -217,13 +217,13 @@ export class Esquiva {
     return best && this.parado(best) ? best : null;
   }
 
-  // ¿este vehículo puede rodear? La Metrovía no sale de su carril, los buses de los terminales siguen sus andenes y el gusanito no se cruza con sus vagones
+  // ¿este vehículo puede rodear? La Metrovía no sale de su carril y los buses de los terminales siguen sus andenes
   puede(v) {
     const ai = v.ai;
-    return !!(!this.apagada && ai && ai.to && ai.edge && !v.metro && !v.t.tren && !v.route && !v.pilot && !v.parked && !(ai.pick > 0) && !(v.cargo && v.cargo.dwell > 0));
+    return !!(!this.apagada && ai && ai.to && ai.edge && !v.metro && !v.route && !v.pilot && !v.parked && !(ai.pick > 0) && !(v.cargo && v.cargo.dwell > 0));
   }
   // con cuánto espacio se detiene detrás de algo parado: lo que necesita para salir girando
-  hueco(v) { return v.t.trailer ? 9 : v.t.L > 7 ? 7.5 : 5.8; }
+  hueco(v) { return v.t.trailer ? 9 : v.t.tren || v.t.L > 7 ? 7.5 : 5.8; }
 
   // a la vuelta de una curva lo parado no queda delante del capó: se busca siguiendo la calle (tres veces por segundo, y
   // solo si hay algo parado o casi parado cerca). Devuelve lo que hay en su carril y a cuántos metros de la trompa.
@@ -263,7 +263,7 @@ export class Esquiva {
 
   plan(v, player, blk) {
     const ai = v.ai, C = new Camino(this.tr, v), hw = v.t.W / 2, hl = v.t.L / 2;
-    const yo = C.ubica(v.pos.x, v.pos.z, 0, 0), cola = v.t.trailer && v.rear ? largoAtras(v.t) * 2 + 1 : 0;
+    const yo = C.ubica(v.pos.x, v.pos.z, 0, 0), cola = v.t.trailer && v.rear ? largoAtras(v.t) * 2 + 1 : v.t.tren ? 2 : 0;
     // lo que está quieto cerca de la calle, con el sitio que ocupa en ella
     const quietos = [], mueven = [], pts = [];
     for (const o of this.tr.vehicles) {
@@ -316,9 +316,9 @@ export class Esquiva {
     if (!cand.length) return null;
     cand.sort((a, b) => a[1] - b[1]);
     // los modos: girando con holgura; retrocediendo un poco primero; y, si no hay más remedio, bien cerrado
-    const atras = lento && !v.t.trailer ? [0, 3, 7, 0][n] : 0;
+    const atras = lento && !v.t.trailer && !v.t.tren ? [0, 3, 7, 0][n] : 0;
     if (atras && !this.libreAtras(v, atras, quietos, mueven, pts)) return null;
-    const R = v.t.trailer ? 8 : v.t.L > 7 ? 9 : v.t.L < 3.6 ? 3.2 : n === 3 ? 1.6 : 4.6;
+    const R = v.t.trailer ? 8 : v.t.tren ? 5.2 : v.t.L > 7 ? 9 : v.t.L < 3.6 ? 3.2 : n === 3 ? 1.6 : 4.6;
     let espera = false;
     const hechos = [];
     for (const [L] of cand) {
@@ -361,6 +361,7 @@ export class Esquiva {
     for (const o of quietos) for (const b of o.cj) cerca.push(b);
     let rx = 0, rz = 0, rh = 0, H = 0, TR = 0, rl = 0;
     if (v.t.trailer && v.rear) { rx = v.rear.x; rz = v.rear.z; H = v.t.hitch || hl - 1.4; rl = largoAtras(v.t); TR = Math.hypot(x - Math.cos(h) * H - rx, z - Math.sin(h) * H - rz) || 1; }
+    const V = v.t.tren && v.vagones ? v.vagones.map((r) => ({ x: r.ex, z: r.ez })) : null; // los vagones del gusanito, uno detrás de otro
     const mira = clamp(R * 0.8, 1.8, 5), n = Math.ceil((C.fin - s) / PASO) + 30;
     const borde = Math.abs(v.lift || 0) > 1.5 ? 0.6 : 0.2, s0 = s, y = C.ubica(x, z, 0, 1).lat;
     const quiere = (u) => {
@@ -396,6 +397,20 @@ export class Esquiva {
         cr.x = rx; cr.z = rz; cr.c = Math.cos(rh); cr.s = Math.sin(rh);
         for (const b of cerca) if (tocan(cr, b)) return null;
         for (const q of pts) if (Math.abs(q[0] - rx) < 14 && Math.abs(q[1] - rz) < 14 && lejos(cr, q[0], q[1]) < q[2] - 0.2) return null;
+      }
+      if (V) {
+        const t = v.t.tren;
+        let hx = x - c.c * t.gancho, hz = z - c.s * t.gancho, ha = h;
+        cr.hl = largoAtras(v.t) + m; cr.R = Math.hypot(cr.hl, cr.hw);
+        for (const r of V) {
+          const a = Math.atan2(hz - r.z, hx - r.x), ca = Math.cos(a), sa = Math.sin(a);
+          if (Math.abs(angDiff(ha, a)) > t.tope - 0.1) return null;
+          r.x = hx - ca * t.ojo; r.z = hz - sa * t.ojo;
+          cr.x = r.x + ca * t.medio; cr.z = r.z + sa * t.medio; cr.c = ca; cr.s = sa;
+          for (const b of cerca) if (tocan(cr, b)) return null;
+          for (const q of pts) if (Math.abs(q[0] - cr.x) < 12 && Math.abs(q[1] - cr.z) < 12 && lejos(cr, q[0], q[1]) < q[2] - 0.2) return null;
+          hx = r.x - ca * t.atras; hz = r.z - sa * t.atras; ha = a;
+        }
       }
       if (s > sD && Math.abs(lat - e.lane) < 0.4 && Math.abs(ang) < 0.15) return this.frenadas(T);
       // se acabó la calle conocida: vale si ya pasó el obstáculo y no va en contravía
@@ -516,7 +531,7 @@ export class Esquiva {
     if (alante && b.dir < 0 && ai.stuck > 1.5) return deja(1); // retrocedía para tener espacio y ya hay alguien atrás
     if (ai.stuck > 5) {
       // trabado a medio paso: si apenas salía, regresa por donde vino y vuelve a intentar; si no, sigue como siempre
-      if (alante && b.dir > 0 && b.s < T[0].s + 10 && !v.t.trailer) { e.dir = -1; ai.stuck = 0; }
+      if (alante && b.dir > 0 && b.s < T[0].s + 10 && !v.t.trailer && !v.t.tren) { e.dir = -1; ai.stuck = 0; }
       else return deja(2);
     }
     if (!alante && e.i <= 0) return deja(2);
