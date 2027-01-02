@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_chevrolet_c10_silverado (m_chevrolet_c10_silverado)",
+   "ok": true,
+   "extra": "{\"id\":\"m_chevrolet_c10_silverado\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.05,\"vm\":39.94,\"giro\":0.43,\"y1\":0.09,\"s\":1.05,\"resto\":0,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_chevrolet_c10_silverado": {
+   "id": "m_chevrolet_c10_silverado",
+   "y": 0.09314924478530884,
+   "quieto": 0.000004669710996222427,
+   "d0": 0,
+   "con": true,
+   "a": 1.05,
+   "vm": 39.94293876780476,
+   "giro": 0.42760768335869814,
+   "y1": 0.09352672100067139,
+   "s": 1.05,
+   "resto": 0.0043099689191601785,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}
