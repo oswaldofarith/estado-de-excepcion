@@ -94,6 +94,7 @@ jobs:
           - { n: furgon-maneja-noche, c: "f600-chiva maneja 20.5 furgon" }
           - { n: furgon-maneja-tel, c: "f600-chiva maneja tel furgon" }
           - { n: furgon-rend-tel, c: "f600-chiva rend tel furgon" }
+          - { n: furgon-rend-pc, c: "f600-chiva rend pc furgon" }
           - { n: furgon-panel, c: "f600-chiva panel furgon" }
           - { n: furgon-panel-tel, c: "f600-chiva panel tel furgon" }
           - { n: furgon-calle, c: "f600-chiva calle furgon", parte: "-1865,-2130" }
@@ -103,6 +104,7 @@ jobs:
           - { n: gas-maneja-noche, c: "f600-chiva maneja 20.5 gas" }
           - { n: gas-maneja-tel, c: "f600-chiva maneja tel gas" }
           - { n: gas-rend-tel, c: "f600-chiva rend tel gas" }
+          - { n: gas-rend-pc, c: "f600-chiva rend pc gas" }
           - { n: gas-panel, c: "f600-chiva panel gas" }
           - { n: gas-panel-tel, c: "f600-chiva panel tel gas" }
           - { n: gas-calle, c: "f600-chiva calle gas", parte: "-1865,-2130" }
@@ -112,6 +114,7 @@ jobs:
           - { n: cerdos-maneja-noche, c: "f600-chiva maneja 20.5 cerdos" }
           - { n: cerdos-maneja-tel, c: "f600-chiva maneja tel cerdos" }
           - { n: cerdos-rend-tel, c: "f600-chiva rend tel cerdos" }
+          - { n: cerdos-rend-pc, c: "f600-chiva rend pc cerdos" }
           - { n: cerdos-panel, c: "f600-chiva panel cerdos" }
           - { n: cerdos-panel-tel, c: "f600-chiva panel tel cerdos" }
           - { n: cerdos-calle, c: "f600-chiva calle cerdos", parte: "-1865,-2130" }
