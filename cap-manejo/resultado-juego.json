@@ -5,7 +5,7 @@
   {
    "n": "joystick: el carro va hacia donde apunta",
    "ok": true,
-   "extra": "{\"v\":8.109586860412369,\"h\":1.6349219727121862,\"x\":52.81907653808594,\"z\":-561.7875366210938,\"fis\":true}"
+   "extra": "{\"v\":7.242297332043255,\"h\":1.653833288378265,\"x\":52.84191131591797,\"z\":-562.4322509765625,\"fis\":true}"
   },
   {
    "n": "por debajo de un paso elevado: pasa entre las columnas",
@@ -15,12 +15,12 @@
   {
    "n": "bajar y volver a subir",
    "ok": true,
-   "extra": "{\"fuera\":true,\"d\":1.9855371760662492,\"dentro\":true}"
+   "extra": "{\"fuera\":true,\"d\":1.985537176066265,\"dentro\":true}"
   },
   {
    "n": "tomar un carro con conductor y manejarlo",
    "ok": true,
-   "extra": "{\"tomado\":true,\"tipo\":\"m_suzuki_forsa_1\",\"fis\":true,\"v\":14.756828133767979}"
+   "extra": "{\"tomado\":true,\"tipo\":\"m_chevrolet_aveo\",\"fis\":true,\"v\":19.342871078271763}"
   },
   {
    "n": "choque con un carro parado: daña a los dos (menos al más pesado) y lo empuja",
