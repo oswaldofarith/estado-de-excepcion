@@ -163,7 +163,7 @@ if (parte === 'filas') {
     }
     return L;
   });
-  const LAM = ['m_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero'], mal = r.filter(([id, c]) => !LAM.includes(id) && !(COLORES[id] || []).some((q) => q[1] === c));
+  const LAM = ['m_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_hino_dutro_furgon', 'm_hino_dutro_gas', 'm_hino_dutro_cerdos'], mal = r.filter(([id, c]) => !LAM.includes(id) && !(COLORES[id] || []).some((q) => q[1] === c));
   const cuenta = {}; for (const [id, c] of r) { const n = (COLORES[id] || []).find((q) => q[1] === c); const k = `${id} ${n ? n[0] : c}`; cuenta[k] = (cuenta[k] || 0) + 1; }
   nota('salieron', cuenta);
   check('salieron varios modelos y en varios tonos', new Set(r.map((q) => q[0])).size >= 8 && new Set(r.map((q) => q[1])).size >= 8, r.length);

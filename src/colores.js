@@ -2,7 +2,7 @@
 // Cada fila: nombre, color en pantalla y, si sale más que los otros, cuántas veces más (en la calle mandan el blanco, el negro
 // y los grises). De dónde sale cada lista, para qué año y país es, los códigos de pintura y qué tan exacto es cada tono está en
 // pipeline/colores-fuentes.json. Un modelo nuevo necesita su lista aquí y sus fuentes allá (lo exige pipeline/smoke-colores.mjs).
-// La Ford F-600, la chiva, las tres Chevrolet Kodiak y las dos Datsun de trabajo van con la pintura de sus láminas (cols en su fila de carmodels.js), y la Aymesa Andino, de la que no
+// La Ford F-600, la chiva, las tres Chevrolet Kodiak, las tres Hino Dutro y las dos Datsun de trabajo van con la pintura de sus láminas (cols en su fila de carmodels.js), y la Aymesa Andino, de la que no
 // quedó ninguna carta de colores, con el gris carbón de la suya.
 export const COLORES = {
   m_deepal_s05: [['Mercury Silver', '#c5cacf', 3], ['Ganymede Grey', '#6f7175', 3], ['Deep Space Black', '#1c2024', 3], ['Moonlight White', '#edeeef', 4], ['Andromeda Blue', '#4f738f']],

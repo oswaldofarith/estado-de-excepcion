@@ -123,6 +123,9 @@ const D = {
   'Chevrolet Kodiak 4x4': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'kodiak4x4' },
   'Chevrolet Kodiak volqueta': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'volqueta' },
   'Chevrolet Kodiak tanquero': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'tanquero' },
+  'Hino Dutro furgón': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'dutro-furgon' },
+  'Hino Dutro gas': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'dutro-gas' },
+  'Hino Dutro cerdos': { hl: 'rect', gr: 'bars', tl: 'rect', wh: 'steel', camion: 'dutro-cerdos' },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },

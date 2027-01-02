@@ -193,7 +193,7 @@ export class Traffic {
     // una de cada diez es una moto (motocivil.js), hasta motoCerca a la vez
     if (!type && Math.random() < 0.1 && this.vehicles.filter((o) => o.type === MOTO_CIVIL && o.driver === 'ai').length < this.motoCerca) type = MOTO_CIVIL;
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
-    // los camiones de trompa (Ford F-600, chiva y Chevrolet Kodiak) no nacen en callejones
+    // los camiones con modelo propio (Ford F-600, chiva, Chevrolet Kodiak e Hino Dutro) no nacen en callejones
     if (!plan && CAR_TYPES[type].model && CAR_TYPES[type].cargo && !e.major && (e.w < 6 || /service|living_street/.test(e.t))) type = randomModelType(1);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';

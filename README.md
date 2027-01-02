@@ -177,7 +177,7 @@ Cada carro sale solo en los colores en que lo vende o lo vendió su marca. Un mo
 2. **Anotarla** en `src/colores.js`: el nombre de cada tono, su color y, si unos se ven más que otros, su peso (4 el blanco, 3 negro, gris y plateado, 1 los demás; en los carros viejos, todos iguales).
 3. **Anotar las fuentes** en `pipeline/colores-fuentes.json`: versión, país, enlaces, el código de cada tono si lo hay y de dónde salió el color en pantalla. Las marcas casi nunca publican ese valor: lo exacto son los nombres y qué tonos trae cada modelo; el color en pantalla se mide en la muestra de pintura o en una foto oficial, y si no hay, se aproxima por el nombre.
 
-`pipeline/smoke-colores.mjs` falla si a un carro le falta su lista o sus fuentes, y corre antes de publicar (`build-dist.yml`). La Ford F-600, la chiva y las tres Chevrolet Kodiak llevan la pintura de sus láminas; los taxis, patrulleros, buses y carros de empresas, la suya.
+`pipeline/smoke-colores.mjs` falla si a un carro le falta su lista o sus fuentes, y corre antes de publicar (`build-dist.yml`). La Ford F-600, la chiva, las tres Chevrolet Kodiak y las tres Hino Dutro llevan la pintura de sus láminas; los taxis, patrulleros, buses y carros de empresas, la suya.
 
 ## Licencia de los datos
 
