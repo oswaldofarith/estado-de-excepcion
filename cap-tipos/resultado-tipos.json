@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_chevrolet_blazer_k5 (m_chevrolet_blazer_k5)",
+   "ok": true,
+   "extra": "{\"id\":\"m_chevrolet_blazer_k5\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.03,\"vm\":39.85,\"giro\":0.34,\"y1\":0.09,\"s\":1.28,\"resto\":0,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_chevrolet_blazer_k5": {
+   "id": "m_chevrolet_blazer_k5",
+   "y": 0.09356862306594849,
+   "quieto": 0.00003609480570601838,
+   "d0": 0,
+   "con": true,
+   "a": 1.0333333333333334,
+   "vm": 39.846282359615635,
+   "giro": 0.3430171977253323,
+   "y1": 0.090359628200531,
+   "s": 1.2833333333333334,
+   "resto": 0.002187301655530501,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

@@ -17,7 +17,7 @@
   {
    "n": "detras: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":17.21,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Blazer K5\",\"kind\":\"Motor V8\"}}"
+   "extra": "{\"vel\":18.44,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet Blazer K5\",\"kind\":\"Motor V8\"}}"
   },
   {
    "n": "sin errores en la consola",
