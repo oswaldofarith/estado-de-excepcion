@@ -1,0 +1,31 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel",
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "el tráfico lo saca, uno a la vez, con su gente",
+   "ok": true,
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":901.65,\"quieto\":3.78,\"peor\":3.78,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.09,\"vuela\":0.08,\"abollado\":0,\"giros\":4,\"sigue\":true}"
+  },
+  {
+   "n": "pasea por el barrio sin trabarse y dobla las esquinas",
+   "ok": true,
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":901.65,\"quieto\":3.78,\"peor\":3.78,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.09,\"vuela\":0.08,\"abollado\":0,\"giros\":4,\"sigue\":true}"
+  },
+  {
+   "n": "de tarde y de noche sale solo, pocas veces",
+   "ok": true,
+   "extra": "{\"n\":30,\"otros\":1428,\"hora\":20.51}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

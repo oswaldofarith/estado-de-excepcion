@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "gusanito (gusanito)",
+   "ok": true,
+   "extra": "{\"id\":\"gusanito\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":2.58,\"vm\":39.75,\"giro\":0.35,\"y1\":0.09,\"s\":1.52,\"resto\":0.01,\"sano\":true,\"rear\":4.77,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "gusanito": {
+   "id": "gusanito",
+   "y": 0.09338146448135376,
+   "quieto": 0.0000035117815495291024,
+   "d0": 0,
+   "con": true,
+   "a": 2.5833333333333335,
+   "vm": 39.74718179464,
+   "giro": 0.3451906941289573,
+   "y1": 0.09386193752288818,
+   "s": 1.5166666666666666,
+   "resto": 0.012368236542354924,
+   "sano": true,
+   "rear": 4.769996892054551,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

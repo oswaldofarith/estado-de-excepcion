@@ -1,0 +1,30 @@
+{
+ "parte": "calle",
+ "op": [
+  "10"
+ ],
+ "pruebas": [
+  {
+   "n": "el tráfico lo saca, uno a la vez, con su gente",
+   "ok": true,
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":933.57,\"quieto\":0,\"peor\":0,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":2,\"sigue\":true}"
+  },
+  {
+   "n": "pasea por el barrio sin trabarse y dobla las esquinas",
+   "ok": true,
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":933.57,\"quieto\":0,\"peor\":0,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":2,\"sigue\":true}"
+  },
+  {
+   "n": "de mañana no sale",
+   "ok": true,
+   "extra": "{\"n\":0,\"otros\":1499,\"hora\":10.01}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

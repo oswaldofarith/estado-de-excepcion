@@ -1,0 +1,18 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale una vez, entre los hechos con Tripo, con sus vagones y su gente",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Gusanito\",\"grupo\":\"Hechos con Tripo\",\"gente\":4,\"vag\":3,\"ficha\":\"🛠️ Administración\\n🚗 Vehículos 78/78\\n🧍 Personas 22/22\\n🏛️ Edificios 2325/2325\\n📍 Lugares 1300\\n📻 Radio 5\\n✕\\nLo que cambies en esta página solo lo ves tú. Para cambiarlo para todos, usa el Admin de la página de GitHub.\\n🔄 Girar\\n🎯 Centrar\\nArrastra para girar · rueda para acercar · clic derecho para mover\\n▲ Acelerar\\n📣 Pito\\n🔊\\nGusanito\\nDe tarde y de noche pasea de vez en cuando por los barrios de las mototaxis, con sus vagones llenos, sus luces y su música. Adentro lleva un Toyota Land Cruiser FJ40\\nProbar\\n\\n🔒 Siempre activo. Aquí se lo puede ver, probar y ajustarle el manejo.\\n\\nCómo se maneja\\n\\nSale de la ficha real: FJ40 techo duro, 2F 4.2 gasolina de 6 cilindros, MT 4 velocidades, 4x4 con reductora, 1975-1978. Cámbialo y toca Probar para sentirlo.\\n\\n0 a 50 km/h 3,6 s · Peso total 4.860 kg con su carga y su gente\\n\\nVelocidad máxima\\n88 km/h\\nReal: 130 km/h\\nPotencia\\n135 hp\\nReal: 135 hp\\nTorque\\n270 Nm\\nReal: 271 Nm\\nAceleración\\n180 %\\nPeso vacío\\n2.550 kg\\nReal: 1.710 kg\\nCarga\\n0 kg\\nPersonas a bordo\\n33\\nCentro de gravedad\\n44 cm\\nReal: 54 cm (estimado)\\nTracción\\nDelantera\\nTrasera\\nEn las cuatro\\nReal: En las cuatro\\nPendiente que sube\\n34 %\\nAgarre en curvas\\n0,84 g\\nFrenado de 50 a 0\\n9,6 m\\nRadio de giro\\n4,9 m\\nReal: 5,3 m\\nQué hace cada uno\\n✨ Ver solo los hechos con Tripo (59)\\n⚙️ Reglas del juego\\nTU CARRO\\nDeepal S05\\nSUV eléctrico: el carro con que empiezas, estacionado a tu lado\\nsiempre\\nHECHOS CON TRIPO\\nAymesa Andino\\nCamioneta · clásica ecuatoriana de 1972, de una cabina\\nAymesa Cóndor\\nSedán · cupé ecua\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
