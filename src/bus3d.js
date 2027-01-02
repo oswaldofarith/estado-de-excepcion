@@ -7,7 +7,7 @@
 // Tiene puertas solo a la izquierda (tres dobles), como en las láminas; por eso para en los andenes que le quedan de ese lado.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { decodePart, carTex, tapas } from './car3d.js';
+import { decodePart, carTex } from './car3d.js';
 import { texturedCarMat } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 
@@ -38,7 +38,7 @@ function arma(j, mat) {
     b.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3));
     b.setIndex(new THREE.BufferAttribute(p.idx, 1));
     b.computeBoundingSphere();
-    if (k === 'head' || k === 'tail') { b.userData.tapas = tapas(b); continue; }
+    if (k === 'head' || k === 'tail') continue;
     b.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
     b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.n * 3).fill(PINTURA), 3));
     b.setAttribute('gloss', new THREE.BufferAttribute(new Float32Array(p.n).fill(1), 1));

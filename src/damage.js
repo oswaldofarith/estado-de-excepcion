@@ -9,10 +9,10 @@ import * as THREE from 'three';
 import { headMat, tailMat } from './fx.js';
 import { levanta } from './vuelo.js';
 import { adminPrefs } from './adminprefs.js';
+import { tapaFaro } from './tapafaro.js';
 
 const MAX_DENTED = 12; // carros abollados con geometría propia a la vez (el del jugador siempre entra)
 const coverMat = new THREE.MeshLambertMaterial({ color: '#1d1f22' }); // faro roto: vidrio oscuro
-const _box = new THREE.BoxGeometry(1, 1, 1);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // umbrales del daño (0 sano .. 1 hecho pedazos)
 export const SMOKE = 0.55, SPUTTER = 0.72, DEAD = 0.88, BURN = 0.98;
@@ -148,6 +148,24 @@ function hundir(P, C, O, { cx, cy, cz, nx, nz, R, depth, cap, H, sev }, [hx, hy,
   }
 }
 
+// ---------- las tapas de los faros rotos ----------
+const lucesDe = (lamp) => lamp.userData.shared || lamp.geometry; // las luces sin abollar (la copia abollada se corre con la carrocería)
+const QUIETO = [[0, 0, 0], [0, 0, 0]];
+const sueltaTapa = (c) => { if (c.userData.propia) { c.geometry.dispose(); c.userData.propia = false; } };
+// le pone a una tapa la forma que tiene ahora su faro y la corre lo mismo que a él (followDent)
+function ponTapa(c, ud) {
+  const u = c.userData, g = lucesDe(u.lamp), t = tapaFaro(g, u.side), [a, b] = ud.lampShift ? ud.lampShift[u.which] : QUIETO, k = t.userData.lado;
+  sueltaTapa(c);
+  u.de = g; u.con = ud.lampShift || null;
+  if (!k || !ud.lampShift) { c.geometry = t; c.position.set(...(u.side ? b : a)); return; }
+  // una luz de lado a lado se estira entre lo que se hundió cada punta: su tapa también
+  c.geometry = t.clone(); u.propia = true;
+  c.position.set(0, 0, 0);
+  const P = c.geometry.attributes.position.array;
+  for (let i = 0; i < P.length; i++) { const q = i % 3, w = k[(i - q) / 3]; P[i] += a[q] + (b[q] - a[q]) * w; }
+  c.geometry.computeBoundingSphere();
+}
+
 export class Damage {
   constructor(scene, lowSpec = false) {
     this.lowSpec = lowSpec;
@@ -183,6 +201,8 @@ export class Damage {
         v.hit = null;
         if (!noDamage && hit.imp > 3.5 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 140)) this.apply(v, hit, v === pv);
       }
+      const ud = v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData;
+      if (ud && ud.covers) for (const c of ud.covers) if (c.userData.de !== lucesDe(c.userData.lamp) || c.userData.con !== (ud.lampShift || null)) ponTapa(c, ud); // cambió de malla con la distancia
       if (v.damage > SMOKE && !(v.fire && typeof v.fire === 'object') && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
     }
     // los que se están quemando (aunque el tráfico ya los haya quitado, se dejan de seguir)
@@ -349,10 +369,7 @@ export class Damage {
       lamp.geometry.attributes.position.needsUpdate = true;
       lamp.geometry.computeBoundingSphere();
     }
-    for (const c of ud.covers || []) {
-      const d = shift[c.userData.which][c.userData.side];
-      c.position.set(c.userData.base[0] + d[0], c.userData.base[1] + d[1], c.userData.base[2] + d[2]);
-    }
+    for (const c of ud.covers || []) ponTapa(c, ud);
     // el cono de luz nace del frente que quedó
     const beam = v.mesh.userData.beam;
     if (beam) beam.position.x = Math.min(0, (shift.f[0][0] + shift.f[1][0]) / 2);
@@ -365,27 +382,19 @@ export class Damage {
     const lamp = body.children.find((c) => c.isMesh && c.material === mat);
     if (!lamp) return;
     const sides = Math.abs(cz) < 0.35 && sev > 0.45 ? [0, 1] : [cz > 0 ? 1 : 0];
-    // medidas de las luces sin abollar (la copia abollada se corre con la carrocería)
-    const sg = lamp.userData.shared || lamp.geometry;
-    if (!sg.boundingBox) sg.computeBoundingBox();
-    const bb = sg.boundingBox;
     for (const s of sides) {
       if (ud.broken[which][s]) continue;
       ud.broken[which][s] = true;
-      // tapa oscura encima del faro de ese lado, como vidrio roto
-      const zc = s ? Math.max(0, bb.min.z) : Math.min(0, bb.max.z);
-      const zEdge = s ? bb.max.z : bb.min.z;
-      const forma = sg.userData.tapas ? sg.userData.tapas(s) : null; // modelos con textura: la tapa con la forma del faro
-      const cover = new THREE.Mesh(forma || _box, coverMat);
-      const out = which === 'f' ? bb.max.x + 0.02 : bb.min.x - 0.02;
-      cover.userData = { which, side: s, base: forma ? [0, 0, 0] : [out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2] };
-      const d = ud.lampShift ? ud.lampShift[which][s] : [0, 0, 0];
-      const vy = (bb.min.y + bb.max.y) / 2 + d[1], vz = (zc + zEdge) / 2 + d[2]; // el centro del faro
-      const B = cover.userData.base;
-      cover.position.set(B[0] + d[0], B[1] + d[1], B[2] + d[2]);
-      if (!forma) cover.scale.set(0.06, bb.max.y - bb.min.y + 0.05, Math.abs(zEdge - zc) + 0.04);
+      // tapa oscura encima del faro de ese lado, como vidrio roto, con su misma forma (tapafaro.js)
+      const cover = new THREE.Mesh(undefined, coverMat);
+      cover.userData = { which, side: s, lamp };
+      ponTapa(cover, ud);
       body.add(cover);
       (ud.covers || (ud.covers = [])).push(cover);
+      const bb = tapaFaro(lucesDe(lamp), s).boundingBox;
+      if (bb.isEmpty()) continue; // de ese lado no tiene luces
+      const d = ud.lampShift ? ud.lampShift[which][s] : [0, 0, 0]; // el centro del faro
+      const out = (which === 'f' ? bb.max.x : bb.min.x) + d[0], vy = (bb.min.y + bb.max.y) / 2 + d[1], vz = (bb.min.z + bb.max.z) / 2 + d[2];
       // vidrios que saltan
       const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
       const wx = v.pos.x + out * ch - vz * sh, wz = v.pos.z + out * sh + vz * ch;
@@ -579,7 +588,7 @@ export class Damage {
     const body = v.mesh && v.mesh.userData.body;
     if (!body) return;
     const ud = body.userData;
-    if (ud.covers) { for (const c of ud.covers) body.remove(c); ud.covers = null; }
+    if (ud.covers) { for (const c of ud.covers) { body.remove(c); sueltaTapa(c); } ud.covers = null; }
     if (ud.dentGeo) {
       body.geometry = ud.origGeo;
       ud.dentGeo.dispose();

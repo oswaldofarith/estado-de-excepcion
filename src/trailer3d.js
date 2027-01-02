@@ -7,7 +7,7 @@
 // - El color del cabezal y el del contenedor van en los vértices: todos comparten los puntos y las dos texturas.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { decodePart, carTex, tapas } from './car3d.js';
+import { decodePart, carTex } from './car3d.js';
 import { texturedCarMat } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 
@@ -50,7 +50,7 @@ function arma(j, mat) {
     b.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3));
     b.setIndex(new THREE.BufferAttribute(p.idx, 1));
     b.computeBoundingSphere();
-    if (k === 'head' || k === 'tail') { b.userData.tapas = tapas(b); continue; }
+    if (k === 'head' || k === 'tail') continue;
     b.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
     b.setAttribute('color', lleno(p.n, 3, PINTURA));
     b.setAttribute('gloss', lleno(p.n, 1, 1));

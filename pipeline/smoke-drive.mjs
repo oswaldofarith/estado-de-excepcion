@@ -182,7 +182,7 @@ const dmg = new Damage(scene, false);
   let front = -1e9;
   for (let i = 0; i < P.length; i += 3) if (P[i + 2] > lb.min.z - 0.1 && P[i + 2] < lb.max.z + 0.1 && P[i + 1] > lb.min.y - 0.4 && P[i + 1] < lb.max.y + 0.4) front = Math.max(front, P[i]);
   const covers = body.userData.covers || [];
-  const coverOut = Math.max(0, ...covers.filter((c) => c.userData.which === 'f').map((c) => c.position.x - front));
+  const coverOut = Math.max(0, ...covers.filter((c) => c.userData.which === 'f').map((c) => new THREE.Box3().setFromBufferAttribute(c.geometry.attributes.position).max.x + c.position.x - front));
   console.log(`faros tras 3 choques de frente: salen ${(lb.max.x - front).toFixed(2)} m de la carrocería · tapas ${coverOut.toFixed(2)} m · cono de luz corrido ${v.mesh.userData.beam.position.x.toFixed(2)} m`);
   if (lb.max.x - front > 0.12) fail('los faros quedan flotando delante de la carrocería abollada');
   if (coverOut > 0.15) fail('las tapas de los faros rotos quedan flotando');

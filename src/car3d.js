@@ -138,7 +138,7 @@ export function decode(j) {
   return d;
 }
 
-export { decodePart, tapas }; // los usa también el bus de la Metrovía (bus3d.js)
+export { decodePart }; // lo usa también el bus de la Metrovía (bus3d.js)
 
 const _c = new THREE.Color();
 // geometría con colores lineales y brillo (como la que arma carbody.js); paint = color de la pintura o null
@@ -237,25 +237,6 @@ export function ponCarga(body, g, mat) {
 
 // luces y rueda: una por modelo
 const shared = new Map();
-// La tapa oscura de un faro roto (damage.js) en los modelos con textura: los triángulos de las luces de ese lado
-// (0 = izquierda, 1 = derecha), 1 cm hacia afuera. Una caja como la de los demás taparía media trompa, porque aquí las
-// luces dan la vuelta a la esquina.
-function tapas(g) {
-  const hechas = [];
-  return (s) => {
-    if (hechas[s]) return hechas[s];
-    const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, out = [], nor = [];
-    for (let t = 0; t < I.length; t += 3) {
-      const z = P[I[t] * 3 + 2] + P[I[t + 1] * 3 + 2] + P[I[t + 2] * 3 + 2];
-      if ((z > 0) !== (s === 1)) continue;
-      for (let q = 0; q < 3; q++) for (let a = 0; a < 3; a++) { const i = I[t + q] * 3 + a; out.push(P[i] + N[i] * 0.01); nor.push(N[i]); }
-    }
-    const c = new THREE.BufferGeometry();
-    c.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
-    c.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    return (hechas[s] = c);
-  };
-}
 export function detailedShared(d) {
   let s = shared.get(d.id);
   if (s) return s;
@@ -270,7 +251,6 @@ export function detailedShared(d) {
   };
   s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wheelR: d.parts.wheelR ? geo(d.parts.wheelR, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33, aro: d.aro,
     glass: d.parts.glass ? plain(d.parts.glass) : null, volante: d.parts.volante && d.volante ? ejeVolante(geo(d.parts.volante, null), d.volante) : null };
-  if (d.mat) for (const g of [s.f, s.b]) g.userData.tapas = tapas(g);
   shared.set(d.id, s);
   return s;
 }
