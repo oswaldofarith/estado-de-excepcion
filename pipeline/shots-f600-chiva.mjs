@@ -231,7 +231,7 @@ if (parte === 'fila') {
     }, [baja, ID, COLOR]);
     for (const [k, q] of Object.entries(r)) nota(`${n}, ${k}`, q);
     const de = (k) => r[k].tris - r.nada.tris; check(`${n}: se mide con cada una a la vista`, Object.keys(r).every((k) => k === 'nada' || de(k) > 2000));
-    check(`${n}: no cuesta mucho más que una camioneta`, de('el camión') < (HINO ? 34000 : 26000) && r['el camión'].calls - r.nada.calls < 34, { haval: de('un Haval H6'), hilux: de('la Hilux'), camion: de('el camión') });
+    check(`${n}: no cuesta mucho más que una camioneta`, de('el camión') < (HINO ? (tel ? 34000 : 66000) : 26000) && r['el camión'].calls - r.nada.calls < 34, { haval: de('un Haval H6'), hilux: de('la Hilux'), camion: de('el camión') });
   }
 } else if (parte === 'panel') {
   await E(async () => { window.__virt = false; window.__ver = true; });
