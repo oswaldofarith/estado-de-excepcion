@@ -153,7 +153,7 @@ export function makeGarbageMesh() {
 
 CAR_TYPES.basura = {
   L: 10, W, H: 3.4, max: 20, acc: 4.2, grip: 7, turn: 1.15, mass: 5.5,
-  make: makeGarbageMesh, circles: [-3.7, -1.25, 1.25, 3.7], snd: { p: 0.62, rough: 0.8 }, // recolector.js le pone el modelo
+  make: makeGarbageMesh, circles: [-3.7, -1.25, 1.25, 3.7], snd: { motor: 'bus', p: 0.62, rough: 0.8 }, // recolector.js le pone el modelo
   big: true, garbage: true, tag: 'Urvaseo',
   model: { id: 'm_recolector', name: 'Recolector de basura', sil: 'x', L: 10, W, H: 3.4, w: 0, o: { d: 1 }, ev: false, hybrid: false, diesel: true, v8: false },
 };

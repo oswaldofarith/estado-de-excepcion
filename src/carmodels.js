@@ -55,41 +55,41 @@ const LIST = [
   // V8 de 327 pulgadas y caja automática de dos marchas. Empuja con calma y se mece; de tambores, frena largo. Su manejo sale de src/fichas.js.
   ['Chevrolet Impala 64', 's', 5.33, 2.02, 1.41, 0.7, { v8: 1, raro: 1, lejos: 1, max: 43, acc: 11.5, mass: 1.18, zonas: { centro: 1.4, sur: 1.5, samborondon: 1.4, costa: 1.5, duran: 0.9, daule: 0.8, oeste: 0.6 },
     man: { agarre: 0.84, giro: 0.96, volante: 0.72, inercia: 1.12, freno: 0.8, rolido: 1.9, resorte: 0.62, comprime: 0.85, rebota: 1.2, barra: 0.6, subida: 0.17, traccion: 0, delante: 0.97, atras: 1.02, peso: 0.06, cg: 0.4, r: 0.332, bajo: 0.28 },
-    snd: { p: 0.74, rough: 0.14, cruce: 1, vol: 1.08, brillo: 0.78, aire: 0.9, marchas: 2 }, note: 'clásico de 1964, V8 y caja de dos marchas' }],
+    snd: { motor: 'v8v', p: 0.74, rough: 0.14, cruce: 1, vol: 1.08, brillo: 0.78, aire: 0.9, marchas: 2 }, note: 'clásico de 1964, V8 y caja de dos marchas' }],
   // La Datsun 1200 de balde largo, hecha de las tres láminas de Oswaldo (pipeline/datsun-1200): la misma camioneta restaurada y vacía, de
   // chatarrero (con refrigeradora, televisor de tubo, lavadora, tanques y zinc) y de coco helado (cocos verdes y dos sacos de desperdicios).
   // Las dos de trabajo van siempre con la pintura gastada de su lámina, y cargadas: corren menos, frenan más largo y se ladean más.
   ['Datsun 1200', 'p', 4.14, 1.5, 1.395, 0.9, { cs: 1, raro: 1, lejos: 1, max: 31, acc: 9, mass: 0.55, note: 'de los 70, restaurada y con el balde vacío', zonas: { centro: 1.1, sur: 1.3, samborondon: 0.7, costa: 1.4, duran: 1.2, daule: 1.3, oeste: 0.9 },
     man: { agarre: 0.84, giro: 1.14, volante: 1.08, inercia: 0.95, freno: 0.82, rolido: 1.8, resorte: 0.72, rebota: 1.1, subida: 0.19, traccion: 0, delante: 1.02, atras: 0.97, peso: 0.1, cg: 0.34, r: 0.2755, bajo: 0.28 },
-    snd: { p: 1.1, rough: 0.14, vol: 0.92, brillo: 1.1, marchas: 4 } }],
+    snd: { motor: 'c4v', p: 1.1, rough: 0.14, vol: 0.92, brillo: 1.1, marchas: 4 } }],
   ['Datsun 1200 chatarrera', 'p', 4.18, 1.5, 1.6, 0.9, { cs: 1, raro: 1, lejos: 1, fijo: 1, max: 24.5, acc: 6, mass: 0.76, note: 'vieja y oxidada, con chatarra en el balde', cols: ['#b48a3a'], zonas: { sur: 1.9, oeste: 2, duran: 1.8, daule: 1.4, centro: 0.9, costa: 0.8, samborondon: 0.2 },
     man: { agarre: 0.72, giro: 1.06, volante: 0.86, inercia: 1, freno: 0.68, rolido: 2.5, resorte: 0.56, rebota: 0.7, subida: 0.18, traccion: 0, delante: 0.96, atras: 1, peso: -0.06, cg: 0.42, r: 0.2755, bajo: 0.28 },
-    snd: { p: 0.98, rough: 0.55, vol: 1.15, brillo: 0.9, aire: 0.8, petardeo: 0.45, marchas: 4 } }],
+    snd: { motor: 'c4v', p: 0.98, rough: 0.55, vol: 1.15, brillo: 0.9, aire: 0.8, petardeo: 0.45, marchas: 4 } }],
   ['Datsun 1200 coco helado', 'p', 4.14, 1.5, 1.44, 0.9, { id: 'm_datsun_1200_cocos', cs: 1, raro: 1, lejos: 1, fijo: 1, max: 26, acc: 6.5, mass: 0.84, note: 'la que vende coco helado, cargada de cocos verdes', cols: ['#70a6be'], zonas: { costa: 2.4, sur: 1.5, duran: 1.5, centro: 1.3, daule: 1.2, oeste: 1.1, samborondon: 0.8 },
     man: { agarre: 0.76, giro: 1.08, volante: 0.9, inercia: 1, freno: 0.74, rolido: 2.2, resorte: 0.6, rebota: 0.85, subida: 0.18, traccion: 0, delante: 0.97, atras: 1.02, peso: -0.08, cg: 0.4, r: 0.2755, bajo: 0.28 },
-    snd: { p: 1.04, rough: 0.32, vol: 1.02, brillo: 1, aire: 0.9, petardeo: 0.12, marchas: 4 } }],
+    snd: { motor: 'c4v', p: 1.04, rough: 0.32, vol: 1.02, brillo: 1, aire: 0.9, petardeo: 0.12, marchas: 4 } }],
   // dos camiones de trompa, hechos de sus láminas (pipeline/f600-chiva). La chiva va siempre con su pintura: no se repinta (sinPintar)
   ['Ford F-600 1977', 'p', 6.9, 2.5, 2.55, 0.8, { id: 'm_ford_f_600', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 4.7, mass: 2.9, note: 'camión viejo de trompa, con el cajón de madera vacío',
     circles: [-2.3, 0, 2.3], cols: ['#c4302a'], cabina: { piso: 0.8, x: 0.76, y: 1.32, d: 0.42 },
     man: { agarre: 0.72, giro: 0.95, volante: 0.72, inercia: 1.15, freno: 0.78, resorte: 0.6, barra: 0.35, peso: 0.05, cg: 0.82, r: 0.516, bajo: 0.42 },
-    snd: { p: 0.6, rough: 0.85, vol: 1.15, aire: 0.7, marchas: 5 } }],
+    snd: { motor: 'v8v', p: 0.6, rough: 0.85, vol: 1.15, aire: 0.7, marchas: 5 } }],
   ['Chiva fiestera', 'p', 7.83, 2.62, 3.33, 0.5, { id: 'm_chiva_fiestera', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 20.5, acc: 4, mass: 3.8, sinPintar: 1, note: 'chiva de fiesta, con pista de baile y tubos en vez de asientos',
     circles: [-2.75, -0.9, 0.9, 2.75], cols: ['#a683bb'], cabina: { piso: 0.68, x: 1.6, y: 1.18, d: 0.42 },
     man: { agarre: 0.68, giro: 0.95, volante: 0.62, inercia: 1.2, freno: 0.72, resorte: 0.5, barra: 0.2, peso: 0.05, cg: 0.9, r: 0.473, bajo: 0.4 },
-    snd: { p: 0.56, rough: 0.9, vol: 1.1, aire: 0.6, marchas: 5 } }],
+    snd: { motor: 'v8v', p: 0.56, rough: 0.9, vol: 1.1, aire: 0.6, marchas: 5 } }],
   // tres Chevrolet Kodiak de los 80, hechas de las láminas de Oswaldo (pipeline/kodiak). zonas: en qué sectores se ve más o menos cada una
   ['Chevrolet Kodiak 4x4', 'p', 5.67, 2.44, 2.47, 0.5, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 29, acc: 7.5, mass: 2.6, note: 'camioneta de los 80 restaurada, con tracción en las cuatro ruedas y balde',
     circles: [-1.85, 0, 1.85], cols: ['#2664ca'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { samborondon: 1.6, costa: 1.6, daule: 1.3, centro: 0.6 },
     man: { agarre: 0.82, giro: 0.95, volante: 0.8, inercia: 1.05, freno: 0.85, resorte: 0.62, barra: 0.5, rolido: 1.2, rebota: 0.85, subida: 0.22, traccion: 1, peso: 0.05, cg: 0.8, r: 0.5, bajo: 0.46 },
-    snd: { p: 0.62, rough: 0.72, vol: 1.2, aire: 0.9, marchas: 5, barro: 1 } }],
+    snd: { motor: 'v8d', p: 0.62, rough: 0.72, vol: 1.2, aire: 0.9, marchas: 5, barro: 1 } }],
   ['Chevrolet Kodiak volqueta', 'p', 5.58, 2.44, 2.68, 0.8, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 23, acc: 4.6, mass: 3.4, note: 'volqueta vieja de los 80, despintada y con la tolva gastada',
     circles: [-1.85, 0, 1.85], cols: ['#4a74ac'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { oeste: 2, costa: 2.2, duran: 1.8, daule: 1.5, centro: 0.3, samborondon: 0.7 },
     man: { agarre: 0.72, giro: 0.95, volante: 0.7, inercia: 1.15, freno: 0.75, resorte: 0.6, barra: 0.4, peso: 0.05, cg: 0.85, r: 0.5, bajo: 0.44 },
-    snd: { p: 0.56, rough: 1, vol: 1.25, aire: 0.75, petardeo: 0.15, marchas: 5 } }],
+    snd: { motor: 'v8d', p: 0.56, rough: 1, vol: 1.25, aire: 0.75, petardeo: 0.15, marchas: 5 } }],
   ['Chevrolet Kodiak tanquero', 'p', 5.69, 2.44, 2.56, 0.7, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 22, acc: 4.2, mass: 3.4, note: 'tanquero de agua de los 80, viejo y medio oxidado',
     circles: [-1.85, 0, 1.85], cols: ['#cec8b6'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { oeste: 2.4, duran: 2, costa: 1.6, daule: 1.5, sur: 1.2, centro: 0.3, samborondon: 0.4 },
     man: { agarre: 0.7, giro: 0.95, volante: 0.66, inercia: 1.2, freno: 0.72, resorte: 0.52, barra: 0.28, peso: 0.05, cg: 0.9, r: 0.5, bajo: 0.44 },
-    snd: { p: 0.54, rough: 1.05, vol: 1.2, aire: 0.7, petardeo: 0.25, marchas: 5 } }],
+    snd: { motor: 'v8d', p: 0.54, rough: 1.05, vol: 1.2, aire: 0.7, petardeo: 0.25, marchas: 5 } }],
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
@@ -112,7 +112,7 @@ const LIST = [
   // La Toyota Hilux de una sola cabina, hecha con la lámina de Oswaldo (pipeline/toyota-hilux). Sale vacía o cargada de cajas, de
   // víveres o de plátanos verdes: es el mismo carro con otra carga en el balde («cargas», más abajo).
   ['Toyota Hilux', 'p', 5.325, 1.80, 1.69, 3.0, { d: 1, cs: 1, lejos: 1, cargas: ['cajas', 'viveres', 'platanos'], note: 'de una cabina: vacía o con cajas, víveres o plátanos' }],
-  ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
+  ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, { snd: { motor: 'tri' } }],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
   ['Dongfeng Z9', 'p', 5.45, 2.0, 1.84, 3.0, { d: 1, lejos: 1 }], // el de la Policía, de civil (pipeline/civiles)
   // La Kia Pregio, la furgoneta de las busetas y los expresos, hecha con la lámina de Oswaldo (pipeline/kia-pregio). Casi siempre
@@ -123,7 +123,7 @@ const LIST = [
   // ---- el pichirilo ----
   // El VW Escarabajo de los sesenta, hecho con la lámina de Oswaldo (pipeline/vw-escarabajo). Motor atrás, enfriado por aire, y baúl adelante:
   // lento, blando, con el peso y el empuje en la cola y su propio ruido. Con el cg más alto se vuelca a volantazos (smoke-escarabajo.mjs).
-  ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
+  ['VW Escarabajo', 'h', 4.07, 1.54, 1.50, 2.0, { lejos: 1, max: 28, acc: 4.6, mass: 0.62, motorAtras: 1, snd: { motor: 'box', p: 0.86, rough: 0.12, boxer: 1, marchas: 4 },
     man: { peso: -0.2, cg: 0.32, traccion: 0, delante: 1.02, atras: 0.92, agarre: 0.78, freno: 0.75, estab: 0.4, resorte: 0.65, comprime: 0.4, rebota: 0.45, barra: 0.75, r: 0.32 },
     note: 'el «pichirilo»: motor atrás y baúl adelante' }],
   // El Chevrolet Vitara de tres puertas, hecho con las dos láminas de Oswaldo (pipeline/chevrolet-vitara). El de calle es corto y
@@ -131,18 +131,18 @@ const LIST = [
   // blando de suspensión, agarra menos en el asfalto y frena más largo, pero pasa por encima de todo. Los dos con prueba en
   // pipeline/prueba-rapier.mjs (que no se vuelquen solos) y pipeline/golpes-manejo.mjs (ni contra una baranda: con bajo más alto
   // que el centro de masa se montan en ella): si se cambia algo de man, se cambia también en la primera.
-  ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { p: 1.12, rough: 0.12, brillo: 1.1 },
+  ['Chevrolet Vitara', 'u', 3.62, 1.63, 1.665, 2.0, { box: 1, lejos: 1, max: 31, acc: 11, mass: 0.72, snd: { motor: 'c4v', p: 1.12, rough: 0.12, brillo: 1.1 },
     man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.32 } }],
-  ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, note: 'versión extrema, con llantas de 37 pulgadas',
+  ['Chevrolet Vitara 4x4', 'u', 3.90, 1.82, 2.06, 0.5, { box: 1, raro: 1, lejos: 1, max: 26, acc: 12.5, mass: 1.02, snd: { motor: 'c4v', p: 0.8, rough: 0.5, vol: 1.25, aire: 1.3, petardeo: 0.35, barro: 1 }, note: 'versión extrema, con llantas de 37 pulgadas',
     man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.4 } }],
   // El Lada Niva 1600 (VAZ-2121) de los ochenta, hecho con la lámina de Oswaldo (pipeline/lada-niva). Tracción permanente en las cuatro
   // y reductora: corre y frena poco y se ladea, pero trepa las lomas que un carro común no puede. Su manejo sale de src/fichas.js.
-  ['Lada Niva', 'u', 3.72, 1.68, 1.64, 1.2, { box: 1, lejos: 1, max: 30, acc: 7, mass: 0.79, snd: { p: 0.94, rough: 0.28, brillo: 1.35, marchas: 4 },
+  ['Lada Niva', 'u', 3.72, 1.68, 1.64, 1.2, { box: 1, lejos: 1, max: 30, acc: 7, mass: 0.79, snd: { motor: 'c4v', p: 0.94, rough: 0.28, brillo: 1.35, marchas: 4 },
     man: { agarre: 0.72, giro: 1.0, volante: 0.92, inercia: 0.86, freno: 0.8, rolido: 2.4, resorte: 0.66, rebota: 0.75, subida: 0.28, traccion: 1, peso: 0.08, cg: 0.36, r: 0.343, bajo: 0.33 }, note: '4x4 permanente con reductora' }],
   // El Toyota Land Cruiser FJ40 de los setenta, hecho con la lámina de Oswaldo (pipeline/land-cruiser-fj40). Pesado, alto y de ballestas: en
   // la calle va lento y se ladea, pero tiene fuerza desde abajo, 4x4 con reductora, y trepa más que ningún otro. Su manejo sale de src/fichas.js.
   // zonas: se ve más donde hay lomas, fincas y caminos de tierra. El techo, el marco de los faros y los aros son hueso en todos los colores.
-  ['Toyota Land Cruiser FJ40', 'u', 4.01, 1.69, 1.94, 1.2, { box: 1, raro: 1, lejos: 1, max: 29, acc: 7.5, mass: 1.17, snd: { p: 0.72, rough: 0.34, vol: 1.12, brillo: 0.92, marchas: 4 },
+  ['Toyota Land Cruiser FJ40', 'u', 4.01, 1.69, 1.94, 1.2, { box: 1, raro: 1, lejos: 1, max: 29, acc: 7.5, mass: 1.17, snd: { motor: 'i6', p: 0.72, rough: 0.34, vol: 1.12, brillo: 0.92, marchas: 4 },
     zonas: { costa: 2.2, daule: 1.8, oeste: 1.6, duran: 1.4, samborondon: 1.1, centro: 0.5, sur: 0.7 },
     man: { agarre: 0.68, giro: 0.98, volante: 0.82, inercia: 1.0, freno: 0.74, rolido: 2.6, resorte: 0.8, rebota: 2.4, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.42, r: 0.3785, bajo: 0.37 }, note: 'clásico de los 70, 4x4 con reductora' }],
   // La Chevrolet Blazer K5 Silverado de 1987, V8 5.7, hecha con la lámina de Oswaldo (pipeline/chevrolet-blazer-k5): levantada, con llantas de
@@ -155,15 +155,15 @@ const LIST = [
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
   // Siempre sale con el gris carbón de la lámina (no se encontró su carta de colores), a menos que en el panel se le escojan otros.
-  ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, note: 'clásica ecuatoriana de 1972, de una cabina' }],
+  ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, snd: { motor: 'c4v' }, note: 'clásica ecuatoriana de 1972, de una cabina' }],
   // El Suzuki Forsa 1 de los ochenta, con la lámina de Oswaldo (pipeline/suzuki-forsa): diminuto, liviano y ágil, de poca punta,
   // y se inclina en las curvas. El tuneado es bajo, duro y pegado al piso, corre mucho más y el escape truena; se ve bastante menos.
   ['Suzuki Forsa 1', 'h', 3.585, 1.545, 1.35, 2.0, { tiny: 1, lejos: 1, max: 28, acc: 10.5, mass: 0.52, note: 'clásico de 1983 a 1988, liviano y ágil',
     man: { agarre: 0.75, giro: 1.25, volante: 1.3, inercia: 0.7, rolido: 3, resorte: 0.55, traccion: 1.4, peso: 0.1, cg: 0.3, r: 0.28 },
-    snd: { p: 1.45, rough: 0.3, vol: 0.85, aire: 0.6, marchas: 5 } }],
+    snd: { motor: 'tri', p: 1.45, rough: 0.3, vol: 0.85, aire: 0.6, marchas: 5 } }],
   ['Suzuki Forsa 1 tuneado', 'h', 3.585, 1.6, 1.30, 0.5, { tiny: 1, raro: 1, lejos: 1, max: 41, acc: 17, mass: 0.55, note: 'el Forsa 1 bajo, con alerón y escape grande',
     man: { agarre: 1.1, giro: 1.12, volante: 1.35, inercia: 0.7, freno: 1.15, rolido: 0.4, resorte: 1.8, comprime: 2, rebota: 2, subida: 0.09, traccion: 1.3, peso: 0.1, cg: 0.22, r: 0.288, bajo: 0.22 },
-    snd: { p: 1.12, rough: 0.55, vol: 1.35, brillo: 1.25, aire: 1.8, marchas: 5, petardeo: 1 } }],
+    snd: { motor: 'tri', p: 1.12, rough: 0.55, vol: 1.35, brillo: 1.25, aire: 1.8, marchas: 5, petardeo: 1 } }],
   // ---- diseño propio del juego ----
   // Ceibo Chongón: una camioneta grande de tres filas, de marca inventada.
   // No copia a ningún carro real. Su modelo detallado (pipeline/ceibo-chongon.mjs) abre las cuatro puertas, el capó
@@ -292,7 +292,8 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
   if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };
 }
 
-// sonido del motor: tono y aspereza según el carro. Un modelo puede traer el suyo en su fila, `snd: { … }`, y lo que no ponga
+// sonido del motor: qué motor lleva (`motor`, uno de los de motormuestras.js, que son grabaciones) y, para el que se sintetiza
+// mientras ese llega y para los carros que pasan, tono y aspereza. Un modelo puede traer lo suyo en su fila, `snd: { … }`, y lo que no ponga
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
 // (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire;
@@ -307,7 +308,7 @@ function sound(m) {
   else if (m.sil === 'p') p = 0.74;
   if (m.diesel) rough = 0.8;
   if (m.v8) { p = 0.62; rough = 0.35; }
-  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0, ...m.o.snd };
+  return { p, rough, hybrid: m.hybrid ? 1 : 0, v8: m.v8 ? 1 : 0, motor: m.v8 ? 'v8' : m.diesel ? 'dl' : 'c4', ...m.o.snd };
 }
 
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos

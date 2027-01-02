@@ -1,5 +1,6 @@
-// Sonido 100 % procedural con Web Audio: no usa grabaciones, así que no hay licencias de por medio.
-// Motor de carro moderno (suave, con seis cambios), ruido de llantas y viento, chirrido de llantas, golpes con
+// Sonido del juego con Web Audio. Casi todo se sintetiza aquí mismo; lo único grabado es el motor y el arranque del vehículo que
+// se maneja (motormuestras.js, hechos con Higgsfield), así que no hay licencias de terceros de por medio.
+// Motor sintetizado (el de los carros que pasan, y el propio mientras llega el grabado), ruido de llantas y viento, chirrido de llantas, golpes con
 // latas y vidrios, puertas, arranque, pito, frenos de aire de los buses, pasos, lluvia (afuera, sobre el techo
 // del carro, plumas y llantas en la calle mojada), olas del río y el ambiente de cada zona (ambiente.js).
 // Arranca con el toque de "Jugar" (iOS lo exige).
@@ -11,7 +12,8 @@
 // Los volúmenes (0 a 100) se guardan en este navegador ('gye-volumen') y se cambian en Opciones.
 import { esMovil } from './equipo.js';
 import { Ambiente } from './ambiente.js';
-import { maxDe } from './fichas.js';
+import { maxDe, fichaDe } from './fichas.js';
+import { MotorMuestras, motorDe, cargaMotor, motorListo } from './motormuestras.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
@@ -75,6 +77,7 @@ export class CityAudio {
     const f = (this.claro = this.ctx.createBiquadFilter()), g = this.ctx.createGain();
     f.type = 'highshelf'; f.frequency.value = 150; f.gain.value = 20; g.gain.value = k;
     f.connect(g).connect(this.fx);
+    this.claroK = k; // el motor grabado ya trae sus armónicos: solo sube el volumen
     for (const n of [this.eng, this.boxer, this.rough.g]) { n.disconnect(); n.connect(f); }
   }
 
@@ -424,7 +427,31 @@ export class CityAudio {
     this.blip({ type: 'triangle', f0: 900, f1: 700, dur: 0.05, vol: 0.03, at: 0.95 }); // tintineo de algo suelto
   }
 
-  // env: { vehicle, night (0 a 1), nearRiver (metros), near (el carro que pasa), burn, y lo que usa el ambiente:
+  // qué tan fuerte va el motor grabado: en el juego, entre las llantas, la calle y la radio; solo, en una prueba o en el panel, entero
+  nivelMotor() { return this.claro ? this.claroK / 1.8 : 0.45; }
+
+  // el motor grabado del vehículo (motormuestras.js), o null mientras llega, si no hay o si está apagado del todo
+  grabado(vehicle) {
+    const tipo = vehicle && !vehicle.dead ? motorDe(vehicle.t) : null;
+    if (this.mm && (this.mm.tipo !== tipo || this.mmDe !== vehicle)) { this.mm.quita(vehicle ? 0.03 : 0.08); this.mm = null; }
+    if (!tipo) return null;
+    if (!this.mm) {
+      const buf = motorListo(tipo);
+      if (buf) { this.mm = new MotorMuestras(this.ctx, this.fx, tipo, buf); this.mmDe = vehicle; this.aguja = 0.14; } else cargaMotor(this.ctx, tipo);
+    }
+    return this.mm || null;
+  }
+
+  // cuánto le pesa la cuesta (0 a 1), según lo que ese vehículo sube: a uno chico lo ahoga una loma que un 4x4 ni siente
+  esfuerzo(v) {
+    const s = (v.fis ? v.fis.cuesta : v.cuesta) || 0, sube = (v.throttle || 0) < 0 ? -s : s;
+    if (sube < 0.03) return 0;
+    const f = fichaDe(v.type, v.t);
+    return clamp((sube - 0.03) / (0.38 * ((f && f.pend) || 0.35) - 0.03), 0, 1);
+  }
+
+  // env: { vehicle, cerca (a pie: el carro al que se puede subir, para ir bajando su motor), night (0 a 1), nearRiver (metros),
+  // near (el carro que pasa), burn, y lo que usa el ambiente:
   // hour, rain y wet (0 a 1), foot (velocidad a pie), zone, tier, wild, airport, scene (traffic.soundScene), ear;
   // soloMotor: un vehículo parado en el panel, solo su motor y su pito (motor.js) }
   update(dt, env) {
@@ -437,13 +464,26 @@ export class CityAudio {
     if (vehicle !== this.lastVeh) {
       if (this.lastVeh !== undefined) {
         if (!env.soloMotor) this.door();
-        if (vehicle && !vehicle.dead) { const sn = vehicle.t.snd || {}; this.ignition(!!sn.ev || !!sn.hybrid, env.soloMotor ? 0.02 : 0.45); }
+        if (vehicle && !vehicle.dead) {
+          const sn = vehicle.t.snd || {}, en = env.soloMotor ? 0.02 : 0.45;
+          if (sn.ev || sn.hybrid) this.ignition(true, en); else this.porPrender = t + en;
+        }
       }
+      if (!vehicle || vehicle.dead) this.porPrender = 0;
+      this.prendeEn = 0;
       this.lastVeh = vehicle || null; this.wasFast = false; this.stepAcc = 1.2;
     }
     // dentro del carro la calle se oye apagada
     S(this.cabin.frequency, vehicle ? 2400 : 16000, 0.25);
     S(this.amb.gain, vehicle ? 0.62 : 1, 0.25);
+    const mm = this.grabado(vehicle);
+    if (!vehicle && env.cerca && !env.cerca.dead) cargaMotor(this.ctx, motorDe(env.cerca.t));
+    // el arranque: el grabado, si ya está o llega enseguida; si no, el de siempre
+    if (this.porPrender) {
+      const falta = this.porPrender - t;
+      if (mm) { this.prendeEn = t + mm.arranca(Math.max(0, falta), this.nivelMotor()); this.pisando = Math.max(t, this.porPrender) + 0.4; this.porPrender = 0; }
+      else if (falta < (vehicle && motorDe(vehicle.t) ? -0.5 : 0)) { this.ignition(false); this.porPrender = 0; }
+    }
 
     // ---- motor ----
     if (vehicle) {
@@ -455,7 +495,11 @@ export class CityAudio {
       const gear = Math.min(marchas - 1, Math.floor(r));
       const inGear = r - gear;
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
-      const rpm = this.rpm = vehicle.rpm ?? clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
+      let rpm = vehicle.rpm ?? clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
+      // en una cuesta, pisando, la caja se queda en un cambio bajo y el motor va arriba de vueltas
+      const esf = vehicle.rpm === undefined && load > 0.3 ? this.esfuerzo(vehicle) : 0;
+      if (esf) rpm += (Math.max(rpm, (0.83 + 0.25 * clamp(sp / max, 0, 0.5) + 0.008 * Math.sin(t * 4.1)) * clamp(0.5 + sp / 8, 0.5, 1)) - rpm) * esf * clamp((load - 0.3) / 0.3, 0, 1);
+      this.rpm = rpm;
       const f = (26 + rpm * 150) * (snd.p || 1);
       if (this.claro) S(this.claro.gain, 20 - 10 * clamp((rpm - 0.14) / 0.3, 0, 1)); // subido de vueltas ya trae sus agudos
       // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
@@ -480,15 +524,20 @@ export class CityAudio {
         this.knockT = 0.08 + (1 - load) * 0.25 + Math.random() * 0.12;
         this.blip({ type: 'square', f0: 140 + rpm * 120, f1: 70, dur: 0.05, vol: 0.018 + load * 0.02, filter: 900 });
       }
-      S(this.eng.gain, electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.cruce ? 0.7 : snd.v8 ? 1.35 : snd.boxer ? 0.45 : snd.rough ? 1.1 : 1) * (snd.vol || 1) * sput, electric ? 0.25 : 0.05);
-      const onda = snd.cruce ? 2 : 1, plano = (snd.boxer || snd.cruce) && !dead ? sput : 0, aire = snd.boxer ? plano : 0; // el ventilador, solo el plano
+      if (mm) { // el grabado: la aguja no salta de un cambio a otro, baja en un instante
+        this.aguja += (rpm - this.aguja) * (1 - Math.exp(-dt / 0.07));
+        const prendido = !electric && (t >= this.prendeEn || (load > 0.3 && t >= this.pisando));
+        mm.pon(this.aguja, load, esf, prendido ? this.nivelMotor() * Math.sqrt(snd.vol || 1) * sput : 0, snd.brillo || 1);
+      }
+      S(this.eng.gain, mm || electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.cruce ? 0.7 : snd.v8 ? 1.35 : snd.boxer ? 0.45 : snd.rough ? 1.1 : 1) * (snd.vol || 1) * sput, electric ? 0.25 : 0.05);
+      const onda = snd.cruce ? 2 : 1, plano = (snd.boxer || snd.cruce) && !dead && !mm ? sput : 0, aire = snd.boxer ? plano : 0; // el ventilador, solo el plano
       if (onda !== (this.cicloOnda || 1)) { this.cicloOnda = onda; this.o3.setPeriodicWave(this.ondas[onda]); }
       S(this.boxer.gain, plano * (0.035 + load * 0.05 + rpm * 0.02) * (snd.cruce ? 1.25 : 1), 0.05);
       S(this.o3.frequency, f / 4, 0.06);
       S(this.boxerF.frequency, 420 + rpm * 900 + load * 700, 0.1);
       S(this.soplador.g.gain, aire * (0.004 + rpm * 0.02 + load * 0.004), 0.12);
       S(this.soplador.f.frequency, 800 + rpm * 2100, 0.1);
-      S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * (snd.aire || 1) * sput, 0.12);
+      S(this.intake.g.gain, mm || electric || dead ? 0 : load * rpm * 0.03 * (snd.aire || 1) * sput, 0.12);
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = env.soloMotor ? 0 : clamp(sp / 30, 0, 1.3);
       const lodo = !electric && snd.barro && !env.soloMotor ? 1 : 0; // llantas de lodo: rugen contra el asfalto y zumban según lo rápido que ruedan
@@ -502,7 +551,7 @@ export class CityAudio {
       S(this.whineF.frequency, lodo ? 380 : 900, 0.2);
       S(this.w1.frequency, lodo ? 60 + sp * 13 : (260 + sp * 34) * (snd.p || 1), 0.05);
       S(this.w2.frequency, lodo ? 122 + sp * 26.5 : (520 + sp * 68) * (snd.p || 1), 0.05);
-      S(this.rough.g.gain, electric || dead ? 0 : ((snd.rough || 0) + clamp((dmg - 0.55) * 3, 0, 1) * 0.9) * (0.022 + load * 0.035), 0.1);
+      S(this.rough.g.gain, electric || dead ? 0 : ((mm ? 0 : snd.rough || 0) + clamp((dmg - 0.55) * 3, 0, 1) * 0.9) * (0.022 + load * 0.035), 0.1);
       S(this.rough.f.frequency, 120 + rpm * 260, 0.08);
       // llantas
       const slip = vehicle.slip || 0;

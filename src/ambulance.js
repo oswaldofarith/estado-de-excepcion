@@ -141,7 +141,7 @@ function makeVanMesh() {
 }
 CAR_TYPES.ambulancia = {
   L: AL, W: AW, H: 2.85, max: 37, acc: 10, grip: 8.5, turn: 1.9, mass: 1.9,
-  circles: [-1.7, 0, 1.7], snd: { p: 0.85, rough: 0.35 }, make: makeVanMesh,
+  circles: [-1.7, 0, 1.7], snd: { motor: 'dl', p: 0.85, rough: 0.35 }, make: makeVanMesh,
 };
 
 export class Ambulance extends Vehicle {

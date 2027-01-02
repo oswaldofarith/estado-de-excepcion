@@ -215,6 +215,37 @@ async function run(size, phone) {
   note(size, 'sonidos de ambiente que alcanzaron a sonar', JSON.stringify(s.count));
   check(size, 'los sonidos cortos no se amontonan', s.live < 40, `${s.live} sonando`);
 
+  // ---------- 8. los motores grabados, decodificados por el navegador, y uno puesto en el carro que se maneja ----------
+  const mot = await page.evaluate(async () => {
+    const s = window.__gye.sound, v = window.__gye.player.vehicle, res = {}, espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    const hasta = async (f, ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { const x = f(); if (x) return x; await espera(50); } return null; };
+    const t0 = v && v.t, mide = async (n) => {
+      const an = s.ctx.createAnalyser(), b = new Float32Array((an.fftSize = 2048)); n.connect(an); let q = 0, k = 0;
+      for (let i = 0; i < 12; i++) { await espera(40); an.getFloatTimeDomainData(b); for (const x of b) { q += x * x; k++; } }
+      n.disconnect(an); return +Math.sqrt(q / k).toFixed(4);
+    };
+    for (const tipo of ['c4', 'tri', 'c4v', 'box', 'i6', 'v8', 'v8v', 'dl', 'bus', 'v8d', 'mono', 'tuk']) {
+      // se pide como lo pide el juego y se saca a un lado, para que el juego no lo apague
+      const otro = { t: { snd: { motor: tipo } } }, de = s.mm, deQuien = s.mmDe; s.mm = null;
+      const mm = await hasta(() => { const x = s.grabado(otro); s.mm = null; return x; }, 15000);
+      s.mm = de; s.mmDe = deQuien;
+      if (!mm) { res[tipo] = null; continue; }
+      mm.pon(0.14, 0, 0, 1); await espera(250); const ral = await mide(mm.sal);
+      mm.pon(0.85, 1, 1, 1); await espera(350); const sube = await mide(mm.sal);
+      mm.quita(); res[tipo] = { seg: +mm.buf.duration.toFixed(1), ral, sube };
+    }
+    if (v) {
+      v.t = { ...t0, big: false, snd: { p: 1, rough: 0, motor: 'i6' } };
+      const mm = await hasta(() => (s.mm && s.mm.tipo === 'i6' ? s.mm : null), 20000);
+      await espera(3000);
+      res.manejando = mm ? { nivel: await mide(mm.sal), sintetizado: +s.eng.gain.value.toFixed(4) } : null;
+      v.t = t0;
+    }
+    return res;
+  });
+  for (const k in mot) if (k !== 'manejando') check(size, `motor grabado ${k}`, !!mot[k] && mot[k].ral > 0.003 && mot[k].sube > mot[k].ral * 1.3, JSON.stringify(mot[k]));
+  if ('manejando' in mot) check(size, 'manejando suena el motor grabado y no el sintetizado', !!mot.manejando && mot.manejando.nivel > 0.001 && mot.manejando.sintetizado < 0.001, JSON.stringify(mot.manejando));
+
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

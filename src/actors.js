@@ -374,6 +374,7 @@ export class Vehicle {
     if (elev) this.y = elev.surface(this);
     const ramp = elev ? elev.slope(this) : null;
     const slope = ramp != null ? ramp * 2 : heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x - fx, this.pos.z - fz);
+    this.cuesta = slope / 2; // el motor se oye forzado al subir (audio.js)
     this.vel.x -= fx * slope * 2.2 * h;
     this.vel.z -= fz * slope * 2.2 * h;
     // en un puente o dentro de un túnel mandan las barandas, no los edificios
