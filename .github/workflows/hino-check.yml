@@ -28,7 +28,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: |
-          for f in f600-chiva cars colores fichas panel; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { echo "MAL $f"; touch /tmp/mal; grep -vi "dutro" /tmp/$f.txt | grep -E "FALLA|MAL|rror" ; }; grep -i -A1 dutro /tmp/$f.txt || true; done
+          for f in f600-chiva cars colores fichas panel; do
+            node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { echo "MAL $f"; touch /tmp/mal; tail -5 /tmp/$f.txt; }
+            grep -iE -A1 "dutro|FALLA|^MAL" /tmp/$f.txt || true
+          done
           [ ! -e /tmp/mal ]
   node: # las pruebas rápidas, repartidas en cuatro máquinas
     if: "!inputs.base && !contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
