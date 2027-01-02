@@ -1,0 +1,67 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "salen solas y andan",
+   "ok": true,
+   "extra": "{\"shineray_xy150\":{\"n\":4,\"d\":451.37,\"max\":12.5}}"
+  },
+  {
+   "n": "no son de la policía ni se pasan de motos",
+   "ok": true,
+   "extra": "{\"n\":37,\"vistas\":{\"m_jeep_cj_5_v8\":1,\"m_chevrolet_c10_silverado\":1,\"m_dongfeng_z9\":1,\"m_aymesa_condor\":1,\"shineray_xy150\":4,\"m_renault_logan_tx\":6,\"m_suzuki_forsa_1\":2,\"m_chevrolet_aveo_tx\":5,\"m_haval_h6\":1,\"bus_urbano\":2,\"m_ford_f_600\":1,\"camion\":1,\"m_great_wall_ora_5\":1,\"m_ford_mustang_gt\":1,\"m_toyota_hilux\":1,\"basura\":1,\"m_ceibo_chongon\":1,\"m_hyundai_ioniq_hybrid\":1,\"m_chevrolet_spark\":2,\"m_chery_tiggo_2_pro\":1,\"m_chevrolet_blazer_k5\":1,\"moto_civil\":1},\"motos\":0,\"max\":2,\"policia\":0,\"anda\":{\"shineray_xy150\":{\"n\":4,\"d\":451.37,\"max\":12.5}},\"tope\":2}"
+  },
+  {
+   "n": "shineray_xy150: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":12.5,\"cerca\":true,\"abollada\":false,\"color\":\"#151619\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 37,
+   "vistas": {
+    "m_jeep_cj_5_v8": 1,
+    "m_chevrolet_c10_silverado": 1,
+    "m_dongfeng_z9": 1,
+    "m_aymesa_condor": 1,
+    "shineray_xy150": 4,
+    "m_renault_logan_tx": 6,
+    "m_suzuki_forsa_1": 2,
+    "m_chevrolet_aveo_tx": 5,
+    "m_haval_h6": 1,
+    "bus_urbano": 2,
+    "m_ford_f_600": 1,
+    "camion": 1,
+    "m_great_wall_ora_5": 1,
+    "m_ford_mustang_gt": 1,
+    "m_toyota_hilux": 1,
+    "basura": 1,
+    "m_ceibo_chongon": 1,
+    "m_hyundai_ioniq_hybrid": 1,
+    "m_chevrolet_spark": 2,
+    "m_chery_tiggo_2_pro": 1,
+    "m_chevrolet_blazer_k5": 1,
+    "moto_civil": 1
+   },
+   "motos": 0,
+   "max": 2,
+   "policia": 0,
+   "anda": {
+    "shineray_xy150": {
+     "n": 4,
+     "d": 451.37,
+     "max": 12.5
+    }
+   },
+   "tope": 2
+  }
+ },
+ "fallas": 0
+}
