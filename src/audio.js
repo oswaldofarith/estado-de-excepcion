@@ -457,7 +457,7 @@ export class CityAudio {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const ctx = this.ctx, t = ctx.currentTime;
     const k = clamp(1 - dist / 260, 0.05, 1), lejos = dist > 95;
-    if (this.grabada('explosion', lejos ? 'lejos' : 'cerca', { vol: lejos ? 0.35 + k * 1.1 : 0.25 + k, tono: 0.95 + R() * 0.1, at: lejos ? dist / 340 : 0 })) return;
+    if (this.grabada('explosion', lejos ? 'lejos' : 'cerca', { vol: lejos ? 0.2 + k * 0.9 : 0.25 + k, tono: 0.95 + R() * 0.1, at: lejos ? dist / 340 : 0 })) return;
     const src = ctx.createBufferSource(); src.buffer = this.brown;
     const f = ctx.createBiquadFilter(); f.type = 'lowpass';
     f.frequency.setValueAtTime(1800 * k + 200, t); f.frequency.exponentialRampToValueAtTime(90, t + 1.6);

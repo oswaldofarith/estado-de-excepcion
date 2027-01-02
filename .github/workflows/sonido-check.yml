@@ -5,6 +5,12 @@ name: Sonido (prueba)
 # Las capturas y el resumen quedan en la rama «capturas-sonido».
 on:
   workflow_dispatch:
+    inputs:
+      parte:
+        description: 'todo, o solo los sonidos grabados'
+        default: todo
+        type: choice
+        options: [todo, grabados]
   push:
     branches: [sonido]
 
@@ -35,8 +41,9 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          a=0; node pipeline/shots-grabados.mjs capturas & g=$!
-          node pipeline/shots-sonido.mjs capturas || a=$?
+          a=0; node pipeline/shots-grabados.mjs capturas pc & g=$!
+          if [ "${{ inputs.parte }}" = grabados ]; then node pipeline/shots-grabados.mjs capturas tel || a=$?
+          else node pipeline/shots-sonido.mjs capturas || a=$?; fi
           wait $g && exit $a
       - name: Guardar capturas en la rama capturas-sonido
         if: always()

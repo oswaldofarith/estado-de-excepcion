@@ -80,14 +80,15 @@ async function run(size, phone) {
     s.ambOut.connect(s.master); s.ambOut.gain.value = amb; s.update = upd;
     return res;
   });
-  for (const k in ef) { const a = ef[k].grabado, b = ef[k].fabricado; check(size, `${k}: grabado`, a.max > -50 && a.pico < 1.6 && Math.abs(a.max - b.max) < 9, `${a.max} dB (pico ${a.pico}) · fabricado ${b.max} dB (pico ${b.pico})`); }
+  for (const k in ef) { const a = ef[k].grabado, b = ef[k].fabricado; check(size, `${k}: grabado`, a.max > -50 && a.pico < 1.6 && a.max - b.max > -4 && a.max < (k.startsWith('explosión a 10') ? -4 : -11), `${a.max} dB (pico ${a.pico}) · fabricado ${b.max} dB (pico ${b.pico})`); }
 
   // ---------- músicas: niveles de la de pelea, persecución y fondo, y de la gente ----------
   const mu = await page.evaluate(async () => {
     const g = window.__gye, s = g.sound, M = g.missions.musica, res = {}, espera = (ms) => new Promise((r) => setTimeout(r, ms));
     const hasta = async (f, ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (f()) return true; await espera(60); } return false; };
-    const upd = M.update; let env = {};
-    M.update = (dt) => upd.call(M, dt, { hour: 12, ocupado: true, ...env }); // manda la prueba
+    const upd = M.update; let env = {}, ant = performance.now();
+    M.update = () => {}; // manda la prueba, con su propio reloj: con WebGL por software el juego va en cámara lenta
+    const iv = setInterval(() => { const t = performance.now(); upd.call(M, (t - ant) / 1000, { hour: 12, ocupado: true, ...env }); ant = t; }, 60);
     for (const [k, e, tema] of [['pelea', { pelea: true }, 'combate'], ['persecución', { nivel: 2, perdido: 0 }, 'persecucion']]) {
       env = e; const ok = await hasta(() => M.tema === tema && M.s && M.s.src, 30000); await espera(1500);
       res[k] = { ok, ...(await window.__mide(s.musBus, 12)) }; env = {}; await hasta(() => !M.tema, 60000); await espera(1000);
@@ -97,27 +98,21 @@ async function run(size, phone) {
       res[k] = { ok, cual: M.f && M.f.cual, ...(await window.__mide(s.musBus, 20)) };
       if (M.f) { M.suelta(M.f, 0.1); M.f = null; } env = {}; await espera(1200);
     }
-    M.update = upd;
+    // la radio del carro, para comparar
+    const r = g.radio, ru = r.update, v = { t: { max: 40 }, pos: g.player.pos, absSpeed: 0 }; r.update = () => {};
+    let a2 = performance.now(); const ir = setInterval(() => { const t = performance.now(); ru.call(r, (t - a2) / 1000, { vehicle: v, muted: false }); a2 = t; }, 60);
+    await espera(1000); if (r.idx < 0) r.next ? r.next() : r.cycle && r.cycle(); await espera(6000);
+    res.radio = { ok: true, idx: r.idx, ...(await window.__mide(s.radioBus, 20)) }; // (con locutor: la música va por ratos)
+    env = { pelea: true }; await espera(3000); res['radio durante la pelea'] = { ok: true, callada: r.callada, ...(await window.__mide(s.radioBus, 3)) }; env = {};
+    clearInterval(ir); r.update = ru; await hasta(() => !M.tema, 20000);
+    clearInterval(iv); M.update = upd;
     const A = g.algarabia, au = A.update; A.update = () => {}; s.ambOut.disconnect(); const am = s.ctx.createGain(); const real = s.amb; s.amb = am;
     A.fondo(0.42); await espera(2500); res['gente alrededor'] = { ok: !!A.f, ...(await window.__mide(am, 6)) };
     for (const c of ['uuh', 'grito', 'panico']) res['gente: ' + c] = { ok: true, ...(await window.__mide(am, 3, () => s.grabada('gente', c, { vol: c === 'grito' ? 0.95 : c === 'uuh' ? 0.75 : 0.6, bus: am }))) };
     A.f.src.stop(); A.f = null; s.amb = real; s.ambOut.connect(s.master); A.update = au;
     return res;
   });
-  for (const k in mu) check(size, `${k}`, mu[k].ok && mu[k].rms > -60 && mu[k].pico < 1.3, JSON.stringify(mu[k]));
-
-  // ---------- la radio del carro, para comparar ----------
-  const ra = await page.evaluate(async () => {
-    const g = window.__gye, r = g.radio, s = g.sound, v = g.ownCar; if (!v) return null;
-    const ok = await (async () => { g.player.pos.x = v.pos.x - Math.sin(v.heading) * 2.2; g.player.pos.z = v.pos.z + Math.cos(v.heading) * 2.2; const t0 = performance.now(); while (g.player.near !== v && performance.now() - t0 < 20000) await new Promise((q) => setTimeout(q, 100)); return g.player.near === v; })();
-    return { ok, idx: r.idx, bus: !!s.radioBus };
-  });
-  if (ra && ra.ok) {
-    if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-    await waitFor(page, () => !!window.__gye.player.vehicle && window.__gye.radio.idx >= 0, 45000);
-    await page.waitForTimeout(6000);
-    note(size, 'la radio del carro', JSON.stringify(await page.evaluate(() => window.__mide(window.__gye.sound.radioBus, 25))));
-  }
+  for (const k in mu) { if (/radio/.test(k)) note(size, k, JSON.stringify(mu[k])); else check(size, k, mu[k].ok && mu[k].rms > -60 && mu[k].pico < 1.3, JSON.stringify(mu[k])); }
 
   // ---------- la discoteca: la grabada contra la fabricada, en la calle de afuera, con sus luces ----------
   const di = await page.evaluate(async () => {
@@ -125,6 +120,8 @@ async function run(size, phone) {
     const hasta = async (f, ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (f()) return true; await espera(60); } return false; };
     const va = (x, z) => { if (p.vehicle) { p.vehicle.pos.x = x; p.vehicle.pos.z = z; } p.pos.x = x; p.pos.z = z; };
     va(2031.2, -5768.6);
+    const cu = C.update; let en = null, t1 = performance.now(); C.update = (dt, e) => { en = e; };
+    const ic = setInterval(() => { const t = performance.now(); if (en) cu.call(C, (t - t1) / 1000, en); t1 = t; }, 60);
     for (const st of ['electro', 'dembow']) {
       await hasta(() => C.s, 60000); C.stop(); await hasta(() => C.s, 30000);
       // el estilo lo sortea al empezar: se vuelve a empezar hasta que salga el que toca
@@ -137,9 +134,9 @@ async function run(size, phone) {
       for (let i = 0; i < 20 && C.s && C.s.style !== st; i++) { C.stop(); await hasta(() => C.s, 20000); }
       await espera(1500); res[st].fabricado = await window.__mide(C.s.inp, 15); delete C.graba; if (C.graba !== gr) C.graba = gr;
     }
-    return res;
+    clearInterval(ic); C.update = cu; return res;
   });
-  for (const k in di) check(size, `discoteca ${k}: suena la grabada, con luces`, di[k].ok && di[k].luz > 0.3 && Math.abs(di[k].grabado.rms - di[k].fabricado.rms) < 6, JSON.stringify(di[k]));
+  for (const k in di) check(size, `discoteca ${k}: suena la grabada, con luces`, di[k].ok && di[k].luz > 0.3 && Math.abs(di[k].grabado.rms - di[k].fabricado.rms) < 5, JSON.stringify(di[k]));
   note(size, 'lo que bajó', bajados.join(' '));
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await c.close();
@@ -147,6 +144,6 @@ async function run(size, phone) {
 const cual = process.argv[3];
 if (cual !== 'tel') await run('pc', false);
 if (cual === 'tel' || cual === 'todo') await run('tel', true);
-fs.writeFileSync(`${out}/grabados.txt`, results.join('\n') + `\n\n${fails ? fails + ' fallas' : 'todo bien'}\n`);
+fs.writeFileSync(`${out}/grabados-${cual || 'pc'}.txt`, results.join('\n') + `\n\n${fails ? fails + ' fallas' : 'todo bien'}\n`);
 await browser.close();
 process.exit(fails ? 1 : 0);

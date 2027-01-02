@@ -12,7 +12,7 @@ import { PISTAS, cargaPista, pistaLista, pistaCaida, tocaPista } from './sonidos
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 const PISTA = { combate: 'pelea', persecucion: 'persecucion' }; // la grabación de cada tema
-const NIVEL = 0.5, FONDO = 0.14; // cuánto suenan: la de acción, como la radio del carro; la de fondo, debajo de la calle
+const NIVEL = 0.5, FONDO = 0.11; // cuánto suenan: la de acción, como la radio del carro; la de fondo, debajo de la calle
 const ESPERA = 5; // segundos que se espera una grabación antes de tocar la fabricada
 const pieza = (h) => (h >= 6 && h < 16.5 ? 'dia' : h >= 16.5 && h < 19.5 ? 'tarde' : 'noche');
 const TEMAS = {

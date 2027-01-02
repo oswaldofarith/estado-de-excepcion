@@ -128,7 +128,7 @@ const ESTILOS = {
   dembow: { bpm: 96, bars: 12, prog: [0, 0, -4, -5], mot: [[0, 12], [3, 15], [6, 14], [10, 12], [12, 10]] },
 };
 // la grabación de cada estilo, y cuánto suena al lado de la fabricada
-const GRABADAS = { electro: 'house', dembow: 'perreo' }, FUERZA = 1.1;
+const GRABADAS = { electro: 'house', dembow: 'perreo' }, FUERZA = 0.85;
 // cuánto suena la discoteca (0 a 1): la música de una misión la baja un rato (musica.js)
 export const clubVol = { k: 1 };
 export class ClubSound {

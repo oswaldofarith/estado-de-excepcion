@@ -687,9 +687,9 @@ export class Fight {
     try {
       // los grabados (sonidos.js); si no han llegado, los fabricados de abajo
       const fuerte = !!c && c.dmg > 1, tono = 0.94 + this.rnd() * 0.12;
-      if (kind === 'swing' ? s.grabada('golpes', 'aire', { vol: (fuerte ? 1.1 : 0.85) * gain, tono: fuerte ? tono * 0.85 : tono })
+      if (kind === 'swing' ? s.grabada('golpes', 'aire', { vol: (fuerte ? 0.65 : 0.5) * gain, tono: fuerte ? tono * 0.85 : tono })
         : kind === 'block' ? s.grabada('golpes', 'bloqueo', { vol: 1, tono })
-        : kind === 'caida' ? s.grabada('golpes', 'caida', { vol: 0.9, tono, at: 0.42 })
+        : kind === 'caida' ? s.grabada('golpes', 'caida', { vol: 0.75, tono, at: 0.42 })
         : s.grabada('golpes', PATADAS.has(c) ? 'patada' : 'puno', { vol: fuerte ? 1 : 0.75, tono: fuerte ? tono * 0.92 : tono })) return;
       if (kind === 'caida') s.burst({ buf: s.brown, type: 'lowpass', f: 300, dur: 0.2, vol: 0.4, at: 0.42 });
       else if (kind === 'swing') s.burst({ f: 420, f1: c.dmg > 1 ? 1700 : 1300, q: 1.3, dur: 0.15 + c.hit * 0.25, vol: 0.07 * gain, attack: 0.05 });
