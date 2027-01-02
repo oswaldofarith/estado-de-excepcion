@@ -1,5 +1,5 @@
 {
- "rev": 1798867176110,
+ "rev": 1798867186031,
  "admin": {
   "sec": 2,
   "pal": 2,
@@ -50,7 +50,11 @@
    "m_chevrolet_vitara_4x4": {
     "samborondon": 0.25,
     "daule": 0.5,
-    "duran": 0.75
+    "duran": 0.75,
+    "costa": 0.5,
+    "centro": 0.75,
+    "sur": 0.5,
+    "norte": 0.25
    }
   },
   "texts": {
