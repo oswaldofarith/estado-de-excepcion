@@ -1,0 +1,72 @@
+{
+ "parte": "vias-0",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"metro\",\"dir\":1,\"L\":541.07,\"s\":37.05,\"seg\":89.3,\"d\":6.97,\"en\":1,\"dy\":0.19,\"v\":58.12,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":573.38,\"z\":-1413.42,\"dano\":0}"
+  },
+  {
+   "n": "vía 0",
+   "ok": true,
+   "extra": "{\"i\":0,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"metro\",\"dir\":-1,\"L\":541.07,\"s\":37.85,\"seg\":89.3,\"d\":6.97,\"en\":1,\"dy\":0.29,\"v\":57.89,\"choques\":2,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":775.46,\"z\":-930.17,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"metro\",\"dir\":1,\"L\":735.61,\"s\":49.7,\"seg\":117.09,\"d\":6.91,\"en\":1,\"dy\":0.2,\"v\":58.07,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":133.58,\"z\":-913.38,\"dano\":0}"
+  },
+  {
+   "n": "vía 1",
+   "ok": true,
+   "extra": "{\"i\":1,\"n\":\"Túnel Cerro del Carmen\",\"id\":\"metro\",\"dir\":-1,\"L\":735.61,\"s\":50.03,\"seg\":117.09,\"d\":6.82,\"en\":1,\"dy\":0.19,\"v\":57.89,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":526.09,\"z\":-1451.77,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"metro\",\"dir\":1,\"L\":1298.33,\"s\":86.68,\"seg\":197.48,\"d\":6.82,\"en\":1,\"dy\":0.19,\"v\":56.28,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4778.73,\"z\":-1697.38,\"dano\":0}"
+  },
+  {
+   "n": "vía 2",
+   "ok": true,
+   "extra": "{\"i\":2,\"n\":\"Túnel San Eduardo\",\"id\":\"metro\",\"dir\":-1,\"L\":1298.33,\"s\":77.28,\"seg\":197.48,\"d\":6.8,\"en\":1,\"dy\":0.19,\"v\":62.65,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4868.13,\"z\":-2956.98,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"metro\",\"dir\":1,\"L\":1294.95,\"s\":77.07,\"seg\":196.99,\"d\":6.9,\"en\":1,\"dy\":0.19,\"v\":62.64,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4845.15,\"z\":-2948.68,\"dano\":0}"
+  },
+  {
+   "n": "vía 3",
+   "ok": true,
+   "extra": "{\"i\":3,\"n\":\"Túnel San Eduardo\",\"id\":\"metro\",\"dir\":-1,\"L\":1294.95,\"s\":86.13,\"seg\":196.99,\"d\":6.82,\"en\":1,\"dy\":0.18,\"v\":56.3,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-4762.16,\"z\":-1693.11,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"metro\",\"dir\":1,\"L\":176.33,\"s\":14.38,\"seg\":37.19,\"d\":6.98,\"en\":1,\"dy\":0.3,\"v\":58.25,\"choques\":3,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":527.93,\"z\":-5229.34,\"dano\":0}"
+  },
+  {
+   "n": "vía 4",
+   "ok": true,
+   "extra": "{\"i\":4,\"n\":\"BUS\",\"id\":\"metro\",\"dir\":-1,\"L\":176.33,\"s\":13.63,\"seg\":37.19,\"d\":6.79,\"en\":1,\"dy\":0.26,\"v\":55.8,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":442.54,\"z\":-5093.22,\"dano\":0}"
+  },
+  {
+   "n": "vía 96",
+   "ok": false,
+   "extra": "{\"i\":96,\"n\":\"\",\"id\":\"metro\",\"dir\":-1,\"L\":392.06,\"s\":52.35,\"seg\":68.01,\"d\":6.71,\"en\":1,\"dy\":0.15,\"v\":62.7,\"choques\":18,\"fuerte\":1,\"atasco\":1,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"pega\":[6.2,2,2149,-4496],\"x\":2065.37,\"z\":-4436.98,\"dano\":0.01}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
