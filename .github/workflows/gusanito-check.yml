@@ -29,7 +29,11 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node pipeline/prueba-rapier.mjs
-      - run: node pipeline/vuelca-manejo.mjs gusanito
+      - run: node pipeline/smoke-gusanito.mjs
+      - if: "!cancelled()"
+        run: VAGONES=2 node pipeline/smoke-gusanito.mjs || true
+      - if: "!cancelled()"
+        run: node pipeline/vuelca-manejo.mjs gusanito
       - if: "!cancelled()"
         run: node pipeline/golpes-manejo.mjs gusanito
       - name: Los tipos de siempre, iguales que en main

@@ -162,7 +162,7 @@ function sienta(g, n, ve) {
 function vitrina(g) {
   const s = listo();
   if (s) { viste(g, s, CERCA); sienta(g, 32, true); }
-  return !!s;
+  return !!s && !!g.userData.body.userData.gente; // (la gente se baja aparte)
 }
 
 // unas veces por segundo (traffic.js); cerca: a cuántos metros se ve con todo su detalle

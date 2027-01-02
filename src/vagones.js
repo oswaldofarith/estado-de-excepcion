@@ -116,6 +116,7 @@ export function tiron(v) {
   const T = v.t.tren, r = v.vagones && v.vagones[0];
   if (!r || r.rel === undefined) return 0;
   const k = v.vagones.length * T.kg, a = (v._acelV = (v._acelV || 0) + ((v.accel || 0) - (v._acelV || 0)) * 0.15);
-  const t = k * (clamp(a, -7, 5) + 0.12 * Math.sign(v.speed || 0)) + (r.vs ? k * 0.5 * Math.abs(r.vs) : 0);
-  return clamp(-t * Math.sin(r.rel), -k * 6, k * 6);
+  // (al frenar, con menos fuerza que la de verdad: si no, cada frenada en curva acabaría en trompo) y casi parado, nada
+  const t = k * ((a < 0 ? Math.max(a, -7) * 0.4 : Math.min(a, 5)) + 0.12 * Math.sign(v.speed || 0)) + (r.vs ? k * 0.5 * Math.abs(r.vs) : 0);
+  return clamp(-t * Math.sin(r.rel) * Math.min(1, v.absSpeed / 5), -k * 4, k * 4);
 }

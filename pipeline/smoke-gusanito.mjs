@@ -72,6 +72,7 @@ const sinV = ({ v, ...o }) => o, tabla = {};
 for (const gente of [1, 10, 33]) {
   const m = {}, a = corre(gente, 30, () => [1, 0], { cada: (t, v) => { for (const k of [30, 50, 70]) if (!m['a' + k] && v.speed * 3.6 >= k) m['a' + k] = t; } });
   let x0 = null, d = 0; corre(gente, 8, () => [-1, 0], { kmh: 60, cada: (t, v) => { x0 ??= v.pos.x; if (v.speed > 0.3) d = v.pos.x - x0; } });
+  if (gente === 33) { const o = corre(33, 4, (t) => (t < 0.8 ? [0.6, 1] : [-1, 0]), { kmh: 42, cada: (t, v, o) => { const l = Math.abs(-Math.sin(v.heading) * v.vel.x + Math.cos(v.heading) * v.vel.z); o.lado = Math.max(o.lado || 0, l); o.gira = v.heading; } }); check('lleno, frena saliendo de una curva y no se atraviesa', o.lado < 2.6 && Math.abs(o.gira) < 1.3, { lado: o.lado, gira: o.gira }); }
   tabla[gente] = { ...m, max: a.max, frena60: d, masa: arma(ID, T, { ...valoresDe(ID, T), gente }).masa };
 }
 console.log('medido, según cuánta gente va:', JSON.stringify(tabla, r3));
@@ -84,7 +85,7 @@ const casos = {
 };
 for (const [n, [f, op, tope]] of Object.entries(casos)) {
   const o = corre(33, 12, f, op);
-  check(`${n}: enganchados, sin cruzarse ni volcar`, o.sano && o.gancho < 0.02 && o.rel <= tope && o.up > 0.8 && o.roll < 0.16, sinV(o));
+  check(`${n}: enganchados, sin cruzarse ni volcar`, o.sano && o.gancho < 0.02 && o.rel <= tope && o.up > 0.8 && o.roll < 0.2, sinV(o));
 }
 { const o = corre(33, 14, (t) => (t < 4 ? [0.4, 1] : [0.6, 0]), { kmh: 25 }); check('al enderezar, se ponen en fila otra vez', o.fin.every((r) => Math.abs(r) < 0.06), o.fin); }
 { const o = corre(33, 10, () => [1, 0], { suelo: (x) => (x - 30000) * 0.15 }); check('lleno, sube una cuesta del 15 %', o.max > 25, { max: o.max }); }

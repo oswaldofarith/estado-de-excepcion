@@ -25,7 +25,7 @@ float focoBrilla(float i) {
 const matFoco = new THREE.MeshBasicMaterial({ vertexColors: true });
 matFoco.onBeforeCompile = (sh) => {
   sh.uniforms.uRitmo = RITMO; sh.uniforms.uNoche = NIGHT;
-  sh.vertexShader = 'attribute float aFoco; varying float vFoco;\n' + PATRON + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoco = focoBrilla(aFoco);');
+  sh.vertexShader = 'attribute float aFoco; varying float vFoco;\n' + PATRON + '\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoco = focoBrilla(aFoco);');
   // apagado, vidrio de color; prendido, más claro en el medio
   sh.fragmentShader = 'uniform float uNoche; varying float vFoco;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb * mix(0.5, 0.2, uNoche), mix(diffuseColor.rgb, vec3(1.0), 0.28), vFoco);');
 };
