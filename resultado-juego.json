@@ -1,0 +1,62 @@
+{
+ "parte": "juego",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "joystick: el carro va hacia donde apunta",
+   "ok": true,
+   "extra": "{\"v\":9.159135982083187,\"h\":1.6178110837011068,\"x\":52.79316329956055,\"z\":-560.9696044921875,\"fis\":true}"
+  },
+  {
+   "n": "por debajo de un paso elevado: pasa entre las columnas",
+   "ok": true,
+   "extra": "{\"s\":8.45,\"d\":7.847270773290907,\"el\":null,\"choques\":0,\"fuerte\":0}"
+  },
+  {
+   "n": "bajar y volver a subir",
+   "ok": true,
+   "extra": "{\"fuera\":true,\"d\":1.9855371760662541,\"dentro\":true}"
+  },
+  {
+   "n": "tomar un carro con conductor y manejarlo",
+   "ok": true,
+   "extra": "{\"tomado\":true,\"tipo\":\"m_renault_logan_tx\",\"fis\":true,\"v\":21.971113530742116}"
+  },
+  {
+   "n": "choque con un carro parado: daña a los dos (menos al más pesado) y lo empuja",
+   "ok": true,
+   "extra": "{\"a\":100.0068886285212,\"imp\":15.081196833950736,\"dano\":0.08791741401375297,\"otro\":0.1254369347002346,\"movio\":17.665573938269013,\"libre\":true}"
+  },
+  {
+   "n": "volcado: se para solo",
+   "ok": true,
+   "extra": "{\"caido\":-1.000000043223105,\"up\":0.9999995859038585,\"x\":53.01469802856445,\"z\":-564.7125854492188}"
+  },
+  {
+   "n": "frenado desde afuera, sin gasolina y trasladado",
+   "ok": true,
+   "extra": "{\"v\":20.267980887777856,\"frenado\":0.1807567485047532,\"seco\":2.6278657090015796e-8,\"lleno\":16.156443744755975,\"lejos\":19.52175252016086,\"y\":0.07782681514310352}"
+  },
+  {
+   "n": "arresto manejando",
+   "ok": true,
+   "extra": "{\"fuera\":true,\"suelto\":true,\"sano\":true}"
+  },
+  {
+   "n": "si Rapier falla, se sigue manejando",
+   "ok": true,
+   "extra": "{\"antes\":true,\"v\":20.39722613273852,\"fis\":false}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
