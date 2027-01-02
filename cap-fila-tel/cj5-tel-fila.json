@@ -1,0 +1,45 @@
+{
+ "parte": "fila",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y en naranja",
+   "ok": true,
+   "extra": "{\"plano\":0,\"listas\":true,\"pintura\":\"m_jeep_cj_5_v8#f57c14\",\"tris\":[26347,30334,18672],\"luces\":false,\"ejes\":[0,0,0,0],\"chofer\":true,\"vacio\":true,\"timon\":[{\"s\":0,\"vis\":true,\"vuelta\":0,\"ruedas\":[0,0]},{\"s\":1,\"vis\":true,\"vuelta\":0.9,\"ruedas\":[0.5,0.5]},{\"s\":-1,\"vis\":true,\"vuelta\":-0.9,\"ruedas\":[-0.5,-0.5]}],\"lejos\":[1,true,5139]}"
+  },
+  {
+   "n": "liviano",
+   "ok": true,
+   "extra": "[26347,30334,18672]"
+  },
+  {
+   "n": "las cuatro llantas en el piso",
+   "ok": true,
+   "extra": "{\"ejes\":[0,0,0,0],\"plano\":0}"
+  },
+  {
+   "n": "el chofer del tráfico va sentado a la vista, y parado no hay nadie",
+   "ok": true,
+   "extra": "{\"plano\":0,\"listas\":true,\"pintura\":\"m_jeep_cj_5_v8#f57c14\",\"tris\":[26347,30334,18672],\"luces\":false,\"ejes\":[0,0,0,0],\"chofer\":true,\"vacio\":true,\"timon\":[{\"s\":0,\"vis\":true,\"vuelta\":0,\"ruedas\":[0,0]},{\"s\":1,\"vis\":true,\"vuelta\":0.9,\"ruedas\":[0.5,0.5]},{\"s\":-1,\"vis\":true,\"vuelta\":-0.9,\"ruedas\":[-0.5,-0.5]}],\"lejos\":[1,true,5139]}"
+  },
+  {
+   "n": "tú vas a la vista y giran las ruedas y el volante",
+   "ok": true,
+   "extra": "[{\"s\":0,\"vis\":true,\"vuelta\":0,\"ruedas\":[0,0]},{\"s\":1,\"vis\":true,\"vuelta\":0.9,\"ruedas\":[0.5,0.5]},{\"s\":-1,\"vis\":true,\"vuelta\":-0.9,\"ruedas\":[-0.5,-0.5]}]"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,5139]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

@@ -1,0 +1,28 @@
+{
+ "parte": "bordo",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "te subes y quedas sentado a la vista",
+   "ok": true,
+   "extra": "{\"puesto\":true,\"sube\":[true,true,true,true,true,true,true,true,true,true,true,true],\"dentro\":true,\"visto\":true,\"baja\":[true,true,true,true,true,true,true,true,true,true,true,true],\"fuera\":true,\"lejos\":1.85}"
+  },
+  {
+   "n": "no desapareces en ningún momento",
+   "ok": true,
+   "extra": "{\"puesto\":true,\"sube\":[true,true,true,true,true,true,true,true,true,true,true,true],\"dentro\":true,\"visto\":true,\"baja\":[true,true,true,true,true,true,true,true,true,true,true,true],\"fuera\":true,\"lejos\":1.85}"
+  },
+  {
+   "n": "te bajas a su lado",
+   "ok": true,
+   "extra": "{\"puesto\":true,\"sube\":[true,true,true,true,true,true,true,true,true,true,true,true],\"dentro\":true,\"visto\":true,\"baja\":[true,true,true,true,true,true,true,true,true,true,true,true],\"fuera\":true,\"lejos\":1.85}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
