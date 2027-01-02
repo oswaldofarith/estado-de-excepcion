@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "gas"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y su pintura",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_hino_dutro_gas#eceff2\",\"tris\":[31999,26460,19365],\"abre\":3,\"lejos\":[1,true,4855]}"
+  },
+  {
+   "n": "liviana",
+   "ok": true,
+   "extra": "[31999,26460,19365]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_hino_dutro_gas#eceff2\",\"tris\":[31999,26460,19365],\"abre\":3,\"lejos\":[1,true,4855]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4855]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
