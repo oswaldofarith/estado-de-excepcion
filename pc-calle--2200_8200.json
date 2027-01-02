@@ -1,0 +1,66 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "salen solas y andan",
+   "ok": true,
+   "extra": "{\"shineray_xy150\":{\"n\":3,\"d\":195.95,\"max\":9.5}}"
+  },
+  {
+   "n": "no son de la policía ni se pasan de motos",
+   "ok": true,
+   "extra": "{\"n\":41,\"vistas\":{\"m_renault_logan_tx\":8,\"m_kia_pregio\":1,\"m_dongfeng_z9\":2,\"shineray_xy150\":3,\"m_chevrolet_aveo_tx\":4,\"m_aymesa_condor\":1,\"basura\":2,\"m_chevrolet_d_max\":3,\"m_hyundai_sonata\":1,\"cnel_poer\":3,\"m_chevrolet_kodiak_tanquero\":1,\"m_datsun_1200_chatarrera\":1,\"m_chevrolet_spark\":1,\"m_vw_escarabajo\":1,\"m_byd_yuan_pro\":2,\"m_hyundai_ioniq_hybrid\":2,\"m_hino_dutro_furgon\":1,\"m_chevrolet_c10_silverado\":1,\"m_chevrolet_aveo\":1,\"m_suzuki_forsa_1\":1,\"m_hino_dutro_gas\":1},\"motos\":0,\"max\":2,\"policia\":0,\"anda\":{\"shineray_xy150\":{\"n\":3,\"d\":195.95,\"max\":9.5}},\"tope\":2}"
+  },
+  {
+   "n": "shineray_xy150: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":9.5,\"cerca\":true,\"abollada\":false,\"color\":\"#151619\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 41,
+   "vistas": {
+    "m_renault_logan_tx": 8,
+    "m_kia_pregio": 1,
+    "m_dongfeng_z9": 2,
+    "shineray_xy150": 3,
+    "m_chevrolet_aveo_tx": 4,
+    "m_aymesa_condor": 1,
+    "basura": 2,
+    "m_chevrolet_d_max": 3,
+    "m_hyundai_sonata": 1,
+    "cnel_poer": 3,
+    "m_chevrolet_kodiak_tanquero": 1,
+    "m_datsun_1200_chatarrera": 1,
+    "m_chevrolet_spark": 1,
+    "m_vw_escarabajo": 1,
+    "m_byd_yuan_pro": 2,
+    "m_hyundai_ioniq_hybrid": 2,
+    "m_hino_dutro_furgon": 1,
+    "m_chevrolet_c10_silverado": 1,
+    "m_chevrolet_aveo": 1,
+    "m_suzuki_forsa_1": 1,
+    "m_hino_dutro_gas": 1
+   },
+   "motos": 0,
+   "max": 2,
+   "policia": 0,
+   "anda": {
+    "shineray_xy150": {
+     "n": 3,
+     "d": 195.95,
+     "max": 9.5
+    }
+   },
+   "tope": 2
+  }
+ },
+ "fallas": 0
+}
