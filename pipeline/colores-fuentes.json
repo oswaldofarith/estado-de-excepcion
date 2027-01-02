@@ -1500,6 +1500,23 @@
     {"nombre": "Café claro (Tan)", "codigo": "61", "hex": "#bca37a", "tono": "nombre"}
    ]
   },
+  "m_chevrolet_c10_silverado": {
+   "version": "Chevrolet C10 Silverado, 1979",
+   "mercado": "Estados Unidos (carta de las camionetas Chevrolet; no se encontró una de Ecuador)",
+   "lista": "parcial",
+   "nota": "Colores de fábrica de las camionetas Chevrolet de 1979, con su código. El azul es el de la lámina de Oswaldo, que es el que más se acerca al Hawaiian Blue; la carta no da el tono de los demás, así que va aproximado por el nombre. El color va arriba (con el techo), en el capó, abajo y por dentro del balde; la banda plateada del medio es igual en todas, como en la lámina.",
+   "fuentes": ["https://www.cjponyparts.com/resources/chevy-c10-paint-codes"],
+   "tonos": [
+    {"nombre": "Hawaiian Blue", "codigo": "23", "hex": "#2a66a6", "tono": "lámina"},
+    {"nombre": "Frost White", "codigo": "12", "hex": "#eceae3", "tono": "nombre"},
+    {"nombre": "Midnight Black", "codigo": "86", "hex": "#17181a", "tono": "nombre"},
+    {"nombre": "Dark Carmine Red", "codigo": "71", "hex": "#6a1c22", "tono": "nombre"},
+    {"nombre": "Cardinal Red", "codigo": "73", "hex": "#ad2222", "tono": "nombre"},
+    {"nombre": "Holly Green metálico", "codigo": "46", "hex": "#2f4a37", "tono": "nombre"},
+    {"nombre": "Santa Fe Tan", "codigo": "60", "hex": "#c0a37a", "tono": "nombre"},
+    {"nombre": "Charcoal metálico", "codigo": "18", "hex": "#4b4e52", "tono": "nombre"}
+   ]
+  },
   "m_suzuki_forsa_1_tuneado": {
    "igual_a": "m_suzuki_forsa_1"
   },

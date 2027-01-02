@@ -681,6 +681,20 @@
   ],
   "nota": "Potencia (210 hp a 4000), peso (4379 lb), largo, ancho y entre ejes de fábrica. El 0 a 100 sale de la prueba de MotorWeek a la V1500 de 1989 con el mismo motor de 210 hp (0 a 60 mph en 9,7 s). No se encontraron el torque, la velocidad máxima, el giro ni cuánto sube: son estimados. La de la lámina va levantada y con llantas de barro: su alto (2,06 m) y el diámetro de sus llantas (89 cm) también son estimados, y por eso en el juego se ladea más y frena más largo que una de fábrica."
  },
+ "m_chevrolet_c10_silverado": {
+  "version": "C10 Silverado de cabina simple y balde corto, 350 V8 5.7 gasolina, automática de 3 velocidades / 1979",
+  "fuentes": [
+   "https://www.cjponyparts.com/resources/1978-chevy-truck-specs",
+   "https://en.wikipedia.org/wiki/Chevrolet_C/K_(third_generation)"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "giro",
+   "pendiente"
+  ],
+  "nota": "Largo, ancho, entre ejes y peso (unas 3.615 lb vacía) de fábrica, los mismos de 1978. Las fuentes dan entre 155 y 175 hp y entre 225 y 275 lb-ft para el 350 de esos años, según el carburador y el estado: se tomó 165 hp y 270 lb-ft (366 Nm). No se encontró una prueba con la velocidad máxima, el 0 a 100 ni el giro: son estimados. La de la lámina va bajada y con llantas anchas: su alto (1,69 m) y el diámetro de sus llantas (73 cm) salen de la lámina, y por eso en el juego se ladea menos y dobla mejor que una de fábrica."
+  },
  "m_aymesa_andino": {
   "version": "1.256 cc gasolina MT 4 velocidades (GM BTV) / 1973-1976",
   "fuentes": [
