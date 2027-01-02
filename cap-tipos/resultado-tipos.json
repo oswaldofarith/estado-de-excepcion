@@ -5,7 +5,7 @@
   {
    "n": "m_jeep_cj_5_v8 (m_jeep_cj_5_v8)",
    "ok": true,
-   "extra": "{\"id\":\"m_jeep_cj_5_v8\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.03,\"vm\":39.81,\"giro\":0.42,\"y1\":0.09,\"s\":1.2,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+   "extra": "{\"id\":\"m_jeep_cj_5_v8\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.03,\"vm\":39.81,\"giro\":0.4,\"y1\":0.09,\"s\":1.2,\"resto\":0.01,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
   },
   {
    "n": "sin errores en la página",
@@ -21,16 +21,16 @@
  "medidas": {
   "m_jeep_cj_5_v8": {
    "id": "m_jeep_cj_5_v8",
-   "y": 0.09355345368385315,
-   "quieto": 0.0003741685631924085,
+   "y": 0.09355491399765015,
+   "quieto": 0.00038934786498025123,
    "d0": 0,
    "con": true,
    "a": 1.0333333333333334,
-   "vm": 39.812122619269765,
-   "giro": 0.42390579011732604,
-   "y1": 0.09332442283630371,
+   "vm": 39.80925908426892,
+   "giro": 0.3996121427828802,
+   "y1": 0.09363815188407898,
    "s": 1.2,
-   "resto": 0.009594535094907252,
+   "resto": 0.0104911403424806,
    "sano": true,
    "rear": null,
    "dano": 0,

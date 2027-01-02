@@ -5,22 +5,22 @@
   {
    "n": "garitalaestela: entra y sale sin trabarse",
    "ok": true,
-   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":5.82,\"d\":6.87,\"cerca\":5.5},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":5.77,\"d\":6.87,\"cerca\":5.76}]"
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":5.82,\"d\":6.91,\"cerca\":5.55},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":5.77,\"d\":6.88,\"cerca\":5.76}]"
   },
   {
    "n": "garitalaria: entra y sale sin trabarse",
    "ok": true,
-   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":8.3,\"d\":6.81,\"cerca\":1.73},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":8.32,\"d\":6.9,\"cerca\":1.43}]"
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":8.28,\"d\":6.99,\"cerca\":1.73},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":8.28,\"d\":6.99,\"cerca\":1.42}]"
   },
   {
    "n": "garitalacoralia: entra y sale sin trabarse",
    "ok": true,
-   "extra": "[{\"dir\":1,\"imp\":0,\"up\":0.99,\"s\":13.63,\"d\":6.84,\"cerca\":0.95},{\"dir\":-1,\"imp\":0,\"up\":0.99,\"s\":13.67,\"d\":6.86,\"cerca\":0.82}]"
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":0.99,\"s\":13.7,\"d\":6.84,\"cerca\":0.92},{\"dir\":-1,\"imp\":0,\"up\":0.99,\"s\":13.72,\"d\":6.97,\"cerca\":0.82}]"
   },
   {
    "n": "garitaestribor: entra y sale sin trabarse",
    "ok": true,
-   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":7.53,\"d\":6.91,\"cerca\":4.26},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":7.55,\"d\":6.95,\"cerca\":4.52}]"
+   "extra": "[{\"dir\":1,\"imp\":0,\"up\":1,\"s\":7.53,\"d\":6.93,\"cerca\":4.27},{\"dir\":-1,\"imp\":0,\"up\":1,\"s\":7.55,\"d\":6.94,\"cerca\":4.51}]"
   },
   {
    "n": "se probaron varias garitas",
