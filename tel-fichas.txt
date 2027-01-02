@@ -1,0 +1,13 @@
+ok   [tel] los 100 vehículos del panel tienen sus 13 parámetros y su dato real 
+ok   [tel] nada se sale de su sitio y las barras se pueden arrastrar {"ancho":362,"fuera":0,"barra":145,"alto":30}
+ok   [tel] el número cambia mientras se arrastra 30 km/h
+ok   [tel] queda guardado, solo en ese vehículo {"m_toyota_hilux":{"vmax":30,"trac":"D"}}
+ok   [tel] dice cuál cambió y cuánto era de fábrica Velocidad máxima30 km/h Real: 175 km/h · de fábrica: 134 km/hRestablecer | TracciónDelanteraTraseraEn las cuatro Real: En las cuatro · de fábrica: En las cuatroRestablecer
+ok   [tel] en «Probar» no pasa de los 30 km/h que se le puso 30.0
+ok   [tel] al volver a entrar sigue cambiado 
+ok   [tel] otro vehículo sigue de fábrica 
+ok   [tel] se restablece uno solo {"m_toyota_hilux":{"vmax":30}}
+ok   [tel] y todos a la vez {}
+ok   [tel] y vuelve a correr como siempre 60.3
+ok   [tel] sin errores 
+todo bien

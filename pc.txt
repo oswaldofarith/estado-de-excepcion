@@ -1,0 +1,107 @@
+ok   [pc] hay una partida guardada con $123,45 495 letras
+ok   [pc] todos los vehículos tienen «Probar», y solo ellos 100 vehículos 
+ok   [pc] se escoge un carro car:m_toyota_hilux
+ok   [pc] el botón «Probar» se ve entero 
+ok   [pc] pregunta dónde y con quién 
+ok   [pc] viene marcado: otros vehículos, sin personas 
+ok   [pc] los ocho lugares y los tres modos Lomas de Urdesa | Narcisa de Jesús | Vía a Samborondón | Mapasingue | Peñón del Río | Cerro de La Joya | Cerro Grande | Vía a la Costa | Otros vehículos | Vehículos y gente | Sin nada
+ok   [pc] cabe todo sin deslizar 579 de 579
+ok   [pc] los nombres se leen enteros 
+ok   [pc] cancelar deja en el panel 
+ok   [pc] se escoge samborondon, sin nada samborondon 0
+ok   [pc] samborondón sin nada: sale al volante 0.5 s, m_toyota_hilux
+ok   [pc] samborondón sin nada: es ese lugar Avenida Samborondón · Vía a Samborondón
+ok   [pc] samborondón sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] samborondón sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] samborondón sin nada: nada de la partida en pantalla 
+ok   [pc] sale con el color escogido #ab121f #ab121f
+ok   [pc] los botones de la prueba caben 
+ok   [pc] y no tapan nada 
+ok   [pc] 04-samborondon: arranca y avanza 9.5 m, sube -0.0 m
+ok   [pc] después de andar sigue vacía 0 0
+ok   [pc] el teléfono no se abre en la prueba 
+ok   [pc] reiniciar: sale al volante 0.0 s, m_toyota_hilux
+ok   [pc] reiniciar: es ese lugar Avenida Samborondón · Vía a Samborondón
+ok   [pc] reiniciar: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] reiniciar: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] reiniciar: nada de la partida en pantalla 
+ok   [pc] reiniciar lo devuelve a la salida 1076,-10375 → 1075,-10365
+ok   [pc] cambiar de lugar vuelve a preguntar 
+ok   [pc] se escoge lomas, con gente lomas 1
+ok   [pc] lomas con gente: sale al volante 3.5 s, m_toyota_hilux
+ok   [pc] lomas con gente: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [pc] lomas con gente: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] lomas con gente: con gente y tráfico 16 vehículos, 26 personas
+ok   [pc] lomas con gente: nada de la partida en pantalla 
+ok   [pc] hay peatones y otros vehículos 16 vehículos, 26 personas
+ok   [pc] 07-lomas: arranca y avanza 10.2 m, sube 1.1 m
+ok   [pc] se escoge narcisa, con gente narcisa 1
+ok   [pc] narcisa con gente: sale al volante 8.3 s, m_toyota_hilux
+ok   [pc] narcisa con gente: es ese lugar Autopista Narcisa de Jesús · Guayacanes 5ta etapa
+ok   [pc] narcisa con gente: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] narcisa con gente: con gente y tráfico 2 vehículos, 2 personas
+ok   [pc] narcisa con gente: nada de la partida en pantalla 
+ok   [pc] 09-narcisa: arranca y avanza 9.1 m, sube -0.0 m
+ok   [pc] se escoge lomas, sin personas lomas 2
+ok   [pc] lomas sin personas: sale al volante 0.8 s, m_toyota_hilux
+ok   [pc] lomas sin personas: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [pc] lomas sin personas: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] lomas sin personas: con tráfico 11 vehículos, 0 personas
+ok   [pc] lomas sin personas: y sin personas 0 personas, 0 grupos a la vista
+ok   [pc] lomas sin personas: nada de la partida en pantalla 
+ok   [pc] salen otros vehículos y nadie a pie 12 vehículos, 0 personas, 0 grupos
+ok   [pc] el minimapa y el botón del mapa están 
+ok   [pc] ningún otro botón tapa el del mapa 
+ok   [pc] el mapa se abre en la prueba y dice dónde estás 
+ok   [pc] con el mapa abierto el vehículo se queda quieto 
+ok   [pc] y se cierra sin moverlo 
+ok   [pc] un punto tocado en el mapa: el mapa se abre 
+ok   [pc] un punto tocado en el mapa: el toque marca el punto Urdesa Norte
+ok   [pc] un punto tocado en el mapa: llega con el mismo vehículo, sano y al volante m_toyota_hilux #ab121f, daño 0
+ok   [pc] un punto tocado en el mapa: queda junto al punto, apoyado y fuera de casas y agua a 26 m, derecho 0.9999998573402961, Víctor Hugo Sicouret P. · Urdesa Norte
+ok   [pc] un punto tocado en el mapa: con la misma gente de antes 2
+ok   [pc] un punto tocado en el mapa: la radio no aparece 
+ok   [pc] un sitio lejos: el mapa se abre 
+ok   [pc] un sitio lejos: llega con el mismo vehículo, sano y al volante m_toyota_hilux #ab121f, daño 0
+ok   [pc] un sitio lejos: queda junto al punto, apoyado y fuera de casas y agua a 13 m, derecho 0.9990395470106785, Víctor Hugo Sicouret P. · Urdesa Norte
+ok   [pc] un sitio lejos: con la misma gente de antes 2
+ok   [pc] un sitio lejos: la radio no aparece 
+ok   [pc] allá también hay vehículos y nadie a pie 12 vehículos, 0 personas, 0 grupos
+ok   [pc] reiniciar lo deja en ese mismo punto a 0.0 m
+ok   [pc] «Cambiar lugar» también ofrece el punto del mapa 
+ok   [pc] un sitio sin calle: el mapa se abre 
+ok   [pc] un sitio sin calle: llega con el mismo vehículo, sano y al volante m_toyota_hilux #ab121f, daño 0
+ok   [pc] un sitio sin calle: queda junto al punto, apoyado y fuera de casas y agua a 30 m, derecho 0.9999999972710851, Guayaquil · Porto Alegre
+ok   [pc] un sitio sin calle: con la misma gente de antes 2
+ok   [pc] un sitio sin calle: la radio no aparece 
+ok   [pc] a un punto en el agua no va, y dice por qué -18271.9,5003 Ahí solo hay agua. Marca un punto en tierra firme.
+ok   [pc] la partida guardada sigue igual después del mapa 
+ok   [pc] vuelve al panel en el mismo vehículo 
+ok   [pc] y con el color que tenía 
+ok   [pc] se escoge uno de los fijos veh:pol_tasman
+ok   [pc] se escoge lomas, sin nada lomas 0
+ok   [pc] patrullero en lomas sin nada: sale al volante 0.0 s, pol_tasman
+ok   [pc] patrullero en lomas sin nada: es ese lugar Francisco Huerta Rendón · Lomas de Urdesa
+ok   [pc] patrullero en lomas sin nada: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] patrullero en lomas sin nada: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] patrullero en lomas sin nada: nada de la partida en pantalla 
+ok   [pc] 12-patrullero: arranca y avanza 9.8 m, sube 1.1 m
+ok   [pc] nadie lo busca 
+ok   [pc] se escoge la chiva car:m_chiva_fiestera
+ok   [pc] se escoge narcisa, sin personas narcisa 2
+ok   [pc] chiva en narcisa sin personas: sale al volante 4.0 s, m_chiva_fiestera
+ok   [pc] chiva en narcisa sin personas: es ese lugar Autopista Narcisa de Jesús · Guayacanes 5ta etapa
+ok   [pc] chiva en narcisa sin personas: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] chiva en narcisa sin personas: con tráfico 14 vehículos, 0 personas
+ok   [pc] chiva en narcisa sin personas: y sin personas 0 personas, 0 grupos a la vista
+ok   [pc] chiva en narcisa sin personas: nada de la partida en pantalla 
+ok   [pc] 13-chiva: arranca y avanza 5.7 m, sube -0.0 m
+ok   [pc] la chiva a otra avenida: el mapa se abre 
+ok   [pc] la chiva a otra avenida: llega con el mismo vehículo, sano y al volante m_chiva_fiestera null, daño 0
+ok   [pc] la chiva a otra avenida: queda junto al punto, apoyado y fuera de casas y agua a 13 m, derecho 0.9997120605901174, Avenida Juan Tanca Marengo · Mapasingue
+ok   [pc] la chiva a otra avenida: con la misma gente de antes 2
+ok   [pc] la chiva a otra avenida: la radio no aparece 
+ok   [pc] la partida guardada no cambió 
+ok   [pc] ningún error en la página 
+ok   [pc] al cerrar el panel vuelve al inicio, con la partida como estaba {"url":"?hora=11","admin":false,"plata":123.45,"inicio":true}
+todo bien

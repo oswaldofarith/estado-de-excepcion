@@ -1,0 +1,26 @@
+ok   [acostado] en la partida, la radio del carro suena radio 0.2472, calle 0.0133, sale 0.2138, sobre 200 Hz 0.0250, running
+ok   [acostado] y se oye la calle radio 0.2472, calle 0.0133, sale 0.2138, sobre 200 Hz 0.0250, running
+ok   [acostado] su botón está en pantalla 
+ok   [acostado] Toyota Hilux: sin radio ni calle radio 0.0000, calle 0.0000, sale 0.0545, sobre 200 Hz 0.0256, running
+ok   [acostado] Toyota Hilux: parado se oye el motor radio 0.0000, calle 0.0000, sale 0.0545, sobre 200 Hz 0.0256, running
+ok   [acostado] Toyota Hilux: la radio no sale en pantalla 
+ok   [acostado] ni la R ni su botón la prenden radio 0.0000, calle 0.0000, sale 0.0548, sobre 200 Hz 0.0263, running
+ok   [acostado] Toyota Hilux: a 60 km/h sin pisar se oye rodar radio 0.0000, calle 0.0000, sale 0.0484, sobre 200 Hz 0.0247, running
+ok   [acostado] Toyota Hilux: y pisando, también el motor radio 0.0000, calle 0.0000, sale 0.0971, sobre 200 Hz 0.0412, running
+     [acostado] Toyota Hilux a 110 km/h: radio 0.0000, calle 0.0000, sale 0.1014, sobre 200 Hz 0.0425, running
+ok   [acostado] Deepal S05: sin radio ni calle radio 0.0000, calle 0.0000, sale 0.0000, sobre 200 Hz 0.0000, running
+ok   [acostado] Deepal S05: parado calla radio 0.0000, calle 0.0000, sale 0.0000, sobre 200 Hz 0.0000, running
+ok   [acostado] Deepal S05: la radio no sale en pantalla 
+ok   [acostado] Deepal S05: a 60 km/h sin pisar se oye rodar radio 0.0000, calle 0.0000, sale 0.0286, sobre 200 Hz 0.0182, running
+ok   [acostado] Deepal S05: y pisando, también el motor radio 0.0000, calle 0.0000, sale 0.0300, sobre 200 Hz 0.0210, running
+     [acostado] Deepal S05 a 110 km/h: radio 0.0000, calle 0.0000, sale 0.0556, sobre 200 Hz 0.0396, running
+ok   [acostado] Ford F-600 1977: sin radio ni calle radio 0.0000, calle 0.0000, sale 0.0693, sobre 200 Hz 0.0319, running
+ok   [acostado] Ford F-600 1977: parado se oye el motor radio 0.0000, calle 0.0000, sale 0.0693, sobre 200 Hz 0.0319, running
+ok   [acostado] Ford F-600 1977: la radio no sale en pantalla 
+ok   [acostado] Ford F-600 1977: a 50 km/h sin pisar se oye rodar radio 0.0000, calle 0.0000, sale 0.0651, sobre 200 Hz 0.0378, running
+ok   [acostado] Ford F-600 1977: y pisando, también el motor radio 0.0000, calle 0.0000, sale 0.1464, sobre 200 Hz 0.1064, running
+     [acostado] Ford F-600 1977 a 110 km/h: radio 0.0000, calle 0.0000, sale 0.1076, sobre 200 Hz 0.0788, running
+ok   [acostado] los gustos guardados no cambian [null,null,null]
+ok   [acostado] de vuelta en la partida, la radio y la calle como antes radio 0.2152, calle 0.0138, sale 0.1859, sobre 200 Hz 0.0263, running
+ok   [acostado] ningún error en la página 
+todo bien

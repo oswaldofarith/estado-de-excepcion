@@ -1,0 +1,97 @@
+ok   [pc] hay una partida guardada con $123,45 495 letras
+ok   [pc] todos los vehículos tienen «Probar», y solo ellos 100 vehículos 
+ok   [pc] se escoge un carro car:m_toyota_hilux
+ok   [pc] el botón «Probar» se ve entero 
+ok   [pc] pregunta dónde y con quién 
+ok   [pc] viene marcado: otros vehículos, sin personas 
+ok   [pc] los ocho lugares y los tres modos Lomas de Urdesa | Narcisa de Jesús | Vía a Samborondón | Mapasingue | Peñón del Río | Cerro de La Joya | Cerro Grande | Vía a la Costa | Otros vehículos | Vehículos y gente | Sin nada
+ok   [pc] cabe todo sin deslizar 579 de 579
+ok   [pc] los nombres se leen enteros 
+ok   [pc] cancelar deja en el panel 
+ok   [pc] se escoge m_chevrolet_vitara_4x4 car:m_chevrolet_vitara_4x4
+ok   [pc] con el número se escoge costa 
+ok   [pc] se escoge costa, sin nada costa 0
+ok   [pc] m_chevrolet_vitara_4x4 en costa: sale al volante 0.7 s, m_chevrolet_vitara_4x4
+ok   [pc] m_chevrolet_vitara_4x4 en costa: es ese cerro, apoyado y derecho a 0.0 m del punto, altura 0.0 en piso de 0.0, derecho 0.9999906930100146
+ok   [pc] m_chevrolet_vitara_4x4 en costa: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] m_chevrolet_vitara_4x4 en costa: sin nada en la calle 0 vehículos, 0 personas, 0 grupos a la vista
+ok   [pc] m_chevrolet_vitara_4x4 en costa: nada de la partida en pantalla 
+ok   [pc] 21-costa: arranca y avanza 8.6 m, sube -0.0 m
+ok   [pc] m_chevrolet_vitara_4x4 en costa: sube sin volcarse derecho 0.9948002884960587, daño 0
+ok   [pc] m_chevrolet_vitara_4x4 en costa: sube la loma y queda sobre sus llantas 58 m más arriba en 150 m, lo más ladeado 0.72, daño 0.00
+ok   [pc] m_chevrolet_vitara_4x4 en costa: la vista detrás del vehículo 
+ok   [pc] vuelve al panel 
+ok   [pc] se escoge m_chevrolet_aveo car:m_chevrolet_aveo
+ok   [pc] se escoge penon, sin personas penon 2
+ok   [pc] m_chevrolet_aveo en penon: sale al volante 1.0 s, m_chevrolet_aveo
+ok   [pc] m_chevrolet_aveo en penon: es ese cerro, apoyado y derecho a 0.0 m del punto, altura 0.5 en piso de 0.5, derecho 0.9992741310742815
+ok   [pc] m_chevrolet_aveo en penon: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] m_chevrolet_aveo en penon: con tráfico 15 vehículos, 0 personas
+ok   [pc] m_chevrolet_aveo en penon: y sin personas 0 personas, 0 grupos a la vista
+ok   [pc] m_chevrolet_aveo en penon: nada de la partida en pantalla 
+     [pc] penon: 15 vehículos y 0 personas alrededor
+ok   [pc] 23-penon: arranca y avanza 11.0 m, sube 0.4 m
+ok   [pc] m_chevrolet_aveo en penon: sube sin volcarse derecho 0.9976295434045768, daño 0
+ok   [pc] m_chevrolet_aveo en penon: sube la loma y queda sobre sus llantas 42 m más arriba en 298 m, lo más ladeado 0.96, daño 0.00
+ok   [pc] m_chevrolet_aveo en penon: la vista detrás del vehículo 
+ok   [pc] vuelve al panel 
+ok   [pc] se escoge bus_urbano veh:bus_urbano
+ok   [pc] con el número se escoge mapasingue 
+ok   [pc] se escoge mapasingue, con gente mapasingue 1
+ok   [pc] bus_urbano en mapasingue: sale al volante 1.0 s, bus_urbano
+ok   [pc] bus_urbano en mapasingue: es ese lugar Calle 17B NO · Mapasingue
+ok   [pc] bus_urbano en mapasingue: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] bus_urbano en mapasingue: con gente y tráfico 14 vehículos, 21 personas
+ok   [pc] bus_urbano en mapasingue: nada de la partida en pantalla 
+     [pc] mapasingue: 13 vehículos y 20 personas alrededor
+ok   [pc] 25-mapasingue: arranca y avanza 8.2 m, sube -0.2 m
+ok   [pc] bus_urbano en mapasingue: sube sin volcarse derecho 0.9996905670392214, daño 0
+ok   [pc] bus_urbano en mapasingue: sube la loma y queda sobre sus llantas 21 m más arriba en 137 m, lo más ladeado 0.96, daño 0.00
+ok   [pc] bus_urbano en mapasingue: la vista detrás del vehículo 
+ok   [pc] vuelve al panel 
+ok   [pc] se escoge rig veh:rig_p0
+ok   [pc] se escoge grande, sin personas grande 2
+ok   [pc] rig en grande: sale al volante 0.0 s, rig_p0
+ok   [pc] rig en grande: es ese cerro, apoyado y derecho a 0.0 m del punto, altura 0.1 en piso de 0.1, derecho 0.9988593165961657
+ok   [pc] rig en grande: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] rig en grande: con tráfico 0 vehículos, 0 personas
+ok   [pc] rig en grande: y sin personas 0 personas, 0 grupos a la vista
+ok   [pc] rig en grande: nada de la partida en pantalla 
+     [pc] grande: 0 vehículos y 0 personas alrededor
+ok   [pc] 27-grande: arranca y avanza 8.2 m, sube 0.6 m
+ok   [pc] rig en grande: sube sin volcarse derecho 0.9934733678598473, daño 0
+ok   [pc] rig en grande: sube la loma y queda sobre sus llantas 24 m más arriba en 95 m, lo más ladeado 0.96, daño 0.00
+ok   [pc] rig en grande: la vista detrás del vehículo 
+ok   [pc] vuelve al panel 
+ok   [pc] se escoge moto veh:moto_civil
+ok   [pc] se escoge joya, sin personas joya 2
+ok   [pc] moto en joya: sale al volante 0.4 s, moto_civil
+ok   [pc] moto en joya: es ese cerro, apoyado y derecho a 0.0 m del punto, altura 52.4 en piso de 52.4, derecho 0.9981877650430465
+ok   [pc] moto en joya: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] moto en joya: con tráfico 8 vehículos, 0 personas
+ok   [pc] moto en joya: y sin personas 0 personas, 0 grupos a la vista
+ok   [pc] moto en joya: nada de la partida en pantalla 
+     [pc] joya: 8 vehículos y 0 personas alrededor
+ok   [pc] 29-joya: arranca y avanza 8.4 m, sube 0.4 m
+ok   [pc] moto en joya: sube sin volcarse derecho 0.9967784751982185, daño 0
+ok   [pc] moto en joya: sube la loma y queda sobre sus llantas 65 m más arriba en 220 m, lo más ladeado 0.90, daño 0.00
+ok   [pc] moto en joya: la vista detrás del vehículo 
+ok   [pc] vuelve al panel 
+ok   [pc] se escoge m_chiva_fiestera car:m_chiva_fiestera
+ok   [pc] con el número se escoge costa 
+ok   [pc] se escoge costa, con gente costa 1
+ok   [pc] m_chiva_fiestera en costa: sale al volante 0.1 s, m_chiva_fiestera
+ok   [pc] m_chiva_fiestera en costa: es ese cerro, apoyado y derecho a 0.0 m del punto, altura 0.0 en piso de 0.0, derecho 0.9999825060552476
+ok   [pc] m_chiva_fiestera en costa: punto despejado, sano y con el tanque lleno a menos de 12 m: 0, daño 0, tanque 1
+ok   [pc] m_chiva_fiestera en costa: con gente y tráfico 3 vehículos, 0 personas
+ok   [pc] m_chiva_fiestera en costa: nada de la partida en pantalla 
+     [pc] costa: 4 vehículos y 0 personas alrededor
+ok   [pc] 31-costa: arranca y avanza 8.1 m, sube -0.0 m
+ok   [pc] m_chiva_fiestera en costa: sube sin volcarse derecho 0.9992837962448833, daño 0
+ok   [pc] m_chiva_fiestera en costa: sube la loma y queda sobre sus llantas 22 m más arriba en 98 m, lo más ladeado 0.86, daño 0.00
+ok   [pc] m_chiva_fiestera en costa: la vista detrás del vehículo 
+ok   [pc] vuelve al panel 
+ok   [pc] la partida guardada no cambió 
+ok   [pc] ningún error en la página 
+ok   [pc] al cerrar el panel vuelve al inicio, con la partida como estaba {"url":"?hora=11","admin":false,"plata":123.45,"inicio":true}
+todo bien
