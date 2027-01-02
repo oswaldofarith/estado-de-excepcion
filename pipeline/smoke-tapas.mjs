@@ -94,7 +94,7 @@ function revisa(v, donde, caja) {
     for (const t of L) {
       const c = new THREE.Vector3().add(t[0]).add(t[1]).add(t[2]).divideScalar(3);
       if (Math.min(t[0].z, t[1].z, t[2].z) < -0.02 && Math.max(t[0].z, t[1].z, t[2].z) > 0.02) continue; // cruza el centro: mitad y mitad
-      if (Math.abs(c.z) < 0.02) continue;
+      if (Math.abs(c.z) < 0.04) continue; // justo en el corte
       const d = T.length ? dist(c, T, FUERA * 0.5) : 9;
       if (roto[w][c.z > 0 ? 1 : 0]) vivo = Math.max(vivo, d); else if (d < 0.005) tapado = 1;
     }

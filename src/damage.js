@@ -436,7 +436,9 @@ export class Damage {
     const c = 0.72 - dark * 0.6;
     // el humo se queda atrás cuando el carro avanza
     this.smoke.emit(x, y, z, -v.vel.x * 0.25 + (Math.random() - 0.5), 1.6 + Math.random(), -v.vel.z * 0.25 + (Math.random() - 0.5),
-      0.9 + d, 2.4 + d * 1.5, 1.3 + d, c, c, c * 0.98, 0.32 + dark * 0.35, 0.9, -0.4);
+      // el negro crece menos y es casi igual de transparente que el gris: salen unas treinta bocanadas encimadas, y si no se
+      // vuelven una mancha sólida de dos pisos que tapa la calle
+      0.9 + d, 2.4 + d * 1.5 - dark * 1.9, 1.3 + d, c, c, c * 0.98, 0.32 + dark * 0.08, 0.9, -0.4);
     if (d > 0.93 && v.willBurn && Math.random() < 0.6) {
       this.sparks.emit(x + (Math.random() - 0.5) * 0.6, y - 0.1, z + (Math.random() - 0.5) * 0.6, -v.vel.x * 0.2, 1.5 + Math.random() * 1.5, -v.vel.z * 0.2,
         0.7, -0.6, 0.35 + Math.random() * 0.25, 1, 0.45 + Math.random() * 0.25, 0.08, 0.9, 1.5, -1);

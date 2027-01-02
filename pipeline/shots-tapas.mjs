@@ -139,7 +139,7 @@ if (parte === 'pares') {
   for (const [n, u] of Object.entries(S)) guarda(`${pre}-${n}`, u);
 } else if (parte === 'juego') {
   const h = Math.atan2(-450 + 565, 24 - 53);
-  for (const id of ['m_hyundai_tucson', 'm_suzuki_swift']) for (const [modo, baja] of [['frente', true], ['atras', false]]) {
+  for (const id of ['m_hyundai_tucson', 'm_suzuki_swift']) for (const [modo, baja] of [['frente', true], ['atras', true]]) {
     const r = await E(async ([id, h, modo, baja]) => {
       const g = window.__gye, H = window.__H, P = g.player, K = g.CAR_TYPES, x = 53, z = -565, co = Math.cos(h), si = Math.sin(h); g.police.spawnPatrol = () => null; g.setView(baja);
       if (P.vehicle) { const o = P.vehicle; P.vehicle = null; o.driver = null; o.keep = false; if (o !== g.ownCar) g.traffic.removeVehicle(o); }
