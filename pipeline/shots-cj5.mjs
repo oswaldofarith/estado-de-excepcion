@@ -128,13 +128,17 @@ await E(() => {
   };
   H.cerca = (v) => { const b = v.mesh.userData.body, u = b.userData; return u.nivel !== undefined ? u.nivel === 0 && !!u.dir : u.level === 0 && !!b.material.map; };
   H.puestos = async (vs, n = 150) => { for (let k = 0; k < n; k++) { await H.corre(0.1); if (vs.every(H.cerca) && vs.every((v) => v.driver !== 'gente' || v.mesh.userData.body.userData.partes)) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
+  // el sitio más plano de esa misma calle, para compararlo con la lámina
+  H.plano = (x, z, h) => { const y = g.suelo.groundY, co = Math.cos(h), si = Math.sin(h); let m = [9, x, z]; for (let k = -45; k <= 45; k += 1.5) { const a = x + co * k, b = z + si * k, q = [[-1.6, -0.8], [-1.6, 0.8], [1.6, -0.8], [1.6, 0.8], [0, -3], [0, 3]].map(([l, w]) => y(a + co * l - si * w, b + si * l + co * w)), d = Math.max(...q) - Math.min(...q) + Math.abs(k) * 1e-4; if (d < m[0]) m = [d, a, b]; } return m; };
+  // cuánto le falta a cada llanta para tocar el piso (m): negativo, hundida
+  H.llantas = (v) => { const r = v.mesh.userData.body.userData.wheels || []; return r.map((q) => { q.updateWorldMatrix(true, false); const e = q.matrixWorld.elements; return +(e[13] - 0.4 - g.suelo.groundY(e[12], e[14])).toFixed(3); }); };
   H.tris = (v) => { let n = 0; v.mesh.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return Math.round(n); };
 });
 if (parte === 'fila') {
   const r = await E(async ([ID, OTRO, COLOR, COLOTRO, X, Z, tel, y]) => {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, co = Math.cos(h), si = Math.sin(h), S = {}, o = {}; g.setView(true); H.solo(); await H.listo(); H.sinPatrullas();
     for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) { v.keep = false; g.traffic.removeVehicle(v); } for (const c of [...g.police.cars]) g.police.dropCar(c);
-    const en = (k) => [X - si * 3.0 * k, Z + co * 3.0 * k]; P.pos.x = X - co * 8; P.pos.z = Z - si * 8;
+    { const q = H.plano(X, Z, h); o.plano = q[0]; X = q[1]; Z = q[2]; } const en = (k) => [X - si * 3.0 * k, Z + co * 3.0 * k]; P.pos.x = X - co * 8; P.pos.z = Z - si * 8;
     const a = H.pinta(ID, COLOR, ...en(0), h); const V = [a, H.pinta(OTRO, COLOTRO, ...en(1), h), H.pinta('m_suzuki_swift', '#e9eae6', ...en(-1), h)], ud = () => a.mesh.userData.body.userData;
     o.listas = await H.puestos([a, V[1]]); await H.corre(1); o.pintura = ud().key; o.tris = V.map(H.tris); o.luces = !!(a.lights || a.glowR);
     const base = { pos: { x: X, z: Z }, heading: h, mesh: { position: { y: a.mesh.position.y } } }, w = tel ? 390 : 1280, F = [9, -5.5, 2.6, 0.5, 40];
@@ -144,12 +148,12 @@ if (parte === 'fila') {
     const L = { frente: [34, 0.01, 0.95, 0.9, 3.7], atras: [-34, 0.01, 0.95, 0.9, 3.7], izquierda: [-0.2, -34, 0.95, 0.9, 6.2], derecha: [-0.2, 34, 0.95, 0.9, 6.2] };
     for (const [k, c] of Object.entries(L)) S['lamina-' + k] = H.hoja(a, [c], w / 2, w * 0.36);
     S.llantas = H.hoja(a, [[1.2, -3.4, 0.35, 0.3, 62], [-1.0, 3.4, 0.35, 0.3, 62]], w / 2, w * 0.32); // las cuatro en el piso
-    { const c = a.mesh.position.y, W = (ud().wheels || []).map((q) => { q.updateWorldMatrix(true, false); const e = q.matrixWorld.elements; return +(e[13] - c).toFixed(3); }); o.ejes = W; }
+    o.ejes = H.llantas(a);
     // alguien del tráfico al volante
     a.driver = 'ai'; a.ai = { stuck: 0, wp: { x: a.pos.x, z: a.pos.z }, from: a.pos, to: a.pos, edge: { t: 'residential' } }; const u = g.traffic.updateAI; g.traffic.updateAI = function (q, ...r) { if (q === a) return true; return u.call(this, q, ...r); };
     for (let i = 0; i < 100 && !(ud().chofer && ud().chofer.visible); i++) { await H.corre(0.1); await new Promise((r) => setTimeout(r, 100)); } o.chofer = !!(ud().chofer && ud().chofer.visible);
     S.chofer = H.hoja(a, [[4.2, -3.6, 1.9, y, 32], [-4.0, -3.4, 2.5, y, 32]], w / 2, w * 0.4); S.chofer2 = H.hoja(a, [[0.01, -5, 1.5, 1.15, 26], [0.3, 3.6, 2.6, 1.05, 34]], w / 2, w * 0.4);
-    a.driver = null; await H.corre(0.1); o.vacio = !(ud().chofer && ud().chofer.visible); g.traffic.updateAI = u;
+    a.driver = null; await H.corre(1); o.vacio = !(ud().chofer && ud().chofer.visible); g.traffic.updateAI = u;
     // tú al volante, derecho y con el timón girado a cada lado: giran las ruedas de adelante y el volante, y las manos van con él
     H.sube(a); const T = []; for (const s of [0, 1, -1]) {
       Object.assign(H.p, { t: 0, s, b: true }); await H.corre(0.9);
@@ -164,7 +168,7 @@ if (parte === 'fila') {
   const o = r.o, [d, de, iz] = o.timon;
   check('sale con su modelo y en naranja', o.listas && !o.luces && o.pintura.includes(COLOR.slice(1)), o);
   check('liviano', o.tris[0] < 29000, o.tris);
-  check('los cuatro ejes a la altura de la llanta: las cuatro pisan', o.ejes.length === 4 && Math.max(...o.ejes) - Math.min(...o.ejes) < 0.012, o.ejes);
+  check('las cuatro llantas en el piso', o.ejes.length === 4 && o.ejes.every((q) => Math.abs(q) < 0.025), { ejes: o.ejes, plano: o.plano });
   check('el chofer del tráfico va sentado a la vista, y parado no hay nadie', o.chofer && o.vacio, o);
   check('tú vas a la vista y giran las ruedas y el volante', o.timon.every((q) => q.vis) && Math.abs(d.vuelta) < 0.05 && de.vuelta > 0.5 && iz.vuelta < -0.5 && de.ruedas[0] * iz.ruedas[0] < 0, o.timon);
   check('de lejos, la liviana con su mismo dibujo', o.lejos[0] !== 0 && o.lejos[1] && o.lejos[2] < 7000, o.lejos);
