@@ -1143,6 +1143,20 @@
   ],
   "nota": "Potencia y torque de motos chinas de 200 cc equivalentes (la Lifan LF200GY declara 16,1 hp); centro de gravedad lleno contando al piloto."
  },
+ "shineray_xy150": {
+  "version": "Shineray XY150-15 (149 cc, de calle)",
+  "fuentes": [
+   "https://grupoinnova.store/producto/shineray-xy150-15-2027-150cc/",
+   "https://electromartsa.com.ec/producto/motocicleta-shineray-pana-gn-stark-xy150-15-2027-rojo/"
+  ],
+  "estimado": [
+   "a50",
+   "cmax",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Peso, potencia (13 hp a 7500), torque (10,8 Nm a 6500), máxima, llantas y frenos de la ficha de tiendas del Ecuador; en internet hay otra XY150-15, de otros mercados, con otras medidas. Aceleración llevada desde la de 200 cc según su potencia y su peso; centro de gravedad lleno contando al piloto."
+ },
  "mototaxi": {
   "version": "Bajaj RE 4S a gasolina (ficha de Ecuador)",
   "fuentes": [

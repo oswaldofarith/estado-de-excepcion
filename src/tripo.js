@@ -56,6 +56,7 @@ export const TRIPO = {
   mototaxi: ['veh:mototaxi'],
   moto_policia: ['veh:moto_policia'],
   moto_civil: ['veh:moto_civil'],
+  shineray_xy150: ['veh:shineray_xy150'],
   cnel_poer: ['veh:cnel_poer'],
   trailer_cabezal: ['veh:rig_p0', 'veh:rig_p10'], // el mismo cabezal con y sin contenedor
   trailer_remolque: ['veh:rig_p0', 'veh:rig_p10'],
