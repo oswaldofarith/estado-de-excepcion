@@ -7,12 +7,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Chevrolet Blazer K5\",\"sub\":\"SUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#8e9397\",\"chips\":8,\"calle\":[\"#bca37a\",\"#8e9397\",\"#eceae4\",\"#24354f\",\"#304b38\",\"#6b1b24\",\"#7e9bb3\",\"#b3201f\"],\"sale\":30}"
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Blazer K5\",\"sub\":\"SUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#8e9397\",\"chips\":8,\"calle\":[\"#b3201f\",\"#8e9397\",\"#6b1b24\",\"#eceae4\",\"#bca37a\",\"#24354f\",\"#304b38\",\"#7e9bb3\"],\"sale\":20}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Chevrolet Blazer K5\",\"sub\":\"SUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#8e9397\",\"chips\":8,\"calle\":[\"#bca37a\",\"#8e9397\",\"#eceae4\",\"#24354f\",\"#304b38\",\"#6b1b24\",\"#7e9bb3\",\"#b3201f\"],\"sale\":30}"
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet Blazer K5\",\"sub\":\"SUV · V8 · clásica de 1987, V8 5.7 y 4x4, levantada\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#8e9397\",\"chips\":8,\"calle\":[\"#b3201f\",\"#8e9397\",\"#6b1b24\",\"#eceae4\",\"#bca37a\",\"#24354f\",\"#304b38\",\"#7e9bb3\"],\"sale\":20}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",
@@ -21,10 +21,10 @@
   },
   {
    "n": "sin errores en la consola",
-   "ok": true,
-   "extra": ""
+   "ok": false,
+   "extra": "Failed to load resource: the server responded with a status of 503 () https://oswaldofarith.github.io/estado-de-excepcion/carros3d/moto_policia.webp"
   }
  ],
  "medidas": {},
- "fallas": 0
+ "fallas": 1
 }
