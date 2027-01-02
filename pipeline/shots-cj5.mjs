@@ -146,7 +146,9 @@ if (parte === 'fila') {
     for (const v of V.slice(1)) H.pon(v, X + 4000, Z, h); await H.corre(0.4);
     // como la lámina: de lejos y con campo cerrado, casi sin perspectiva
     const L = { frente: [34, 0.01, 0.95, 0.9, 3.7], atras: [-34, 0.01, 0.95, 0.9, 3.7], izquierda: [-0.2, -34, 0.95, 0.9, 6.2], derecha: [-0.2, 34, 0.95, 0.9, 6.2] };
+    P.mesh.visible = false; // que nadie tape el carro
     for (const [k, c] of Object.entries(L)) S['lamina-' + k] = H.hoja(a, [c], w / 2, w * 0.36);
+    P.mesh.visible = true;
     S.llantas = H.hoja(a, [[1.2, -3.4, 0.35, 0.3, 62], [-1.0, 3.4, 0.35, 0.3, 62]], w / 2, w * 0.32); // las cuatro en el piso
     o.ejes = H.llantas(a);
     // alguien del tráfico al volante
