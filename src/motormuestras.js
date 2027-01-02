@@ -14,7 +14,7 @@ export const MOTORES = {
   c4: { min: 800, max: 6300, vol: 2.6, capas: [[800, 600.5, 0.09, 4.196313], [2300, 2227.6, 4.46631, 3.447625], [4100, 4148.6, 8.09394, 1.099156], [6000, 9299.7, 9.37309, 1.348437]], sube: [3946.2, 10.90153, 1.702906], esf: 1, arr: [12.79444, 2.5, 0.5] },
   // tres cilindros: Toyota Raize, Suzuki Forsa 1
   tri: { min: 900, max: 6200, vol: 2.6, capas: [[900, 941.1, 0.09, 3.31525], [2450, 2456.3, 3.58525, 1.563313], [5900, 6715.8, 5.32856, 1.6975]], sube: [5285.0, 7.20606, 2.361406], esf: 1, arr: [9.75747, 2.5, 0.5] },
-  // cuatro cilindros de antes, con carburador: Vitara, Lada Niva, Aymesa Andino
+  // cuatro cilindros de antes, con carburador: Vitara, Lada Niva, Aymesa Andino, Datsun 1200
   c4v: { min: 800, max: 5200, vol: 2.8, capas: [[800, 808.2, 0.09, 2.821188], [2500, 3171.9, 3.09119, 1.248469], [4900, 5976.7, 4.51966, 2.24875]], sube: [3237.3, 6.94841, 1.853406], esf: 0.7, arr: [8.99181, 1.84, 0.5] },
   // el cuatro cilindros plano enfriado por aire del Escarabajo
   box: { min: 850, max: 4600, vol: 2.6, capas: [[850, 997.2, 0.09, 2.527188], [1900, 1925.5, 2.79719, 1.30875], [4300, 5326.5, 4.28594, 1.836094]], sube: [3355.6, 6.30203, 1.501969], esf: 0.8, arr: [7.994, 1.55, 0.5] },

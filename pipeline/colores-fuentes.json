@@ -1361,6 +1361,64 @@
     }
    ]
   },
+  "m_datsun_1200": {
+   "version": "Datsun 1200, 1973",
+   "mercado": "Estados Unidos (carta general de Datsun)",
+   "lista": "parcial",
+   "nota": "El naranja es el de la lámina de Oswaldo. No se encontró la carta de colores de la camioneta en Ecuador: los demás son de la carta general de Datsun de 1973, con su código, y su tono va aproximado por el nombre. Las Datsun de chatarrero y de coco helado llevan siempre la pintura gastada de su lámina.",
+   "fuentes": [
+    "https://automotivetouchup.com/touch-up-paint/datsun/1973"
+   ],
+   "tonos": [
+    {
+     "nombre": "Naranja",
+     "hex": "#e26214",
+     "tono": "lámina"
+    },
+    {
+     "nombre": "Persimmon",
+     "codigo": "110",
+     "hex": "#b8391f",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Blanco",
+     "codigo": "821",
+     "hex": "#eceae3",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Marfil",
+     "codigo": "904",
+     "hex": "#e6ddc4",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Dark Green",
+     "codigo": "003",
+     "hex": "#1f3b2b",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Lime",
+     "codigo": "112",
+     "hex": "#a6b23c",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Azul Fuji metalizado",
+     "codigo": "564",
+     "hex": "#3b6a94",
+     "tono": "nombre"
+    },
+    {
+     "nombre": "Beige",
+     "codigo": "125",
+     "hex": "#c6b48f",
+     "tono": "nombre"
+    }
+   ]
+  },
   "m_lada_niva": {
    "version": "Lada Niva VAZ-2121 1600, 1977-1993",
    "mercado": "Europa (no se encontró una lista de Ecuador)",

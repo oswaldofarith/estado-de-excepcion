@@ -72,6 +72,30 @@
    "url": ""
   },
   {
+   "id": "m_datsun_1200",
+   "file": "(no se convierte: lo arma pipeline/datsun-1200)",
+   "title": "Datsun 1200 de balde largo, restaurada (hecha para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
+   "id": "m_datsun_1200_chatarrera",
+   "file": "(no se convierte: lo arma pipeline/datsun-1200)",
+   "title": "Datsun 1200 de chatarrero, con su carga (hecha para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
+   "id": "m_datsun_1200_cocos",
+   "file": "(no se convierte: lo arma pipeline/datsun-1200)",
+   "title": "Datsun 1200 de coco helado, con su carga (hecha para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
    "id": "m_lada_niva",
    "file": "(no se convierte: lo arma pipeline/lada-niva)",
    "title": "Lada Niva 1600 4x4 de los años ochenta (hecho para el juego a partir de un modelo generado con IA)",
