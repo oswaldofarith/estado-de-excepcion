@@ -36,6 +36,7 @@ export const TRIPO = {
   m_jeep_cj_5_v8: ['car:m_jeep_cj_5_v8'],
   m_chevrolet_blazer_k5: ['car:m_chevrolet_blazer_k5'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
+  m_aymesa_condor: ['car:m_aymesa_condor'],
   m_chevrolet_aveo: ['car:m_chevrolet_aveo'], // y su taxi, la misma malla con otra pintura (car3d.js, VARIANTES)
   m_renault_logan: ['car:m_renault_logan'], // y su taxi
   m_swm_g01: ['car:m_swm_g01'],

@@ -1168,6 +1168,23 @@
     {"nombre": "Gris carbón", "hex": "#2e3135", "tono": "lámina"}
    ]
   },
+  "m_aymesa_condor": {
+   "version": "Aymesa Cóndor, 1980",
+   "mercado": "Ecuador (no se encontró la carta de Aymesa; los demás son de la carta de Chevrolet de 1979)",
+   "lista": "parcial",
+   "nota": "La crema es la de la lámina de Oswaldo y la que más sale. No se encontró ninguna carta de colores de Aymesa: los otros siete son colores de Chevrolet de 1979, la misma casa (GM) y los mismos años, con su código. La carta no da el tono, así que va aproximado por el nombre.",
+   "fuentes": ["https://www.paintscratch.com/touch_up_paint/Chevrolet/1979-Chevrolet-All-Other-Models.html"],
+   "tonos": [
+    {"nombre": "Crema", "hex": "#e2dcc8", "tono": "lámina"},
+    {"nombre": "Blanco antiguo", "codigo": "11", "hex": "#eeebdf", "tono": "nombre"},
+    {"nombre": "Negro", "codigo": "19", "hex": "#151516", "tono": "nombre"},
+    {"nombre": "Azul pastel", "codigo": "21", "hex": "#9db9cb", "tono": "nombre"},
+    {"nombre": "Azul vivo metalizado", "codigo": "24", "hex": "#245a99", "tono": "nombre"},
+    {"nombre": "Verde pastel", "codigo": "40", "hex": "#a9bd9c", "tono": "nombre"},
+    {"nombre": "Café claro metalizado (Camel)", "codigo": "63", "hex": "#a98659", "tono": "nombre"},
+    {"nombre": "Carmín metalizado", "codigo": "77", "hex": "#8a2027", "tono": "nombre"}
+   ]
+  },
   "m_chevrolet_vitara_4x4": {
    "igual_a": "m_chevrolet_vitara"
   },

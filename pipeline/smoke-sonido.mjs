@@ -283,8 +283,8 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   const fs = await import('node:fs');
   const { MOTORES, motorDe, vueltas, mezcla } = await import('../src/motormuestras.js');
   for (const k in MOTORES) {
-    const m = MOTORES[k], f = new URL(`../public/motores/${k}.mp3`, import.meta.url);
-    if (!fs.existsSync(f)) { fail(`falta public/motores/${k}.mp3`); continue; }
+    const m = MOTORES[k], f = new URL(`../public/motores/${m.de || k}.mp3`, import.meta.url);
+    if (!fs.existsSync(f)) { fail(`falta public/motores/${m.de || k}.mp3`); continue; }
     const seg = (fs.statSync(f).size * 8) / 80000; // van a 80 kbps
     for (const [ini, dur] of [...m.capas.map((c) => c.slice(2)), m.sube.slice(1), m.arr]) if (!(ini >= 0.05 && dur > 0.9 && ini + dur < seg + 0.1)) fail(`${k}: un pedazo se sale del archivo (${ini} + ${dur} de ${seg.toFixed(1)} s)`);
     for (let r = 0.14; r <= 1; r += 0.02) {

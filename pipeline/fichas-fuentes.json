@@ -665,6 +665,21 @@
   ],
   "nota": "Potencia de auto-data (121 hp). Torque (296 Nm) y peso (1.209 kg) de ultimatespecs, que son del V8 de 1979, el mismo motor; giro de 10 m entre paredes de carsguide, del CJ-5 de 1977 de seis cilindros, mismo chasis. No se encontraron la velocidad máxima ni el 0 a 100: se estimaron por su peso y su potencia. La pendiente, algo por debajo del FJ40."
   },
+ "m_aymesa_condor": {
+  "version": "Aymesa Cóndor 1.4 gasolina con carburador, MT 4 velocidades / 1980",
+  "fuentes": [
+   "https://www.dspace.espol.edu.ec/bitstream/123456789/29505/1/TESIS%20-%20Nov%202014.pdf",
+   "https://autocade.net/index.php/C%C3%B3ndor_(1978%E2%80%9383)",
+   "https://www.auto-data.net/en/opel-kadett-c-coupe-1.2-s-60hp-1955"
+  ],
+  "estimado": [
+   "a100",
+   "pendiente",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Motor de 1398 cc, 63 hp a 5800 y 101 Nm a 3200, cuatro cambios (3,75/2,16/1,36/1,00), 836 kg y 143 km/h, de la tesis de la ESPOL que restauró un Cóndor de 1980. Autocade: se hizo de 1978 a 1983, de fibra de vidrio sobre la plataforma T de GM, con nariz de Chevette y la parte de atrás del Kadett C cupé, de tracción trasera, y corrió mucho en Ecuador. El modelo va a la medida del Kadett C cupé (4127 × 1580 × 1340 mm, 2395 entre ejes), que es de donde sale su carrocería. El radio de giro también es el del Kadett. No se encontró una prueba con el 0 a 100: es estimado."
+ },
  "m_chevrolet_blazer_k5": {
   "version": "Blazer K5 Silverado V10, 350 V8 5.7 gasolina, 4x4 con reductora / 1987",
   "fuentes": [

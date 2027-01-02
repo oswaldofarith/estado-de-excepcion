@@ -177,6 +177,13 @@ const LIST = [
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
   // Siempre sale con el gris carbón de la lámina (no se encontró su carta de colores), a menos que en el panel se le escojan otros.
   ['Aymesa Andino', 'p', 4.10, 1.84, 1.92, 0.25, { raro: 1, lejos: 1, max: 28, acc: 10.5, mass: 1.15, snd: { motor: 'c4v' }, note: 'clásica ecuatoriana de 1972, de una cabina' }],
+  // El Aymesa Cóndor de 1980, hecho con la lámina de Oswaldo (pipeline/aymesa-condor): cupé de dos puertas, liviano, de tracción trasera y
+  // cuatro cambios, que corrió mucho rally en Ecuador. Poca potencia y poco peso: no es rápido, pero dobla con gusto y se va de cola si se
+  // le exige. Su motor chico trabaja más arriba de vueltas que los otros de carburador. Su manejo sale de src/fichas.js.
+  ['Aymesa Cóndor', 's', 4.127, 1.58, 1.34, 0.7, { raro: 1, lejos: 1, max: 32, acc: 9.5, mass: 0.63, note: 'cupé ecuatoriano de 1980, liviano y de tracción trasera',
+    zonas: { sur: 1.4, centro: 1.3, oeste: 1.2, duran: 1.2, daule: 1, costa: 1.1, samborondon: 0.8 },
+    man: { agarre: 0.86, giro: 1.12, volante: 1.1, inercia: 0.92, freno: 0.84, rolido: 1.5, resorte: 0.84, rebota: 1.1, subida: 0.17, traccion: 0, delante: 1.02, atras: 0.96, peso: 0.06, cg: 0.32, r: 0.287, bajo: 0.28 },
+    snd: { motor: 'c4r', p: 1.14, rough: 0.16, vol: 1, brillo: 1.15, marchas: 4 } }],
   // El Suzuki Forsa 1 de los ochenta, con la lámina de Oswaldo (pipeline/suzuki-forsa): diminuto, liviano y ágil, de poca punta,
   // y se inclina en las curvas. El tuneado es bajo, duro y pegado al piso, corre mucho más y el escape truena; se ve bastante menos.
   ['Suzuki Forsa 1', 'h', 3.585, 1.545, 1.35, 2.0, { tiny: 1, lejos: 1, max: 28, acc: 10.5, mass: 0.52, note: 'clásico de 1983 a 1988, liviano y ágil',
@@ -338,7 +345,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_hino_dutro_furgon', 'm_hino_dutro_gas', 'm_hino_dutro_cerdos', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_aymesa_condor', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_hino_dutro_furgon', 'm_hino_dutro_gas', 'm_hino_dutro_cerdos', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;

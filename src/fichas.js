@@ -101,6 +101,7 @@ export const REAL = {
   m_jeep_cj_5_v8: ['CJ-5 de 1977, V8 304 (5.0) gasolina, MT 3 velocidades, 4x4 con reductora', 'clasico', 140, 12.5, 121, 296, 1209, '4', 5, 0, 'vankp'],
   m_chevrolet_blazer_k5: ['Blazer K5 Silverado V10, 350 V8 5.7 gasolina, 4x4 con reductora, 1987', 'clasico', 160, 10.3, 210, 407, 1986, '4', 6, 0, 'vngp'],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
+  m_aymesa_condor: ['Aymesa Cóndor 1.4 gasolina con carburador, MT 4 velocidades, 1980', 'clasico', 143, 16.5, 63, 101, 836, 'T', 4.6, 0, 'a'],
   m_suzuki_forsa_1: ['1.0 G10 gasolina MT, 1986-1988', 'clasico', 145, 15.9, 49, 75, 670, 'D', 0, 0, ''],
   m_kia_pregio: ['2.7 diésel MT, 1997-2004', 'van', 140, 22, 82, 172, 1774, 'T', 0, 0, 'a'],
   bus_urbano: ['Mercedes-Benz OF 1721 (153 kW) carrozado urbano de 12 m', 'bus', 111, 59.6, 205, 780, 9800, 'T', 12.2, 37, 'akz', { cz: 115, cl: 135, cmax: 5600 }],
@@ -160,6 +161,7 @@ const AJUSTE = {
   m_jeep_cj_5_v8: { cg: 42, agarre: 0.92, freno: 8.2, pend: 92, giro: 4.4 }, // corto, liviano y con fuerza de sobra: dobla cerrado, salta y trepa casi como el FJ40
   m_chevrolet_blazer_k5: { cg: 64, agarre: 0.96, freno: 8.4, pend: 92, giro: 5.5, acel: 125 }, // levantada y con llantas de barro: mucha fuerza, pero alta y pesada
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
+  m_aymesa_condor: { vmax: 120, cg: 34, agarre: 1.14, freno: 7.2, giro: 4.3, pend: 38 }, // cupé liviano, de rally: bajo y vivo en la curva, de cola suelta y con poco motor
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
   m_ford_mustang_gt: { cg: 28, agarre: 1.55, freno: 4.8, giro: 4.9, acel: 130, pend: 38 }, // deportivo: pegado al piso, con llantas anchas y frenos grandes

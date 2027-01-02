@@ -68,6 +68,7 @@ export const COLORES = {
   m_chevrolet_blazer_k5: [['Plata metalizado', '#8e9397', 4], ['Blanco', '#eceae4'], ['Azul claro metalizado', '#7e9bb3'], ['Azul Huron oscuro metalizado', '#24354f'], ['Rojo vivo', '#b3201f'], ['Granate metalizado', '#6b1b24'], ['Verde Woodland', '#304b38'], ['Café claro (Tan)', '#bca37a']],
   m_suzuki_forsa_1: [['Cameo White', '#ecebe3'], ['Silver', '#b4b7b9'], ['Medium Dark Royal Blue', '#27406e'], ['Spectra Red', '#b5181c'], ['Light Chestnut', '#94745a'], ['Crimson Maple', '#6e2329'], ['Rojo', '#b8181d'], ['Blanco', '#efeee5'], ['Crystal Silver', '#b9bcbe'], ['Light Brown', '#ad9b89'], ['Medium Royal Blue', '#3f557b'], ['Rojo 19N', '#b0151b'], ['Blanco 26U', '#eef1ec'], ['Silver 27N', '#bbbdbf'], ['Bright Blue', '#2a62a5']],
   m_aymesa_andino: [['Gris carbón', '#2e3135', 3]],
+  m_aymesa_condor: [['Crema', '#e2dcc8', 4], ['Blanco antiguo', '#eeebdf'], ['Negro', '#151516'], ['Azul pastel', '#9db9cb'], ['Azul vivo metalizado', '#245a99'], ['Verde pastel', '#a9bd9c'], ['Café claro metalizado (Camel)', '#a98659'], ['Carmín metalizado', '#8a2027']],
 };
 // el carro del personaje es un Deepal S05, y las versiones preparadas vienen de su carro de calle
 COLORES.m_deepal_propio = COLORES.m_deepal_s05;
