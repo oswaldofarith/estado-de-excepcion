@@ -1,0 +1,223 @@
+{
+ "parte": "ruta-metro",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":74.62,\"len\":1007.64,\"d\":11.91,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.18,\"z\":-772.03,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1422.9,\"n\":4478,\"pico\":67.8}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3192.25,\"d\":704.65,\"avance\":0.64,\"dentro\":true,\"dano\":0.15,\"muerto\":false,\"el\":null,\"x\":-349.15,\"z\":-1340.61,\"sano\":true,\"level\":0,\"choques\":38,\"fuerte\":13,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.3,15.4,0.1,\"bus_urbano:ai:0\",-634,-1027],[9.8,11.5,0.02,\"bus_urbano:ai:0\",-160,-885],[9.5,11.3,0.12,\"bus_urbano:ai:0\",-625,-1189],[9.1,11.4,0.13,\"bus_urbano:ai:0\",-495,-1273],[8.7,10.3,0.04,\"bus_urbano:ai:0\",-288,-911]],\"golpe\":0,\"ms\":4879.9,\"n\":16480,\"pico\":67.8,\"pega\":[7.7,20,-380,-1326]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":169.57,\"len\":2181.5,\"d\":11.93,\"avance\":0.99,\"dentro\":true,\"dano\":0.19,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.7,\"z\":-884.84,\"sano\":true,\"level\":1,\"choques\":61,\"fuerte\":16,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[9.6,11.4,0.19,\"bus_urbano:ai:0\",-597,-667],[9.1,11.4,0.17,\"bus_urbano:ai:0\",-565,-777],[9,11.3,0.16,\"bus_urbano:ai:0,bus_urbano:ai:10\",-589,-922]],\"golpe\":0,\"ms\":7492.5,\"n\":26655,\"pico\":67.8,\"pega\":[9.6,24,-597,-667]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":100.12,\"len\":1130.18,\"d\":11.88,\"avance\":0.99,\"dentro\":true,\"dano\":0.19,\"muerto\":false,\"el\":null,\"x\":-306.9,\"z\":-275.27,\"sano\":true,\"level\":0,\"choques\":73,\"fuerte\":16,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":8873.9,\"n\":32665,\"pico\":67.8,\"pega\":[9.6,24,-597,-667]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 74.61666666666666,
+   "len": 1007.6444702148438,
+   "d": 11.912138349682666,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.1776123046875,
+   "z": -772.032470703125,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1422.9000000004307,
+   "n": 4478,
+   "pico": 67.79999999998836
+  },
+  "2": {
+   "s": 200,
+   "len": 3192.251708984375,
+   "d": 704.6536777101758,
+   "avance": 0.6394366197183099,
+   "dentro": true,
+   "dano": 0.15,
+   "muerto": false,
+   "el": null,
+   "x": -349.1462707519531,
+   "z": -1340.6072998046875,
+   "sano": true,
+   "level": 0,
+   "choques": 38,
+   "fuerte": 13,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.3,
+     15.4,
+     0.1,
+     "bus_urbano:ai:0",
+     -634,
+     -1027
+    ],
+    [
+     9.8,
+     11.5,
+     0.02,
+     "bus_urbano:ai:0",
+     -160,
+     -885
+    ],
+    [
+     9.5,
+     11.3,
+     0.12,
+     "bus_urbano:ai:0",
+     -625,
+     -1189
+    ],
+    [
+     9.1,
+     11.4,
+     0.13,
+     "bus_urbano:ai:0",
+     -495,
+     -1273
+    ],
+    [
+     8.7,
+     10.3,
+     0.04,
+     "bus_urbano:ai:0",
+     -288,
+     -911
+    ]
+   ],
+   "golpe": 0,
+   "ms": 4879.9000000000815,
+   "n": 16480,
+   "pico": 67.79999999998836,
+   "pega": [
+    7.7,
+    20,
+    -380,
+    -1326
+   ]
+  },
+  "3": {
+   "s": 169.56666666666666,
+   "len": 2181.50439453125,
+   "d": 11.93404612409569,
+   "avance": 0.9931224209078404,
+   "dentro": true,
+   "dano": 0.19,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.6956176757812,
+   "z": -884.8372802734375,
+   "sano": true,
+   "level": 1,
+   "choques": 61,
+   "fuerte": 16,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     9.6,
+     11.4,
+     0.19,
+     "bus_urbano:ai:0",
+     -597,
+     -667
+    ],
+    [
+     9.1,
+     11.4,
+     0.17,
+     "bus_urbano:ai:0",
+     -565,
+     -777
+    ],
+    [
+     9,
+     11.3,
+     0.16,
+     "bus_urbano:ai:0,bus_urbano:ai:10",
+     -589,
+     -922
+    ]
+   ],
+   "golpe": 0,
+   "ms": 7492.500000002794,
+   "n": 26655,
+   "pico": 67.79999999998836,
+   "pega": [
+    9.6,
+    24,
+    -597,
+    -667
+   ]
+  },
+  "4": {
+   "s": 100.11666666666666,
+   "len": 1130.1842041015625,
+   "d": 11.877676417504532,
+   "avance": 0.9867021276595744,
+   "dentro": true,
+   "dano": 0.19,
+   "muerto": false,
+   "el": null,
+   "x": -306.9025573730469,
+   "z": -275.2716369628906,
+   "sano": true,
+   "level": 0,
+   "choques": 73,
+   "fuerte": 16,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 8873.900000003516,
+   "n": 32665,
+   "pico": 67.79999999998836,
+   "pega": [
+    9.6,
+    24,
+    -597,
+    -667
+   ]
+  },
+  "total": {
+   "s": 544.3,
+   "m": 7511.584777832031,
+   "kmh": 49.681618960491114
+  }
+ }
+}

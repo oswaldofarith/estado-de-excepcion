@@ -1,0 +1,160 @@
+{
+ "parte": "ruta-metro",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":75.05,\"len\":1007.64,\"d\":11.81,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.21,\"z\":-772.13,\"sano\":true,\"level\":0,\"choques\":9,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1302.8,\"n\":4504,\"pico\":108.7}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3191.75,\"d\":118.44,\"avance\":0.91,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":388.65,\"z\":-1625.7,\"sano\":true,\"level\":5,\"choques\":25,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":4268.7,\"n\":16506,\"pico\":108.7}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2469.48,\"d\":17.99,\"avance\":0.99,\"dentro\":true,\"dano\":0.03,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-607.44,\"z\":-884.09,\"sano\":true,\"level\":0,\"choques\":59,\"fuerte\":2,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[8.4,15.4,0.02,\"muni_dmax:police:18\",516,-1723]],\"golpe\":0,\"ms\":7455.2,\"n\":28506,\"pico\":108.7,\"pega\":[6.2,25,128,-866]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":99.18,\"len\":1131.52,\"d\":11.82,\"avance\":0.99,\"dentro\":true,\"dano\":0.03,\"muerto\":false,\"el\":null,\"x\":-306.85,\"z\":-275.23,\"sano\":true,\"level\":0,\"choques\":76,\"fuerte\":2,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":8553.9,\"n\":34460,\"pico\":108.7,\"pega\":[6.2,25,128,-866]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 75.05,
+   "len": 1007.6444702148438,
+   "d": 11.808087352907101,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.2117309570312,
+   "z": -772.1311645507812,
+   "sano": true,
+   "level": 0,
+   "choques": 9,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1302.7999999963795,
+   "n": 4504,
+   "pico": 108.70000000001164
+  },
+  "2": {
+   "s": 200,
+   "len": 3191.748291015625,
+   "d": 118.440969525363,
+   "avance": 0.907981220657277,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 388.65374755859375,
+   "z": -1625.6961669921875,
+   "sano": true,
+   "level": 5,
+   "choques": 25,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 4268.7000000005355,
+   "n": 16506,
+   "pico": 108.70000000001164
+  },
+  "3": {
+   "s": 200,
+   "len": 2469.4775390625,
+   "d": 17.994097628759974,
+   "avance": 0.991504854368932,
+   "dentro": true,
+   "dano": 0.03,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -607.44482421875,
+   "z": -884.0921630859375,
+   "sano": true,
+   "level": 0,
+   "choques": 59,
+   "fuerte": 2,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     8.4,
+     15.4,
+     0.02,
+     "muni_dmax:police:18",
+     516,
+     -1723
+    ]
+   ],
+   "golpe": 0,
+   "ms": 7455.199999999488,
+   "n": 28506,
+   "pico": 108.70000000001164,
+   "pega": [
+    6.2,
+    25,
+    128,
+    -866
+   ]
+  },
+  "4": {
+   "s": 99.18333333333334,
+   "len": 1131.5205078125,
+   "d": 11.819556917170184,
+   "avance": 0.9867021276595744,
+   "dentro": true,
+   "dano": 0.03,
+   "muerto": false,
+   "el": null,
+   "x": -306.852294921875,
+   "z": -275.2261047363281,
+   "sano": true,
+   "level": 0,
+   "choques": 76,
+   "fuerte": 2,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 8553.900000002002,
+   "n": 34460,
+   "pico": 108.70000000001164,
+   "pega": [
+    6.2,
+    25,
+    128,
+    -866
+   ]
+  },
+  "total": {
+   "s": 574.2333333333333,
+   "m": 7800.390808105469,
+   "kmh": 48.902432650803426
+  }
+ }
+}
