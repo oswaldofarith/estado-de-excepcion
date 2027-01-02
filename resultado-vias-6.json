@@ -1,0 +1,22 @@
+{
+ "parte": "vias-6",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 118",
+   "ok": false,
+   "extra": "{\"i\":118,\"n\":\"Guillermo Pareja Rolando\",\"id\":\"metro\",\"dir\":1,\"L\":113.6,\"s\":28.23,\"seg\":28.23,\"d\":113.5,\"en\":1,\"dy\":0.07,\"v\":0.81,\"choques\":0,\"fuerte\":0,\"atasco\":7,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-1294.38,\"z\":-4106.41,\"dano\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
