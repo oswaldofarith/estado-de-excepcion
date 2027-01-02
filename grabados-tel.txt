@@ -1,0 +1,30 @@
+ok    [tel] antes de empezar a jugar no se baja ningún sonido 
+nota  [tel] la calle sola, a la 1 de la mañana {"rms":-43.5,"max":-33.7,"pico":0.11}
+ok    [tel] choque 5: grabado -22.1 dB (pico 0.55) · fabricado -25.4 dB (pico 0.34)
+ok    [tel] choque 10: grabado -17.7 dB (pico 0.54) · fabricado -20.7 dB (pico 0.71)
+ok    [tel] choque 20: grabado -12.2 dB (pico 1.11) · fabricado -17.5 dB (pico 0.89)
+ok    [tel] explosión a 10 m: grabado -5.8 dB (pico 1.09) · fabricado -5.7 dB (pico 2.18)
+ok    [tel] explosión a 250 m: grabado -24.1 dB (pico 0.21) · fabricado -30.6 dB (pico 0.1)
+ok    [tel] puñete: grabado -23.1 dB (pico 0.64) · fabricado -28.1 dB (pico 0.28)
+ok    [tel] puñete fuerte: grabado -21.7 dB (pico 0.85) · fabricado -24.1 dB (pico 0.38)
+ok    [tel] bloqueo: grabado -26.8 dB (pico 0.85) · fabricado -32.8 dB (pico 0.16)
+ok    [tel] golpe al aire: grabado -32.1 dB (pico 0.26) · fabricado -55 dB (pico 0.03)
+ok    [tel] caída: grabado -21.9 dB (pico 0.64) · fabricado -35.4 dB (pico 0.14)
+ok    [tel] frenada: grabado -27.6 dB (pico 0.17) · fabricado -37.8 dB (pico 0.05)
+ok    [tel] pelea {"ok":true,"rms":-23.4,"max":-19.1,"pico":0.47}
+ok    [tel] persecución {"ok":true,"rms":-20.8,"max":-18.8,"pico":0.59}
+ok    [tel] fondo de día {"ok":true,"cual":"dia","rms":-35.7,"max":-31.3,"pico":0.1}
+ok    [tel] fondo de tarde {"ok":true,"cual":"tarde","rms":-33.3,"max":-27.6,"pico":0.13}
+ok    [tel] fondo de noche {"ok":true,"cual":"noche","rms":-35.3,"max":-30.4,"pico":0.12}
+nota  [tel] radio {"ok":true,"idx":0,"rms":-16,"max":-11.8,"pico":0.5}
+nota  [tel] radio durante la pelea {"ok":true,"callada":true,"rms":-88.9,"max":-83.5,"pico":0}
+ok    [tel] gente alrededor {"ok":true,"rms":-28.4,"max":-26.2,"pico":0.15}
+ok    [tel] gente: uuh {"ok":true,"rms":-20.1,"max":-16.7,"pico":0.59}
+ok    [tel] gente: grito {"ok":true,"rms":-16.7,"max":-13.4,"pico":0.71}
+ok    [tel] gente: panico {"ok":true,"rms":-21.4,"max":-19.8,"pico":0.4}
+ok    [tel] discoteca electro: suena la grabada, con luces {"ok":true,"estilo":"electro","grabado":{"rms":-14.7,"max":-11.8,"pico":0.72},"luz":1,"cerca":0.89,"ganancia":0.354,"fabricado":{"rms":-18.3,"max":-15.8,"pico":1.02}}
+ok    [tel] discoteca dembow: suena la grabada, con luces {"ok":true,"estilo":"dembow","grabado":{"rms":-15.6,"max":-11.7,"pico":0.88},"luz":1,"cerca":0.89,"ganancia":0.354,"fabricado":{"rms":-18.2,"max":-12.4,"pico":1.28}}
+nota  [tel] lo que bajó gente carro explosion golpes m-pelea m-persecucion m-dia m-tarde m-noche m-pelea m-house m-perreo
+ok    [tel] sin errores en la consola 
+
+todo bien
