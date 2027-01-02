@@ -866,6 +866,63 @@
   ],
   "nota": "El mismo camión con el Cat 3208 menos potente, 177 hp y 540 Nm. El tanque, medido en la lámina, guarda unos 5000 litros; el peso vacío y el giro son estimados."
  },
+ "m_hino_dutro_furgon": {
+  "version": "Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con furgón de aluminio",
+  "fuentes": [
+   "https://hinoperu.com.pe/sites/default/files/2025-02/spec-dutron-4-ton.pdf",
+   "https://media.toyota.com.ar/3c337704-246a-401e-9a4f-b31ab586e2e5.pdf",
+   "https://ecuador.patiotuerca.com/autos-nuevos/hino/dutro-city"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "Chasis de 2480 kg y peso bruto de 6500 kg de la Dutro de 4 toneladas (Hino Perú), más unos 600 kg de furgón; pendiente de 44,4 % (Hino Argentina). La City de Ecuador trae 109 hp y 314 Nm."
+ },
+ "m_hino_dutro_gas": {
+  "version": "Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula para cilindros de gas",
+  "fuentes": [
+   "https://hinoperu.com.pe/sites/default/files/2025-02/spec-dutron-4-ton.pdf",
+   "https://media.toyota.com.ar/3c337704-246a-401e-9a4f-b31ab586e2e5.pdf",
+   "https://ecuador.patiotuerca.com/autos-nuevos/hino/dutro-city"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "El mismo chasis con la jaula de tubo. Caben 198 cilindros de 15 kg en tres pisos; con parte de ellos vacíos pesan unas 4 toneladas, lo que la Dutro carga de fábrica."
+ },
+ "m_hino_dutro_cerdos": {
+  "version": "Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula de dos pisos para cerdos",
+  "fuentes": [
+   "https://hinoperu.com.pe/sites/default/files/2025-02/spec-dutron-4-ton.pdf",
+   "https://media.toyota.com.ar/3c337704-246a-401e-9a4f-b31ab586e2e5.pdf",
+   "https://ecuador.patiotuerca.com/autos-nuevos/hino/dutro-city"
+  ],
+  "estimado": [
+   "a100",
+   "vmax",
+   "kg",
+   "carga",
+   "alto",
+   "giro",
+   "cgVacio",
+   "cgLleno"
+  ],
+  "nota": "El mismo chasis con la jaula de dos pisos. En la lámina van 18 chanchos, unas 2 toneladas."
+ },
  "m_chiva_fiestera": {
   "version": "Chiva sobre chasis Ford F-600 (V8 361) con carrocería abierta",
   "fuentes": [

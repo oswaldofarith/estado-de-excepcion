@@ -90,6 +90,19 @@ const LIST = [
     circles: [-1.85, 0, 1.85], cols: ['#cec8b6'], cabina: { piso: 0.98, x: 0.72, y: 1.45, d: 0.42 }, zonas: { oeste: 2.4, duran: 2, costa: 1.6, daule: 1.5, sur: 1.2, centro: 0.3, samborondon: 0.4 },
     man: { agarre: 0.7, giro: 0.95, volante: 0.66, inercia: 1.2, freno: 0.72, resorte: 0.52, barra: 0.28, peso: 0.05, cg: 0.9, r: 0.5, bajo: 0.44 },
     snd: { motor: 'v8d', p: 0.54, rough: 1.05, vol: 1.2, aire: 0.7, petardeo: 0.25, marchas: 5 } }],
+  // tres Hino Dutro de reparto, hechas de las láminas de Oswaldo (pipeline/hino-dutro): la misma cabina, blanca, con tres cajas
+  ['Hino Dutro furgón', 'p', 5.72, 2.14, 2.87, 1.1, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 27, acc: 7.2, mass: 2.2, note: 'de cajón metálico cerrado, para repartir mercadería',
+    circles: [-1.85, 0, 1.85], cols: ['#eceff2'], cabina: { piso: 0.88, x: 1.62, y: 1.30, d: 0.42 }, zonas: { centro: 1.5, sur: 1.3, duran: 1.2, samborondon: 0.9 },
+    man: { agarre: 0.84, giro: 1.02, volante: 0.84, inercia: 1.06, freno: 0.86, resorte: 0.72, barra: 0.5, peso: 0.05, cg: 0.82, r: 0.384, bajo: 0.36 },
+    snd: { motor: 'dl', p: 0.66, rough: 0.8, vol: 1.15, aire: 0.6, marchas: 6 } }],
+  ['Hino Dutro gas', 'p', 5.72, 2.14, 2.87, 0.9, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 5.4, mass: 2.9, note: 'con jaula de rejas, cargado de cilindros de gas',
+    circles: [-1.85, 0, 1.85], cols: ['#eceff2'], cabina: { piso: 0.88, x: 1.62, y: 1.30, d: 0.42 }, zonas: { sur: 1.7, oeste: 1.7, duran: 1.5, daule: 1.3, centro: 0.9, samborondon: 0.6 },
+    man: { agarre: 0.75, giro: 0.98, volante: 0.74, inercia: 1.15, freno: 0.76, resorte: 0.8, barra: 0.6, peso: 0.05, cg: 0.86, r: 0.384, bajo: 0.36 },
+    snd: { motor: 'dl', p: 0.6, rough: 0.9, vol: 1.2, aire: 0.65, marchas: 6 } }],
+  ['Hino Dutro cerdos', 'p', 5.72, 2.14, 2.87, 0.6, { d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 25, acc: 6, mass: 2.6, note: 'con jaula de dos pisos, llena de chanchos',
+    circles: [-1.85, 0, 1.85], cols: ['#eceff2'], cabina: { piso: 0.88, x: 1.62, y: 1.30, d: 0.42 }, zonas: { oeste: 1.8, costa: 2, daule: 2, duran: 1.8, sur: 0.8, centro: 0.4, samborondon: 0.4 },
+    man: { agarre: 0.76, giro: 0.98, volante: 0.76, inercia: 1.12, freno: 0.79, resorte: 0.5, barra: 0.25, peso: 0.05, cg: 0.88, r: 0.384, bajo: 0.36 },
+    snd: { motor: 'dl', p: 0.63, rough: 0.9, vol: 1.15, aire: 0.6, marchas: 6 } }],
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
@@ -186,7 +199,7 @@ const LIST = [
 ];
 
 // Los colores con que puede salir un modelo: los que se le escogieron en el panel de administración, los de la fábrica (colores.js)
-// o los de su lámina (cols: la F-600, la chiva, las Kodiak y las dos Datsun de trabajo). Cada uno con su peso: cuántas veces sale.
+// o los de su lámina (cols: la F-600, la chiva, las Kodiak, las Hino Dutro y las dos Datsun de trabajo). Cada uno con su peso: cuántas veces sale.
 const GRIS = [['', '#b9bec3']];
 function paleta(id) {
   const t = CAR_TYPES[id], suyos = !(t && t.sinPintar) && adminPrefs.colors(id);
@@ -331,7 +344,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_hino_dutro_furgon', 'm_hino_dutro_gas', 'm_hino_dutro_cerdos', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_chevrolet_c10_silverado'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;

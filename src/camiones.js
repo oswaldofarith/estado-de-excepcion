@@ -1,5 +1,5 @@
-// Los camiones viejos de la calle, la Ford F-600, la chiva fiestera y las tres Chevrolet Kodiak, en su versión de cajas: es la que se ve
-// mientras baja su modelo de verdad (car3d.js; los arman pipeline/f600-chiva y pipeline/kodiak) y de la que salen los trozos que saltan en un choque. Adelante es +X.
+// Los camiones viejos de la calle, la Ford F-600, la chiva fiestera, las tres Chevrolet Kodiak y las tres Hino Dutro, en su versión de cajas: es la que se ve
+// mientras baja su modelo de verdad (car3d.js; los arman pipeline/f600-chiva, pipeline/kodiak y pipeline/hino-dutro) y de la que salen los trozos que saltan en un choque. Adelante es +X.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 
@@ -11,7 +11,9 @@ const CHIVA = { xf: 2.918, xt: -1.638, r: 0.473, z: 0.9, faro: [3.78, 1.135, 0.7
 // las Kodiak: zf y zt, dónde van las ruedas de adelante y las de atrás (la 4x4 las lleva simples)
 const KODIAK = { xf: 1.999, xt: -1.513, r: 0.5, zf: 1.075, zt: 0.93, faro: [2.73, 1.42, 0.72] };
 const K4X4 = { ...KODIAK, zt: 1.075, simple: true, cola: [-2.76, 1.235, 1.07] }, VOLQUETA = { ...KODIAK, cola: [-2.69, 1.63, 1.158] }, TANQUERO = { ...KODIAK, cola: [-2.24, 0.8, 0.67] };
-const DE = { f600: F600, chiva: CHIVA, kodiak4x4: K4X4, volqueta: VOLQUETA, tanquero: TANQUERO };
+// las Hino Dutro: la cabina encima del motor, sin trompa
+const DUTRO = { xf: 1.696, xt: -1.202, r: 0.384, zf: 0.865, zt: 0.765, faro: [2.69, 0.86, 0.74], cola: [-2.72, 0.62, 0.82] };
+const DE = { 'dutro-furgon': DUTRO, 'dutro-gas': DUTRO, 'dutro-cerdos': DUTRO, f600: F600, chiva: CHIVA, kodiak4x4: K4X4, volqueta: VOLQUETA, tanquero: TANQUERO };
 const dos = (fn) => { fn(1); fn(-1); };
 
 // cual: una de DE; lejos: sin los detalles chicos
@@ -61,6 +63,20 @@ export function camion(cual, color, lejos = false) {
     dos((s) => { caja(-1.17, 1.08, s * 1.14, 2.7, 0.1, 0.16, '#7a5240'); caja(-2.3, 0.72, s * 0.95, 0.03, 0.7, 0.5, CELESTE); });
     if (!lejos) { dos((s) => caja(-2.62, 1.6, s * 0.2, 0.04, 1.5, 0.04, '#8d9599')); for (const y of [1.1, 1.4, 1.7, 2.0]) caja(-2.62, y, 0, 0.04, 0.04, 0.4, '#8d9599'); }
     caja(-2.66, 0.86, 0, 0.36, 0.16, 0.16, '#8d9599');
+  } else if (T === DUTRO) {
+    const ALU = '#b9bec2', TUBO = cual === 'dutro-gas' ? '#e4e7ea' : '#b2b6ba', x0 = -2.76, x1 = 1.1, xm = (x0 + x1) / 2, L = x1 - x0;
+    caja(-0.1, 0.6, 0, 5.2, 0.18, 0.8, NEGRO); caja(-2.62, 0.5, 0, 0.1, 0.12, 2.0, NEGRO);
+    caja(1.98, 1.0, 0, 1.4, 0.76, 1.94, color); caja(1.94, 2.13, 0, 1.2, 0.14, 1.76, color); caja(1.94, 1.72, 0, 1.28, 0.7, 1.84, VIDRIO); // la cabina
+    caja(2.7, 0.96, 0, 0.04, 0.2, 1.3, '#3a3d40'); caja(2.72, 0.6, 0, 0.16, 0.26, 1.96, color);
+    if (!lejos) dos((s) => { for (const x of [1.34, 2.5]) caja(x, 1.72, s * 0.91, 0.1, 0.7, 0.06, color); caja(2.62, 1.55, s * 1.15, 0.08, 0.36, 0.17, NEGRO); });
+    caja(xm, 0.86, 0, L, 0.1, 2.12, cual === 'dutro-gas' ? '#4b4e52' : ALU);
+    if (cual === 'dutro-furgon') { caja(xm, 1.88, 0, L, 1.96, 2.12, '#dfe2e4'); if (!lejos) for (const y of [0.94, 2.83]) caja(xm, y, 0, L + 0.03, 0.08, 2.14, ALU); }
+    else { // la jaula y lo que lleva adentro
+      dos((s) => { for (const y of [1.3, 1.75, 2.2, 2.82]) caja(xm, y, s * 1.04, L, 0.05, 0.05, TUBO); for (let i = 0; i < (lejos ? 2 : 7); i++) caja(x0 + 0.04 + (i * (L - 0.08)) / (lejos ? 1 : 6), 1.88, s * 1.04, 0.06, 1.96, 0.06, TUBO); });
+      for (const x of [x0 + 0.03, x1 - 0.03]) for (const y of [1.3, 1.75, 2.2, 2.82]) caja(x, y, 0, 0.05, 0.05, 2.1, TUBO);
+      if (cual === 'dutro-gas') caja(xm, 1.67, 0, L - 0.28, 1.5, 1.88, '#c98420');
+      else { caja(xm, 1.88, 0, L, 0.08, 2.08, TUBO); for (const y of [1.28, 2.24]) for (const x of lejos ? [-0.83] : [-2.1, -1.3, -0.5, 0.4]) caja(x, y, 0, lejos ? 3.2 : 0.52, 0.4, 1.7, '#d8a89a'); }
+    }
   } else if (cual === 'f600') {
     morro(1.62, 3.3, 0.3, 2.44);
     caja(-1.62, 1.06, 0, 3.5, 0.12, 2.36, MADERA); // el cajón de madera, vacío
