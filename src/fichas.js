@@ -99,6 +99,7 @@ export const REAL = {
   m_lada_niva: ['VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora, 1977-1993', 'clasico', 132, 23, 78, 120, 1150, '4', 5.5, 58, ''],
   m_toyota_land_cruiser_fj40: ['FJ40 techo duro, 2F 4.2 gasolina de 6 cilindros, MT 4 velocidades, 4x4 con reductora, 1975-1978', 'clasico', 130, 20, 135, 271, 1710, '4', 5.3, 0, 'ap'],
   m_jeep_cj_5_v8: ['CJ-5 de 1977, V8 304 (5.0) gasolina, MT 3 velocidades, 4x4 con reductora', 'clasico', 140, 12.5, 121, 296, 1209, '4', 5, 0, 'vankp'],
+  m_chevrolet_blazer_k5: ['Blazer K5 Silverado V10, 350 V8 5.7 gasolina, 4x4 con reductora, 1987', 'clasico', 160, 10.3, 210, 407, 1986, '4', 6, 0, 'vngp'],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
   m_suzuki_forsa_1: ['1.0 G10 gasolina MT, 1986-1988', 'clasico', 145, 15.9, 49, 75, 670, 'D', 0, 0, ''],
   m_kia_pregio: ['2.7 diésel MT, 1997-2004', 'van', 140, 22, 82, 172, 1774, 'T', 0, 0, 'a'],
@@ -154,6 +155,7 @@ const AJUSTE = {
   m_lada_niva: { cg: 44, agarre: 1.04, freno: 7.9, pend: 88, giro: 4.7 }, // siempre en las cuatro y con reductora: despacio, trepa casi todo
   m_toyota_land_cruiser_fj40: { cg: 47, agarre: 0.95, freno: 8.6, pend: 94, giro: 4.9 }, // alto, pesado y de tambores; en la baja trepa más que ninguno
   m_jeep_cj_5_v8: { cg: 42, agarre: 0.92, freno: 8.2, pend: 92, giro: 4.4 }, // corto, liviano y con fuerza de sobra: dobla cerrado, salta y trepa casi como el FJ40
+  m_chevrolet_blazer_k5: { cg: 64, agarre: 0.96, freno: 8.4, pend: 92, giro: 5.5, acel: 125 }, // levantada y con llantas de barro: mucha fuerza, pero alta y pesada
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas

@@ -14,7 +14,7 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 71) fail('el listado no cuadra (deberían ser 71, con el Jeep CJ-5 V8, las tres Datsun 1200, el Chevrolet Impala 64, el Toyota Land Cruiser FJ40, el Ford Mustang GT, el Lada Niva, la Ford F-600, la chiva fiestera, las tres Chevrolet Kodiak, los dos Chevrolet Vitara, los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
+if (MODELS.length !== 72) fail('el listado no cuadra (deberían ser 72, con el Jeep CJ-5 V8, la Chevrolet Blazer K5, las tres Datsun 1200, el Chevrolet Impala 64, el Toyota Land Cruiser FJ40, el Ford Mustang GT, el Lada Niva, la Ford F-600, la chiva fiestera, las tres Chevrolet Kodiak, los dos Chevrolet Vitara, los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio, la SWM G01 y el VW Escarabajo)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata', 'Ceibo Chongón']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 

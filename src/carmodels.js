@@ -153,6 +153,12 @@ const LIST = [
     man: { agarre: 0.72, giro: 1.12, volante: 0.95, inercia: 0.82, freno: 0.78, rolido: 2.2, resorte: 0.8, rebota: 1.6, subida: 0.28, traccion: 1, peso: 0.08, cg: 0.38, r: 0.4, bajo: 0.37 },
     abierto: { seat: { x: -0.42, d: 0.39, y: 1.095 }, floor: 0.7, talla: 0.87, tronco: -0.1, paso: { x: -0.06 }, pies: { L: { x: 0.2, d: 0.12 }, R: { x: 0.22, d: 0.12 } }, marco: { x: 0.16, y: 1.42, d: 0.7 },
       volante: { c: [-0.049, 1.3, -0.39], eje: [0.799, -0.601, 0], r: 0.178 }, toma: { alto: 0.35, atras: 0.075, fuera: 0.02, baja: 0.03, palma: 0.02 } }, note: 'descapotado de 1977, V8 y 4x4 con reductora' }],
+  // La Chevrolet Blazer K5 Silverado de 1987, V8 5.7, hecha con la lámina de Oswaldo (pipeline/chevrolet-blazer-k5): levantada, con llantas de
+  // barro. Empuja mucho desde abajo y trepa, pero es alta, pesada y de ejes rígidos: se ladea y frena largo. Su manejo sale de src/fichas.js.
+  // El color de fábrica va en la banda del medio; arriba y abajo es negra, con la línea roja, en todas.
+  ['Chevrolet Blazer K5', 'u', 4.69, 2.01, 2.06, 1.2, { v8: 1, box: 1, raro: 1, lejos: 1, max: 38, acc: 10.5, mass: 1.34, snd: { motor: 'v8v', p: 0.7, rough: 0.2, cruce: 1, vol: 1.14, brillo: 0.84, aire: 1, petardeo: 0.12, marchas: 4, barro: 1 },
+    zonas: { costa: 2, samborondon: 1.6, daule: 1.5, duran: 1.2, oeste: 1.1, centro: 0.6, sur: 0.8 },
+    man: { agarre: 0.7, giro: 0.95, volante: 0.8, inercia: 1.12, freno: 0.78, rolido: 2.5, resorte: 0.8, rebota: 2.4, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.5, r: 0.4425, bajo: 0.42 }, note: 'clásica de 1987, V8 5.7 y 4x4, levantada' }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -300,7 +306,7 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
 // (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire;
-// cruce: 1, el V8 de cigüeñal cruzado (el Mustang, el Impala y el Jeep), que gorgotea.
+// cruce: 1, el V8 de cigüeñal cruzado (el Mustang, el Impala, el Jeep y la Blazer), que gorgotea.
 // barro: 1, llantas de lodo, que rugen y zumban al rodar. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
@@ -320,7 +326,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

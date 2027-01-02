@@ -1481,6 +1481,23 @@
     {"nombre": "Verde Loden metálico", "codigo": "7L", "hex": "#36493a", "tono": "nombre"},
     {"nombre": "Azul pálido", "codigo": "7D", "hex": "#8fb0c4", "tono": "nombre"},
     {"nombre": "Café hoja de roble", "codigo": "7E", "hex": "#5a3d29", "tono": "nombre"}
+    ]
+   },
+  "m_chevrolet_blazer_k5": {
+   "version": "Chevrolet Blazer K5 Silverado, 1987",
+   "mercado": "Estados Unidos (carta de las camionetas Chevrolet; no se encontró una de Ecuador)",
+   "lista": "parcial",
+   "nota": "Colores de fábrica de las camionetas Chevrolet de 1987, con su código. La plata es la de la lámina de Oswaldo; la carta no da el tono de los demás, así que va aproximado por el nombre. El color va en la banda del medio: el negro de arriba y de abajo, la línea roja y el techo de fibra son iguales en todas, como en la lámina.",
+   "fuentes": ["https://www.paintscratch.com/touch_up_paint/Chevrolet/1987-Chevrolet-C10-C30-Series.html"],
+   "tonos": [
+    {"nombre": "Plata metalizado", "codigo": "96", "hex": "#8e9397", "tono": "lámina"},
+    {"nombre": "Blanco", "codigo": "12", "hex": "#eceae4", "tono": "nombre"},
+    {"nombre": "Azul claro metalizado", "codigo": "21", "hex": "#7e9bb3", "tono": "nombre"},
+    {"nombre": "Azul Huron oscuro metalizado", "codigo": "30", "hex": "#24354f", "tono": "nombre"},
+    {"nombre": "Rojo vivo", "codigo": "72", "hex": "#b3201f", "tono": "nombre"},
+    {"nombre": "Granate metalizado", "codigo": "95", "hex": "#6b1b24", "tono": "nombre"},
+    {"nombre": "Verde Woodland", "codigo": "46", "hex": "#304b38", "tono": "nombre"},
+    {"nombre": "Café claro (Tan)", "codigo": "61", "hex": "#bca37a", "tono": "nombre"}
    ]
   },
   "m_suzuki_forsa_1_tuneado": {
