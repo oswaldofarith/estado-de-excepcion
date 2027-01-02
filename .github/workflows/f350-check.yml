@@ -116,7 +116,7 @@ jobs:
           - { n: loma-joya, c: "f350 loma", parte: "-4460,-15500" }
           - { n: loma-azul, c: "f350 loma", parte: "-8380,-2920" }
           - { n: calle-daule, c: "f350 calle", parte: "-1865,-2130" }
-          - { n: sonido, c: "sonido" }
+          - { n: sonido, c: sonido, m: 1 }
           - { n: manejo, c: "manejo juego" }
           - { n: misiones-pc, c: missions, m: 1, a: pc }
           - { n: misiones-tel, c: missions, m: 1, a: tel }
