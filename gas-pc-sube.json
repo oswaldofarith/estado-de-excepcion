@@ -1,0 +1,20 @@
+{
+ "parte": "sube",
+ "op": [
+  "gas"
+ ],
+ "pruebas": [
+  {
+   "n": "se sube por la puerta y se baja al lado",
+   "ok": true,
+   "extra": "{\"empieza\":true,\"subio\":true,\"bajo\":true,\"al\":[1.75,-2.07]}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
