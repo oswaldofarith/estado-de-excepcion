@@ -7,12 +7,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Jeep CJ-5 V8\",\"sub\":\"SUV · V8 · descapotado de 1977, V8 y 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#f57c14\",\"chips\":10,\"calle\":[\"#f57c14\",\"#b3201c\",\"#36493a\",\"#efbf22\",\"#1f58a6\",\"#b99f76\",\"#8fb0c4\",\"#e9e8e1\",\"#0c0d0e\",\"#5a3d29\"],\"sale\":16}"
+   "extra": "{\"n\":1,\"cur\":\"Jeep CJ-5 V8\",\"sub\":\"SUV · V8 · descapotado de 1977, V8 y 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#f57c14\",\"chips\":10,\"calle\":[\"#b3201c\",\"#b99f76\",\"#efbf22\",\"#f57c14\",\"#1f58a6\",\"#e9e8e1\",\"#36493a\",\"#0c0d0e\",\"#8fb0c4\",\"#5a3d29\"],\"sale\":20}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Jeep CJ-5 V8\",\"sub\":\"SUV · V8 · descapotado de 1977, V8 y 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#f57c14\",\"chips\":10,\"calle\":[\"#f57c14\",\"#b3201c\",\"#36493a\",\"#efbf22\",\"#1f58a6\",\"#b99f76\",\"#8fb0c4\",\"#e9e8e1\",\"#0c0d0e\",\"#5a3d29\"],\"sale\":16}"
+   "extra": "{\"n\":1,\"cur\":\"Jeep CJ-5 V8\",\"sub\":\"SUV · V8 · descapotado de 1977, V8 y 4x4 con reductora\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#f57c14\",\"chips\":10,\"calle\":[\"#b3201c\",\"#b99f76\",\"#efbf22\",\"#f57c14\",\"#1f58a6\",\"#e9e8e1\",\"#36493a\",\"#0c0d0e\",\"#8fb0c4\",\"#5a3d29\"],\"sale\":20}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",
