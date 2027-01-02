@@ -73,6 +73,8 @@ const D = {
     forma: { cl: 0.42, belt: 1.2, hoodFront: 1.2, noseTop: 1.1, deckY: 1.2, xf: 0.42, roofF: 0.14, roofR: -0.95, xr: -1.1, fxw: 1.2165, rxw: -0.9045, r: 0.4 } },
   'Chevrolet Blazer K5': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', flares: 1, chrome: 1, step: 1,
     forma: { cl: 0.5, faceLo: 0.66, belt: 1.47, hoodFront: 1.34, noseTop: 1.26, deckY: 1.47, xf: 1.05, roofF: 0.5, roofR: -1.95, xr: -2.2, fxw: 1.5016, rxw: -1.1977, r: 0.4425 } },
+  'Chevrolet C10 Silverado': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', chrome: 1,
+    forma: { belt: 1.14, hoodFront: 1.06, noseTop: 1.0, deckY: 1.1, xf: 0.92, roofF: 0.42, roofR: -0.22, xr: -0.36, fxw: 1.6299, rxw: -1.3551, r: 0.3655 } },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-350': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', flares: 1, chrome: 1, step: 1,
     forma: { cl: 0.5, faceLo: 0.66, belt: 1.42, hoodFront: 1.36, noseTop: 1.28, deckY: 1.42, xf: 1.75, roofF: 1.15, roofR: -0.45, xr: -0.66, fxw: 2.2911, rxw: -1.9859, r: 0.4445 } },

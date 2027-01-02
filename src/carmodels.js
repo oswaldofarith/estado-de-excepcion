@@ -178,6 +178,12 @@ const LIST = [
   ['Ford F-350', 'p', 6.52, 2.03, 2.08, 0.9, { d: 1, raro: 1, lejos: 1, max: 32, acc: 8, mass: 2.1, snd: { motor: 'psd', p: 0.66, rough: 0.6, vol: 1.2, aire: 1, marchas: 4, barro: 1 },
     zonas: { costa: 1.8, daule: 1.8, duran: 1.5, oeste: 1.3, samborondon: 1, sur: 0.8, centro: 0.4 },
     man: { agarre: 0.68, giro: 0.92, volante: 0.72, inercia: 1.2, freno: 0.72, rolido: 2.2, resorte: 0.75, rebota: 2.2, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.55, r: 0.4445, bajo: 0.42 }, note: 'doble cabina y balde largo de 1994, 7.3 turbodiésel y 4x4, levantada' }],
+  // La Chevrolet C10 Silverado de 1979, V8 350, hecha con la lámina de Oswaldo (pipeline/chevrolet-c10): cabina simple, balde corto vacío, bajada
+  // y con llantas anchas de cinco brazos. El V8 va adelante y empuja atrás, donde casi no pesa: bien pegada, pero a fondo en la curva se va de cola.
+  // Su manejo sale de src/fichas.js. El color de fábrica va arriba y abajo; la banda plateada es igual en todas.
+  ['Chevrolet C10 Silverado', 'p', 4.86, 2.02, 1.69, 0.9, { cs: 1, v8: 1, raro: 1, lejos: 1, max: 40, acc: 11, mass: 1.12, note: 'clásica de 1979, V8 350, bajada y de tracción trasera', zonas: { costa: 1.6, samborondon: 1.4, daule: 1.4, duran: 1.3, sur: 1.2, oeste: 1, centro: 0.9 },
+    man: { agarre: 0.94, giro: 0.98, volante: 0.94, inercia: 1.08, freno: 0.86, rolido: 1.05, resorte: 1.05, comprime: 1.1, rebota: 1.6, barra: 0.9, subida: 0.17, traccion: 0, delante: 1.02, atras: 0.95, peso: 0.07, cg: 0.38, r: 0.3655, bajo: 0.22 },
+    snd: { motor: 'v8v', p: 0.72, rough: 0.18, cruce: 1, vol: 1.12, brillo: 0.9, aire: 1, petardeo: 0.16, marchas: 3 } }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -325,7 +331,7 @@ for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer
 // queda como el de su clase: p tono (1; más alto, más agudo) y rough aspereza (0 a 1); y, todos con 1 = igual, vol volumen,
 // brillo cuánto se oyen los agudos (el escape abierto) y aire la toma de aire; marchas cuántos cambios tiene (6), y petardeo
 // (0 a 1) si el escape truena al soltar el acelerador; boxer: 1, el de cuatro cilindros planos enfriado por aire;
-// cruce: 1, el V8 de cigüeñal cruzado (el Mustang, el Impala, el Jeep y la Blazer), que gorgotea.
+// cruce: 1, el V8 de cigüeñal cruzado (el Mustang, el Impala, el Jeep, la Blazer y la C10), que gorgotea.
 // barro: 1, llantas de lodo, que rugen y zumban al rodar. Lo toca audio.js.
 function sound(m) {
   if (m.ev) return { ev: 1, p: m.L > 4.6 ? 0.85 : 1 };
@@ -345,7 +351,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_hino_dutro_furgon', 'm_hino_dutro_gas', 'm_hino_dutro_cerdos', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_ford_f_350'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_ford_f_350', 'm_chevrolet_c10_silverado'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

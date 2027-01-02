@@ -699,6 +699,20 @@
   ],
   "nota": "Del motor: 210 hp a 3000, 425 lb-pie (576 Nm) a 2000 y corte cerca de 3400 rpm, de DieselHub; el Power Stroke entró a mitad del año 1994. De la camioneta (Edmunds, la de 1995, misma carrocería): 248,8 pulgadas de largo, 79 de ancho, 168,4 entre ejes, carga de 3565 lb (1617 kg). Estimados: el peso vacío (3110 kg, entre lo que dan el peso bruto menos la carga, 2556 kg, y lo que pesan los dueños las suyas en la báscula, unos 3300 kg); el 0 a 100 (unos 17 s, por una prueba de Banks a una F-250 de 1997 con el mismo motor: 0 a 60 mph en 15,8 s); la velocidad máxima, el giro y cuánto sube. La de la lámina va levantada y con llantas de barro: su alto (2,08 m) y sus llantas (89 cm) salen del dibujo."
  },
+ "m_chevrolet_c10_silverado": {
+  "version": "C10 Silverado de cabina simple y balde corto, 350 V8 5.7 gasolina, automática de 3 velocidades / 1979",
+  "fuentes": [
+   "https://www.cjponyparts.com/resources/1978-chevy-truck-specs",
+   "https://en.wikipedia.org/wiki/Chevrolet_C/K_(third_generation)"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "giro",
+   "pendiente"
+  ],
+  "nota": "Largo, ancho, entre ejes y peso (unas 3.615 lb vacía) de fábrica, los mismos de 1978. Las fuentes dan entre 155 y 175 hp y entre 225 y 275 lb-ft para el 350 de esos años, según el carburador y el estado: se tomó 165 hp y 270 lb-ft (366 Nm). No se encontró una prueba con la velocidad máxima, el 0 a 100 ni el giro: son estimados. La de la lámina va bajada y con llantas anchas: su alto (1,69 m) y el diámetro de sus llantas (73 cm) salen de la lámina, y por eso en el juego se ladea menos y dobla mejor que una de fábrica."
+  },
  "m_aymesa_andino": {
   "version": "1.256 cc gasolina MT 4 velocidades (GM BTV) / 1973-1976",
   "fuentes": [
