@@ -1,0 +1,32 @@
+{
+ "parte": "vias-6",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 46",
+   "ok": false,
+   "extra": "{\"i\":46,\"n\":\"\",\"id\":\"rig_p0\",\"dir\":-1,\"L\":133.74,\"s\":38.75,\"seg\":38.75,\"d\":131.62,\"en\":1,\"dy\":0.13,\"v\":0.04,\"choques\":0,\"fuerte\":0,\"atasco\":9,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-5737.91,\"z\":-5547.65,\"dano\":0}"
+  },
+  {
+   "n": "vía 110",
+   "ok": false,
+   "extra": "{\"i\":110,\"n\":\"Loja\",\"id\":\"rig_p0\",\"dir\":-1,\"L\":179.29,\"s\":47.85,\"seg\":47.86,\"d\":175.88,\"en\":1,\"dy\":0.15,\"v\":0.56,\"choques\":0,\"fuerte\":0,\"atasco\":12,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":113.69,\"z\":-892.05,\"dano\":0}"
+  },
+  {
+   "n": "vía 118",
+   "ok": false,
+   "extra": "{\"i\":118,\"n\":\"Guillermo Pareja Rolando\",\"id\":\"rig_p0\",\"dir\":1,\"L\":113.6,\"s\":34.72,\"seg\":34.72,\"d\":111.49,\"en\":1,\"dy\":0.13,\"v\":0.04,\"choques\":0,\"fuerte\":0,\"atasco\":8,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":-1292.83,\"z\":-4107.87,\"dano\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
