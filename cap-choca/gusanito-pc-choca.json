@@ -1,0 +1,23 @@
+{
+ "parte": "choca",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "choca de frente: empuja al otro, no se enreda ni se voltea",
+   "ok": true,
+   "extra": "{\"up\":1,\"rel\":0.06,\"gancho\":0,\"corrio\":14.29,\"dent\":false,\"dano\":0,\"barre\":0.43,\"cerca\":1.72,\"gente\":false,\"focos\":true}"
+  },
+  {
+   "n": "quemado se queda sin gente ni luces, y arreglado vuelve",
+   "ok": true,
+   "extra": "{\"up\":1,\"rel\":0.06,\"gancho\":0,\"corrio\":14.29,\"dent\":false,\"dano\":0,\"barre\":0.43,\"cerca\":1.72,\"gente\":false,\"focos\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

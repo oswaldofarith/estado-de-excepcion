@@ -1,0 +1,33 @@
+{
+ "parte": "lamina",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale con su modelo, sus vagones y su gente",
+   "ok": true,
+   "extra": "{\"listo\":true,\"tren\":{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]},\"tris\":110315,\"chofer\":true,\"lejos\":[[1,1,1,1],19206]}"
+  },
+  {
+   "n": "los vagones pisan la calle y van enganchados",
+   "ok": true,
+   "extra": "{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]}"
+  },
+  {
+   "n": "con su chofer",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "de lejos, el liviano",
+   "ok": true,
+   "extra": "[[1,1,1,1],19206]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

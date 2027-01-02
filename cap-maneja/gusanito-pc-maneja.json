@@ -1,0 +1,38 @@
+{
+ "parte": "maneja",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "tú en él, con su modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "lleno sale con ganas y los vagones lo siguen",
+   "ok": true,
+   "extra": "{\"gente\":33,\"ficha\":null,\"a30\":1.88,\"a50\":3.57,\"max\":62.09,\"tren\":{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]}}"
+  },
+  {
+   "n": "dobla con los vagones detrás, enganchados y sin cruzarse",
+   "ok": true,
+   "extra": "{\"rel\":0.68,\"gancho\":0,\"up\":1,\"doblando\":{\"gancho\":0,\"rel\":[0.57,0.6,0.53],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0.27,0,0]},\"vel\":29.15}"
+  },
+  {
+   "n": "en reversa no se cruza",
+   "ok": true,
+   "extra": "{\"rel\":0.47,\"atras\":16.69,\"tren\":{\"gancho\":0,\"rel\":[0,0,0],\"piso\":[0,0,0],\"pitch\":[0,0,0],\"vs\":[0,0,0]}}"
+  },
+  {
+   "n": "frena con todo el peso atrás",
+   "ok": true,
+   "extra": "{\"rel\":0,\"max\":46.9,\"s\":1.63,\"m\":10.62}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}

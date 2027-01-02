@@ -1,0 +1,54 @@
+{
+ "parte": "rend",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "arriba: no se dispara lo que cuesta",
+   "ok": true,
+   "extra": "{\"nada\":{\"calls\":156,\"tris\":442604,\"ms\":1135},\"el articulado\":{\"calls\":172,\"tris\":466537,\"ms\":1144},\"el gusanito\":{\"calls\":197,\"tris\":589110,\"ms\":1173}}"
+  },
+  {
+   "n": "detras: no se dispara lo que cuesta",
+   "ok": true,
+   "extra": "{\"nada\":{\"calls\":281,\"tris\":652289,\"ms\":1830},\"el articulado\":{\"calls\":295,\"tris\":681266,\"ms\":1899},\"el gusanito\":{\"calls\":320,\"tris\":804181,\"ms\":2145}}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 156,
+   "tris": 442604,
+   "ms": 1135
+  },
+  "arriba, el articulado": {
+   "calls": 172,
+   "tris": 466537,
+   "ms": 1144
+  },
+  "arriba, el gusanito": {
+   "calls": 197,
+   "tris": 589110,
+   "ms": 1173
+  },
+  "detras, nada": {
+   "calls": 281,
+   "tris": 652289,
+   "ms": 1830
+  },
+  "detras, el articulado": {
+   "calls": 295,
+   "tris": 681266,
+   "ms": 1899
+  },
+  "detras, el gusanito": {
+   "calls": 320,
+   "tris": 804181,
+   "ms": 2145
+  }
+ },
+ "fallas": 0
+}

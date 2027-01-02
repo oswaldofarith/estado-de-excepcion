@@ -7,17 +7,17 @@
   {
    "n": "el tráfico lo saca, uno a la vez, con su gente",
    "ok": true,
-   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":125.86,\"quieto\":126.02,\"peor\":122.1,\"max\":6.5,\"rel\":0.04,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":0,\"porque\":{\"blk\":{\"t\":\"propio\",\"driver\":null,\"d\":5.9,\"suyo\":null,\"stuck\":null},\"pega\":null,\"rel\":[0,0,0],\"calle\":\"Enrique Manuel Gómez\",\"en\":[-2812.42,-68.87]},\"sigue\":true}"
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":811.31,\"quieto\":4.78,\"peor\":4.75,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":9,\"sigue\":true}"
   },
   {
    "n": "pasea por el barrio sin trabarse y dobla las esquinas",
-   "ok": false,
-   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":125.86,\"quieto\":126.02,\"peor\":122.1,\"max\":6.5,\"rel\":0.04,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":0,\"porque\":{\"blk\":{\"t\":\"propio\",\"driver\":null,\"d\":5.9,\"suyo\":null,\"stuck\":null},\"pega\":null,\"rel\":[0,0,0],\"calle\":\"Enrique Manuel Gómez\",\"en\":[-2812.42,-68.87]},\"sigue\":true}"
+   "ok": true,
+   "extra": "{\"sale\":true,\"solo\":1,\"listo\":true,\"d\":811.31,\"quieto\":4.78,\"peor\":4.75,\"max\":6.5,\"rel\":1.12,\"gancho\":0,\"hunde\":-0.07,\"vuela\":0.07,\"abollado\":0,\"giros\":9,\"sigue\":true}"
   },
   {
    "n": "de tarde y de noche sale solo, pocas veces",
    "ok": true,
-   "extra": "{\"n\":27,\"otros\":1329,\"hora\":17.01}"
+   "extra": "{\"n\":26,\"otros\":1407,\"hora\":17.01}"
   },
   {
    "n": "sin errores en la consola",
@@ -26,5 +26,5 @@
   }
  ],
  "medidas": {},
- "fallas": 1
+ "fallas": 0
 }
