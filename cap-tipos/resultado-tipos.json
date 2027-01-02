@@ -1,0 +1,43 @@
+{
+ "parte": "tipos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "m_aymesa_condor (m_aymesa_condor)",
+   "ok": true,
+   "extra": "{\"id\":\"m_aymesa_condor\",\"y\":0.09,\"quieto\":0,\"d0\":0,\"con\":true,\"a\":1.97,\"vm\":39.68,\"giro\":0.5,\"y1\":0.09,\"s\":0.92,\"resto\":0.02,\"sano\":true,\"rear\":null,\"dano\":0,\"baja\":true,\"suelta\":true,\"rot\":0,\"motor\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "m_aymesa_condor": {
+   "id": "m_aymesa_condor",
+   "y": 0.09343647956848145,
+   "quieto": 0.000032147465886346295,
+   "d0": 0,
+   "con": true,
+   "a": 1.9666666666666666,
+   "vm": 39.67672614618723,
+   "giro": 0.5047054520248389,
+   "y1": 0.09419387578964233,
+   "s": 0.9166666666666666,
+   "resto": 0.01614075625704957,
+   "sano": true,
+   "rear": null,
+   "dano": 0,
+   "baja": true,
+   "suelta": true,
+   "rot": 0,
+   "motor": true
+  }
+ }
+}

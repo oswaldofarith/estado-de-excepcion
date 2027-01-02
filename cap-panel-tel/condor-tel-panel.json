@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Aymesa Cóndor\",\"sub\":\"Sedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e2dcc8\",\"chips\":8,\"calle\":[\"#8a2027\",\"#245a99\",\"#e2dcc8\",\"#a9bd9c\",\"#151516\",\"#a98659\",\"#eeebdf\",\"#9db9cb\"],\"sale\":52}"
+  },
+  {
+   "n": "sale a la calle en sus colores",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Aymesa Cóndor\",\"sub\":\"Sedán · cupé ecuatoriano de 1980, liviano y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#e2dcc8\",\"chips\":8,\"calle\":[\"#8a2027\",\"#245a99\",\"#e2dcc8\",\"#a9bd9c\",\"#151516\",\"#a98659\",\"#eeebdf\",\"#9db9cb\"],\"sale\":52}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y también sale en ese",
+   "ok": true,
+   "extra": "{\"calle\":[\"#151516\",\"#245a99\",\"#8a2027\",\"#9db9cb\",\"#a98659\",\"#a9bd9c\",\"#e2dcc8\",\"#e8e4d8\",\"#eeebdf\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
