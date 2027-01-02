@@ -15,7 +15,7 @@
   {
    "n": "detras: se maneja y giran las ruedas",
    "ok": true,
-   "extra": "{\"vel\":17.89,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet C10 Silverado\",\"kind\":\"Motor V8\"}}"
+   "extra": "{\"vel\":18.27,\"y\":0.09,\"mia\":true,\"ruedas\":4,\"giran\":true,\"nombre\":{\"name\":\"Chevrolet C10 Silverado\",\"kind\":\"Motor V8\"}}"
   },
   {
    "n": "sin errores en la consola",

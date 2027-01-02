@@ -5,12 +5,12 @@
   {
    "n": "sale una vez, con su modelo y entre las hechas con Tripo",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Chevrolet C10 Silverado\",\"sub\":\"Camioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2a66a6\",\"chips\":8,\"calle\":[\"#2f4a37\",\"#4b4e52\",\"#2a66a6\",\"#6a1c22\",\"#17181a\",\"#c0a37a\",\"#ad2222\",\"#eceae3\"],\"sale\":35}"
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet C10 Silverado\",\"sub\":\"Camioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2a66a6\",\"chips\":8,\"calle\":[\"#4b4e52\",\"#2a66a6\",\"#6a1c22\",\"#2f4a37\",\"#c0a37a\",\"#ad2222\",\"#17181a\",\"#eceae3\"],\"sale\":37}"
   },
   {
    "n": "sale a la calle en sus colores",
    "ok": true,
-   "extra": "{\"n\":1,\"cur\":\"Chevrolet C10 Silverado\",\"sub\":\"Camioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2a66a6\",\"chips\":8,\"calle\":[\"#2f4a37\",\"#4b4e52\",\"#2a66a6\",\"#6a1c22\",\"#17181a\",\"#c0a37a\",\"#ad2222\",\"#eceae3\"],\"sale\":35}"
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet C10 Silverado\",\"sub\":\"Camioneta · V8 · clásica de 1979, V8 350, bajada y de tracción trasera\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2a66a6\",\"chips\":8,\"calle\":[\"#4b4e52\",\"#2a66a6\",\"#6a1c22\",\"#2f4a37\",\"#c0a37a\",\"#ad2222\",\"#17181a\",\"#eceae3\"],\"sale\":37}"
   },
   {
    "n": "con otro color en el panel, se pinta y también sale en ese",
