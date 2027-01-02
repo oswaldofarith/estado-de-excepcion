@@ -1500,6 +1500,24 @@
     {"nombre": "Café claro (Tan)", "codigo": "61", "hex": "#bca37a", "tono": "nombre"}
    ]
   },
+  "m_ford_f_350": {
+   "version": "Ford F-350 Crew Cab, 1994",
+   "mercado": "Estados Unidos (cartas de la F-350 y la F-150 de 1994; no se encontró una de Ecuador)",
+   "lista": "parcial",
+   "nota": "Colores de fábrica de las camionetas Ford de 1994, con su código. El rojo es el de la lámina de Oswaldo; las cartas no dan el tono exacto de los demás, así que van aproximados por el nombre. El color va en la banda del medio: lo blanco, la compuerta de aluminio, el balde y la cabina por dentro son iguales en todas, como en la lámina.",
+   "fuentes": ["https://www.automotivetouchup.com/touch-up-paint/ford/1994/f350/", "https://www.cjponyparts.com/resources/f150-paint-codes"],
+   "tonos": [
+    {"nombre": "Vermilion", "codigo": "E4 / EP", "hex": "#ba161a", "tono": "lámina"},
+    {"nombre": "Azul oscuro metalizado", "codigo": "KH", "hex": "#22304c", "tono": "nombre"},
+    {"nombre": "Azul Royal", "codigo": "LA", "hex": "#1f3f8c", "tono": "nombre"},
+    {"nombre": "Verde bosque oscuro", "codigo": "NA", "hex": "#1f3a2c", "tono": "nombre"},
+    {"nombre": "Verde esmeralda metalizado", "codigo": "PB", "hex": "#1c5a4a", "tono": "nombre"},
+    {"nombre": "Gris oscuro metalizado", "codigo": "MS", "hex": "#55585b", "tono": "nombre"},
+    {"nombre": "Platino metalizado", "codigo": "RC", "hex": "#9a9c99", "tono": "nombre"},
+    {"nombre": "Bronce Tucson", "codigo": "XD", "hex": "#7c5f43", "tono": "nombre"},
+    {"nombre": "Negro", "codigo": "UA / YC", "hex": "#121314", "tono": "nombre"}
+   ]
+  },
   "m_chevrolet_c10_silverado": {
    "version": "Chevrolet C10 Silverado, 1979",
    "mercado": "Estados Unidos (carta de las camionetas Chevrolet; no se encontró una de Ecuador)",

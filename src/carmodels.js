@@ -172,6 +172,12 @@ const LIST = [
   ['Chevrolet Blazer K5', 'u', 4.69, 2.01, 2.06, 1.2, { v8: 1, box: 1, raro: 1, lejos: 1, max: 38, acc: 10.5, mass: 1.34, snd: { motor: 'v8v', p: 0.7, rough: 0.2, cruce: 1, vol: 1.14, brillo: 0.84, aire: 1, petardeo: 0.12, marchas: 4, barro: 1 },
     zonas: { costa: 2, samborondon: 1.6, daule: 1.5, duran: 1.2, oeste: 1.1, centro: 0.6, sur: 0.8 },
     man: { agarre: 0.7, giro: 0.95, volante: 0.8, inercia: 1.12, freno: 0.78, rolido: 2.5, resorte: 0.8, rebota: 2.4, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.5, r: 0.4425, bajo: 0.42 }, note: 'clásica de 1987, V8 5.7 y 4x4, levantada' }],
+  // La Ford F-350 Crew Cab de balde largo de 1994, con el 7.3 turbodiésel, hecha con la lámina de Oswaldo (pipeline/ford-f350): larguísima,
+  // pesada y levantada. Empuja desde abajo como un camión chico, pero dobla abierto y frena largo. Su manejo sale de src/fichas.js.
+  // El color de fábrica va en la banda del medio; lo blanco de arriba y de abajo es igual en todas.
+  ['Ford F-350', 'p', 6.52, 2.03, 2.08, 0.9, { d: 1, raro: 1, lejos: 1, max: 32, acc: 8, mass: 2.1, snd: { motor: 'psd', p: 0.66, rough: 0.6, vol: 1.2, aire: 1, marchas: 4, barro: 1 },
+    zonas: { costa: 1.8, daule: 1.8, duran: 1.5, oeste: 1.3, samborondon: 1, sur: 0.8, centro: 0.4 },
+    man: { agarre: 0.68, giro: 0.92, volante: 0.72, inercia: 1.2, freno: 0.72, rolido: 2.2, resorte: 0.75, rebota: 2.2, subida: 0.2, traccion: 1, peso: 0.06, cg: 0.55, r: 0.4445, bajo: 0.42 }, note: 'doble cabina y balde largo de 1994, 7.3 turbodiésel y 4x4, levantada' }],
   // La Chevrolet C10 Silverado de 1979, V8 350, hecha con la lámina de Oswaldo (pipeline/chevrolet-c10): cabina simple, balde corto vacío, bajada
   // y con llantas anchas de cinco brazos. El V8 va adelante y empuja atrás, donde casi no pesa: bien pegada, pero a fondo en la curva se va de cola.
   // Su manejo sale de src/fichas.js. El color de fábrica va arriba y abajo; la banda plateada es igual en todas.
@@ -345,7 +351,7 @@ function sound(m) {
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_mustang_gt', 'm_chevrolet_impala_64', 'm_datsun_1200', 'm_datsun_1200_chatarrera', 'm_datsun_1200_cocos', 'm_ford_f_600', 'm_chiva_fiestera', 'm_chevrolet_kodiak_4x4', 'm_chevrolet_kodiak_volqueta', 'm_chevrolet_kodiak_tanquero', 'm_hino_dutro_furgon', 'm_hino_dutro_gas', 'm_hino_dutro_cerdos', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
-  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_chevrolet_c10_silverado'];
+  'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4', 'm_lada_niva', 'm_toyota_land_cruiser_fj40', 'm_jeep_cj_5_v8', 'm_chevrolet_blazer_k5', 'm_ford_f_350', 'm_chevrolet_c10_silverado'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

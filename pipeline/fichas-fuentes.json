@@ -681,6 +681,24 @@
   ],
   "nota": "Potencia (210 hp a 4000), peso (4379 lb), largo, ancho y entre ejes de fábrica. El 0 a 100 sale de la prueba de MotorWeek a la V1500 de 1989 con el mismo motor de 210 hp (0 a 60 mph en 9,7 s). No se encontraron el torque, la velocidad máxima, el giro ni cuánto sube: son estimados. La de la lámina va levantada y con llantas de barro: su alto (2,06 m) y el diámetro de sus llantas (89 cm) también son estimados, y por eso en el juego se ladea más y frena más largo que una de fábrica."
  },
+ "m_ford_f_350": {
+  "version": "F-350 Crew Cab 4x4 de balde largo, V8 7.3 turbodiésel Power Stroke / 1994-1995",
+  "fuentes": [
+   "https://www.dieselhub.com/powerstroke/7.3-power-stroke.html",
+   "https://www.edmunds.com/ford/f-350/1995/crew-cab/st-6955/features-specs",
+   "https://www.carspecs.us/cars/1995/ford/f-350/3366",
+   "https://www.off-road.com/trucks-4x4/review/gale-banks-engineering-power-stroke-diesel-powerpack-product-review-part-two-21061.html"
+  ],
+  "estimado": [
+   "vmax",
+   "a100",
+   "kg",
+   "giro",
+   "pendiente",
+   "carga"
+  ],
+  "nota": "Del motor: 210 hp a 3000, 425 lb-pie (576 Nm) a 2000 y corte cerca de 3400 rpm, de DieselHub; el Power Stroke entró a mitad del año 1994. De la camioneta (Edmunds, la de 1995, misma carrocería): 248,8 pulgadas de largo, 79 de ancho, 168,4 entre ejes, carga de 3565 lb (1617 kg). Estimados: el peso vacío (3110 kg, entre lo que dan el peso bruto menos la carga, 2556 kg, y lo que pesan los dueños las suyas en la báscula, unos 3300 kg); el 0 a 100 (unos 17 s, por una prueba de Banks a una F-250 de 1997 con el mismo motor: 0 a 60 mph en 15,8 s); la velocidad máxima, el giro y cuánto sube. La de la lámina va levantada y con llantas de barro: su alto (2,08 m) y sus llantas (89 cm) salen del dibujo."
+ },
  "m_chevrolet_c10_silverado": {
   "version": "C10 Silverado de cabina simple y balde corto, 350 V8 5.7 gasolina, automática de 3 velocidades / 1979",
   "fuentes": [
