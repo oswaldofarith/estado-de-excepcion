@@ -89,15 +89,19 @@ function revisa(v, donde, caja) {
     if (sale > FUERA) mal(v.type, `la tapa de ${n} se sale del faro`, sale, donde);
     if (lejos > 0.06) mal(v.type, `la tapa de ${n} queda fuera del carro`, lejos, donde);
     // cada pedazo del faro: tapado si es del lado roto, a la vista si es del sano
-    const zs = lamp.userData.shared || lamp.geometry; if (!zs.boundingBox) zs.computeBoundingBox();
+    // (el lado es el que tenía sin abollar: un golpe de costado empuja las luces del centro hacia el otro lado)
+    const S = lamp.userData.shared, O = S ? tris({ geometry: S, matrix: lamp.matrix, updateMatrix() {} }) : L;
     let vivo = 0, tapado = 0;
-    for (const t of L) {
-      const c = new THREE.Vector3().add(t[0]).add(t[1]).add(t[2]).divideScalar(3);
-      if (Math.min(t[0].z, t[1].z, t[2].z) < -0.02 && Math.max(t[0].z, t[1].z, t[2].z) > 0.02) continue; // cruza el centro: mitad y mitad
-      if (Math.abs(c.z) < 0.04) continue; // justo en el corte
-      const d = T.length ? dist(c, T, FUERA * 0.5) : 9;
-      if (roto[w][c.z > 0 ? 1 : 0]) vivo = Math.max(vivo, d); else if (d < 0.005) tapado = 1;
-    }
+    const centro = (t) => new THREE.Vector3().add(t[0]).add(t[1]).add(t[2]).divideScalar(3);
+    const deRoto = (t) => roto[w][centro(t).z > 0 ? 1 : 0], R = L.filter((_, i) => deRoto(O[i]));
+    L.forEach((t, i) => {
+      const o = O[i], z = o.map((q) => q.z);
+      if (Math.min(...z) < -0.02 && Math.max(...z) > 0.02) return; // cruza el centro: mitad y mitad
+      if (Math.abs(centro(o).z) < 0.02) return; // justo en el corte
+      const c = centro(t), d = T.length ? dist(c, T, FUERA * 0.5) : 9;
+      if (deRoto(o)) vivo = Math.max(vivo, d);
+      else if (d < 0.005 && dist(c, R, FUERA) > FUERA) tapado = 1; // si ahí mismo quedó empujada la luz rota, está bien
+    });
     if (vivo > FUERA) mal(v.type, `el faro roto de ${n} queda a la vista`, vivo, donde);
     if (tapado) mal(v.type, `tapa el faro sano de ${n}`, tapado, donde);
   }
