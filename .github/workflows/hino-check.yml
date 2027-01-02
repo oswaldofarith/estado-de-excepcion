@@ -123,6 +123,8 @@ jobs:
           - { n: civiles-panel, c: "civiles panel" }
           - { n: civiles-maneja, c: "civiles maneja" }
           - { n: manejo, c: "manejo juego" }
+          - { n: manejo-2, c: "manejo juego" } # a veces falla sola «frenado desde afuera», también en main: se repite
+          - { n: manejo-3, c: "manejo juego" }
           - { n: misiones, c: missions, a: pc, m: 1 }
           - { n: misiones-tel, c: missions, a: tel, m: 1 }
           - { n: guardar, c: save, m: 1 }
