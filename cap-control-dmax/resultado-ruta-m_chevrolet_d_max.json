@@ -1,0 +1,215 @@
+{
+ "parte": "ruta-m_chevrolet_d_max",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":62.33,\"len\":1007.64,\"d\":11.97,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.16,\"z\":-772.02,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":951.2,\"n\":3741,\"pico\":78.8}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3190.23,\"d\":658.62,\"avance\":0.65,\"dentro\":true,\"dano\":0.35,\"muerto\":false,\"el\":null,\"x\":-306.65,\"z\":-1360.52,\"sano\":true,\"level\":0,\"choques\":68,\"fuerte\":8,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[[14.6,16.6,0.15,\"moto_civil:-:1,m_chevrolet_aveo_tx:ai:0\",-581,-951],[11.8,10.9,0.03,\"m_deepal_s05:ai:0\",542,-881],[11.6,12.7,0.1,\"metro2_T4:ai:5\",525,-871],[9.7,9.4,0.06,\"m_deepal_s05:ai:0\",538,-879]],\"golpe\":0,\"ms\":3651.1,\"n\":15743,\"pico\":78.8,\"pega\":[6.4,15,-638,-1043]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":153.15,\"len\":2233.68,\"d\":11.82,\"avance\":0.99,\"dentro\":true,\"dano\":0.45,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.5,\"z\":-885.7,\"sano\":true,\"level\":0,\"choques\":91,\"fuerte\":12,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[[14.3,13.9,0.4,\"m_hyundai_ioniq_hybrid:ai:0\",-578,-905],[8.9,16.5,0.45,\"bus_urbano:ai:3\",-555,-811],[8.8,8.6,0.42,\"m_hyundai_ioniq_hybrid:ai:0\",-574,-899]],\"golpe\":0,\"ms\":5391.4,\"n\":24933,\"pico\":78.8,\"pega\":[8.9,41,-555,-811]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":82.42,\"len\":1124.4,\"d\":11.94,\"avance\":0.99,\"dentro\":true,\"dano\":0.46,\"muerto\":false,\"el\":null,\"x\":-306.82,\"z\":-275.73,\"sano\":true,\"level\":0,\"choques\":112,\"fuerte\":13,\"atasco\":3,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":6208.9,\"n\":29881,\"pico\":78.8,\"pega\":[7.2,36,-696,-940]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 62.333333333333336,
+   "len": 1007.6444702148438,
+   "d": 11.97027768144447,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.1614990234375,
+   "z": -772.0222778320312,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 951.1999999998079,
+   "n": 3741,
+   "pico": 78.80000000000291
+  },
+  "2": {
+   "s": 200,
+   "len": 3190.225830078125,
+   "d": 658.615951654395,
+   "avance": 0.6535211267605634,
+   "dentro": true,
+   "dano": 0.35,
+   "muerto": false,
+   "el": null,
+   "x": -306.6488037109375,
+   "z": -1360.51708984375,
+   "sano": true,
+   "level": 0,
+   "choques": 68,
+   "fuerte": 8,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     14.6,
+     16.6,
+     0.15,
+     "moto_civil:-:1,m_chevrolet_aveo_tx:ai:0",
+     -581,
+     -951
+    ],
+    [
+     11.8,
+     10.9,
+     0.03,
+     "m_deepal_s05:ai:0",
+     542,
+     -881
+    ],
+    [
+     11.6,
+     12.7,
+     0.1,
+     "metro2_T4:ai:5",
+     525,
+     -871
+    ],
+    [
+     9.7,
+     9.4,
+     0.06,
+     "m_deepal_s05:ai:0",
+     538,
+     -879
+    ]
+   ],
+   "golpe": 0,
+   "ms": 3651.0999999987253,
+   "n": 15743,
+   "pico": 78.80000000000291,
+   "pega": [
+    6.4,
+    15,
+    -638,
+    -1043
+   ]
+  },
+  "3": {
+   "s": 153.15,
+   "len": 2233.68310546875,
+   "d": 11.819686705575375,
+   "avance": 0.9932885906040269,
+   "dentro": true,
+   "dano": 0.45,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.5042724609375,
+   "z": -885.6956176757812,
+   "sano": true,
+   "level": 0,
+   "choques": 91,
+   "fuerte": 12,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     14.3,
+     13.9,
+     0.4,
+     "m_hyundai_ioniq_hybrid:ai:0",
+     -578,
+     -905
+    ],
+    [
+     8.9,
+     16.5,
+     0.45,
+     "bus_urbano:ai:3",
+     -555,
+     -811
+    ],
+    [
+     8.8,
+     8.6,
+     0.42,
+     "m_hyundai_ioniq_hybrid:ai:0",
+     -574,
+     -899
+    ]
+   ],
+   "golpe": 0,
+   "ms": 5391.399999999674,
+   "n": 24933,
+   "pico": 78.80000000000291,
+   "pega": [
+    8.9,
+    41,
+    -555,
+    -811
+   ]
+  },
+  "4": {
+   "s": 82.41666666666667,
+   "len": 1124.3956298828125,
+   "d": 11.943096582901166,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.46,
+   "muerto": false,
+   "el": null,
+   "x": -306.82415771484375,
+   "z": -275.7344665527344,
+   "sano": true,
+   "level": 0,
+   "choques": 112,
+   "fuerte": 13,
+   "atasco": 3,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 6208.899999999354,
+   "n": 29881,
+   "pico": 78.80000000000291,
+   "pega": [
+    7.2,
+    36,
+    -696,
+    -940
+   ]
+  },
+  "total": {
+   "s": 497.90000000000003,
+   "m": 7555.949035644531,
+   "kmh": 54.63228866905063
+  }
+ }
+}

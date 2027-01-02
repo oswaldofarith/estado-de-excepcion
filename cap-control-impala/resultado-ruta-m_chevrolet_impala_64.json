@@ -1,0 +1,255 @@
+{
+ "parte": "ruta-m_chevrolet_impala_64",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":61.7,\"len\":1007.64,\"d\":11.89,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.2,\"z\":-772.1,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1245.4,\"n\":3703,\"pico\":132.4}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3190.04,\"d\":1031.09,\"avance\":0.53,\"dentro\":true,\"dano\":0.56,\"muerto\":false,\"el\":null,\"x\":-630.85,\"z\":-1152.06,\"sano\":true,\"level\":0,\"choques\":440,\"fuerte\":18,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.3,13.9,0.2,\"m_deepal_s05:ai:0\",-106,-876],[14.8,12.7,0.51,\"m_dongfeng_z9:ai:0\",-609,-985],[14.5,16,0.06,\"m_chevrolet_aveo:ai:0\",331,-815],[11.6,9.8,0.35,\"m_deepal_s05:ai:0\",-207,-893],[11.3,9,0.55,\"m_dongfeng_z9:ai:0,bus_urbano:ai:12\",-632,-1022],[10.5,10.9,0.08,\"m_chevrolet_aveo:ai:0\",322,-819]],\"golpe\":0,\"ms\":4528.1,\"n\":15705,\"pico\":132.4,\"pega\":[11.3,12,-632,-1022]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":152.35,\"len\":1907.39,\"d\":11.81,\"avance\":0.99,\"dentro\":true,\"dano\":0.5,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.47,\"z\":-885.8,\"sano\":true,\"level\":0,\"choques\":516,\"fuerte\":36,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[14.3,12.1,0.07,\"m_deepal_s05:ai:0,moto_policia:-:9\",-663,-1048],[13.1,10.5,0.49,\"m_toyota_hilux:ai:0\",-554,-570],[11.6,9.8,0.12,\"m_deepal_s05:ai:0\",-658,-1022],[11.6,9.8,0.33,\"m_deepal_s05:ai:0\",-582,-912],[11.4,9.7,0.16,\"m_deepal_s05:ai:0\",-648,-999],[11.2,9.5,0.37,\"m_deepal_s05:ai:0\",-570,-890]],\"golpe\":0,\"ms\":6637.5,\"n\":24847,\"pico\":132.4,\"pega\":[13.1,14,-554,-570]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":85.23,\"len\":1123.79,\"d\":11.98,\"avance\":0.99,\"dentro\":true,\"dano\":0.52,\"muerto\":false,\"el\":null,\"x\":-307,\"z\":-275.36,\"sano\":true,\"level\":0,\"choques\":548,\"fuerte\":37,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":7768,\"n\":29964,\"pico\":132.4,\"pega\":[7.7,49,-454,-307]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 61.7,
+   "len": 1007.6444702148438,
+   "d": 11.886761670751238,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.195068359375,
+   "z": -772.0978393554688,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1245.4000000002852,
+   "n": 3703,
+   "pico": 132.39999999999418
+  },
+  "2": {
+   "s": 200,
+   "len": 3190.037353515625,
+   "d": 1031.0882888610086,
+   "avance": 0.5276995305164319,
+   "dentro": true,
+   "dano": 0.56,
+   "muerto": false,
+   "el": null,
+   "x": -630.8469848632812,
+   "z": -1152.059814453125,
+   "sano": true,
+   "level": 0,
+   "choques": 440,
+   "fuerte": 18,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.3,
+     13.9,
+     0.2,
+     "m_deepal_s05:ai:0",
+     -106,
+     -876
+    ],
+    [
+     14.8,
+     12.7,
+     0.51,
+     "m_dongfeng_z9:ai:0",
+     -609,
+     -985
+    ],
+    [
+     14.5,
+     16,
+     0.06,
+     "m_chevrolet_aveo:ai:0",
+     331,
+     -815
+    ],
+    [
+     11.6,
+     9.8,
+     0.35,
+     "m_deepal_s05:ai:0",
+     -207,
+     -893
+    ],
+    [
+     11.3,
+     9,
+     0.55,
+     "m_dongfeng_z9:ai:0,bus_urbano:ai:12",
+     -632,
+     -1022
+    ],
+    [
+     10.5,
+     10.9,
+     0.08,
+     "m_chevrolet_aveo:ai:0",
+     322,
+     -819
+    ]
+   ],
+   "golpe": 0,
+   "ms": 4528.100000000195,
+   "n": 15705,
+   "pico": 132.39999999999418,
+   "pega": [
+    11.3,
+    12,
+    -632,
+    -1022
+   ]
+  },
+  "3": {
+   "s": 152.35,
+   "len": 1907.3880615234375,
+   "d": 11.805194039304437,
+   "avance": 0.9921383647798742,
+   "dentro": true,
+   "dano": 0.5,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.4725341796875,
+   "z": -885.7953491210938,
+   "sano": true,
+   "level": 0,
+   "choques": 516,
+   "fuerte": 36,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     14.3,
+     12.1,
+     0.07,
+     "m_deepal_s05:ai:0,moto_policia:-:9",
+     -663,
+     -1048
+    ],
+    [
+     13.1,
+     10.5,
+     0.49,
+     "m_toyota_hilux:ai:0",
+     -554,
+     -570
+    ],
+    [
+     11.6,
+     9.8,
+     0.12,
+     "m_deepal_s05:ai:0",
+     -658,
+     -1022
+    ],
+    [
+     11.6,
+     9.8,
+     0.33,
+     "m_deepal_s05:ai:0",
+     -582,
+     -912
+    ],
+    [
+     11.4,
+     9.7,
+     0.16,
+     "m_deepal_s05:ai:0",
+     -648,
+     -999
+    ],
+    [
+     11.2,
+     9.5,
+     0.37,
+     "m_deepal_s05:ai:0",
+     -570,
+     -890
+    ]
+   ],
+   "golpe": 0,
+   "ms": 6637.500000000335,
+   "n": 24847,
+   "pico": 132.39999999999418,
+   "pega": [
+    13.1,
+    14,
+    -554,
+    -570
+   ]
+  },
+  "4": {
+   "s": 85.23333333333333,
+   "len": 1123.79296875,
+   "d": 11.981552823192445,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.52,
+   "muerto": false,
+   "el": null,
+   "x": -307.00250244140625,
+   "z": -275.36126708984375,
+   "sano": true,
+   "level": 0,
+   "choques": 548,
+   "fuerte": 37,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 7767.999999998996,
+   "n": 29964,
+   "pico": 132.39999999999418,
+   "pega": [
+    7.7,
+    49,
+    -454,
+    -307
+   ]
+  },
+  "total": {
+   "s": 499.2833333333333,
+   "m": 7228.862854003906,
+   "kmh": 52.12252149630616
+  }
+ }
+}

@@ -1,0 +1,246 @@
+{
+ "parte": "ruta-m_chevrolet_aveo",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":72.67,\"len\":1007.64,\"d\":11.78,\"avance\":0.99,\"dentro\":true,\"dano\":0.07,\"muerto\":false,\"el\":null,\"x\":583.13,\"z\":-772.23,\"sano\":true,\"level\":0,\"choques\":12,\"fuerte\":2,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[13.2,10.7,0.05,\"m_kia_pregio:ai:0\",265,-686]],\"golpe\":0,\"ms\":1178.8,\"n\":4361,\"pico\":90.2,\"pega\":[13.2,13,265,-686]}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3191.25,\"d\":154.97,\"avance\":0.81,\"dentro\":true,\"dano\":0.57,\"muerto\":false,\"el\":null,\"x\":178.33,\"z\":-1500.84,\"sano\":true,\"level\":0,\"choques\":63,\"fuerte\":23,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[14.5,12.2,0.27,\"m_chery_tiggo_2_pro:ai:0\",-176,-888],[14.1,11.7,0.33,\"m_chery_tiggo_2_pro:ai:0\",-282,-908],[13.4,12.9,0.38,\"m_renault_logan_tx:ai:0\",-539,-1252],[13.3,16.9,0.18,\"metro2_T4:ai:8\",505,-828],[12.8,11.1,0.12,\"m_renault_logan_tx:ai:0\",608,-831],[10.1,8.7,0.42,\"m_renault_logan_tx:ai:0\",-509,-1266]],\"golpe\":0,\"ms\":3662.1,\"n\":16363,\"pico\":90.2,\"pega\":[9.9,14,-384,-1323]}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2463.17,\"d\":752.13,\"avance\":0.67,\"dentro\":true,\"dano\":0.3,\"muerto\":false,\"el\":null,\"x\":127.46,\"z\":-856.79,\"sano\":true,\"level\":0,\"choques\":115,\"fuerte\":37,\"atasco\":18,\"vuelco\":0,\"arreglos\":0,\"duros\":[[13.3,11.7,0.06,\"m_renault_logan_tx:ai:1,m_renault_logan:ai:0\",358,-1677],[12.6,16.1,0.29,\"metro2_T1:ai:8\",127,-857],[11.5,17.9,0.24,\"metro2_T1:ai:10\",162,-1125]],\"golpe\":0,\"ms\":6426.7,\"n\":28363,\"pico\":90.2,\"pega\":[7.4,0,127,-857]}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1069.01,\"d\":720.96,\"avance\":0,\"dentro\":true,\"dano\":0.3,\"muerto\":false,\"el\":null,\"x\":127.55,\"z\":-856.79,\"sano\":true,\"level\":0,\"choques\":115,\"fuerte\":37,\"atasco\":66,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":9371.9,\"n\":40365,\"pico\":90.2,\"pega\":[7.4,0,127,-857]}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 72.66666666666667,
+   "len": 1007.6444702148438,
+   "d": 11.778955581469637,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.07,
+   "muerto": false,
+   "el": null,
+   "x": 583.1254272460938,
+   "z": -772.2322387695312,
+   "sano": true,
+   "level": 0,
+   "choques": 12,
+   "fuerte": 2,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     13.2,
+     10.7,
+     0.05,
+     "m_kia_pregio:ai:0",
+     265,
+     -686
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1178.7999999985332,
+   "n": 4361,
+   "pico": 90.20000000001164,
+   "pega": [
+    13.2,
+    13,
+    265,
+    -686
+   ]
+  },
+  "2": {
+   "s": 200,
+   "len": 3191.245849609375,
+   "d": 154.96704801007763,
+   "avance": 0.8140845070422535,
+   "dentro": true,
+   "dano": 0.57,
+   "muerto": false,
+   "el": null,
+   "x": 178.32569885253906,
+   "z": -1500.84423828125,
+   "sano": true,
+   "level": 0,
+   "choques": 63,
+   "fuerte": 23,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     14.5,
+     12.2,
+     0.27,
+     "m_chery_tiggo_2_pro:ai:0",
+     -176,
+     -888
+    ],
+    [
+     14.1,
+     11.7,
+     0.33,
+     "m_chery_tiggo_2_pro:ai:0",
+     -282,
+     -908
+    ],
+    [
+     13.4,
+     12.9,
+     0.38,
+     "m_renault_logan_tx:ai:0",
+     -539,
+     -1252
+    ],
+    [
+     13.3,
+     16.9,
+     0.18,
+     "metro2_T4:ai:8",
+     505,
+     -828
+    ],
+    [
+     12.8,
+     11.1,
+     0.12,
+     "m_renault_logan_tx:ai:0",
+     608,
+     -831
+    ],
+    [
+     10.1,
+     8.7,
+     0.42,
+     "m_renault_logan_tx:ai:0",
+     -509,
+     -1266
+    ]
+   ],
+   "golpe": 0,
+   "ms": 3662.0999999965716,
+   "n": 16363,
+   "pico": 90.20000000001164,
+   "pega": [
+    9.9,
+    14,
+    -384,
+    -1323
+   ]
+  },
+  "3": {
+   "s": 200,
+   "len": 2463.17041015625,
+   "d": 752.126229118554,
+   "avance": 0.6735688185140073,
+   "dentro": true,
+   "dano": 0.3,
+   "muerto": false,
+   "el": null,
+   "x": 127.46209716796875,
+   "z": -856.7930297851562,
+   "sano": true,
+   "level": 0,
+   "choques": 115,
+   "fuerte": 37,
+   "atasco": 18,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     13.3,
+     11.7,
+     0.06,
+     "m_renault_logan_tx:ai:1,m_renault_logan:ai:0",
+     358,
+     -1677
+    ],
+    [
+     12.6,
+     16.1,
+     0.29,
+     "metro2_T1:ai:8",
+     127,
+     -857
+    ],
+    [
+     11.5,
+     17.9,
+     0.24,
+     "metro2_T1:ai:10",
+     162,
+     -1125
+    ]
+   ],
+   "golpe": 0,
+   "ms": 6426.699999995384,
+   "n": 28363,
+   "pico": 90.20000000001164,
+   "pega": [
+    7.4,
+    0,
+    127,
+    -857
+   ]
+  },
+  "4": {
+   "s": 200,
+   "len": 1069.0108642578125,
+   "d": 720.9574427701513,
+   "avance": 0,
+   "dentro": true,
+   "dano": 0.3,
+   "muerto": false,
+   "el": null,
+   "x": 127.5463638305664,
+   "z": -856.7939453125,
+   "sano": true,
+   "level": 0,
+   "choques": 115,
+   "fuerte": 37,
+   "atasco": 66,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 9371.899999997084,
+   "n": 40365,
+   "pico": 90.20000000001164,
+   "pega": [
+    7.4,
+    0,
+    127,
+    -857
+   ]
+  },
+  "total": {
+   "s": 672.6666666666667,
+   "m": 7731.071594238281,
+   "kmh": 41.37540793744967
+  }
+ }
+}
