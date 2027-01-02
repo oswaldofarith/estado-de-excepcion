@@ -1,0 +1,352 @@
+[
+ {
+  "id": "m_deepal_s05",
+  "title": "Deepal S05 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_great_wall_ora_5",
+  "title": "Great Wall Ora 5 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_tahoe",
+  "title": "Chevrolet Tahoe (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_segura_ep",
+  "title": "Camioneta de Segura EP (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_policia_z9",
+  "title": "Camioneta de la Policía Nacional (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_haval_h6",
+  "title": "Haval H6 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hyundai_sonata",
+  "title": "Hyundai Sonata híbrido 2015 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "cnel_poer",
+  "title": "Camioneta de CNEL EP, Great Wall Poer (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_ceibo_chongon",
+  "title": "Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_aveo",
+  "title": "Chevrolet Aveo, normal y taxi (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_spark",
+  "title": "Chevrolet Spark de 2020 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hyundai_tucson",
+  "title": "2015 Hyundai Tucson",
+  "author": "razor24",
+  "license": "CC-BY-4.0",
+  "url": "https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589"
+ },
+ {
+  "id": "m_toyota_hilux",
+  "title": "Toyota Hilux de una cabina (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chery_tiggo_2_pro",
+  "title": "Chery Tiggo 2 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_renault_logan",
+  "title": "Renault Logan, normal y taxi (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_renault_duster",
+  "title": "Renault Duster (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_suzuki_swift",
+  "title": "Suzuki Swift",
+  "author": "Casacade Models",
+  "license": "CC-BY-4.0",
+  "url": "https://sketchfab.com/3d-models/suzuki-swift-218c3c0c6afd4d0eb343bd50d8868fd0"
+ },
+ {
+  "id": "m_chevrolet_d_max",
+  "title": "Chevrolet D-Max de calle (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_dongfeng_z9",
+  "title": "Dongfeng Z9 de calle (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_kia_pregio",
+  "title": "Kia Pregio (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_ford_f_150",
+  "title": "Ford F-150 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_ford_f_600",
+  "title": "Ford F-600 1977 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chiva_fiestera",
+  "title": "Chiva fiestera (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_kodiak_4x4",
+  "title": "Chevrolet Kodiak de los 80, camioneta 4x4 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_kodiak_volqueta",
+  "title": "Chevrolet Kodiak de los 80, volqueta (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_kodiak_tanquero",
+  "title": "Chevrolet Kodiak de los 80, tanquero (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hino_dutro_furgon",
+  "title": "Hino Dutro con furgón cerrado (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hino_dutro_gas",
+  "title": "Hino Dutro con jaula de cilindros de gas (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hino_dutro_cerdos",
+  "title": "Hino Dutro con jaula de cerdos (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_aymesa_andino",
+  "title": "Aymesa Andino de 1972 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_hyundai_ioniq_hybrid",
+  "title": "Hyundai Ioniq híbrido (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_swm_g01",
+  "title": "SWM G01 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_byd_yuan_pro",
+  "title": "BYD Yuan Pro (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_suzuki_forsa_1",
+  "title": "Suzuki Forsa 1 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_suzuki_forsa_1_tuneado",
+  "title": "Suzuki Forsa 1 tuneado (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_vw_escarabajo",
+  "title": "VW Escarabajo de los años sesenta (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_vitara",
+  "title": "Chevrolet Vitara de 3 puertas (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_vitara_4x4",
+  "title": "Chevrolet Vitara 4x4 extremo (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_ford_mustang_gt",
+  "title": "Ford Mustang GT de 2024 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_impala_64",
+  "title": "Chevrolet Impala de 1964 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_datsun_1200",
+  "title": "Datsun 1200 de balde largo, restaurada (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_datsun_1200_chatarrera",
+  "title": "Datsun 1200 de chatarrero, con su carga (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_datsun_1200_cocos",
+  "title": "Datsun 1200 de coco helado, con su carga (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_aymesa_condor",
+  "title": "Aymesa Cóndor de 1980 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_blazer_k5",
+  "title": "Chevrolet Blazer K5 Silverado 1987 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_ford_f_350",
+  "title": "Ford F-350 Crew Cab de 1994 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_c10_silverado",
+  "title": "Chevrolet C10 Silverado 1979 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_lada_niva",
+  "title": "Lada Niva 1600 4x4 de los años ochenta (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_toyota_land_cruiser_fj40",
+  "title": "Toyota Land Cruiser FJ40 de los años setenta (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_jeep_cj_5_v8",
+  "title": "Jeep CJ-5 V8 de 1977 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ }
+]
