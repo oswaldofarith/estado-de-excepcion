@@ -98,6 +98,7 @@ export const REAL = {
   m_datsun_1200_cocos: ['Datsun 1200 de balde largo (GB120), A12 1.2 gasolina, MT 4 velocidades, con cocos y sacos en el balde', 'clasico', 140, 18, 67, 95, 705, 'T', 4.6, 0, 'az', { cz: 50, cl: 60, cmax: 500 }],
   m_lada_niva: ['VAZ-2121 1600 gasolina MT 4 velocidades, 4x4 permanente con reductora, 1977-1993', 'clasico', 132, 23, 78, 120, 1150, '4', 5.5, 58, ''],
   m_toyota_land_cruiser_fj40: ['FJ40 techo duro, 2F 4.2 gasolina de 6 cilindros, MT 4 velocidades, 4x4 con reductora, 1975-1978', 'clasico', 130, 20, 135, 271, 1710, '4', 5.3, 0, 'ap'],
+  m_chevrolet_blazer_k5: ['Blazer K5 Silverado V10, 350 V8 5.7 gasolina, 4x4 con reductora, 1987', 'clasico', 160, 10.3, 210, 407, 1986, '4', 6, 0, 'vngp'],
   m_aymesa_andino: ['1.256 cc gasolina MT 4 velocidades (GM BTV), 1973-1976', 'clasico', 95, 45, 37, 78, 750, 'T', 0, 0, 'vankt'],
   m_suzuki_forsa_1: ['1.0 G10 gasolina MT, 1986-1988', 'clasico', 145, 15.9, 49, 75, 670, 'D', 0, 0, ''],
   m_kia_pregio: ['2.7 diésel MT, 1997-2004', 'van', 140, 22, 82, 172, 1774, 'T', 0, 0, 'a'],
@@ -109,9 +110,9 @@ export const REAL = {
   m_chevrolet_kodiak_4x4: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L, con balde y pasada a tracción en las cuatro', 'camion', 110, 27, 214, 655, 4700, '4', 7.6, 0, 'vakctgz', { cz: 98, cl: 125, cmax: 3000 }],
   m_chevrolet_kodiak_volqueta: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (214 hp), con tolva de unos 5 m³', 'camion', 100, 36, 214, 655, 6300, 'T', 7.8, 0, 'vakcgz', { cz: 105, cl: 142, cmax: 6200 }],
   m_chevrolet_kodiak_tanquero: ['Chevrolet Kodiak C70 de los 80, Cat 3208 V8 diésel de 10,4 L (177 hp), con tanque de agua de unos 1300 galones', 'camion', 95, 44, 177, 540, 6100, 'T', 7.8, 0, 'vakcgz', { cz: 104, cl: 130, cmax: 5600 }],
-  m_hino_dutro_furgon: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con furgón de aluminio', 'camion', 115, 20, 150, 420, 3150, 'T', 6.3, 44, 'vakcgz', { cz: 96, cl: 140, cmax: 3350 }],
-  m_hino_dutro_gas: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula para cilindros de gas', 'camion', 110, 20, 150, 420, 3000, 'T', 6.3, 44, 'vakcgz', { cz: 92, cl: 125, cmax: 4000 }],
-  m_hino_dutro_cerdos: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula de dos pisos para cerdos', 'camion', 110, 20, 150, 420, 3300, 'T', 6.3, 44, 'vakcgz', { cz: 104, cl: 143, cmax: 3200 }],
+  m_hino_dutro_furgon: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con furgón de aluminio', 'camion', 115, 20, 150, 420, 3150, 'T', 6.3, 44, 'vakcgz', { cz: 96, cl: 132, cmax: 3350 }],
+  m_hino_dutro_gas: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula para cilindros de gas', 'camion', 110, 20, 150, 420, 3000, 'T', 6.3, 44, 'vakcgz', { cz: 92, cl: 115, cmax: 4000 }],
+  m_hino_dutro_cerdos: ['Hino Dutro de la serie 300, N04C turbodiésel de 4 litros, caja de 6 marchas, con jaula de dos pisos para cerdos', 'camion', 110, 20, 150, 420, 3300, 'T', 6.3, 44, 'vakcgz', { cz: 104, cl: 126, cmax: 3200 }],
   camion: ['Hino GD8JLSA (7,7 L, 247 hp) con furgón', 'camion', 115, 31.4, 247, 739, 5800, 'T', 8.5, 0, 'avkcgz', { cz: 105, cl: 170, cmax: 7400 }],
   volqueta: ['Hino GH 1826, GH8J 4x2 (191 kW) con tolva de 8 m³', 'camion', 111, 36.8, 256, 794, 8100, 'T', 10.1, 54, 'akcz', { cz: 110, cl: 160, cmax: 9900 }],
   mixer: ['Foton Auman 3535 6x4 (350 hp) con tambor de 8 m³', 'camion', 90, 0, 350, 1800, 13000, 'T', 8.3, 0, 'avkcgz', { cz: 135, cl: 195, cmax: 18800, a50: 11 }],
@@ -155,6 +156,7 @@ const AJUSTE = {
   m_chevrolet_vitara_4x4: { de: 'm_chevrolet_vitara', vmax: 105, kg: 1180, cg: 72, agarre: 0.98, freno: 8.8, pend: 85, giro: 5.2 }, // levantado, con llantas de barro
   m_lada_niva: { cg: 44, agarre: 1.04, freno: 7.9, pend: 88, giro: 4.7 }, // siempre en las cuatro y con reductora: despacio, trepa casi todo
   m_toyota_land_cruiser_fj40: { cg: 47, agarre: 0.95, freno: 8.6, pend: 94, giro: 4.9 }, // alto, pesado y de tambores; en la baja trepa más que ninguno
+  m_chevrolet_blazer_k5: { cg: 64, agarre: 0.96, freno: 8.4, pend: 92, giro: 5.5, acel: 125 }, // levantada y con llantas de barro: mucha fuerza, pero alta y pesada
   m_aymesa_andino: { cg: 52, agarre: 1.02, pend: 38, giro: 4.7 },
   m_suzuki_forsa_1: { cg: 38, giro: 3.9 },
   m_suzuki_forsa_1_tuneado: { de: 'm_suzuki_forsa_1', vmax: 160, acel: 150, hp: 115, nm: 130, kg: 690, cg: 28, agarre: 1.62, freno: 4.9, giro: 4.2 }, // bajo, con otro motor y llantas anchas
@@ -168,9 +170,9 @@ const AJUSTE = {
   m_chevrolet_kodiak_volqueta: { carga: 1500, acel: 105, freno: 11.5, agarre: 0.79, pend: 30 }, // casi vacía: se le ve el fondo a la tolva
   m_chevrolet_kodiak_tanquero: { carga: 5000, gente: 2, acel: 135, freno: 11.8, cg: 84, agarre: 0.7, pend: 27 }, // lleno de agua: se ladea bastante, pero no se vuelca solo por doblar
   // las Hino Dutro son angostas y van cargadas arriba: el chasis, con el peso bien abajo, para que se ladeen sin volcarse solas al doblar
-  m_hino_dutro_furgon: { carga: 900, acel: 100, freno: 9.6, cg: 62, agarre: 0.82, pend: 34 }, // a medio repartir: el más vivo de los camiones
-  m_hino_dutro_gas: { carga: 4000, gente: 3, acel: 120, freno: 11, cg: 52, agarre: 0.7, pend: 28 }, // tres pisos de cilindros: pesado y de frenada larga
-  m_hino_dutro_cerdos: { carga: 2000, acel: 110, freno: 10.5, cg: 54, agarre: 0.72, pend: 30 }, // dos pisos de chanchos: la carga va alta y se ladea
+  m_hino_dutro_furgon: { carga: 900, acel: 100, freno: 9.6, cg: 55, agarre: 0.76, pend: 34 }, // a medio repartir: el más vivo de los camiones
+  m_hino_dutro_gas: { carga: 3600, gente: 3, acel: 120, freno: 11, cg: 50, agarre: 0.68, pend: 28 }, // tres pisos de cilindros: pesado y de frenada larga
+  m_hino_dutro_cerdos: { carga: 2000, acel: 110, freno: 10.5, cg: 52, agarre: 0.68, pend: 30 }, // dos pisos de chanchos: la carga va alta y se ladea
   m_chiva_fiestera: { gente: 35, acel: 140, freno: 12, agarre: 0.74, pend: 24 },
   // los que van llenos
   expreso: { de: 'm_kia_pregio', gente: 15 },

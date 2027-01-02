@@ -28,6 +28,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: |
+          node pipeline/barrido-hino.mjs || true
           for f in f600-chiva cars colores fichas panel; do
             node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { echo "MAL $f"; touch /tmp/mal; tail -5 /tmp/$f.txt; }
             grep -iE -A1 "dutro|FALLA|^MAL" /tmp/$f.txt || true

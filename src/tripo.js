@@ -33,6 +33,7 @@ export const TRIPO = {
   m_datsun_1200_cocos: ['car:m_datsun_1200_cocos'],
   m_lada_niva: ['car:m_lada_niva'],
   m_toyota_land_cruiser_fj40: ['car:m_toyota_land_cruiser_fj40'],
+  m_chevrolet_blazer_k5: ['car:m_chevrolet_blazer_k5'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_chevrolet_aveo: ['car:m_chevrolet_aveo'], // y su taxi, la misma malla con otra pintura (car3d.js, VARIANTES)
   m_renault_logan: ['car:m_renault_logan'], // y su taxi
