@@ -1,0 +1,66 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "salen solas y andan",
+   "ok": true,
+   "extra": "{\"shineray_xy150\":{\"n\":3,\"d\":272.32,\"max\":12.5}}"
+  },
+  {
+   "n": "no son de la policía ni se pasan de motos",
+   "ok": true,
+   "extra": "{\"n\":33,\"vistas\":{\"expreso\":2,\"m_chevrolet_vitara\":1,\"m_chevrolet_d_max\":1,\"m_deepal_s05\":1,\"m_renault_logan_tx\":4,\"m_chevrolet_aveo_tx\":4,\"m_byd_yuan_pro\":2,\"shineray_xy150\":3,\"cnel_poer\":1,\"m_dongfeng_z9\":2,\"m_ford_mustang_gt\":1,\"m_aymesa_condor\":1,\"bus_urbano\":3,\"m_suzuki_forsa_1\":2,\"metro2_T1\":1,\"m_datsun_1200\":1,\"m_haval_h6\":1,\"m_toyota_land_cruiser_fj40\":1,\"m_ford_f_150\":1},\"motos\":0,\"max\":2,\"policia\":0,\"anda\":{\"shineray_xy150\":{\"n\":3,\"d\":272.32,\"max\":12.5}},\"tope\":2}"
+  },
+  {
+   "n": "shineray_xy150: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":11.07,\"cerca\":true,\"abollada\":false,\"color\":\"#151619\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 33,
+   "vistas": {
+    "expreso": 2,
+    "m_chevrolet_vitara": 1,
+    "m_chevrolet_d_max": 1,
+    "m_deepal_s05": 1,
+    "m_renault_logan_tx": 4,
+    "m_chevrolet_aveo_tx": 4,
+    "m_byd_yuan_pro": 2,
+    "shineray_xy150": 3,
+    "cnel_poer": 1,
+    "m_dongfeng_z9": 2,
+    "m_ford_mustang_gt": 1,
+    "m_aymesa_condor": 1,
+    "bus_urbano": 3,
+    "m_suzuki_forsa_1": 2,
+    "metro2_T1": 1,
+    "m_datsun_1200": 1,
+    "m_haval_h6": 1,
+    "m_toyota_land_cruiser_fj40": 1,
+    "m_ford_f_150": 1
+   },
+   "motos": 0,
+   "max": 2,
+   "policia": 0,
+   "anda": {
+    "shineray_xy150": {
+     "n": 3,
+     "d": 272.32,
+     "max": 12.5
+    }
+   },
+   "tope": 2
+  }
+ },
+ "fallas": 0
+}
